@@ -118,3 +118,24 @@ test('nobody can find the right answer by its place or its length', async () => 
     assert.ok(longest <= list.length / 2, `the right answer is the longest one in ${longest} of ${list.length}`);
   }
 });
+
+test('the lessons on steps and on new examples say what is worked out', async () => {
+  const { recall, stroll } = await import('../js/play/part3.js');
+  const { meanLoss, score, train } = await import('../js/math.js');
+  const { unseen } = await import('../js/data.js');
+  const after = (size, steps) => meanLoss(train([0, 0, 0, 0], training, 'onCall', size, steps), training, 'onCall');
+  near(after(0.05, 100), 0.5); near(after(1, 100), 0.07); near(after(10, 3), 1.19);
+  const lands = (size) => { const { walk, out } = stroll(size); return !out && (walk.at(-1) - 4) ** 2 < 0.01; };
+  assert.ok(!lands(0.2) && lands(0.25) && lands(0.5) && lands(0.75) && !lands(0.8));
+  assert.ok(!stroll(1).out && stroll(1.05).out);
+  const weights = train([0, 0, 0, 0], training, 'onCall', 1, 100);
+  const right = (pairs, rule) => pairs.filter((p) => rule(p) === p.onCall).length;
+  const learned = (p) => score(weights, p.clues) >= 0.5;
+  assert.deepEqual([right(training, learned), right(unseen, learned)], [8, 10]);
+  assert.deepEqual([right(training, (p) => recall(p).onCall), right(unseen, (p) => recall(p).onCall)], [8, 5]);
+});
+
+test('a push on a weight moves the guess as far as the picture says', () => {
+  const guess = (first, second) => chain({ clue: 2, first, second, target: 5 }).guess;
+  near(guess(3.1, 0.5) - guess(3, 0.5), 0.1, 1e-9); near(guess(3, 0.6) - guess(3, 0.5), 0.6, 1e-9);
+});

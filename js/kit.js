@@ -10,6 +10,9 @@ export const slip = (label, body, tone = '') => `<div class="slip ${tone}"><span
 export const bits = (list) => `<div class="bits">${list.map((x) => (typeof x === 'string' ? `<span>${escape(x)}</span>` : `<span class="${x.tone ?? ''}">${escape(x.text)}</span>`)).join('')}</div>`;
 export const bars = (list, { digits = 1, max = 1 } = {}) => `<dl class="bars">${list.map(({ name, share, tone = '', words }) => `<div class="${tone}"><dt>${escape(name)}</dt><dd><i style="width:${Math.min(100, (100 * share) / max)}%"></i><b>${words ?? `${(100 * share).toFixed(digits)}%`}</b></dd></div>`).join('')}</dl>`;
 export const stats = (...list) => `<dl class="stats">${list.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+// What a press or a slider changes. On a phone the page keeps this part and the task below it in view.
+export const look = (body) => `<div class="look" data-look>${body}</div>`;
+export const more = (title, body) => `<details><summary>${title}</summary>${body}</details>`;
 export const quiet = (text) => `<p class="sub">${text}</p>`;
 
 // How a piece of text is named, on its own and in a sentence. Some pieces can’t be seen, so they have a name.

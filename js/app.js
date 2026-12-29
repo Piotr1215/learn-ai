@@ -69,7 +69,9 @@ function settle(pressed, before) {
   const top = (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 10;
   const room = innerHeight - 10 - top;
   const stage = $('.stage').getBoundingClientRect();
-  const box = stage.height <= room ? stage : task.getBoundingClientRect();
+  const [work, part] = [task.getBoundingClientRect(), $('.artboard [data-look]')?.getBoundingClientRect()];
+  // On a phone the task stands below the board. Then the part that has just changed stays above it.
+  const box = stage.height <= room ? stage : part && work.top >= part.bottom ? { top: part.top, bottom: work.bottom, height: work.bottom - part.top } : work;
   if (box.top < top || box.height > room) scrollBy(0, box.top - top); else if (box.bottom > top + room) scrollBy(0, box.bottom - top - room);
 }
 

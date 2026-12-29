@@ -10,17 +10,20 @@ const minus = (x, digits) => x.toFixed(digits).replace('-', '−');
 const short = (x, digits = 2) => String(Number(x.toFixed(digits))).replace('-', '−');
 
 // Lesson 8. One needle between Different and Same.
-export const dial = (score, label) => {
+// `goal` marks the part of the scale where the needle should end up, `bare` leaves the number to somebody else.
+export const dial = (score, label, { goal, bare } = {}) => {
+  const at = (s) => { const a = ((s - 0.5) * 150 * Math.PI) / 180; return `${(150 + 108 * Math.sin(a)).toFixed(1)} ${(160 - 108 * Math.cos(a)).toFixed(1)}`; };
+  const patch = goal ? [[26, ink], [18, '#fff']].map(([wide, colour]) => path(`M${at(goal[0])}A108 108 0 0 1 ${at(goal[1])}`, 'none', wide, colour)).join('') : '';
   const turn = (Math.min(0.99, Math.max(0.01, score)) - 0.5) * 150;
-  return `<figure class="dial">${picture(300, 190, `${path('M22 160A128 128 0 0 1 150 32V160Z', gold, 5)}${path('M150 32A128 128 0 0 1 278 160H150Z', mint, 5)}${path('M62 160A88 88 0 0 1 238 160Z', stock, 4)}${path('M150 38v14M59 69l10 10M241 69l-10 10', 'none', 5)}
+  return `<figure class="dial">${picture(300, 190, `${path('M22 160A128 128 0 0 1 150 32V160Z', gold, 5)}${path('M150 32A128 128 0 0 1 278 160H150Z', mint, 5)}${path('M62 160A88 88 0 0 1 238 160Z', stock, 4)}${path('M150 38v14M59 69l10 10M241 69l-10 10', 'none', 5)}${patch}
     <g class="needle" style="transform:rotate(${turn}deg)">${path('M150 158V54l-7 12M150 54l7 12', 'none', 8, red)}</g>${path('M126 160a24 24 0 0 1 48 0z', blue, 5)}`, `${label}: ${score.toFixed(2)}, where 0 is Different and 1 is Same`)}
-    <figcaption><span>Different</span><b>${score < 0.01 ? 'under 0.01' : score > 0.99 ? 'over 0.99' : score.toFixed(2)}</b><span>Same</span></figcaption></figure>`;
+    <figcaption><span>Different</span>${bare ? '' : `<b>${score < 0.01 ? '&lt;0.01' : score > 0.99 ? '&gt;0.99' : score.toFixed(2)}</b>`}<span>Same</span></figcaption></figure>`;
 };
 
 // Lesson 10. An invented hill: the loss is the distance to 4, times itself.
 export const hillLoss = (weight) => (weight - 4) ** 2;
 export const hillSlope = (weight) => 2 * (weight - 4);
-export const hill = (walk, { clear = false } = {}) => {
+export const hill = (walk, { clear = false, hops = false } = {}) => {
   const w = walk.at(-1);
   const x = (k) => 54 + k * 70;
   const y = (k) => 283 - 15 * (k - 4) ** 2;
@@ -33,7 +36,8 @@ export const hill = (walk, { clear = false } = {}) => {
   const tilt = (30 * (4 - w)) / 70;
   const dx = 52 / Math.sqrt(1 + tilt * tilt);
   const flag = `<g transform="translate(${a} ${b})">${path('M0 0V-61', 'none', 5)}${path('M0-63L55-49 0-33Z', red)}${dot(0, 0, 10, stock, 4)}${dot(0, 0, 4, ink, 1)}</g>`;
-  return picture(668, 336, sky + ground + fog + walk.slice(0, -1).map((k) => dot(x(k), y(k), 8, stock)).join('') + path(`M${a - dx} ${b - dx * tilt}L${a + dx} ${b + dx * tilt}`, 'none', 9, blue) + flag
+  const jumps = hops ? walk.slice(1).map((k, i) => { const [p, q, r, s] = [x(walk[i]), y(walk[i]), x(k), y(k)]; return path(`M${p} ${q}Q${(p + r) / 2} ${Math.min(q, s) - 24 - Math.abs(p - r) / 5} ${r} ${s}`, 'none', 4, red, '9 7'); }).join('') : '';
+  return picture(668, 336, sky + ground + fog + jumps + walk.slice(0, -1).map((k) => dot(x(k), y(k), 8, stock)).join('') + path(`M${a - dx} ${b - dx * tilt}L${a + dx} ${b + dx * tilt}`, 'none', 9, blue) + flag
     + text(23, 36, 'Lower weight', 22, { at: 'start' }) + text(644, 36, 'Higher weight', 22, { at: 'end' }) + text(334, 321, 'Lower down means less loss', 23), `Weight ${short(w, 3)}, loss ${hillLoss(w).toFixed(2)}. ${clear ? 'The valley bottom is at weight 4.' : 'The ground falls to the right.'}`);
 };
 
@@ -90,6 +94,23 @@ export const chain = ({ shown = 0, at = -1, forward = 2, after = false }) => {
   const foot = after ? text(324, 250, 'Right answer 5', 27) + text(324, 296, 'The loss fell from 4 to 0.25', 28) : forward < 2 ? text(324, 282, 'Right answer 5', 27) : shown ? text(324, 309, '← The slopes travel back', 25) : text(324, 300, 'Right answer 5.  Loss 4.', 25);
   return picture(648, 351, rect(2, 2, 644, 347, stock, 15, 4) + text(18, 32, 'The guess goes forward →', 22, { at: 'start' }) + '<g transform="translate(0 22)">' + path('M88 151H564M232 142L244 151 232 160M469 142L481 151 469 160') + [85, 204, 324, 444, 563].map(node).join('') + foot + '</g>',
     `Clue 2, first weight ${short(values[1])}, middle ${forward ? short(values[2]) : 'unknown'}, second weight ${short(values[3])}, guess ${forward < 2 ? 'unknown' : short(values[4])}, right answer 5. ${slopes.slice(0, after ? 0 : shown).map(([name, , s]) => `Slope of the ${name}: ${short(s)}`).join('. ')}`);
+};
+
+// The same chain in the activity. A push on one weight travels on to the guess, and the walk back finds the same without a push.
+export const levers = ({ push = null, back = false }) => {
+  const values = [2, push === 'first' ? 3.1 : 3, push === 'first' ? 6.2 : 6, push === 'second' ? 0.6 : 0.5, push === 'first' ? 3.1 : push === 'second' ? 3.6 : 3];
+  const notes = back ? ['', '1', '0.5', '6', '1'] : push === 'first' ? ['', '+0.1', '', '', '3 → 3.1'] : push === 'second' ? ['', '', '', '+0.1', '3 → 3.6'] : ['', '', '', '', ''];
+  const node = (x, i) => {
+    const weight = i % 2;
+    const lit = back ? weight : notes[i] && !back;
+    const y = weight ? 93 : 151;
+    const wide = i === 4 && push ? 104 : 84;
+    return (weight ? path(`M${x} 115V151`) + dot(x, 151, 15, gold) + path(`M${x - 5} 146l10 10m0-10-10 10`, 'none', 3) : '')
+      + rect(x - 46, y - 25, 92, 50, lit ? gold : weight ? mint : '#fff', 10) + text(x, y - 38, ['Clue', 'Weight 1', 'Middle', 'Weight 2', 'Guess'][i], 22) + text(x, y + 10, short(values[i]), 30)
+      + (notes[i] ? path(`M${x} ${weight ? 168 : 180}V212`, 'none', 2, ink, '4 7') + rect(x - wide / 2, 212, wide, 42, weight || !back ? gold : '#d5e9ff', 12) + text(x, 240, notes[i], 25) : '');
+  };
+  return picture(648, 330, rect(2, 2, 644, 326, stock, 15, 4) + text(18, 32, 'The guess goes forward →', 22, { at: 'start' }) + '<g transform="translate(0 22)">' + path('M88 151H564M232 142L244 151 232 160M469 142L481 151 469 160') + [85, 204, 324, 444, 563].map(node).join('') + text(324, 290, back ? '← The walk back' : 'Right answer 5', 25) + '</g>',
+    `Clue 2, weight 1 ${short(values[1])}, middle ${short(values[2])}, weight 2 ${short(values[3])}, guess ${short(values[4])}, right answer 5.${back ? ' The walk back gives 6 for weight 2 and 1 for weight 1.' : ''}`);
 };
 
 // Lesson 14. Scores of the held-out pairs on a line from Different to Same, with the cutoff in between.

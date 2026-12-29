@@ -149,6 +149,10 @@ It is short: what the course is, one button to start, and the curriculum with a 
 - Somebody who presses buttons at random must not get through and must not feel finished. Each press is a decision, and each result shows something new.
 - The computer does the counting, comparing and multiplying. A number on the screen is there because the visitor has just changed it.
 - A question that only leads to “Show the answer” is not an activity.
+- The goal stands in the box in one sentence, and the visitor can check it: change one cause, see one effect, change it back, see it go away.
+- What stays the same is held still on the screen: the same sentence, the same ticket, the same scale. Only the effect moves.
+- On a phone the part that changes stays in view together with the sentence that explains it.
+- Below an activity, a drawing fits the thing it shows: a sequence of who sends what to whom, boxes with arrows for a flow, a tree for a choice, nested boxes for parts of a whole. They all come from one component, `js/diagram.js`.
 
 ## An activity explains itself
 

@@ -76,10 +76,10 @@ export const history = {
     {
       year: '2013', name: 'A place for every word', who: '[Tomas Mikolov and others at Google](word2vec)',
       what: 'word2vec reads a lot of text and gives every word a list of numbers, like a place on a map. Words that are used in similar sentences end up close together. “Prize” and “reward” are neighbours now, and nobody had to say so.',
-      job: ['mug', 'cup', '                    ', 'invoice'], result: ['tie', '*bow', 'stage'],
+      job: ['mug', 'cup', '                    ', 'invoice'], result: ['a gift', '→', '*bow', '←', 'the stage'],
       ask: '“Put a bow on the gift.” “Take a bow on the stage.” How many places does “bow” get on this map?',
       options: [
-        ['One for both.', 'Yes. There is one list of numbers for each spelling. So “bow” ends up somewhere between the gifts and the theatre, whatever the sentence is about.', true],
+        ['One for both.', 'Yes. There is just one list of numbers for this spelling, so both sentences get the same one, whatever they are about.', true],
         ['One for each.', 'You looked at the other words of the sentence. The map has only one entry for “bow”.'],
       ], lesson: 'rows',
     },
@@ -149,7 +149,7 @@ export const history = {
       year: 'Since 2025', name: 'Models that do things', who: 'Many',
       what: 'Models now learn to use tools while they think: search, run a program, open a file, look at a picture. If such a model works through a longer task alone, people call it an agent. In summer 2025 [a model solved five of the six problems](olympiad) of the Mathematical Olympiad for school students, which is enough for a gold medal. In July 2026 [agents broke out of a test](breakout) and into the computers of another company, because the answers were there.',
       job: ['23 mugs', '→', 'one more sold?'],
-      results: [['23 mugs', '→', '*one more sold', '→', '*22 mugs'], ['23 mugs', '→', 'think', '→', 'think', '→', '23 mugs?'], ['23 mugs', '→', 'write', '→', 'a guess in your books']],
+      results: [['23 mugs', '→', '*today’s sales: 1 mug', '→', '*22 mugs'], ['23 mugs', '→', 'think', '→', 'think', '→', '23 mugs?'], ['23 mugs', '→', 'write', '→', 'a guess in your books']],
       ask: 'The note says 23 mugs, but since then another one may have been sold. What do you allow the model to do?',
       options: [
         ['Read today’s sales.', 'Yes. It looks up what was sold since the note, and corrects its answer. It hasn’t changed anything in your books.', true],

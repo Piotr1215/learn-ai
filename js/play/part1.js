@@ -85,7 +85,8 @@ export const history = {
     const right = (i) => Boolean(lesson.stops[i].options[said[i]]?.[2]);
     const hits = said.filter((_, i) => right(i)).length;
     const rail = `<ol class="rail" aria-hidden="true">${lesson.stops.map((s, i) => `<li class="${i === at ? 'current' : said[i] === undefined ? '' : right(i) ? 'past' : 'missed'}"><i></i></li>`).join('')}</ol>`;
-    const board = `${rail}<p class="year">${year}</p>${slip(rich(who), `<h3>${name}</h3>${box(pick === undefined ? job : results?.[pick] ?? result)}<p>${rich(what)}</p>`)}`;
+    const fresh = pick === undefined;
+    const board = `${rail}<p class="year"${fresh ? ' data-look' : ''}>${year}</p>${slip(rich(who), `<h3>${name}</h3><div class="example"${fresh ? '' : ' data-look'}>${box(fresh ? job : results?.[pick] ?? result)}</div><p>${rich(what)}</p>`)}`;
     const back = at ? choice('go', at - 1, `Back to ${lesson.stops[at - 1].year}`) : '';
     const hint = `Stop ${at + 1} of ${lesson.stops.length}${said.length ? `, ${hits} of ${said.length} predicted` : ''}`;
     if (pick === undefined) return { board, hint, head: 'What will it do?', copy: `<p>${ask}</p>${at ? '' : quiet('The jobs are our own examples. The answers follow from the way each machine was built.')}`, actions: choices('say', options.map(([say], i) => [i, say])) + back };

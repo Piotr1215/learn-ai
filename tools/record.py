@@ -3,6 +3,9 @@
   uv run --with torch==2.16.0 --with transformers==5.27.1 python tools/record.py candidates "Your order is ready. The shop is"
   uv run ... python tools/record.py writing   > data/writing.json
   uv run ... python tools/record.py inside    > data/inside.json
+  uv run ... python tools/record.py words     > data/words.json
+  uv run ... python tools/record.py heat      > data/heat.json
+  uv run ... python tools/record.py looks     > data/looks.json
 
 Everything runs on the processor in 32-bit numbers. The text goes in as it is, with no chat format around it.
 """
@@ -189,6 +192,50 @@ def compare(word, others):
     return out
 
 
+# The words that the visitor can tap in lesson 15. The last ones are “mother” in other languages.
+WORDS = ('shop', 'store', 'order', 'invoice', 'mug', 'cup', 'tea', 'coffee', 'banana', 'pizza', 'Monday', 'Tuesday', 'Sunday', 'mother', 'father', 'dog', 'cat', 'Paris', 'London', 'happy', 'sad', 'madre', 'mãe', '母亲')
+
+
+@torch.no_grad()
+def words():
+    """How alike the rows of the chosen words are, each with each, and what stands closest in the whole table."""
+    ids = []
+    for word in WORDS:
+        i = tok(word if ord(word[0]) > 0x2fff else ' ' + word, add_special_tokens=False).input_ids
+        assert len(i) == 1, (word, i)
+        ids += i
+    rows = torch.nn.functional.normalize(model.model.embed_tokens.weight[ids], dim=-1)
+    return {'words': list(WORDS), 'alike': [[r(x, 3) for x in row] for row in rows @ rows.T], 'first': [[r(x, 3) for x in model.model.embed_tokens.weight[i][:12]] for i in ids],
+            'nearest': {w: neighbours(token(i)['text'], 8) for w, i in zip(WORDS, ids)}}
+
+
+@torch.no_grad()
+def heat(ticket=0.3, seed=3, length=12):
+    """One winning ticket for the next piece, and fixed ones for the pieces after it. Only the temperature differs."""
+    start = tok(PREFIX, add_special_tokens=False).input_ids
+    out = []
+    for step in range(9):
+        t = step / 4
+        dice, ids, strip = torch.Generator().manual_seed(seed), list(start), []
+        for k in range(length):
+            scores = distribution(ids)
+            at = ticket if k == 0 else float(torch.rand(1, generator=dice))
+            shares, order = torch.softmax(scores / t, -1).sort(descending=True) if t else (torch.tensor([1.0]), scores.argmax().reshape(1))
+            if k == 0:
+                strip = [{'text': token(order[n])['text'], 'share': r(shares[n])} for n in range(min(6, len(order)))]
+            ids.append(int(order[min(int((shares.cumsum(0) < at).sum()), len(order) - 1)]))
+        out.append({'temperature': t, 'strip': strip, 'winner': token(ids[len(start)])['text'], 'text': tok.decode(ids[len(start):], clean_up_tokenization_spaces=False)})
+    return {'text': PREFIX, 'ticket': ticket, 'heat': out}
+
+
+@torch.no_grad()
+def looks(layer=1, head=3):
+    """One head, and how much every piece of the note takes from each piece before it."""
+    ids = tok(PREFIX, add_special_tokens=False).input_ids
+    shares = model(torch.tensor([ids]), output_attentions=True).attentions[layer - 1][0, head - 1]
+    return {'layer': layer, 'head': head, 'tokens': [token(i) for i in ids], 'shares': [[r(x, 3) for x in shares[k, :k + 1]] for k in range(len(ids))]}
+
+
 def output(final, logits, words):
     """The last list against the row of each word: multiplied pair by pair, all products added up."""
     out = {}
@@ -223,6 +270,8 @@ def main():
         return
     if what == 'writing':
         data = {'source': source, 'prefix': split(PREFIX), 'tree': node(tok(PREFIX, add_special_tokens=False).input_ids, DEPTH, choices)}
+    elif what in ('words', 'heat', 'looks'):
+        data = {'source': source, **{'words': words, 'heat': heat, 'looks': looks}[what]()}
     else:
         data = {'source': source, **inside(PREFIX, ' is'), 'splits': {t: split(t) for t in ('is', ' is', ' newsletter', 'strawberry', ' strawberry')}}
     json.dump(data, sys.stdout, ensure_ascii=False, separators=(',', ':'))
