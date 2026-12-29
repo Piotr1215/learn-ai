@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['writing', 'damage', 'inside', 'growing', 'answers', 'file'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'file'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const presses = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)" data-value="([^"]*)"/g)].map(([, act, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c))]);
 
 for (const file of files) {
@@ -46,12 +46,23 @@ test('every taste leaves a way to fool the judge', async () => {
   }
 });
 
-test('the slider under the finger stays the first one when the others join it', async () => {
+test('only the cause and a lean to the left make the apprentice decide like the team', async () => {
   const { neuron } = await import('../js/play/part3.js');
-  const sliders = (state) => [...neuron.draw(state, data).board.matchAll(/<input id="s-(\d)"/g)].map(([, i]) => i);
-  const alone = ['same', 'different'].reduce((state, value) => neuron.act(state, 'say', value), neuron.start());
-  assert.deepEqual(sliders(alone), ['2']);
-  assert.deepEqual(sliders(neuron.act(alone, 'set', 2, '2')), ['2', '0', '1', '3']);
+  const asked = ['same', 'different'].reduce((state, value) => neuron.act(state, 'say', value), neuron.start());
+  const solved = (clue) => Array.from({ length: 33 }, (_, i) => (i - 16) / 2).filter((lean) => neuron.draw(neuron.act(neuron.act(asked, 'clue', clue), 'set', lean), data).done);
+  assert.deepEqual([solved('0'), solved('1')], [[], []]);
+  assert.deepEqual(solved('2'), [-4.5, -4, -3.5, -3]);
+});
+
+test('the sheet learns the words of the visitor, and any text can be typed', async () => {
+  const { counting, pieces } = await import('../js/play/part2.js');
+  for (const text of ['', ' ', 'The cat is hungry', '<b>&"', 'Żółw is  slow!!', '…', '12 mugs?', 'a'.repeat(70)]) {
+    const typed = counting.act(counting.start(), 'type', text);
+    for (const name of ['write', 'more']) { const view = counting.draw(counting.act(typed, name, ''), data); assert.doesNotMatch(view.board + view.copy, /undefined|NaN|<b>&"/); }
+    for (const at of [0, 5, 26]) assert.doesNotMatch(JSON.stringify(pieces.draw({ text, at }, data)), /undefined|NaN|<b>&/);
+  }
+  const words = Array.from({ length: 49 }).reduce((list) => [...list, counting.act(list.at(-1), 'more', '')], [counting.act(counting.start(), 'type', 'The shop is haunted.')]).slice(1).map((s) => s.note.slice(1).join(' '));
+  assert.ok(words.some((n) => n.includes('haunted') && n !== 'the shop is haunted .'), 'the new word never gets into another sentence');
 });
 
 test('the number of cards on the slider is the one in the text', async () => {

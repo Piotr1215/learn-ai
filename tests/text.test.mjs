@@ -32,7 +32,7 @@ test('no raw marks are left, and every link goes somewhere', () => {
 test('every lesson names its sources, and every source is used and written down', () => {
   const list = readFileSync(new URL('../sources.md', import.meta.url), 'utf8');
   const stops = course.find((l) => l.stops).stops;
-  const used = new Set([...course.flatMap((l) => l.sources), ...[...stops.map((s) => s.who + s.what + s.missing).join(' ').matchAll(/\]\((\w+)\)/g)].map(([, key]) => key)]);
+  const used = new Set([...course.flatMap((l) => l.sources), ...[...stops.map((s) => s.who + s.what).join(' ').matchAll(/\]\((\w+)\)/g)].map(([, key]) => key)]);
   for (const s of stops.slice(0, -1)) assert.match(s.who, /\]\(\w+\)/, `${s.year} has no source`);
   for (const l of course) {
     assert.ok(l.sources.length, l.slug);
@@ -79,4 +79,20 @@ test('a part names only words that an earlier part has explained', () => {
 test('the page names the current version of every script and style', () => {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.equal(page, stamped(page), 'run: npm run stamp');
+});
+
+test('every stop of the history has a question with one right answer and a box that changes', () => {
+  const { stops } = course.find((l) => l.stops);
+  const places = [0, 0, 0];
+  let longest = 0;
+  for (const { year, job, result, results, options } of stops) {
+    assert.equal(options.filter(([, , right]) => right).length, 1, year);
+    assert.ok(job.length && (result || results?.length === options.length), year);
+    for (const [say, why, right] of options) { assert.ok(say && why, year); assert[right ? 'match' : 'doesNotMatch'](why, /^Yes\./, `${year}: ${say}`); }
+    const at = options.findIndex(([, , right]) => right);
+    places[at] += 1;
+    longest += options.every(([say], i) => i === at || say.length < options[at][0].length);
+  }
+  assert.ok(places[0] >= 5 && places[1] >= 5, `places of the right answer: ${places}`);
+  assert.ok(longest <= stops.length * 0.6, `the right answer is the longest one in ${longest} of ${stops.length}`);
 });

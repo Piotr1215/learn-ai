@@ -68,32 +68,33 @@ export const model = {
   tell: ({ at }, { damage }) => (at ? `${stages[at].hint}. The model writes: ${damage.text}${damage.steps.find((s) => (stages[at].random ? s.random : s.deleted === stages[at].deleted)).text}` : ''),
 };
 
-const shows = {
-  1948: ['The shop is', '→', 'open 12', 'closed 4', 'red 1'], 1958: ['clue × weight', '+', 'clue × weight', '→', 'yes'], 1966: ['I am sad.', '→', 'Why are you sad?'],
-  1986: ['clue', '←', 'layer', '←', 'layer', '←', 'mistake'], 1998: ['prize', '+', 'free', '+', 'click', '→', 'spam'], 2012: ['photo', '→', 'layer', 'layer', 'layer', '→', 'cat'],
-  2013: ['mug', 'cup', '                    ', 'invoice'], 2014: ['the red house', '→', 'la maison', 'rouge'], 2017: ['Your', 'order', 'is', 'ready'], 2018: ['The shop is ▢ today', 'The shop is ▢'],
-  2020: ['late → delivery', 'broken → damage', 'charged twice → ▢'], 2022: ['reply A', 'or', 'reply B', '?'], 2024: ['question', '→', 'notes', 'notes', 'notes', '→', 'answer'], 'Since 2025': ['think', '→', 'search', '→', 'read', '→', 'think'],
-};
+const signs = ['→', '←', '+', 'or', 'and', '?', 'BERT:', 'GPT:'];
+const box = (list) => bits(list.map((x) => ({ text: x.replace('*', ''), tone: signs.includes(x) || !x.trim() ? 'bare' : x.startsWith('*') ? 'new' : '' })));
 export const history = {
-  start: () => ({ at: 0, open: false }),
+  start: () => ({ at: 0, said: [] }),
   act(state, name, value) {
-    if (name === 'open') return { ...state, open: true };
-    if (name === 'on') return { at: Math.min(state.at + 1, lesson.stops.length - 1), open: false };
-    if (name === 'go') return { at: Number(value), open: true };
+    if (name === 'say') return { ...state, said: [...state.said, Number(value)] };
+    if (name === 'on') return { ...state, at: Math.min(state.at + 1, lesson.stops.length - 1) };
+    if (name === 'go') return { ...state, at: Number(value) };
     return state;
   },
-  draw({ at, open }) {
-    const stop = lesson.stops[at];
+  draw({ at, said }) {
+    const { year, who, name, what, job, result, results, ask, options } = lesson.stops[at];
     const last = at === lesson.stops.length - 1;
-    const rail = `<ol class="rail" aria-hidden="true">${lesson.stops.map((s, i) => `<li class="${i === at ? 'current' : i < at ? 'past' : ''}"><i></i></li>`).join('')}</ol>`;
-    const board = `${rail}<p class="year">${stop.year}</p>${slip(rich(stop.who), `<h3>${stop.name}</h3>${bits(shows[stop.year].map((text) => ({ text, tone: ['→', '←', '+', 'or', '?'].includes(text) ? 'bare' : '' })))}<p>${rich(stop.what)}</p>`)}`;
-    return {
-      board, hint: `Stop ${at + 1} of ${lesson.stops.length}`, done: last && open,
-      head: stop.ask, copy: open ? `<span class="answer">${rich(stop.missing)}</span>` : 'Think about it for a moment, then look.',
-      actions: (open ? (last ? '' : go('on', '', `On to ${lesson.stops[at + 1].year}`)) : choice('open', '', 'Show the answer')) + (at ? choice('go', at - 1, `Back to ${lesson.stops[at - 1].year}`) : ''),
-    };
+    const pick = said[at];
+    const right = (i) => Boolean(lesson.stops[i].options[said[i]]?.[2]);
+    const hits = said.filter((_, i) => right(i)).length;
+    const rail = `<ol class="rail" aria-hidden="true">${lesson.stops.map((s, i) => `<li class="${i === at ? 'current' : said[i] === undefined ? '' : right(i) ? 'past' : 'missed'}"><i></i></li>`).join('')}</ol>`;
+    const board = `${rail}<p class="year">${year}</p>${slip(rich(who), `<h3>${name}</h3>${box(pick === undefined ? job : results?.[pick] ?? result)}<p>${rich(what)}</p>`)}`;
+    const back = at ? choice('go', at - 1, `Back to ${lesson.stops[at - 1].year}`) : '';
+    const hint = `Stop ${at + 1} of ${lesson.stops.length}${said.length ? `, ${hits} of ${said.length} predicted` : ''}`;
+    if (pick === undefined) return { board, hint, head: 'What will it do?', copy: `<p>${ask}</p>${at ? '' : quiet('The jobs are our own examples. The answers follow from the way each machine was built.')}`, actions: choices('say', options.map(([say], i) => [i, say])) + back };
+    const [say, why, yes] = options[pick];
+    const other = options.find(([, , x]) => x);
+    const copy = `${quiet(ask)}<p>You said: ${say}</p>${reply({ right: yes, say: `${yes ? '' : 'Not quite. '}${why}` })}${yes ? '' : `<p>Better: ${other[0]}</p>`}${last ? `<p>You predicted ${hits} of the ${lesson.stops.length} right. How the story goes on, nobody knows. At the end of this course you will be able to follow it.</p>` : ''}`;
+    return { board, hint, done: last, head: yes ? 'That is what happens.' : 'It does something else.', copy, actions: (last ? '' : go('on', '', `On to ${lesson.stops[at + 1].year}`)) + back };
   },
-  tell: ({ at, open }) => unmarked(open ? lesson.stops[at].missing : `${lesson.stops[at].year}. ${lesson.stops[at].name}. ${lesson.stops[at].what}`),
+  tell: ({ at, said }) => { const { year, name, what, options } = lesson.stops[at]; return unmarked(said[at] === undefined ? `${year}. ${name}. ${what}` : options[said[at]][1]); },
 };
 
 const stations = [

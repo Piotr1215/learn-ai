@@ -303,6 +303,7 @@ mark.new{background:var(--gold)}
 .rail li{flex:1;display:grid;place-items:center;position:relative;min-height:34px}
 .rail i{width:16px;height:16px;min-height:0;padding:0;border-radius:50%;border:2.5px solid var(--edge);background:var(--card)}
 .rail .past i{background:var(--mint)}
+.rail .missed i{background:var(--red)}
 .rail .current i{width:28px;height:28px;background:var(--gold);border-color:var(--ink)}
 .year{font:700 clamp(2.2rem,4vw,4rem)/1 var(--serif)}
 .artboard .slip h3{font-size:1.15em;margin-bottom:.5em}
@@ -320,18 +321,23 @@ mark.new{background:var(--gold)}
 .shelf span{background:var(--sky);color:var(--ink);border:1.5px solid var(--ink);border-bottom:0;border-radius:5px 5px 0 0;padding:.3em .6em;font-size:var(--sm);font-weight:700}
 .shelf span:nth-child(3n+1){background:var(--gold)}.shelf span:nth-child(3n+2){background:var(--mint)}
 .shelf em{color:var(--muted);font-size:var(--sm)}
-.notes-list{padding-left:1.6em}
-.notes-list .now{font-weight:900}
-.notes-list li:not(.now):not(.read){color:var(--muted)}
+.notes-list{list-style:none;padding:0;font-size:var(--sm);columns:2;column-gap:1.6em}
+.notes-list li{break-inside:avoid}
+.field{display:block}
+.field input{font:inherit;width:100%;padding:.45em .6em;border-radius:8px;color:var(--fg);background:var(--bg);border:2px solid var(--act)}
+.clues{font-size:var(--sm);margin-top:.5em}
+.clues div{display:flex;justify-content:space-between;gap:.5em;padding:.1em .4em;border-radius:5px}
+.clues dt{color:var(--muted)}.clues dd{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clues .lit{background:var(--marker)}.clues .lit dt{color:var(--fg)}
+.clues .sum{border-top:2px solid var(--edge);border-radius:0}
+.goalpost{font-weight:700;font-size:var(--sm)}
+.goalpost.met{color:var(--good)}
+.sheet .own{background:var(--marker);border-radius:5px;padding:0 .3em}
 .sheet th{width:7em}
 .sheet td span:first-child:nth-last-child(n+1){white-space:nowrap}
 .sheet td>span{display:inline-block;margin-right:1.1em}
 .sheet .used{background:var(--gold);color:var(--ink);border-radius:5px;padding:0 .35em;margin-left:-.35em;margin-right:.75em}
 .sheet .used .strokes{color:inherit}
-.bill td:last-child{white-space:nowrap;width:34%}
-.bill i{display:inline-block;height:.85em;min-width:2px;margin-right:.5em;background:var(--red);border:1px solid var(--ink);border-radius:3px;vertical-align:-.08em;max-width:calc(100% - 3.2em)}
-.dark .bill i{border-color:var(--edge)}
-.figures tfoot :is(th,td){border:0;border-top:2px solid var(--edge)}
 .slider small{font-size:.86em;font-weight:400;color:var(--muted);margin-right:.35em}
 .strokes{color:var(--bad);font-weight:900;letter-spacing:.12em}
 .chart{width:100%;background:var(--slip);border:1.5px solid var(--edge);border-radius:12px;font:700 17px Lato,Arial,sans-serif}

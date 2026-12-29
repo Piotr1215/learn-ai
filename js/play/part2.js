@@ -1,7 +1,7 @@
-// Part 2. Sort the library, join pairs into pieces, count what follows.
+// Part 2. Sort the library, cut a sentence into pieces, count what follows.
 import { escape } from '../html.js';
-import { bits, choice, choices, dice, go, quiet, reply, slip, stats } from '../kit.js';
-import { draw as roll, follows, join, letters, pairs, words } from '../lab.js';
+import { choice, choices, count, dice, field, go, quiet, reply, slider, slip, stats } from '../kit.js';
+import { draw as roll, follows, join, letters, words } from '../lab.js';
 
 const pages = [
   ['A page about teapots', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.', true, 'Whole sentences by somebody who knows the subject. This is what the library is for.'],
@@ -33,62 +33,76 @@ export const library = {
   tell: ({ last }) => last?.say ?? '',
 };
 
-const TEXT = 'the shop is open the mug is in the shop the shop is there';
-const rounds = 6;
+// Where the slider stops: every join at first, later many at once.
+const stops = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 500, 600, 700, 800, Infinity];
+const last = stops.length - 1;
+const sign = (piece) => piece.replace(/ /g, '␣');
 export const pieces = {
-  needs: ['inside'],
-  start: () => ({ done: [], last: null }),
+  needs: ['joins'],
+  start: () => ({ text: 'My grandmother wants the blue teapot.', at: 0 }),
   act(state, name, value) {
-    if (name !== 'join') return state;
-    const text = state.done.reduce(join, letters(TEXT));
-    const list = pairs(text);
-    const pair = value.split('|');
-    const own = list.find((p) => p.pair[0] === pair[0] && p.pair[1] === pair[1]);
-    if (own.count < list[0].count) return { ...state, last: { right: false, say: `This pair stands together ${own.count} times. Another one does it more often.` } };
-    return { done: [...state.done, pair], last: { right: true, say: `${own.count} times. From now on it is one piece.` } };
+    if (name === 'type') return { ...state, text: value };
+    if (name === 'set') return { ...state, at: Number(value) };
+    return state;
   },
-  draw({ done, last }, { inside }) {
-    const text = done.reduce(join, letters(TEXT));
-    const fresh = done.at(-1)?.join('');
-    const name = (x) => x.replace(/ /g, '␣');
-    const board = `<div class="cut">${text.map((word) => `<span class="word">${word.map((p) => `<i class="${p === fresh ? 'new' : p.length > 1 ? 'old' : ''}">${escape(name(p))}</i>`).join('')}</span>`).join('')}</div>`
-      + stats(['Pieces in the text', text.flat().length], ['New entries in the list', done.length ? done.map((p) => `“${escape(name(p.join('')))}”`).join(' ') : 'none yet']) + quiet('␣ is the space in front of a word. It belongs to the word.');
-    if (done.length === rounds) {
-      const cut = (word) => bits(inside.splits[word].map((t) => ({ text: name(t.text), tone: 'new' })));
-      return { board: `${board}<h3>The same with the list of a real model</h3>${cut('strawberry')}${quiet('“strawberry” at the start of a line. Inside a sentence it has a space in front, and then it is one single piece:')}${cut(' strawberry')}`, hint: 'Done', done: true, head: 'New pieces, and no rules.', copy: `${reply(last)}<p>The text needed ${letters(TEXT).flat().length} pieces before and needs ${text.flat().length} now. You only ever asked which pair is the most frequent.</p>`, actions: '' };
-    }
-    const list = pairs(text);
-    // The most frequent pair and two others, always in the order in which they stand in the text.
-    const offer = [list[0], ...list.filter((p) => p.count < list[0].count).slice(0, 2)].sort((a, b) => text.flat().join('\n').indexOf(a.pair.join('\n')) - text.flat().join('\n').indexOf(b.pair.join('\n')));
-    return { board, hint: `Round ${done.length + 1} of ${rounds}`, head: 'Which pair is the most frequent?', copy: reply(last) || 'Look for two neighbours that appear together again and again. In “open”, the “o” and the “p” are such neighbours. The sign ␣ is a space, and it can be part of a pair.', actions: choices('join', offer.map((p) => [p.pair.join('|'), p.pair.map((x) => `“${escape(name(x))}”`).join(' + ')])) };
+  draw({ text, at }, { joins: { notes, joins } }) {
+    const done = joins.slice(0, stops[at]);
+    const cut = done.reduce(join, letters(text));
+    const [a, b, times] = done.at(-1) ?? [];
+    const total = cut.flat().length;
+    const board = `${field('type', 'A sentence. Change it to your own.', text)}<div class="cut">${cut.map((word) => `<span class="word">${word.map((p) => `<i class="${p === a + b ? 'new' : [...p].length > 1 ? 'old' : ''}">${escape(sign(p))}</i>`).join('')}</span>`).join('')}</div>`
+      + stats(['Pieces', total]) + slider('joins', 'Joins', { min: 0, max: last, step: 1, value: at, words: count(done.length) }) + quiet('␣ is a space. It belongs to the word behind it.');
+    if (!at) return { board, hint: 'Before the first join', head: 'So far there are only letters.', copy: `<p>The computer goes through all ${count(notes)} notes of our shop and looks for the two pieces that stand side by side most often. It joins them into one new piece. Then it looks again, hundreds of times.</p><p>Move the slider to the right, and watch your sentence.</p>`, actions: go('set', 1, 'Make the first join') };
+    if (at < last) return { board, hint: `The newest piece, number ${count(done.length)}`, head: `“${escape(sign(a))}” and “${escape(sign(b))}” become “${escape(sign(a + b))}”.`, copy: `<p>They stood side by side ${count(times)} times in the notes. ${at < 9 ? 'No other pair was more frequent.' : 'All the pairs that were more frequent are joined already.'}</p>`, actions: go('set', last, 'Make all the joins') };
+    const long = cut.filter((word) => /\p{L}{3}/u.test(word.join(''))); // words of one or two letters show nothing
+    const name = (word) => `“${escape(word.join('').trim())}”`;
+    const whole = [...new Set(long.filter((word) => word.length === 1).map(name))].slice(0, 3);
+    const split = [...long].sort((x, y) => y.length - x.length)[0];
+    const known = whole.length ? `${whole.length > 1 ? `${whole.slice(0, -1).join(', ')} and ${whole.at(-1)} are` : `${whole[0]} is`} in the notes of a gift shop again and again, so ${whole.length > 1 ? 'each of them became one piece' : 'it became one piece'}.` : 'None of your longer words is frequent in the notes of a gift shop.';
+    return { board, hint: 'The list is finished', done: true, head: `Your sentence has ${total} ${total === 1 ? 'piece' : 'pieces'} now.`, copy: `<p>${known}${split?.length > 1 ? ` ${name(split)} is rare there, so it stays in ${split.length}.` : ''}</p><p>Nobody told the computer what a word is. Type another sentence, your name, or a word that doesn’t exist, and see how it gets cut.</p>`, actions: '' };
   },
-  tell: ({ last }) => last?.say ?? '',
+  tell: ({ text, at }, { joins: { joins } }) => { const done = joins.slice(0, stops[at]); return `${done.length} joins. ${done.reduce(join, letters(text)).flat().length} pieces.`; },
 };
 
 const NOTES = ['Your order is ready.', 'The shop is closed today.', 'Your mug is ready.', 'The mug is broken.', 'Your order is late today.'];
+const closed = (note) => (/[.!?]\s*$/.test(note) || !words(note).length ? note : `${note}.`);
+// One word after the other, each drawn from the row of the word before it.
+const compose = (sheet, seed) => {
+  const note = [''];
+  while (note.length < 14 && !/[.!?]/.test(note.at(-1)) && sheet.has(note.at(-1))) note.push(roll(sheet.get(note.at(-1)), dice(seed * 31 + note.length)));
+  return note;
+};
 export const counting = {
-  start: () => ({ read: 0, note: ['your'], seed: 0 }),
-  act(state, name) {
-    if (name === 'read') return { ...state, read: state.read + 1 };
-    if (name === 'roll') return { ...state, seed: state.seed + 1, note: [...state.note, roll(follows(NOTES).get(state.note.at(-1)), dice(state.seed + 1))] };
-    if (name === 'again') return { ...state, note: ['your'], seed: state.seed + 1 };
-    return state;
+  start: () => ({ own: 'The cat is hungry.', times: 1, seed: 29, note: null }), // with these dice the first note mixes the visitor’s words with ours
+  act(state, name, value) {
+    if (name === 'type') return { ...state, own: value, times: 1, note: null };
+    if (name !== 'write' && name !== 'more') return state;
+    const times = name === 'more' ? 10 : state.times;
+    const seed = (state.seed + 1) % 50;
+    return { ...state, times, seed, note: compose(follows([...NOTES, ...Array(times).fill(closed(state.own))]), seed) };
   },
-  draw({ read, note }) {
-    const sheet = follows(NOTES.slice(0, read));
-    const all = read === NOTES.length;
-    const now = all ? note.at(-1) : null;
-    const over = note.at(-1) === '.' || note.length > 11;
+  draw({ own, times, note }) {
+    const mine = follows([closed(own)]);
+    const ours = follows(NOTES);
+    const sheet = follows([...NOTES, ...Array(times).fill(closed(own))]);
+    const used = new Set((note ?? []).slice(1).map((w, i) => `${note[i]} ${w}`));
     const strokes = (n) => `<span class="strokes">${'|'.repeat(n)}</span><span class="sr"> ${n}</span>`;
-    const used = new Set(note.slice(1).map((w, i) => `${note[i]} ${w}`));
-    const table = `<table class="sheet"><thead><tr><th>After</th><th>came</th></tr></thead><tbody>${[...sheet].map(([word, row]) => `<tr class="${word === now && !over ? 'lit' : ''}"><th>${escape(word)}</th><td>${[...row].map(([w, n]) => `<span${all && used.has(`${word} ${w}`) ? ' class="used"' : ''}>${w === '.' ? 'full stop' : escape(w)} ${strokes(n)}</span>`).join('')}</td></tr>`).join('')}</tbody></table>`;
-    const text = note.join(' ').replace(/ ([.,!?])/g, '$1');
-    const board = (all ? slip('Your new note', `<p class="draft">${escape(text[0].toUpperCase() + text.slice(1))}${over ? '' : '<span class="gap">…</span>'}</p>`) : `<ol class="notes-list">${NOTES.map((n, i) => `<li class="${i < read ? 'read' : i === read ? 'now' : ''}">${n}</li>`).join('')}</ol>`) + (read ? table : quiet('The sheet is still empty.'));
-    if (!all) return { board, hint: `Note ${read + 1} of ${NOTES.length}`, head: read ? 'Read the next note.' : 'Fill the sheet.', copy: read ? 'Each word got a stroke in the row of the word before it. So the sheet slowly learns what usually comes next.' : 'We don’t explain any rules to the sheet. For every word we only make a stroke in the row of the word before it.', actions: go('read', '', `Count “${NOTES[read]}”`) };
-    const row = sheet.get(note.at(-1));
-    if (!over) return { board, hint: 'Now write', head: `What comes after “${note.at(-1)}”?`, copy: `${note.length === 1 ? 'The notes are put away. From now on there is only the sheet. ' : ''}${row.size > 1 ? `Look at the row “${escape(note.at(-1))}”. ${row.size} different words have followed. More strokes, better chance.` : `Look at the row “${escape(note.at(-1))}”. Only one word has ever followed.`}`, actions: go('roll', '', 'Roll the dice') };
-    const copied = NOTES.some((n) => words(n).join(' ') === note.join(' '));
-    return { board, hint: 'Done', done: true, head: copied ? 'The sheet wrote a note that was in the pile.' : 'The sheet wrote a new note.', copy: `<p>${copied ? 'Nobody copied it. Each word was drawn again from the marked rows, and with only five notes the result is often one of them.' : 'Nobody has ever written this sentence to the shop. Each word came from the marked places in the sheet, one after the other.'}</p><p><b>That is a language model, the simplest one there is.</b> It learned from examples, and it writes by guessing the next word.</p><p>Its weakness: it only ever looks at the last word. That is why some of its notes make no sense.</p>`, actions: choice('again', '', 'Write another one') };
+    const shown = [...sheet].filter(([, row]) => [...row.keys()].some((w) => !/[.,!?]/.test(w))); // a row that knows only the full stop says little
+    const table = `<table class="sheet"><thead><tr><th>After</th><th>came</th></tr></thead><tbody>${shown.map(([word, row]) => `<tr><th>${word ? escape(word) : '<em>the start</em>'}</th><td>${[...row].map(([w, n]) => `<span class="${mine.get(word)?.has(w) ? 'own' : ''}${used.has(`${word} ${w}`) ? ' used' : ''}">${w === '.' ? 'full stop' : escape(w)} ${strokes(n)}</span>`).join('')}</td></tr>`).join('')}</tbody></table>`;
+    // Words that could only come from the visitor’s own note are marked.
+    const text = note?.slice(1).map((w, i) => { const word = escape(i ? w : w[0].toUpperCase() + w.slice(1)); return `${i && !/[.,!?]/.test(w) ? ' ' : ''}${ours.get(note[i])?.has(w) ? word : `<mark class="new">${word}</mark>`}`; }).join('');
+    const board = (note ? slip('What the sheet writes', `<p class="draft">${text}</p>`) : '') + `<ul class="notes-list">${NOTES.map((n) => `<li>${n}</li>`).join('')}</ul>${field('type', times > 1 ? 'Your note, read ten times' : 'Your note', own)}${table}`;
+    if (!words(own).length) return { board, hint: 'Your turn', head: 'Write a note of your own.', copy: '<p>Any sentence will do. It goes on the pile with the others.</p>', actions: choice('type', 'The cat is hungry.', 'Take “The cat is hungry.”') };
+    if (!note) return { board, hint: 'Your turn', head: 'Put a note of your own on the pile.', copy: '<p>The sheet has read five notes from the shop. For every word it made a stroke for the word that came next. Your note is the sixth, and its strokes are marked.</p><p>Change it to whatever you like. Then the notes are covered, and the sheet has to write one alone.</p>', actions: go('write', '', 'Let the sheet write a note') };
+    const same = (n) => words(n).join(' ') === note.slice(1).join(' ');
+    // The place where the sheet had most to choose from, if possible one where a word of the visitor was drawn.
+    const places = note.slice(1).map((w, i) => ({ before: note[i], w, row: sheet.get(note[i]) })).filter(({ row }) => row.size > 1);
+    const place = places.find(({ before, w }) => before && !ours.get(before)?.has(w)) ?? places.sort((x, y) => y.row.size - x.row.size)[0];
+    const all = place ? [...place.row.values()].reduce((x, y) => x + y, 0) : 0;
+    const why = place ? `${place.before ? `After “${escape(place.before)}”` : 'At the start'} it had ${place.row.size} words to choose from. It drew “${escape(place.w)}”, which has ${place.row.get(place.w)} of the ${all} strokes.` : '';
+    const head = same(closed(own)) ? 'It wrote your note, word by word.' : NOTES.some(same) ? 'This one was on the pile already.' : 'Nobody has ever written this note.';
+    if (times === 1) return { board, hint: 'Written by the sheet alone', head, copy: `<p>${why}</p><p>It doesn’t know what a mug is, or a cat. It looks at the last word, and draws one that has followed it before.</p>`, actions: go('more', '', 'Let it read your note ten times') + choice('write', '', 'Write another one') };
+    return { board, hint: 'Your note, ten times', done: true, head: 'What it reads often, it writes often.', copy: `<p>${why}</p><p><b>That is a language model, the simplest one there is.</b> It learned from examples, and it writes by guessing the next word. Whatever stands in its library ten times comes out more often, true or not.</p>`, actions: choice('write', '', 'Write another one') };
   },
-  tell: ({ read, note }) => (read === NOTES.length ? note.join(' ') : `${read} notes counted.`),
+  tell: ({ note }) => (note ? note.slice(1).join(' ') : ''),
 };

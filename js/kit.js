@@ -37,6 +37,9 @@ export const slider = (name, label, { min, max, step, value, words = value }) =>
   return `<div class="slider"><label for="s-${name}">${label}</label><output for="s-${name}">${words}</output>${button(-step, '−', 'less')}<input id="s-${name}" type="range" data-act="set" data-name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${String(words).replace(/<[^>]*>/g, '')}">${button(step, '+', 'more')}</div>`;
 };
 
+// A line of text that the visitor can change. What is typed stays in the browser.
+export const field = (act, label, value) => `<label class="field"><span class="label">${label}</span><input type="text" id="f-${act}" data-act="${act}" value="${escape(value)}" maxlength="70" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`;
+
 // Small pictures made of words, for the text below an activity.
 export const cards = (...list) => `<div class="cards">${list.map(([name, text, tone = '']) => `<div class="slip ${tone}"><h4>${name}</h4>${text.startsWith('<') ? text : `<p>${text}</p>`}</div>`).join('')}</div>`;
 export const facts = (...list) => `<dl class="facts">${list.map(([n, what]) => `<div><dt>${what}</dt><dd>${n}</dd></div>`).join('')}</dl>`;

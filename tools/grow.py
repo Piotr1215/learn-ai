@@ -2,7 +2,7 @@
 
   uv run --with torch==2.16.0 --with transformers==5.27.1 python tools/grow.py tools/library.txt > data/growing.json
 
-It also records the two steps before that: how the token list comes about, and how far plain counting gets.
+It also records how far plain counting gets. How the token list comes about is recorded by tools/joins.py.
 """
 import hashlib
 import json
@@ -30,27 +30,6 @@ random.shuffle(notes)
 held, library = notes[:len(notes) // 20], notes[len(notes) // 20:]  # one note in twenty is never read
 
 
-def merges(lines, rounds):
-    """Join the pair that stands next to each other most often, again and again. Pairs never cross a space."""
-    words = Counter(w for line in lines for w in re.findall(r' ?[^ ]+', line))
-    split, done = {w: list(w) for w in words}, []
-    for _ in range(rounds):
-        pairs = Counter()
-        for w, n in words.items():
-            for pair in zip(split[w], split[w][1:]):
-                pairs[pair] += n
-        (a, b), n = pairs.most_common(1)[0]
-        done.append({'pair': [a, b], 'count': n})
-        for w, parts in split.items():
-            i = 0
-            while i < len(parts) - 1:
-                if (parts[i], parts[i + 1]) == (a, b):
-                    parts[i:i + 2] = [a + b]
-                i += 1
-    return done
-
-
-first_merges = merges(library, 24)
 words = re.findall(r"[a-z']+|[.,!?]", '\n'.join(library).lower())
 follows = {}
 for a, b in zip(words, words[1:]):
@@ -177,7 +156,7 @@ for step in range(STEPS + 1):
 
 json.dump({
     'library': {'notes': len(library), 'held': len(held), 'characters': sum(map(len, library)), 'tokens': len(data), 'sha256': hashlib.sha256(text.encode()).hexdigest(), 'written_by': 'Qwen/Qwen3-0.6B', 'sample': library[:12]},
-    'merges': first_merges, 'counting': {'words': counting, 'loss': round(counted_loss, 3)},
+    'counting': {'words': counting, 'loss': round(counted_loss, 3)},
     'model': {'weights': sum(p.numel() for p in net.parameters()), 'layers': LAYERS, 'width': WIDTH, 'heads': HEADS, 'vocab': VOCAB, 'context': CONTEXT, 'batch': BATCH, 'steps': STEPS, 'blind_loss': round(math.log(VOCAB), 3)},
     'curve': curve, 'moments': moments, 'by_heart': {'library': by_heart(library), 'held': by_heart(held)},
 }, sys.stdout, ensure_ascii=False, indent=1)

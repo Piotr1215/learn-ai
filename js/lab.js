@@ -1,18 +1,8 @@
 // The small machines behind the activities. No page code in here, so that the tests can check every number a lesson mentions.
 import { meanLoss } from './math.js';
 
-// Lesson 6. A text as a list of words, each a list of pieces. Pairs never cross a space, and the space belongs to the word after it.
-export const letters = (text) => (text.match(/ ?[^ ]+/g) ?? []).map((word) => [...word]);
-
-// Every pair of neighbours with its count, the most frequent first. Equal counts keep the order in which they appear in the text.
-export const pairs = (words) => {
-  const counts = new Map();
-  for (const word of words) for (let i = 1; i < word.length; i += 1) {
-    const key = `${word[i - 1]}\n${word[i]}`;
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return [...counts].map(([key, count]) => ({ pair: key.split('\n'), count })).sort((a, b) => b.count - a.count);
-};
+// Lesson 6. A text as a list of words, each a list of pieces. The space belongs to the word after it, and a join never crosses from one word into the next.
+export const letters = (text) => (text.match(/'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+/gu) ?? []).map((word) => [...word]);
 
 export const join = (words, [a, b]) => words.map((word) => {
   const out = [];
@@ -23,12 +13,13 @@ export const join = (words, [a, b]) => words.map((word) => {
 });
 
 // Lesson 7. Which word follows which. Full stops and commas count as words.
-export const words = (text) => text.toLowerCase().match(/[a-z’']+|[.,!?]/g) ?? [];
+export const words = (text) => text.toLowerCase().match(/[\p{L}\p{N}’']+|[.,!?]/gu) ?? [];
 
+// The row '' holds the first word of every note.
 export const follows = (notes) => {
   const sheet = new Map();
   for (const note of notes) {
-    const list = words(note);
+    const list = ['', ...words(note)];
     for (let i = 1; i < list.length; i += 1) {
       const row = sheet.get(list[i - 1]) ?? new Map();
       row.set(list[i], (row.get(list[i]) ?? 0) + 1);

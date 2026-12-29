@@ -141,6 +141,15 @@ It is short: what the course is, one button to start, and the curriculum with a 
 - `cards`, `table`, `bars`, `facts` and `bits` from `js/kit.js` are the small pictures made of words.
 - `js/diagram.js` draws what happens in which order. `flow` is one step after the other, `loop` leads back to the first box, and `sequence` shows who sends what to whom, and `inside` shows that each thing is a part of the one before. Use `sequence` when somebody or something answers, and `loop` when it starts again: a box that says “start again” is an arrow.
 
+## An activity has one surprise
+
+- Before an activity is built, its surprise is written down in one sentence, and the surprise is the core of the lesson. Lesson 7: a sheet that only counts writes “Your order is hungry.”
+- The visitor does something to the thing itself, and it answers. There is one thing to move and one result to watch.
+- Something in it belongs to the visitor where that is possible: a sentence, a guess, a decision. The result is different for the next person.
+- Somebody who presses buttons at random must not get through and must not feel finished. Each press is a decision, and each result shows something new.
+- The computer does the counting, comparing and multiplying. A number on the screen is there because the visitor has just changed it.
+- A question that only leads to “Show the answer” is not an activity.
+
 ## An activity explains itself
 
 - It says what a control does before it asks somebody to use it, and beside each slider stands what its value does now.

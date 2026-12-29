@@ -2,23 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { training } from '../js/data.js';
-import { chain, chainStep, customers, draw, follows, height, join, learnTaste, letters, mark, pairs, prefers, says, slope, twoLayers } from '../js/lab.js';
+import { chain, chainStep, customers, draw, follows, height, join, learnTaste, letters, mark, prefers, says, slope, twoLayers } from '../js/lab.js';
 
 const near = (a, b, within = 0.005) => assert.ok(Math.abs(a - b) < within, `${a} is not ${b}`);
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 
-test('joining a pair keeps the text and makes it shorter', () => {
-  let text = letters('the mug and the cup and the lamp');
-  const before = text.flat().length;
-  const [{ pair, count }] = pairs(text);
-  text = join(text, pair);
-  assert.equal(text.flat().join(''), 'the mug and the cup and the lamp');
-  assert.equal(text.flat().length, before - count);
+test('a sentence is cut like the real program cuts it', () => {
+  const { joins, samples } = load('joins');
+  for (const [text, pieces] of Object.entries(samples)) assert.deepEqual(joins.reduce(join, letters(text)).flat(), pieces);
+  assert.equal(Object.keys(samples).length, 4);
 });
 
 test('the sheet counts neighbours and the dice respect the counts', () => {
   const sheet = follows(['Your order is ready.', 'Your order is late.', 'Your mug is ready.']);
   assert.deepEqual([...sheet.get('is')], [['ready', 2], ['late', 1]]);
+  assert.deepEqual([...sheet.get('')], [['your', 3]]);
   assert.equal(draw(sheet.get('is'), 0), 'ready');
   assert.equal(draw(sheet.get('is'), 0.66), 'ready');
   assert.equal(draw(sheet.get('is'), 0.67), 'late');
@@ -66,9 +64,11 @@ test('the lessons on reading and answering say what was recorded', () => {
   assert.ok(at(1500) > at(400) && grown.curve.at(-1)[1] < 0.3);
   assert.deepEqual([grown.by_heart.library.same, grown.by_heart.library.tried, grown.by_heart.held.same, grown.by_heart.held.tried], [47, 83, 2, 75]);
   assert.equal(grown.library.notes, 8826);
-  assert.deepEqual(grown.merges[0], { pair: [' ', 't'], count: 14999 });
-  assert.equal(grown.merges.findIndex((m) => m.pair.join('') === ' you') + 1, 8);
-  assert.equal(grown.merges.findIndex((m) => m.pair.join('') === ' the') + 1, 10);
+  const { notes, joins } = load('joins');
+  assert.equal(notes, 8826);
+  assert.deepEqual(joins[0], [' ', 't', 14999]);
+  assert.equal(joins.findIndex(([a, b]) => a + b === ' you') + 1, 8);
+  assert.equal(joins.findIndex(([a, b]) => a + b === ' the') + 1, 10);
   const { base, chat, bert } = load('answers');
   assert.match(base.questions['What time does the shop open?'].text, /9:00 AM/);
   assert.match(chat.questions['What time does the shop open?'].text, /not specified/);
