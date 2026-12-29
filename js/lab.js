@@ -74,5 +74,31 @@ export const learnTaste = (choices, size = 0.5, rounds = 40) => {
   return taste;
 };
 
+// Reinforce a distribution over written replies. One exponentiated reward
+// update is the exact step for expected reward with a KL cost to the old
+// distribution. We can score every candidate here, so no sampling is needed.
+export const reinforce = (chances, rewards, rate) => {
+  const best = Math.max(...rewards);
+  const updated = chances.map((p, i) => p * Math.exp(rate * (rewards[i] - best)));
+  const total = updated.reduce((sum, p) => sum + p, 0);
+  return updated.map((p) => p / total);
+};
+
+// The judge reconsiders all comparisons. The apprentice keeps its previous
+// chances and takes one practice step per comparison with this new judge.
+export const practiseReplies = (drafts, pairs) => {
+  let chances = drafts.map((draft) => draft.chance);
+  const rounds = [{ chances }];
+  const comparisons = [];
+  for (const [chosen, other] of pairs) {
+    comparisons.push({ better: chosen, worse: other });
+    const taste = learnTaste(comparisons);
+    const rewards = drafts.map(({ clues }) => mark(taste, clues));
+    for (let step = 0; step < comparisons.length; step += 1) chances = reinforce(chances, rewards, 0.6);
+    rounds.push({ chances, taste, rewards });
+  }
+  return rounds;
+};
+
 // Lesson 22. Work for one run: about six calculations per weight and piece of text, forwards and backwards together.
 export const work = (weights, tokens) => 6 * weights * tokens;

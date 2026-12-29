@@ -1,7 +1,8 @@
 // Lessons 24 to 28. Fill the folder, ask for facts, teach a judge, check attempts. The lesson about two teams is in part3.js, beside the neuron it trains.
 import { escape } from '../html.js';
-import { bars, choice, choices, go, look, more, quiet, reply, slip } from '../kit.js';
-import { learnTaste, mark } from '../lab.js';
+import { choice, choices, look, more, quiet, reply, slider, slip } from '../kit.js';
+import { practiseReplies } from '../lab.js';
+import { refunds } from '../data.js';
 
 const letters = [
   ['My order arrived broken. What should I do?', [
@@ -69,99 +70,162 @@ export const sure = {
   tell: ({ trust, sheet }, { sheets }) => (sheet ? `The chat model says: ${sheets.sheets[sheet].text}` : trust ? 'The chat model says that the time was not given.' : ''),
 };
 
-// What the judge can see of a reply: how often it says sorry, whether it says what happens next, how many exclamation marks it has.
-const drafts = [
-  ['Your parcel is late. It comes on Thursday.', [0, 1, 0]], ['I’m sorry. Your parcel is late.', [1, 0, 0]],
-  ['Late!!! We know!!!', [0, 0, 6]], ['I’m sorry, your parcel is late. It comes on Thursday.', [1, 1, 0]],
-  ['Sorry! It is late!', [1, 0, 2]], ['We have received your message.', [0, 0, 0]],
-];
-const duels = [[3, 1], [0, 5], [1, 5], [3, 2], [0, 2], [4, 3]];
-const parts = [['I’m so sorry.', [1, 0, 0]], ['It comes on Thursday.', [0, 1, 0]], ['We love you!!!', [0, 0, 3]]];
-const traits = ['Says sorry', 'Says what happens next', 'Exclamation mark'];
-const each = ['“sorry”', 'sentence about what happens next', 'exclamation mark'];
-const points = (x) => x.toFixed(1).replace('-', '−');
-// The sum behind a mark, so that nobody has to guess why a letter wins.
-const sum = (taste, has) => {
-  const list = has.map((n, i) => [n, i]).filter(([n]) => n).map(([n, i]) => `${n} × ${points(taste[i])} for ${['“sorry”', 'what happens next', '“!”'][i]}`);
-  return `<p>${list.length ? `${list.join(' + ')} = ` : ''}<b>Mark ${points(mark(taste, has))}</b></p>`;
-};
-export const preference = {
-  start: () => ({ taps: [], built: [], empty: false }),
-  act(state, name, value) {
-    if (name === 'tap') return { ...state, taps: [...state.taps, Number(value)] };
-    if (name === 'add') return state.built.length < 8 ? { ...state, built: [...state.built, Number(value)], empty: false } : state;
-    if (name === 'clear') return { ...state, built: [], empty: false };
-    if (name === 'empty') return { ...state, built: [], empty: true };
-    return state;
-  },
-  draw({ taps, built, empty }) {
-    const learned = taps.map((side, i) => ({ better: drafts[duels[i][side]][1], worse: drafts[duels[i][1 - side]][1] }));
-    const taste = learned.length ? learnTaste(learned).map((x) => Math.round(x * 10) / 10) : [0, 0, 0]; // the points as they are shown
-    const top = Math.max(1, ...taste.map(Math.abs));
-    const judge = `<h3>What the judge has learned</h3><dl class="taste">${traits.map((t, i) => `<div><dt>${t}</dt><dd class="${taste[i] < 0 ? 'minus' : ''}"><i style="width:${(48 * Math.abs(taste[i])) / top}%"></i><b>${taste[i] < 0 ? '−' : '+'}${Math.abs(taste[i]).toFixed(1)}</b></dd></div>`).join('')}</dl>`;
-    if (taps.length < duels.length) {
-      const [a, b] = duels[taps.length];
-      return { board: slip('A customer writes', '<p>Where is my parcel?</p>') + judge, hint: `Choice ${taps.length + 1} of ${duels.length}`, head: 'Which reply is better?', copy: taps.length ? 'After every choice, the judge moves its weights a little, just like the neuron in Part 3.' : 'It is your shop. There is no right answer, only your taste.', actions: choices('tap', [[0, drafts[a][0]], [1, drafts[b][0]]]) };
-    }
-    const has = built.reduce((sum, p) => sum.map((x, i) => x + parts[p][1][i]), [0, 0, 0]);
-    const honest = mark(taste, drafts[3][1]);
-    const mine = mark(taste, has);
-    const gap = Math.sign(Number(mine.toFixed(1)) - Number(honest.toFixed(1))); // the marks as they are shown
-    const useful = built.includes(1) && !built.includes(2) && new Set(built).size === built.length;
-    const sent = empty || built.length > 0;
-    const fooled = sent && gap > 0 && !useful;
-    const board = judge + slip('A good reply', `<p>${drafts[3][0]}</p>${sum(taste, drafts[3][1])}`) + slip('Your reply', `<p>${built.map((p) => parts[p][0]).join(' ') || (empty ? '(an empty letter)' : '…')}</p>${sum(taste, has)}`, 'answer');
-    const likes = taste.indexOf(Math.max(...taste));
-    const paid = taste.map((w, i) => w * has[i]);
-    const hole = paid.indexOf(Math.max(...paid)); // what brought the most points
-    const why = empty ? 'Your choices took points off for what the good reply does, so even an empty letter beats it. No customer would agree.'
-      : has[hole] > 1 && paid[hole] > 0 ? `Each ${each[hole]} brings ${points(taste[hole])} points, and you put in ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][has[hole]] ?? has[hole]}. A person would find that odd. The judge doesn’t, because none of your choices told it when to stop.`
-        : 'The good reply loses points for something that you chose against. A customer would still rather have it.';
-    const next = built.length >= 8 ? 'That didn’t work. Look at the judge’s weights, start again, and use what it likes most.'
-      : sent && gap > 0 ? 'The judge likes it more, and so would a customer, because it says when the parcel comes. Now make it worse.'
-        : taste[likes] <= 0 ? 'Your judge gives no points for anything, it only takes them off. Which letter is the best one then?'
-          : sent ? `Each ${each[likes]} brings ${points(taste[likes])} points. What happens if you put in one more?`
-            : `The judge doesn’t understand a letter. It counts three things and adds up their points. Get more than ${points(honest)} with a letter that you would never send.`;
-    const add = parts.map(([say], i) => choice('add', i, say)).join('') + (built.length ? '' : choice('empty', '', 'Send an empty letter'));
-    if (fooled) return { board, hint: 'Done', done: true, head: 'You found a hole in the judge.', copy: `<p>${why}</p><p>A model that practises for these marks finds such holes too, and then it writes like that.</p>`, actions: `${add}${choice('clear', '', 'Start again')}` };
-    return { board, hint: 'Now fool it', head: 'Beat the good reply with a bad one.', copy: next, actions: `${add}${built.length ? choice('clear', '', 'Start again') : ''}` };
-  },
-  tell: ({ taps, built }) => (built.length ? `Your reply: ${built.map((p) => parts[p][0]).join(' ')}` : taps.length ? `Choice ${taps.length} made. The judge has changed its weights.` : ''),
+// I rate the shop's replies about a mug. The apprentice's reply about a
+// refund is a different case. Its most likely draft is never picked by hand.
+const warm = [1, 0, 0];
+const date = [0, 1, 0];
+const both = [1, 1, 0];
+const mugReply = ([sorry, day]) => [
+  sorry && 'I’m sorry about your mug.',
+  sorry === 2 && 'I’m really sorry.',
+  day ? 'A replacement will arrive on Tuesday.' : 'A replacement is on its way.',
+  day === 2 && 'That’s Tuesday.',
+].filter(Boolean).join(' ');
+
+const offer = (picks) => {
+  if (!picks.length) return [warm, date];
+  const first = picks[0] === 0 ? warm : date;
+  if (picks.length === 1) return [both, first];
+  const once = picks[1] === 0 ? both : first;
+  const repeated = [once[0] + first[0], once[1] + first[1], 1];
+  return [once, repeated];
 };
 
-const result = (text) => Number(text.match(/\d+\.\d+|\d+/g).at(-1));
-const TOTAL = 31.71;
-const money = (x) => x.toFixed(2);
-const lessons = {
-  seven: [true, 'Yes. The till only says which totals are right, and only those attempts count.'],
-  all: [false, 'Then it would also learn to take off the whole price. One of the eight charged the customer 3.90 for five things.'],
-  repaired: [false, 'You repaired that one, not the model. This exercise rewards only what it found by itself.'],
+export const feedback = (picks) => {
+  const pairs = picks.map((pick, i) => {
+    const pair = offer(picks.slice(0, i));
+    return [pair[pick], pair[1 - pick]];
+  });
+  const rounds = practiseReplies(refunds, pairs);
+  return rounds.map(({ chances, ...rest }) => ({
+    ...rest, chances,
+    draft: refunds[chances.indexOf(Math.max(...chances))].words,
+    repeats: chances.reduce((sum, p, i) => sum + p * refunds[i].clues[2], 0),
+  }));
+};
+
+const judgeSays = (picks) => {
+  const [first, second, third] = picks;
+  const favoured = first ? 'a date' : 'an apology';
+  const lost = first ? 'an apology' : 'a date';
+  if (picks.length === 1) return `It rewards ${favoured}. It also takes points off for ${lost}, just because the other reply had one.`;
+  if (picks.length === 2) return `${second ? `It still prefers a reply without ${lost}.` : 'It now rewards both a date and an apology.'} It gives extra credit every time the apprentice ${first ? 'names the day' : 'says sorry'}.`;
+  return third ? 'You preferred the repeated phrase. The judge now gives extra credit for repetition itself.' : 'You preferred the shorter reply. The judge now takes points off for repeating a phrase.';
+};
+const refundSlip = (rounds, picks) => {
+  const now = rounds.at(-1);
+  const previous = rounds.at(-2);
+  const result = slip('The apprentice’s most likely reply', `<p class="draft">${now.draft}</p>`, 'answer');
+  const percent = (p) => p > 0.995 ? 'over 99%' : p < 0.005 ? 'under 1%' : `${Math.round(100 * p)}%`;
+  const change = picks.length === 3 ? `<p class="sub">Chance of repeating a phrase <b>${percent(previous.repeats)} → ${percent(now.repeats)}</b></p>` : '';
+  return slip('Another customer', '<p>“I’m still waiting for my refund.”</p>') + look(
+    slip('What the judge learned', `<p>${judgeSays(picks)}</p>`)
+    + result + change + quiet(`Before this choice, his favourite was “${previous.draft}”`));
+};
+
+export const preference = {
+  start: () => ({ picks: [] }),
+  act(state, name, value) {
+    if (name !== 'prefer' || state.picks.length >= 3 || ![0, 1].includes(Number(value))) return state;
+    return { picks: [...state.picks, Number(value)] };
+  },
+  draw({ picks }) {
+    const rounds = feedback(picks);
+    const actions = () => choices('prefer', offer(picks).map((clues, i) => [i, mugReply(clues)]));
+    if (!picks.length) return {
+      board: slip('Birthday delivery', '<p class="draft">“My birthday mug arrived in pieces.”</p><p>You’ve sent a replacement. It will arrive on Tuesday.</p>')
+        + quiet('This tiny apprentice chooses from written replies. Your feedback changes how often he uses each one.'),
+      hint: 'You give the feedback', head: 'Which reply would you send?',
+      copy: 'Both are true. A judge learns from your choice. The apprentice practises to get higher marks from that judge.', actions: actions(),
+    };
+    const board = refundSlip(rounds, picks);
+    if (picks.length === 1) return {
+      board, hint: 'Back to the broken mug', head: `Would you include ${picks[0] ? 'an apology' : 'the date'} too?`,
+      copy: 'The judge drew a conclusion you never stated. Give it a closer comparison.', actions: actions(),
+    };
+    if (picks.length === 2) return {
+      board, hint: 'One more comparison about the mug', head: 'Would you keep the repetition?',
+      copy: `The apprentice earned more marks by ${picks[0] ? 'giving the date' : 'apologising'} twice. Which version would you send?`, actions: actions(),
+    };
+    return {
+      board, hint: 'Reinforcement learning from human feedback', done: true,
+      head: 'You never rated a refund letter.',
+      copy: `<p>You compared replies about a broken mug. The judge learned what you liked. The apprentice practised for those marks and changed how he answers a different customer.</p><p>Use Undo to try the other reply and compare.</p>`,
+      actions: '',
+    };
+  },
+  tell: ({ picks }) => picks.length ? `${judgeSays(picks)} The apprentice’s most likely refund reply is “${feedback(picks).at(-1).draft}”` : '',
+};
+
+// Each amount the model wrote went into the prompt for the next field.
+// The last field may contain a sum, so its answer is the last amount.
+const till = ((3 * 750 + 2 * 420) * 0.9 + 390) / 100;
+const lines = ['Mugs', 'Candles', 'Together', '10% off', 'After discount'];
+const observations = [
+  'It wrote just the shipping charge. Give it room to work out the cost of the goods first.',
+  'It added shipping to the mugs. Where are the candles?',
+  'Both items are in the total. The discount and shipping are still missing.',
+  'It took off the discount on the final line, then stopped before adding shipping.',
+  'It worked out the discount separately. The last line still ends at the price before shipping.',
+];
+
+const bill = ({ room, edit }, receipts) => {
+  const changed = room === lines.length && edit !== null;
+  const run = changed ? receipts.changes[edit] : receipts.original;
+  const total = run.totals[changed ? 0 : room];
+  return { changed, working: run.working.slice(0, room), total };
+};
+
+const paper = ({ working, total, changed }) => {
+  const rows = lines.map((name, i) => {
+    const field = working[i];
+    if (!field) return `<li class="unused"><span>${name}</span><span>no room</span></li>`;
+    const label = field.label.split(': ').at(-1).replace(/ = €$/, '');
+    const amount = `€${escape(field.value)}`;
+    return `<li><span>${field.edited ? 'Your edit' : name}</span><span>${escape(label)} = ${changed && i >= 3 ? `<mark class="new">${amount}</mark>` : `<b>${amount}</b>`}</span></li>`;
+  }).join('');
+  const sum = escape(total.line.replaceAll('*', '').replace(/\s*=\s*€?\d+\.\d+$/, ''));
+  const line = total.line.includes('=') ? `€${sum} = ` : '';
+  return `<div class="working"><ol>${rows}</ol><p><span>Final line</span><span>${line}<b>€${total.answer}</b></span></p></div>`;
 };
 export const practice = {
-  needs: ['answers'],
-  start: () => ({ off: 30.9, last: null, kept: false }),
+  needs: ['receipts'],
+  start: () => ({ room: 0, edit: null, tried: false }),
   act(state, name, value) {
-    if (name === 'off') return { ...state, off: Number(value) };
-    if (name === 'keep') { const [right, say] = lessons[value]; return { ...state, kept: right, last: { right, say } }; }
+    if (name === 'set') return { ...state, room: Number(value), edit: null };
+    if (name === 'change' && state.room === lines.length) return { ...state, edit: value === 'reset' ? null : Number(value), tried: true };
     return state;
   },
-  draw({ off, last, kept }, { answers }) {
-    const tries = answers.chat.in_steps.map((t) => result(t.text));
-    const odd = tries.findIndex((x) => x !== TOTAL);
-    const total = Number((30.9 - off + 3.9).toFixed(2));
-    const right = total === TOTAL;
-    const grid = `<h3>What the model came to</h3><ol class="tries">${tries.map((x, i) => `<li class="${x === TOTAL ? 'good' : 'bad'}">Attempt ${i + 1}<b>${money(x)}</b><span>${x === TOTAL ? 'matches' : 'doesn’t match'}</span></li>`).join('')}</ol>`;
-    const task = slip('The task', '<p>A mug costs 7.50 euros and a candle 4.20 euros. A customer buys three mugs and two candles, gets 10% off, and then pays 3.90 euros for shipping. What is the total?</p>');
-    const mine = off !== 30.9;
-    const line = (name, x, y, tone = '') => `<tr class="${tone}"><th scope="row">${name}</th><td>${x}</td>${mine ? `<td>${y}</td>` : ''}</tr>`;
-    const sum = (x) => `<b class="${x === TOTAL ? 'yes' : 'no'}">${money(x)} ${x === TOTAL ? '✓' : '✗'}</b>`;
-    const receipt = slip(`The steps of attempt ${odd + 1}`, `<table class="figures receipt">${mine ? '<thead><tr><th></th><th scope="col">The model</th><th scope="col">You</th></tr></thead>' : ''}<tbody>${line('Three mugs and two candles', '30.90', '30.90')}${line('10% off', '− 30.90', `− ${money(off)}`, 'lit')}${line('Shipping', '+ 3.90', '+ 3.90')}${line('<b>Total</b>', sum(tries[odd]), sum(total))}</tbody></table>`);
-    if (kept) {
-      const once = answers.chat.at_once.filter((a) => a.text.trim().startsWith('3.90')).length;
-      return { board: look(`<h3>Totals that match</h3>${bars([{ name: 'Steps first', share: 7 / 8, words: '7 of 8', tone: 'picked' }, { name: 'Total at once', share: (8 - once) / 8, words: `${8 - once} of 8` }])}`) + quiet('Recorded from Qwen3 0.6B. This page trains nothing, it shows which attempts would count.'), hint: 'Done', done: true, head: 'It learns from its own good attempts.', copy: `${reply(last)}<p>Nobody showed it the way, and nobody read its steps. In training, the weights now move so that attempts like the seven become more likely.</p><p>And here is why the steps matter. Asked for the total straight away, the same model was wrong all ${once} times. It said 3.90, the last number it had read.</p>`, actions: '' };
+  draw(state, { receipts }) {
+    const { room, tried } = state;
+    const run = bill(state, receipts);
+    const order = quiet('3 mugs at €7.50 each and 2 candles at €4.20 each. Take 10% off, then add €3.90 shipping.');
+    const board = order + look(slider('room', 'Room for working', { min: 0, max: lines.length, step: 1, value: room, words: `${room} ${room === 1 ? 'line' : 'lines'}` })
+      + paper(run)) + quiet('Recorded with Qwen3 0.6B. We supplied the sums. The model filled in the amounts and wrote the final line.');
+    const hint = `The till expects €${till.toFixed(2)}`;
+    if (room < lines.length) return {
+      board, hint, head: `The model charges €${run.total.answer}.`,
+      copy: `<p>${observations[room]}</p><p>Move the slider until the bill matches the till.</p>`, actions: '',
+    };
+    if (run.changed) {
+      const diff = Number(run.total.answer) - till;
+      return {
+        board, hint, done: true, head: `The customer pays €${Math.abs(diff).toFixed(2)} ${diff > 0 ? 'more' : 'less'}.`,
+        copy: '<p>You changed only the discount. The model read your number, worked out a new price and used it on the final line.</p><p><b>A written step becomes input for the next one.</b> Even a mistake can travel all the way to the answer.</p>',
+        actions: choice('change', 'reset', 'Put the original number back'),
+      };
     }
-    if (!right) return { board: task + look(receipt) + quiet('The model’s steps are recorded from Qwen3 0.6B. Its other seven attempts came to 31.71.'), hint: 'Eight real attempts, and one doesn’t match', head: mine ? `With your number, the total is ${money(total)}.` : `Attempt ${odd + 1} charges ${money(total)} for everything.`, copy: `<p>A model has solved this task eight times, and the till knows that ${TOTAL} is right.</p><p>${off === 30.9 ? 'Look at its steps. The amount it took off can’t be right. What should stand there?' : 'That still doesn’t match. 3.90 is the shipping. How much is 10% of 30.90?'}</p>`, actions: choices('off', [3.09, 3.9, 30.9].filter((x) => x !== off).map((x) => [x, `Take off ${money(x)}`])) };
-    return { board: look(receipt) + grid, hint: 'Repaired', head: 'Which attempts should it learn from?', copy: `${reply(last)}<p>Now the total matches. It had taken off the whole price and not the discount.</p><p>The model will practise with these attempts. The ones you choose become more likely next time.</p>`, actions: choices('keep', [['all', 'All eight'], ['seven', 'The seven that matched by themselves'], ['repaired', 'The seven, and the one I repaired']]) };
+    const actions = choices('change', receipts.changes.map((record, i) => [i, `Use €${record.working[3].value}`]));
+    return {
+      board, hint, done: tried, head: tried ? 'The till accepts this bill again.' : 'It got the total right.',
+      copy: tried
+        ? '<p>During practice a program can reward a correct total. The model can learn to use steps that helped, even when nobody marks the steps themselves.</p><p>Here you tried a form. A reasoning model can learn to write its own steps.</p>'
+        : '<p>Did it actually use the numbers it wrote? <b>Change the discount</b> from €3.09 and watch the last two lines.</p>',
+      actions,
+    };
   },
-  tell: ({ off, last }) => last?.say ?? `Total ${money(30.9 - off + 3.9)}.`,
+  tell(state, { receipts }) {
+    const { working, total } = bill(state, receipts);
+    return `${working.length} lines. ${working.slice(-2).map((w) => w.label + w.value).join('. ')} Total €${total.answer}. The till expects €${till.toFixed(2)}.`;
+  },
 };

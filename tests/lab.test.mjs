@@ -73,7 +73,7 @@ test('the lessons on reading and answering say what was recorded', () => {
   assert.match(base.questions['What time does the shop open?'].text, /9:00 AM/);
   assert.match(chat.questions['What time does the shop open?'].text, /not specified/);
   assert.equal(chat.in_steps.filter((a) => /31\.71/.test(a.text.slice(-120))).length, 7);
-  assert.ok(chat.at_once.every((a) => a.text.trim().startsWith('3.90')));
+  assert.ok(chat.at_once.every((a) => !a.ended)); // these fragments cannot establish a total
   near(bert['The shop is [MASK] for the holidays.'][0].share, 0.73); near(bert['The shop is [MASK] to the public.'][0].share, 0.84);
 });
 

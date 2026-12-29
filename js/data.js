@@ -1,3 +1,17 @@
+// Lesson 26. The judge counts apologies, dates and repeated phrases. These
+// chances and texts belong to our tiny shop model. No customer rates any of
+// the refund drafts. They let us see how a preference carries to a new case.
+export const refunds = [
+  { words: 'Your refund is on its way.', clues: [0, 0, 0], chance: 0.38 },
+  { words: 'I’m sorry for the wait. Your refund arrives on Friday.', clues: [1, 1, 0], chance: 0.25 },
+  { words: 'I’m sorry for the wait. Your refund is on its way.', clues: [1, 0, 0], chance: 0.15 },
+  { words: 'Your refund arrives on Friday.', clues: [0, 1, 0], chance: 0.15 },
+  { words: 'I’m sorry for the wait. I’m really sorry. Your refund is on its way.', clues: [2, 0, 1], chance: 0.02 },
+  { words: 'Your refund arrives on Friday. That’s Friday.', clues: [0, 2, 1], chance: 0.02 },
+  { words: 'I’m sorry for the wait. I’m really sorry. Your refund arrives on Friday.', clues: [2, 1, 1], chance: 0.015 },
+  { words: 'I’m sorry for the wait. Your refund arrives on Friday. That’s Friday.', clues: [1, 2, 1], chance: 0.015 },
+];
+
 // Every message and customer is invented. The clue values [person, topic, cause] are set by hand;
 // a real model works out its own from the text.
 // onCall is the repair team: same cause. support is customer care: same person and same topic.

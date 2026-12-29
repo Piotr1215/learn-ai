@@ -30,10 +30,13 @@ export const home = ({ last, done, lost }) => {
 export const about = () => `<div class="info"><section><h3>What you will learn</h3>
       <ul class="answers">${answers.map(([q, n]) => `<li>${q} <a href="#${course[n - 1].slug}">Lesson ${n}</a></li>`).join('')}</ul>
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
+    <section><h3>A small model learns from you</h3>
+      <p>In <a href="#preference-try">lesson 26</a> you choose how to reply about a broken mug. A tiny judge learns what you like. The apprentice practises for its marks. Watch what changes when a different customer asks for a refund.</p>
+      <p>Both models run in your browser. The apprentice chooses from written replies. Your choices stay on this device.</p></section>
     <section><h3>Course structure</h3>
       <p>The course has ${course.length} lessons in ${parts.length} parts. They build on each other, from easy to difficult. If you start in the middle, the glossary explains the words from earlier lessons.</p>
       <p>One example runs through all of them: an apprentice who starts in a small shop and learns to answer customers. You see each idea in the shop first, and then in a real model.</p>
       <p>Every lesson has the same steps:</p>
       <ol class="how"><li><b>A question.</b> It is always one that the lesson before has left open.</li><li><b>In the shop.</b> The idea in everyday words.</li><li><b>Try it.</b> A small task for you. You can’t break anything, and you can take back every step.</li><li><b>What happened.</b> The full explanation of what you have just done.</li><li><b>In a real model.</b> The real names and sizes, and who had the idea.</li><li><b>Check yourself.</b> One question, with an answer that explains.</li></ol></section>
-    <section><h3>Where the numbers come from</h3>
-      <p>Most of what you see was recorded from real models: Qwen3 0.6B, a small language model that anybody can download, BERT, and a tiny model that we trained ourselves for this course. The customers and their messages are invented. The recordings were made once, so no AI is running while you play.</p></section></div>`;
+    <section><h3>What we recorded</h3>
+      <p>We recorded the answers and numbers from larger models in advance. These include Qwen3 0.6B, its base model, BERT and a language model we trained on shop notes for this course. The customers and their messages are invented.</p></section></div>`;

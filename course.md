@@ -97,8 +97,8 @@ Afterwards: how the numbers in the file came about, and what pretraining, fine-t
 23. The base model. It continues documents. Two of three examples name a department and one names a problem, and a double charge lands in the wrong department. The visitor repairs the examples, and the same model writes a department that no example names. All eight combinations are recorded.
 24. Learning from good replies. A conversation is also just text, with marks for who speaks. The box begins with what the base model really writes to a customer. The visitor chooses the replies it should learn from, sees them land in the marked text, and compares the real answers before and after. Supervised fine-tuning.
 25. Why it makes things up. The visitor judges an invented answer, then finds out what helps: asking for care, some other sheet, or the opening hours. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
-26. RLHF. Choose the better of two replies. A second model learns the choices and becomes the judge. Then the visitor finds a reply that fools the judge.
-27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. The visitor repairs the one wrong receipt, then decides which attempts the model may learn from. Why a model that writes its steps down gets further.
+26. RLHF. The visitor picks which reply to send. A judge learns from those choices, then an apprentice practises for its marks. The visitor sees the effect on another customer's reply and can correct something the judge rewarded by mistake.
+27. Learning by practice. The visitor gives the same model room to write down parts of a calculation before it has to give the total. The till checks the result. What a model can use in the next step, and how a check on the answer can reward a way of working.
 28. One more lesson for one job. Two teams want different answers from the same model. The visitor swaps a small path beside the large table and gets the other answer. LoRA.
 
 ## Part 6. Using a language model
@@ -127,6 +127,8 @@ Only, never, nothing and cannot have to be true of every model. When they aren�
 A title says what is in the part or the lesson. A figure of speech says nothing about it. Turn the title round as a test: when nobody would ever do the opposite, such as using something with closed eyes, it is a slogan. People look for a part or a lesson by the word they know, so the word stands first, as in “Tokens: cutting text into pieces”. Lessons are in one part because they answer one question. What is left over at the end doesn’t make a part.
 
 ## The start page
+
+About distinguishes the small models that learn from the visitor in the browser from the recorded replies of language models. It links straight to the feedback experiment.
 
 It is short: what the course is, one button to start, and the curriculum with a note on how to use it. Somebody can take all lessons in order or start with the part they need. So every part after the first opens with the few words it builds on, each with a link to the lesson that explains it. Everything else stands behind About at the top. The heading says what the page is, an interactive course, and what about. The text reads like the description of a professional course: what it is about, who it is for, and the time it takes. It needs no earlier knowledge, and it doesn’t say so: what isn’t there needs no sentence. Its headings are the ones people know from a course description, such as “What you will learn” and “Course structure”. It makes no jokes about how little somebody needs to know.
 

@@ -4,7 +4,7 @@ An interactive course about how large language models (LLMs) work, for anyone wh
 
 The way goes from the first guessed word through neurons, loss, gradient descent, backpropagation, attention and BERT to pretraining, fine-tuning, RLHF, tools and attacks.
 
-No model runs in the page and nothing is sent anywhere. The words, chances and lists of numbers were recorded from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small model that was trained for this course. Where a claim comes from is in [sources.md](sources.md).
+Small models learn in your browser. In [lesson 26](https://learn-ai.cloudrumble.net/#preference-try) a judge learns from the replies you prefer and an apprentice learns from that judge. Your choices stay on your device. The language model outputs were recorded in advance from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small language model trained for this course. See [sources.md](sources.md) for the references.
 
 The course was hugely inspired by Andrej Karpathy’s videos, above all the series [Neural Networks: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ).
 

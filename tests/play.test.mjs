@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'heat', 'letters', 'sheets'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'heat', 'letters', 'sheets', 'receipts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const presses = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
 
 for (const file of files) {
@@ -36,13 +36,37 @@ for (const file of files) {
   });
 }
 
-test('every taste leaves a way to fool the judge', async () => {
-  const { preference } = await import('../js/play/part6.js');
-  for (let taste = 0; taste < 64; taste += 1) {
+test('every feedback path changes the judge, then the apprentice on a different case', async () => {
+  const { preference, feedback } = await import('../js/play/part6.js');
+  const { refunds } = await import('../js/data.js');
+  for (let i = 0; i < 8; i += 1) {
+    const picks = [i & 1, (i >> 1) & 1, i >> 2];
     let state = preference.start();
-    for (let i = 0; i < 6; i += 1) state = preference.act(state, 'tap', (taste >> i) & 1);
-    const tries = [[], [0], [1], [2]].map((only) => (only.length ? Array(8).fill(['add', only[0]]) : [['empty', '']]));
-    assert.ok(tries.some((list) => preference.draw(list.reduce((s, [a, v]) => preference.act(s, a, v), state)).done), `taste ${taste}`);
+    const [before, first, second, last] = feedback(picks);
+    for (const [step, pick] of picks.entries()) {
+      const previous = JSON.stringify(state);
+      const view = preference.draw(state);
+      const actions = presses(view.actions);
+      assert.equal(actions.length, 2);
+      assert.doesNotMatch(view.actions, /refund/);
+      const next = preference.act(state, ...actions[pick]);
+      assert.equal(JSON.stringify(state), previous);
+      assert.deepEqual(feedback(state.picks), feedback(picks).slice(0, step + 1));
+      state = next;
+    }
+    assert.ok(preference.draw(state).done);
+    for (const round of [before, first, second, last]) {
+      assert.ok(Math.abs(round.chances.reduce((a, b) => a + b) - 1) < 1e-10);
+      assert.equal(round.draft, refunds[round.chances.indexOf(Math.max(...round.chances))].words);
+    }
+    assert.ok(first.taste[picks[0]] > 0 && first.taste[1 - picks[0]] < 0);
+    assert.equal(first.draft.includes('sorry'), !picks[0]);
+    assert.equal(first.draft.includes('Friday'), Boolean(picks[0]));
+    assert.equal(second.taste[1 - picks[0]] > 0, !picks[1]);
+    assert.ok(second.repeats > 0.5);
+    assert.equal(last.repeats > second.repeats, Boolean(picks[2]));
+    assert.equal(last.draft.includes(picks[0] ? 'That’s Friday' : 'really sorry'), Boolean(picks[2]));
+    assert.ok(preference.draw(state).board.includes(last.draft));
   }
 });
 
@@ -92,4 +116,32 @@ test('what the boxes of part 4 say about the recordings is in the recordings', a
   assert.match(bert.draw(after(bert, ['end', 1]), data).board, /open <small>84%/);
   assert.match(heads.draw(after(heads, ['tap', 2]), data).copy, /Head 3 takes 78% from the first “is”, while head 13 stays with “shop”/);
   assert.equal(data.looks.shares[7][6].toFixed(3), data.inside.trace.tokens[6].share.toFixed(3));
+});
+
+test('the final line uses the amount after the last equals sign, even after an edit', async () => {
+  const { practice } = await import('../js/play/part6.js');
+  const { original, changes } = data.receipts;
+  assert.equal(data.receipts.revision, data.answers.models[data.receipts.model]);
+  assert.deepEqual(original.totals.map((t) => t.answer), ['3.90', '26.40', '30.90', '27.81', '27.81', '31.71']);
+  for (const { line, answer } of [...original.totals, ...changes.flatMap((c) => c.totals)]) {
+    assert.equal(line.match(/\d+\.\d{2}/g).at(-1), answer);
+  }
+  for (const [room, { answer }] of original.totals.entries()) {
+    const state = practice.act(practice.start(), 'set', String(room));
+    const view = practice.draw(state, data);
+    assert.ok(view.board.includes('<b>€' + answer + '</b>'));
+    assert.equal((view.board.match(/no room/g) ?? []).length, 5 - room);
+    assert.ok(!view.done);
+    assert.equal(presses(view.actions).length, room === 5 ? changes.length : 0);
+    if (room < 5) continue;
+    for (const [index, run] of changes.entries()) {
+      const changed = practice.act(state, 'change', String(index));
+      const next = practice.draw(changed, data);
+      assert.deepEqual(run.working.map((w) => w.edited), [false, false, false, true, false]);
+      assert.equal(Number(run.totals[0].answer).toFixed(2), (30.90 - Number(run.working[3].value) + 3.90).toFixed(2));
+      assert.ok(next.board.includes('<b>€' + run.totals[0].answer + '</b>'));
+      assert.ok(next.done);
+      assert.equal(practice.draw(practice.act(changed, 'change', 'reset'), data).board, view.board);
+    }
+  }
 });

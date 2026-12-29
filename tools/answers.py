@@ -2,8 +2,8 @@
 
   uv run --with torch==2.16.0 --with transformers==5.27.1 python tools/answers.py > data/answers.json
 
-Best guess at every step (greedy), unless a seed is named. The task with the mugs is tried eight times with seeds 1 to 8, twice:
-once with the first words of the answer already written, so that the number has to come at once, once with room to write the steps down.
+Best guess at every step (greedy), unless a seed is named. The task with the mugs uses a batch of eight with seed 1.
+The short first samples are unfinished prefixes. See receipts.py for complete final lines.
 """
 import json
 import re
@@ -54,7 +54,7 @@ for key, name in (('base', BASE), ('chat', CHAT)):
         out[key]['few'], out[key]['one'] = write(model, tok, FEW, 6), write(model, tok, ONE, 14)
     else:
         out[key]['wrapped'] = wrap(QUESTIONS[0])
-        out[key]['at_once'] = write(model, tok, wrap(SUM) + 'In total, the customer pays €', 8, tries=8)  # the answer has to come at once
+        out[key]['at_once'] = write(model, tok, wrap(SUM) + 'In total, the customer pays €', 8, tries=8)
         out[key]['in_steps'] = write(model, tok, wrap(SUM + ' Write down the steps first.'), 420, tries=8)
     del model
     torch.cuda.empty_cache()
