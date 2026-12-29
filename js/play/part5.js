@@ -105,7 +105,7 @@ export const base = {
     }
     const one = slip('You wrote', '<p>Customer: I was charged twice.<br>Topic: …</p>') + slip('It goes on', `<p><mark>${escape(answers.base.one.text.trim().replace(/\n+/g, ' / '))} …</mark></p>`, 'answer');
     if (few === 1) return { board: one, hint: 'No examples', head: 'Not what we wanted.', copy: 'It guessed some kind of form. Now show it what you mean, with three examples in front.', actions: go('few', 2, 'Put three examples in front') };
-    return { board: slip('You wrote', '<p>Customer: Where is my parcel?<br>Topic: delivery</p><p>Customer: The code does not work.<br>Topic: discount</p><p>Customer: My mug has a crack.<br>Topic: damage</p><p>Customer: I was charged twice.<br>Topic: …</p>') + slip('It goes on', `<p><mark>${escape(answers.base.few.text.trim().split('\n')[0])}</mark></p>`, 'answer'), hint: 'Done', done: true, head: 'One word, and it fits.', copy: 'You trained nothing. The three examples were only text in front of the question.', actions: '' };
+    return { board: slip('You wrote', '<p>Customer: Where is my parcel?<br>Topic: delivery</p><p>Customer: The code does not work.<br>Topic: discount</p><p>Customer: My mug has a crack.<br>Topic: damage</p><p>Customer: I was charged twice.<br>Topic: …</p>') + slip('It goes on', `<p><mark>${escape(answers.base.few.text.trim().split('\n')[0])}</mark></p>`, 'answer'), hint: 'Done', done: true, head: 'Now it sorts the message.', copy: 'You trained nothing. The three examples were only text in front of the question.', actions: '' };
   },
   tell: ({ asked, few }) => (few === 2 ? 'It goes on with: overcharge.' : asked.length ? 'The base model has continued the page.' : ''),
 };

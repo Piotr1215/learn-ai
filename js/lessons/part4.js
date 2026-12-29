@@ -14,18 +14,18 @@ export const rows = {
   happened: [
     '## A place for every piece',
     'A place on a flat map takes two numbers, one for across and one for up. A model uses many more. In Qwen3 0.6B every piece has a row of 1,024 numbers. Nobody can draw that, but it works in the same way: two rows that are alike belong to words that are used in a similar way. ==Such a row is called an embedding.==',
-    '## One large table',
+    '## A large table',
     'All rows together form a large table with a line for each piece in the list. ==The number of the token says which line to read.== That is all the token number is for.',
     '## Learned like everything else',
     'Where do the 1,024 numbers come from? ==They are weights like all the others.== At the beginning they are random. Then the guesses are wrong, the blame comes back through the network, and in the end it reaches the table. If the model would have guessed better with “mug” a bit closer to “cup”, then both move a bit.',
-    '## Comparing two rows',
+    '## Comparing rows',
     'You compared rows with a simple calculation: multiply the first number of one row with the first of the other, the second with the second, and so on, and add everything up. The more alike the rows, the larger the result.',
     bars([{ name: 'shop and store', share: 0.378, words: '0.378', tone: 'picked' }, { name: 'shop and banana', share: 0.065, words: '0.065' }], { max: 0.4 }),
     '==Remember this calculation.== The model uses it in several places.',
     '## No names for the columns',
     'A single number in the row has no name. There is no column for “has to do with money”. People have found directions in this space that mean something, but ==the meaning is spread over many numbers==.',
-    '## One row for every meaning',
-    'One thing the table cannot do. “Is” appears twice in our note, and both times it gets the same row. A word like “bank” has one row, whether we talk about money or a river. The row says what a word is like in general. ==What it means here depends on its neighbours.==',
+    '## The same row for every meaning',
+    'There is something the table cannot do. “Is” appears twice in our note, and both times it gets the same row. A word like “bank” has one row, whether we talk about money or a river. The row says what a word is like in general. ==What it means here depends on its neighbours.==',
   ],
   real: [
     facts(['1,024', 'numbers in each row of Qwen3 0.6B'], ['151,936', 'rows in the table']),
@@ -57,7 +57,7 @@ export const attention = {
   happened: [
     '## A plain average',
     'Begin with the simplest idea. A piece could take the average of all rows up to itself. Then it knows something about its surroundings, but ==everything is mixed together==, and the full stop counts as much as “shop”. You saw how little that tells you.',
-    '## Three lists for each piece',
+    '## Query, key and value',
     'So the average gets weights, and ==each piece decides for itself how much to take from whom==. For this every piece makes three new lists out of its row.',
     cards(['Query', 'What am I looking for?', 'blue'], ['Key', 'What do I have to offer?'], ['Value', 'What do I hand over?', 'mint']),
     '## From a match to a share',
@@ -69,7 +69,7 @@ export const attention = {
     '## Only backwards',
     '==A piece may only look back, never ahead.== The first “is” can’t see “shop”, because at that point the shop has not been mentioned. This is on purpose. The model learns to guess the next piece, and if it could see it, there would be nothing to learn.',
     '## The order of the words',
-    'There is one more thing. Mixing doesn’t care about the order: “the customer pays the shop” and “the shop pays the customer” would give the same mix. So every piece also carries [a sign of its position](position), and it enters the comparison. ==The model can tell what was near and what was far away.==',
+    'Mixing doesn’t care about the order: “the customer pays the shop” and “the shop pays the customer” would give the same mix. So every piece also carries [a sign of its position](position), and it enters the comparison. ==The model can tell what was near and what was far away.==',
   ],
   real: [
     'All these comparisons can happen at the same time, because ==no piece has to wait for another==. That is the great strength of [the transformer from 2017](transformer), and the reason why it likes graphics cards so much.',
@@ -133,7 +133,7 @@ export const heads = {
 
 export const layers = {
   slug: 'layers',
-  name: '28 layers',
+  name: 'Layer after layer',
   title: 'Layer after layer',
   question: 'When does the guess change?',
   where: ['Every piece has collected something from its neighbours. Now it has to do something with it. And one round isn’t enough for a sentence with a twist.'],
@@ -142,7 +142,7 @@ export const layers = {
   done: 'You have found the layer where the guess changes.',
   short: 'A layer is attention plus a small network. Each layer adds something to the list of numbers, and the answer takes shape on the way.',
   happened: [
-    '## Two steps',
+    '## Attention, then feed-forward',
     cards(['Attention', 'The pieces exchange information.', 'blue'], ['Feed-forward', 'A small network, like the one from Part 3, works on each piece alone.', 'mint']),
     'The second step has one and a half times as many weights as the first, and ==[much of what the model knows about the world](memories) seems to sit there==.',
     '## A card that collects notes',
@@ -229,7 +229,7 @@ export const bert = {
   title: 'BERT and GPT',
   question: 'Why do all chats guess the next word, and not a word in the middle?',
   where: ['You know all the parts of a transformer now. In 2018 two teams took these parts and gave them two different exercises. One of them made search engines better, and the other led to the chat.'],
-  idea: ['Two apprentices, two ways to learn. The first gets notes with a word covered up in the middle and may read everything around it. The second only ever sees the beginning and has to say how it goes on. The first becomes a very good reader. The second learns to write.'],
+  idea: ['Two apprentices learn in different ways. The first gets notes with a word covered up in the middle and may read everything around it. The second only ever sees the beginning and has to say how it goes on. The first becomes a very good reader. The second learns to write.'],
   task: 'Guess the hidden word twice. The left side is the same both times.',
   done: 'You have seen what the right side can do.',
   short: 'BERT looks left and right, and is made for reading. GPT looks only back, and is made for writing.',
@@ -244,7 +244,7 @@ export const bert = {
     cards(['BERT reads', 'Put a small neuron on top, show it a few thousand labelled examples, and it sorts mails, finds names in a contract or compares two sentences.', 'blue'], ['GPT writes', 'It only looks back, so it guesses worse in the middle of a sentence. But it can always go on: add a piece, guess again, and there is no end.', 'mint']),
     'GPT stands for ==Generative Pre-trained Transformer==. In 2019 Google [began to use BERT](search) to understand what people type into the search.',
     '## Every task is a text',
-    'There was one more surprise. If a model can continue any text, then ==every task can be written as a text==. “Translate into French: cheese =”, and it goes on with “fromage”. BERT needs a new top for each task. For GPT it is enough to ask. That is why everything went in this direction.',
+    'Then came a surprise. If a model can continue any text, then ==every task can be written as a text==. “Translate into French: cheese =”, and it goes on with “fromage”. BERT needs a new top for each task. For GPT it is enough to ask. That is why everything went in this direction.',
   ],
   real: [
     'Models like BERT have not disappeared. They are small and fast, and ==they do quiet work everywhere==: search, spam filters, finding private data in a text. [GPT-1 appeared in June 2018](gpt1) and [BERT in October](bert) of the same year.',

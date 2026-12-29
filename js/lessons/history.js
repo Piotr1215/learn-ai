@@ -84,7 +84,7 @@ export const history = {
   ],
   short: 'The exercise is from 1948. What changed is how machines learn from mistakes, how they are built, and above all their size.',
   happened: [
-    '## Three threads',
+    '## What the history is made of',
     cards(['The exercise', 'Guess what comes next. From 1948, and hardly changed since.'], ['Learning from mistakes', 'Weights that move a little after each error, first in one layer, later in a hundred.', 'blue'], ['The design', 'From tables to neurons to the transformer.', 'mint']),
     '## The size',
     'What changed most is the size. More text, more weights, faster graphics cards. ==For a long time the ideas were waiting for the machines.== That is why it looks from outside as if everything had happened in one autumn.',

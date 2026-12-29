@@ -142,7 +142,7 @@ export const practice = {
       return { board: task + grid, hint: 'Seven right, one wrong', head: 'Where did attempt 1 go wrong?', copy: reply(last) || 'Tap the line with the mistake.', actions: wrong.map((l) => choice('line', l, escape(l), { on: at === l })).join('') };
     }
     const once = answers.chat.at_once.filter((a) => a.text.trim().startsWith('3.90')).length;
-    return { board: grid + slip('The same model, asked to begin with the number', `<p><b>${once} of 8</b> attempts begin with 3.90, the last number in the task.</p>`), hint: 'Done', done: true, head: 'Seven attempts to reward, one to leave out.', copy: `${reply(last)}<p>In training, the weights would now move so that attempts like the seven become more likely.</p>`, actions: '' };
+    return { board: grid + slip('The same model, asked to begin with the number', `<p><b>${once} of 8</b> attempts begin with 3.90, the last number in the task.</p>`), hint: 'Done', done: true, head: 'Reward the right attempts, leave out the wrong one.', copy: `${reply(last)}<p>In training, the weights would now move so that attempts like the seven become more likely.</p>`, actions: '' };
   },
   tell: ({ last, checked }) => last?.say ?? (checked ? 'Seven attempts are right, one is wrong.' : ''),
 };

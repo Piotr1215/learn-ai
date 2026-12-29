@@ -57,3 +57,9 @@ test('a time in a talk is written like on YouTube', () => {
   assert.equal(clock(60), '1:00');
   assert.equal(film(['', 'abc'], 60), 'https://www.youtube.com/watch?v=abc&amp;t=60s');
 });
+
+test('no title or heading counts for the sound of it', () => {
+  const needed = ['Why one neuron is not enough', 'RLHF: the better of two', 'Facts in one direction']; // here the number is the subject
+  const heads = course.flatMap((l) => [l.title, l.name, ...l.happened.filter((x) => x.startsWith('## ')).map((x) => x.slice(3))]);
+  for (const head of heads) if (!needed.includes(head)) assert.doesNotMatch(head, /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i, head);
+});

@@ -63,7 +63,7 @@ export const heads = {
   draw({ head, before, other, seen }, { inside }) {
     const { tokens, places, size } = inside;
     const buttons = `<div class="grid" role="group" aria-label="The heads of layer ${LAYER}">${Array.from({ length: size.heads }, (_, i) => choice('head', i + 1, i + 1, { on: head === i + 1 })).join('')}</div>`;
-    if (!head) return { board: look(tokens, 7), hint: `Layer ${LAYER}, 16 heads`, head: 'Sixteen looks at the same time.', copy: 'Find a head that looks mostly at “shop”, the piece directly before “is”. And one that prefers something else.', actions: buttons };
+    if (!head) return { board: look(tokens, 7), hint: `Layer ${LAYER}, 16 heads`, head: 'Many looks at the same time.', copy: 'Find a head that looks mostly at “shop”, the piece directly before “is”. And one that prefers something else.', actions: buttons };
     const shares = places[1].attention.heads[LAYER - 1][head - 1];
     const top = shares.indexOf(Math.max(...shares));
     const looks = top === 6 ? 'the piece directly before' : top === 7 ? 'itself' : top === 2 ? 'the other “is”, the same word' : `“${name(tokens[top].text)}”`;

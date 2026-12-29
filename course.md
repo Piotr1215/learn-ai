@@ -114,7 +114,11 @@ Afterwards: why it forgets, why it stumbles over easy things, and what to be car
 30. Good at hard things, bad at easy ones. Spelling, counting, sums in the head.
 31. Tools, pictures and sound. Everything becomes pieces.
 32. Tricks and attacks. Orders hidden in a text, and why the model cannot tell them from yours.
-33. The whole way once more. The route from lesson 4, now explained by the visitor.
+33. The whole way again. The route from lesson 4, now explained by the visitor.
+
+## Numbers in the texts
+
+A number stands in a text when the reader needs it: a size, a date, a result, or how often to press. It never sets a rhythm and never announces itself: not “one story”, “three threads” or “two things”. Say what the things are instead. A heading names its subject, and `tests/text.test.mjs` refuses a heading that counts.
 
 ## Marks in a lesson text
 

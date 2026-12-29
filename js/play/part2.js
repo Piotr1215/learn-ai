@@ -53,7 +53,7 @@ export const pieces = {
       + stats(['Pieces in the text', text.flat().length], ['New entries in the list', done.length ? done.map((p) => `“${escape(name(p.join('')))}”`).join(' ') : 'none yet']) + quiet('␣ is the space in front of a word. It belongs to the word.');
     if (done.length === rounds) {
       const cut = (word) => bits(inside.splits[word].map((t) => ({ text: name(t.text), tone: 'new' })));
-      return { board: `${board}<h3>The same with the list of a real model</h3>${cut('strawberry')}${quiet('“strawberry” at the start of a line. Inside a sentence it has a space in front, and then it is one single piece:')}${cut(' strawberry')}`, hint: 'Done', done: true, head: 'Six new pieces, and no rules.', copy: `${reply(last)}<p>The text needed ${letters(TEXT).flat().length} pieces before and needs ${text.flat().length} now. You only ever asked which pair is the most frequent.</p>`, actions: '' };
+      return { board: `${board}<h3>The same with the list of a real model</h3>${cut('strawberry')}${quiet('“strawberry” at the start of a line. Inside a sentence it has a space in front, and then it is one single piece:')}${cut(' strawberry')}`, hint: 'Done', done: true, head: 'New pieces, and no rules.', copy: `${reply(last)}<p>The text needed ${letters(TEXT).flat().length} pieces before and needs ${text.flat().length} now. You only ever asked which pair is the most frequent.</p>`, actions: '' };
     }
     const list = pairs(text);
     // The most frequent pair and two others, always in the order in which they stand in the text.

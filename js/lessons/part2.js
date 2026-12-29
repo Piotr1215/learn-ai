@@ -8,11 +8,11 @@ export const library = {
   question: 'What does it read?',
   where: ['The first stop on the way is reading. But reading what? Somebody has to decide which texts go into the library. This decision comes before everything else, and no later lesson can repair it completely.'],
   idea: ['A van stops in front of the shop, and somebody unloads the whole internet on the pavement. There are good books in the heap, and also advertising leaflets, the same newspaper forty times, somebody’s bank statement, and pages with nothing but menus on them. You stand at the door and decide what the apprentice gets to read.'],
-  task: 'Keep or drop. Go through the eight pages, and then compare with what a real filter does.',
+  task: 'Keep or drop. Go through the pages, and then compare with what a real filter does.',
   done: 'The library is sorted.',
   short: 'Before anything is learned, somebody decides what the model gets to read. What isn’t in the library, it cannot know.',
   happened: [
-    '## From web pages to one long text',
+    '## From web pages to a long text',
     flow('Collect whole web pages', 'Keep only the text', 'Filter bad pages', 'Remove copies and private data', 'One very long text'),
     'Real libraries start like this one, with copies of web pages. An organisation called [Common Crawl](crawl) has been collecting them since 2007, and everybody may use its collection. What arrives is not nice text but whole web pages, with menus, buttons and code for the browser. So the first step is to ==throw away everything that isn’t meant for reading==.',
     '## Choices at the door',
@@ -53,7 +53,7 @@ export const pieces = {
   where: ['We have one very long text. A computer can only calculate with numbers, so the text has to become numbers. The simplest way would be a number for each letter. Another would be a number for each word. Both turn out to be a bad idea.'],
   idea: ['The apprentice wants to write down the whole library in shorthand. With one sign per letter there are few signs, but the lines get endless. With one sign per word the lines are short, but there are hundreds of thousands of signs, and for a new word like “teapotty” there is none. So the apprentice does something clever. Whenever two signs keep standing next to each other, they get a common new sign.'],
   task: 'Join the pair that appears most often. Do it six times and watch the text get shorter.',
-  done: 'You have made six new pieces.',
+  done: 'You have made your first new pieces.',
   short: 'A model doesn’t read letters or words. It reads pieces, called tokens, and each piece is only a number in a list.',
   happened: [
     '## Frequent pairs',
