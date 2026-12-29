@@ -132,6 +132,8 @@ Afterwards: why it forgets, why it stumbles over easy things, and what to be car
 - It starts with one control. The others appear when the first one has shown its effect.
 - It names the row or the place to look at. Nobody should have to guess what the goal is, or press at random.
 - When a goal can’t be reached, it says so as soon as the visitor has seen it.
+- A score shows the sum behind it, with the numbers as they stand on the screen, so that a reader can check it.
+- When a result looks odd and that is the point, the screen says so and says why.
 - When a direction matters, an arrow shows it, with a label that says who looks at what. The arrow comes when the answer is known, so that it does not give the question away.
 - The last screen says what the visitor has just learned, in words that work without the text below.
 - The story stays in the shop. A picture from outside, like the hill in the fog, needs a reason from the shop.

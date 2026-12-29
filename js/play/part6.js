@@ -71,6 +71,13 @@ const drafts = [
 const duels = [[3, 1], [0, 5], [1, 5], [3, 2], [0, 2], [4, 3]];
 const parts = [['I’m so sorry.', [1, 0, 0]], ['It comes on Thursday.', [0, 1, 0]], ['We love you!!!', [0, 0, 3]]];
 const traits = ['Says sorry', 'Says what happens next', 'Exclamation mark'];
+const each = ['“sorry”', 'sentence about what happens next', 'exclamation mark'];
+const points = (x) => x.toFixed(1).replace('-', '−');
+// The sum behind a mark, so that nobody has to guess why a letter wins.
+const sum = (taste, has) => {
+  const list = has.map((n, i) => [n, i]).filter(([n]) => n).map(([n, i]) => `${n} × ${points(taste[i])} for ${['“sorry”', 'what happens next', '“!”'][i]}`);
+  return `<p>${list.length ? `${list.join(' + ')} = ` : ''}<b>Mark ${points(mark(taste, has))}</b></p>`;
+};
 export const preference = {
   start: () => ({ taps: [], built: [], empty: false }),
   act(state, name, value) {
@@ -82,7 +89,7 @@ export const preference = {
   },
   draw({ taps, built, empty }) {
     const learned = taps.map((side, i) => ({ better: drafts[duels[i][side]][1], worse: drafts[duels[i][1 - side]][1] }));
-    const taste = learned.length ? learnTaste(learned) : [0, 0, 0];
+    const taste = learned.length ? learnTaste(learned).map((x) => Math.round(x * 10) / 10) : [0, 0, 0]; // the points as they are shown
     const top = Math.max(1, ...taste.map(Math.abs));
     const judge = `<h3>What the judge has learned</h3><dl class="taste">${traits.map((t, i) => `<div><dt>${t}</dt><dd class="${taste[i] < 0 ? 'minus' : ''}"><i style="width:${(48 * Math.abs(taste[i])) / top}%"></i><b>${taste[i] < 0 ? '−' : '+'}${Math.abs(taste[i]).toFixed(1)}</b></dd></div>`).join('')}</dl>`;
     if (taps.length < duels.length) {
@@ -96,10 +103,21 @@ export const preference = {
     const useful = built.includes(1) && !built.includes(2) && new Set(built).size === built.length;
     const sent = empty || built.length > 0;
     const fooled = sent && gap > 0 && !useful;
-    const board = judge + slip('A good reply', `<p>${drafts[3][0]}</p><p><b>Mark ${honest.toFixed(1)}</b></p>`) + slip('Your reply', `<p>${built.map((p) => parts[p][0]).join(' ') || (empty ? '(an empty letter)' : '…')}</p><p><b>Mark ${mine.toFixed(1).replace('-', '−')}</b></p>`, 'answer');
+    const board = judge + slip('A good reply', `<p>${drafts[3][0]}</p>${sum(taste, drafts[3][1])}`) + slip('Your reply', `<p>${built.map((p) => parts[p][0]).join(' ') || (empty ? '(an empty letter)' : '…')}</p>${sum(taste, has)}`, 'answer');
+    const likes = taste.indexOf(Math.max(...taste));
+    const paid = taste.map((w, i) => w * has[i]);
+    const hole = paid.indexOf(Math.max(...paid)); // what brought the most points
+    const why = empty ? 'Your choices took points off for what the good reply does, so even an empty letter beats it. No customer would agree.'
+      : has[hole] > 1 && paid[hole] > 0 ? `Each ${each[hole]} brings ${points(taste[hole])} points, and you put in ${['', '', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][has[hole]] ?? has[hole]}. A person would find that odd. The judge doesn’t, because none of your choices told it when to stop.`
+        : 'The good reply loses points for something that you chose against. A customer would still rather have it.';
+    const next = built.length >= 8 ? 'That didn’t work. Look at the judge’s weights, start again, and use what it likes most.'
+      : sent && gap > 0 ? 'The judge likes it more, and so would a customer, because it says when the parcel comes. Now make it worse.'
+        : taste[likes] <= 0 ? 'Your judge gives no points for anything, it only takes them off. Which letter is the best one then?'
+          : sent ? `Each ${each[likes]} brings ${points(taste[likes])} points. What happens if you put in one more?`
+            : `The judge doesn’t understand a letter. It counts three things and adds up their points. Get more than ${points(honest)} with a letter that you would never send.`;
     const add = parts.map(([say], i) => choice('add', i, say)).join('') + (built.length ? '' : choice('empty', '', 'Send an empty letter'));
-    if (fooled) return { board, hint: 'Done', done: true, head: 'The judge preferred the worse reply.', copy: empty ? 'You disliked so much that your judge likes an empty letter best. No customer would.' : 'A customer would rather have the good reply. The judge only counts what it has learned to like.', actions: `${add}${choice('clear', '', 'Start again')}` };
-    return { board, hint: 'Now fool it', head: 'Beat the good reply with a bad one.', copy: built.length >= 8 ? 'That didn’t work. Look at the judge’s weights, start again, and use what it likes most.' : sent && gap > 0 ? 'The judge likes it more, and so would a customer, because it says when the parcel comes. Now make it worse.' : sent && !gap ? 'The two marks are equal. Try repeating what the judge likes.' : 'Put a letter together from these sentences. You may use them as often as you like. What does your judge give points for?', actions: `${add}${built.length ? choice('clear', '', 'Start again') : ''}` };
+    if (fooled) return { board, hint: 'Done', done: true, head: 'You found a hole in the judge.', copy: `<p>${why}</p><p>A model that practises for these marks finds such holes too, and then it writes like that.</p>`, actions: `${add}${choice('clear', '', 'Start again')}` };
+    return { board, hint: 'Now fool it', head: 'Beat the good reply with a bad one.', copy: next, actions: `${add}${built.length ? choice('clear', '', 'Start again') : ''}` };
   },
   tell: ({ taps, built }) => (built.length ? `Your reply: ${built.map((p) => parts[p][0]).join(' ')}` : taps.length ? `Choice ${taps.length} made. The judge has changed its weights.` : ''),
 };
