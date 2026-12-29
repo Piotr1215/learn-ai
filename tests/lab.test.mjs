@@ -86,6 +86,8 @@ test('every lesson has all its parts and one right answer', async () => {
     for (const part of ['title', 'question', 'task', 'done']) assert.ok(l[part], `${l.slug} has no ${part}`);
     for (const part of ['where', 'idea', 'happened', 'real']) assert.ok(l[part].length, `${l.slug} has no ${part}`);
     if (l.check) assert.equal(l.check.options.filter((o) => o.right).length, 1, l.slug);
+    // The page puts "Not quite." before a wrong answer and nothing before a right one, so the word is there once.
+    for (const o of l.check?.options ?? []) assert[o.right ? 'match' : 'doesNotMatch'](o.why, /^(Yes|No|Not quite)[.,]/, `${l.slug}: ${o.why.slice(0, 40)}`);
   }
   assert.deepEqual(lessons.filter((l) => !l.check).map((l) => l.slug), ['whole']);
 });

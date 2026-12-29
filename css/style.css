@@ -133,8 +133,6 @@ details p{padding-bottom:.8em}
 .check .choice{justify-content:start;text-align:left}
 .check .choice[aria-pressed=true]:before{content:"●";margin-right:.6em}
 .answer:not(:empty){margin-top:1em;border-left:4px solid currentColor;padding-left:.9em}
-.answer.yes:before{content:"Yes."}
-.answer.no:before{content:"Not quite."}
 .foot{border-top:1px solid var(--line);margin-top:2.6em;padding-top:1.5em}
 .ask{font:700 1.5em/1.25 var(--serif);margin:.15em 0 .8em!important}
 .gain{margin-bottom:1.6em!important}
@@ -142,7 +140,6 @@ details p{padding-bottom:.8em}
 /* What stands on a board */
 .slip{background:var(--slip);border:1.5px solid var(--edge);border-radius:10px;padding:.7em .95em .8em;min-width:0}
 .slip.answer{margin:0;border-left:7px solid var(--blue);padding-left:.8em}
-.slip.answer:before{content:none}
 .label{display:block;color:var(--muted);font-size:var(--sm);font-weight:700;margin-bottom:.15em}
 .slip p{line-height:1.42}
 .slip p+p{margin-top:.5em}

@@ -75,7 +75,7 @@ function drawAnswer() {
   for (const button of main.querySelectorAll('[data-check]')) button.setAttribute('aria-pressed', String(Number(button.dataset.check) === answer));
   const box = $('.check .answer');
   box.className = `answer ${option ? (option.right ? 'yes' : 'no') : ''}`;
-  box.innerHTML = option ? `<p>${option.why}</p>` : '';
+  box.innerHTML = option ? `<p>${option.right ? '' : 'Not quite. '}${option.why}</p>` : '';
 }
 
 function lessonPage(lesson) {

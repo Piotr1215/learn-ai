@@ -43,7 +43,7 @@ Where the analogy ends, the lesson says so. An apprentice understands, wants som
    - Try it: one activity with a clear task, and a sentence that says when it is done.
    - What happened: the full explanation, four to eight short paragraphs with a drawing.
    - In a real model: the real name, real sizes, who had the idea and when.
-   - Check yourself: one question with an answer that explains.
+   - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
    - New words, collected in a glossary that can be opened from anywhere.
 6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
 7. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
