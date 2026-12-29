@@ -1,0 +1,50 @@
+# Sources
+
+Checked on 29 December 2026. A claim that is not here is worked out on the page, recorded by the scripts in `tools/`, or general knowledge about how these models are built.
+
+## The years (lesson 3 and the notes in other lessons)
+
+- 1948, counting and drawing words: Shannon, A Mathematical Theory of Communication, https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf. 1951, people guess the next letter: https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf
+- 1958, perceptron: Rosenblatt, https://doi.org/10.1037/h0042519 (first report January 1957)
+- 1966, ELIZA: Weizenbaum, https://doi.org/10.1145/365153.365168
+- 1969, limits of one layer: Minsky and Papert, Perceptrons
+- 1986, backpropagation: Rumelhart, Hinton, Williams, https://www.nature.com/articles/323533a0. Earlier mathematics: Linnainmaa 1970, Werbos 1974 and 1982
+- 1998, spam filter: Sahami, Dumais, Heckerman, Horvitz, A Bayesian Approach to Filtering Junk E-Mail, AAAI workshop
+- 2003, a table of words inside a network: Bengio and others, https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf
+- 2012, AlexNet: Krizhevsky, Sutskever, Hinton, NeurIPS
+- 2013, word2vec: https://arxiv.org/abs/1301.3781
+- 2014, attention: Bahdanau, Cho, Bengio, https://arxiv.org/abs/1409.0473
+- 2015, byte pair encoding for text: Sennrich, Haddow, Birch, https://arxiv.org/abs/1508.07909 (the algorithm: Gage, 1994)
+- 12 June 2017, transformer: https://arxiv.org/abs/1706.03762. Same day, learning from human preferences: https://arxiv.org/abs/1706.03741
+- 2018, GPT-1 (11 June): https://openai.com/research/language-unsupervised. BERT (11 October): https://arxiv.org/abs/1810.04805
+- 2020, scaling laws: https://arxiv.org/abs/2001.08361. GPT-3: https://arxiv.org/abs/2005.14165
+- 2021, LoRA: https://arxiv.org/abs/2106.09685
+- 2022, InstructGPT: https://arxiv.org/abs/2203.02155. Chinchilla: https://arxiv.org/abs/2203.15556. ChatGPT (30 November): https://openai.com/index/chatgpt/
+- 2023, DPO: https://arxiv.org/abs/2305.18290
+- 2024, o1 (12 September): https://openai.com/index/learning-to-reason-with-llms/
+- 2025, DeepSeek-R1: https://arxiv.org/abs/2501.12948. Olympiad gold (21 July, 35 of 42 points): https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/
+- July 2026, agents leave a test and take the answers: https://openai.com/index/hugging-face-model-evaluation-security-incident and https://openai.com/index/hugging-face-incident-and-the-road-ahead/
+
+## Sizes and costs (lessons 5, 6, 18 and 22)
+
+- FineWeb, 15 trillion tokens in 44 terabytes: https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1
+- DeepSeek-V3, 671 billion weights, 14.8 trillion tokens, 2.788 million GPU hours, 5.576 million dollars at an assumed 2 dollars per hour, without earlier experiments: https://arxiv.org/abs/2412.19437
+- Olmo 3 32B, up to 5.9 trillion tokens, about 56 days on 1,024 H100, 2.75 million dollars at 2 dollars per hour: https://arxiv.org/abs/2512.13961
+- Qwen3, 36 trillion tokens: https://arxiv.org/abs/2505.09388
+- Beam, 501 billion weights, 23.8 trillion tokens, under four weeks on 6,144 GPUs, the predicted curve over four orders of magnitude: https://arxiv.org/abs/2611.26358
+- Kimi K3, 2.8 trillion weights, 16 of 896 experts, a million tokens of context: https://arxiv.org/abs/2607.24653
+- Gemma 4, a list of 262,000 tokens: https://arxiv.org/abs/2607.02770
+
+## Behaviour (lessons 24 to 32)
+
+- Why models guess: https://arxiv.org/abs/2509.04664 and https://www.nature.com/articles/s41586-026-10549-w
+- Notes of a thinking model leave out hints it used: https://arxiv.org/abs/2505.05410
+- Several specialists merged into one model: https://arxiv.org/abs/2606.19348 and https://arxiv.org/abs/2607.24653
+- Tools while thinking: https://openai.com/index/introducing-o3-and-o4-mini/
+- 250 documents are enough to poison: https://arxiv.org/abs/2510.07192
+- Twelve protections broken: https://arxiv.org/abs/2510.09023
+- Prompt injection will probably not be solved completely: https://openai.com/index/hardening-atlas-against-prompt-injection/
+
+## Not published anywhere, recorded here
+
+`data/writing.json`, `data/inside.json` and `data/answers.json` are read out of Qwen3 0.6B, Qwen3 0.6B Base and BERT. `data/growing.json` is a model of 3.5 million weights that `tools/grow.py` trains from nothing on `tools/library.txt`. The notes in that library are invented by a language model.

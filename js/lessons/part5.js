@@ -5,7 +5,7 @@ export const reading = {
   question: 'Where do the weights come from?',
   where: ['Now everything is on the table. A library cut into pieces. A network with embeddings, attention and layers. A loss, backpropagation and gradient descent. All the weights are still random. It is time to press the button.'],
   idea: ['The apprentice sits down in the library with a strip of paper that covers everything to the right. It reads up to the strip, guesses the next word, moves the strip by one word and sees whether it was right. Then again, on every line of every page. Nobody has to stand beside it and mark the exercises. The book itself has the answers.'],
-  task: 'Do four of these exercises. Then watch a real small model at five moments of its training.',
+  task: 'Do four of these exercises. Then watch a real small model at six moments of its training.',
   done: 'You have seen it learn, and you have seen it learn by heart.',
   happened: [
     'This is pretraining. Every position in a text is an exercise with the solution already printed. A page of 500 pieces has 499 of them. Nobody has to write labels, so any text will do, and that is why the library can be so large. It is often called self-supervised learning.',
