@@ -65,3 +65,11 @@ test('the writing chapter and the inside chapter show the same model and the sam
   assert.equal(writing.tree.text, inside.text);
   assert.deepEqual(writing.tree.top.map((x) => [x.id, x.chance]), inside.places.at(-1).next.map((x) => [x.id, x.chance]));
 });
+
+test('the score of a word is the last list against its row', () => {
+  const final = inside.places.at(-1).final;
+  for (const [word, x] of Object.entries(inside.output)) {
+    x.products.forEach((product, i) => near(final[i] * x.row[i], product, 0.001));
+    near(x.score, writing.tree.top.find((piece) => piece.text === word).score, 0.01);
+  }
+});

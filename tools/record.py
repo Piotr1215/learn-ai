@@ -17,6 +17,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL = 'Qwen/Qwen3-0.6B'
 PREFIX = 'Your order is ready. The shop is'
+ROOT = (' open', ' closed')
 DEPTH, CHOICES, TOP = 3, 2, 5
 
 transformers.logging.set_verbosity_error()
@@ -73,7 +74,10 @@ def node(ids, depth, pick):
     return out
 
 
-def first_readable(_, many):
+def choices(text, many):
+    """The first fork is set by hand, because "open" and "closed" end in opposite messages. After it, the two likeliest readable pieces."""
+    if text == PREFIX:
+        return [e for e in many if e['text'] in ROOT]
     return [e for e in many if readable(e)][:CHOICES]
 
 
@@ -103,7 +107,8 @@ def inside(prefix, word):
             'next': guess(last, at),
         } for at in places],
         'trace': trace(ids, places[-1], [k for k, i in enumerate(ids) if token(i)['text'] == ' shop'][0]),
-        'neighbours': {' shop': neighbours(' shop')},
+        'neighbours': {' shop': neighbours(' shop')}, 'compare': {' shop': compare(' shop', (' store', ' order', ' banana'))},
+        'output': output(states[last][0, -1], out.logits[0, -1], ROOT),
     }
 
 
@@ -174,6 +179,29 @@ def neighbours(word, count=8):
     return [{**token(j), 'similar': r(v, 3)} for v, j in zip(values[1:], index[1:])]
 
 
+@torch.no_grad()
+def compare(word, others):
+    table = model.model.embed_tokens.weight
+    out = {}
+    for other in others:
+        a, b = (tok(w, add_special_tokens=False).input_ids for w in (word, other))
+        assert len(a) == len(b) == 1, (word, other)
+        out[other] = r(torch.nn.functional.cosine_similarity(table[a[0]], table[b[0]], dim=0), 3)
+    return out
+
+
+def output(final, logits, words):
+    """The last list against the row of each word: multiplied pair by pair, all products added up."""
+    out = {}
+    for word in words:
+        i = tok(word, add_special_tokens=False).input_ids[0]
+        row = model.lm_head.weight[i]
+        products = final * row
+        assert abs(float(products.sum() - logits[i])) < 1e-2
+        out[word] = {'id': i, 'row': [r(x) for x in row[:3]], 'products': [r(x) for x in products[:3]], 'score': r(products.sum(), 3)}
+    return out
+
+
 def at_temperatures(logits, ids, values=(0.5, 1.0, 2.0)):
     """The same scores divided by a setting before they become chances. denominator is the sum over the whole vocabulary."""
     best = logits.max()
@@ -195,7 +223,7 @@ def main():
             print(f"{e['rank']:3} {e['chance']:.4f} {e['score']:7.2f} {e['id']:7} {e['text']!r}")
         return
     if what == 'writing':
-        data = {'source': source, 'prefix': split(PREFIX), 'tree': node(tok(PREFIX, add_special_tokens=False).input_ids, DEPTH, first_readable)}
+        data = {'source': source, 'prefix': split(PREFIX), 'tree': node(tok(PREFIX, add_special_tokens=False).input_ids, DEPTH, choices)}
     else:
         data = {'source': source, **inside(PREFIX, ' is'), 'splits': {t: split(t) for t in ('is', ' is', ' newsletter', 'strawberry', ' strawberry')}}
     json.dump(data, sys.stdout, ensure_ascii=False, separators=(',', ':'))
