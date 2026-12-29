@@ -1,0 +1,87 @@
+// The small machines behind the activities. No page code in here, so that the tests can check every number a lesson mentions.
+import { meanLoss } from './math.js';
+
+// Lesson 6. A text as a list of words, each a list of pieces. Pairs never cross a space, and the space belongs to the word after it.
+export const letters = (text) => (text.match(/ ?[^ ]+/g) ?? []).map((word) => [...word]);
+
+// Every pair of neighbours with its count, the most frequent first. Equal counts keep the order in which they appear in the text.
+export const pairs = (words) => {
+  const counts = new Map();
+  for (const word of words) for (let i = 1; i < word.length; i += 1) {
+    const key = `${word[i - 1]}\n${word[i]}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts].map(([key, count]) => ({ pair: key.split('\n'), count })).sort((a, b) => b.count - a.count);
+};
+
+export const join = (words, [a, b]) => words.map((word) => {
+  const out = [];
+  for (let i = 0; i < word.length; i += 1) {
+    if (word[i] === a && word[i + 1] === b) { out.push(a + b); i += 1; } else out.push(word[i]);
+  }
+  return out;
+});
+
+// Lesson 7. Which word follows which. Full stops and commas count as words.
+export const words = (text) => text.toLowerCase().match(/[a-z’']+|[.,!?]/g) ?? [];
+
+export const follows = (notes) => {
+  const sheet = new Map();
+  for (const note of notes) {
+    const list = words(note);
+    for (let i = 1; i < list.length; i += 1) {
+      const row = sheet.get(list[i - 1]) ?? new Map();
+      row.set(list[i], (row.get(list[i]) ?? 0) + 1);
+      sheet.set(list[i - 1], row);
+    }
+  }
+  return sheet;
+};
+
+// Draw one entry. `at` is a number from 0 up to 1, so the page can show where the dice landed.
+export const draw = (row, at) => {
+  const total = [...row.values()].reduce((a, b) => a + b, 0);
+  let left = at * total;
+  for (const [word, count] of row) { left -= count; if (left < 0) return word; }
+  return [...row.keys()].at(-1);
+};
+
+// Lesson 10. The hill: the average loss of the eight pairs for every value of the weight of “same cause”. The other numbers stay put.
+export const LEAN = -3;
+export const height = (weight, examples, team = 'onCall') => meanLoss([0, 0, weight, LEAN], examples, team);
+export const slope = (weight, examples, team) => (height(weight + 1e-4, examples, team) - height(weight - 1e-4, examples, team)) / 2e-4;
+
+// Lesson 12. Clues are 0 or 1. A neuron says yes when its sum is above zero.
+export const says = (weights, clues) => clues.reduce((total, x, i) => total + x * weights[i], weights.at(-1)) > 0;
+export const customers = [
+  { voucher: 0, card: 0, discount: false }, { voucher: 1, card: 0, discount: true },
+  { voucher: 0, card: 1, discount: true }, { voucher: 1, card: 1, discount: false },
+];
+export const twoLayers = (first, second, last, clues) => says(last, [first, second].map((w) => Number(says(w, clues))));
+
+// Lesson 13. One clue, two weights, one after the other.
+export const chain = ({ clue, first, second, target }) => {
+  const middle = clue * first;
+  const guess = middle * second;
+  const back = 2 * (guess - target);
+  return { middle, guess, loss: (guess - target) ** 2, share: { guess: back, second: back * middle, middle: back * second, first: back * second * clue + 0 } }; // + 0, so that nobody reads “minus zero”
+};
+export const chainStep = (net, size) => {
+  const { share } = chain(net);
+  return { ...net, first: net.first - size * share.first, second: net.second - size * share.second };
+};
+
+// Lesson 26. The judge gives a mark: what a reply has, times what it learned to like. It learns from choices, one pair at a time.
+export const mark = (taste, reply) => taste.reduce((total, w, i) => total + w * reply[i], 0);
+export const prefers = (taste, a, b) => 1 / (1 + Math.exp(mark(taste, b) - mark(taste, a)));
+export const learnTaste = (choices, size = 0.5, rounds = 40) => {
+  let taste = choices[0].better.map(() => 0);
+  for (let r = 0; r < rounds; r += 1) for (const { better, worse } of choices) {
+    const miss = 1 - prefers(taste, better, worse);
+    taste = taste.map((w, i) => w + size * miss * (better[i] - worse[i]));
+  }
+  return taste;
+};
+
+// Lesson 22. Work for one run: about six calculations per weight and piece of text, forwards and backwards together.
+export const work = (weights, tokens) => 6 * weights * tokens;
