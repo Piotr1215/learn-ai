@@ -70,7 +70,7 @@ Afterwards: what a model reads, and why it does not see letters.
 Afterwards: loss, gradient descent and backpropagation in the visitor's own words.
 
 8. An artificial neuron. Clues, weights and a sum. Turn the weights until the messages are sorted.
-9. Loss, a number for how wrong.
+9. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
 10. Gradient descent. A hill in the fog: feel the slope, take a step down, repeat. First with one weight and a curve, then with several.
 11. The size of a step. Too small never arrives, too large jumps over the valley.
 12. Why one neuron is not enough. A rule that no single neuron can learn, and the second layer that solves it.
@@ -99,7 +99,7 @@ Afterwards: how the numbers in the file came about, and what pretraining, fine-t
 25. Why it makes things up. The visitor judges an invented answer, then finds out what helps: asking for care, some other sheet, or the opening hours. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. The visitor picks which reply to send. A judge learns from those choices, then an apprentice practises for its marks. The visitor sees the effect on another customer's reply and can correct something the judge rewarded by mistake.
 27. Learning by practice. The visitor gives the same model room to write down parts of a calculation before it has to give the total. The till checks the result. What a model can use in the next step, and how a check on the answer can reward a way of working.
-28. LoRA. First teach a small addition to a model and see which part of the answer changes. Then put in each team's addition in turn. The same two messages need one repair and two replies. The original weights stay fixed throughout.
+28. Fine-tuning with LoRA. The same two messages describe one cause and belong to separate customer cases. Give the model an example and follow one update to a small add-on. The original weights stay fixed. Practise on labelled examples, then take the correction out, put it back and try a fresh pair. Distinguish the calculation in the browser from the training and merged model in the real run.
 
 ## Part 6. Using a language model
 

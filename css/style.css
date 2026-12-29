@@ -482,3 +482,4 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .look:has(>.window) .slip{padding-block:.45em .5em}
 .shelf-hits{display:grid;grid-template-columns:repeat(12,1fr);margin:1em 0 .4em;gap:.12em}
 .shelf-hits span{text-align:center;border:1px solid currentColor;border-radius:4px;line-height:1.35}
+.keep-pct{white-space:nowrap;font-variant-numeric:tabular-nums}

@@ -58,27 +58,57 @@ test('each low-rank file adds its own learned correction to the same fixed score
   }
 });
 
-test('every successful stopping point lets the learner unplug, switch teams and try new customers', () => {
-  for (let i = 0; i <= 12; i += 1) {
-    const state = press(lora, lora.start(), ['set', i]);
-    if (i < 6) {
-      assert.equal(lora.act(state, 'unplug'), state);
-      assert.doesNotMatch(lora.draw(state).actions, /unplug/);
+test('the first label really changes one update, in opposite directions from the same start', () => {
+  const before = lora.start();
+  const bare = grouping(null, training[0].clues);
+  for (const [label, expected] of [['one', '16.2%'], ['two', '30.0%']]) {
+    const state = press(lora, before, ['label', label]);
+    const file = trainFile([{ ...training[0], support: label === 'one' }], 'support', 1);
+    const after = grouping(file, training[0].clues);
+    assert.deepEqual(after.base, bare.base);
+    assert.equal(after.combined > bare.combined, label === 'one');
+    assert.equal(state.step, 1);
+    assert.ok(lora.draw(state).board.includes(`18.2% → ${expected}`));
+    assert.deepEqual(press(lora, before, ['label', 'one'], ['label', 'two']), press(lora, before, ['label', 'two']));
+  }
+  assert.equal(before.step, 0);
+});
+
+test('each step trains the add-on once on the eight labelled pairs and leaves its previous state intact', () => {
+  const a = trainFile([training[0]], 'support', 1);
+  const old = structuredClone(a);
+  const b = trainFile(training, 'support', 1, a);
+  assert.deepEqual(a, old);
+  assert.notDeepEqual(a.down, b.down);
+  assert.notDeepEqual(a.up, b.up);
+  assert.deepEqual(trainFile(training, 'support', 9, b), trainFile(training, 'support', 10, a));
+});
+
+test('at every successful stop a held-out pair separates only while the learned correction is present', () => {
+  const first = press(lora, lora.start(), ['label', 'two']);
+  for (let n = 1; n <= 30; n += 1) {
+    const state = press(lora, first, ['set', n]);
+    const file = trainFile(training, 'support', n - 1, trainFile([training[0]], 'support', 1));
+    const { combined } = grouping(file, training[0].clues);
+    assert.ok(lora.draw(state).board.includes(`${(100 - combined * 100).toFixed(1)}%`));
+    if (combined >= 0.5) {
+      assert.equal(lora.act(state, 'test'), state);
+      assert.doesNotMatch(lora.draw(state).actions, /data-act="test"/);
       continue;
     }
-    assert.match(lora.draw(state).board, /Two replies\./);
-    const unplugged = lora.act(state, 'unplug');
+    const test = press(lora, state, ['test']);
+    assert.match(lora.draw(test).board, /Sam[\s\S]*Eva[\s\S]*Two groups\./);
+    const unplugged = lora.act(test, 'unplug');
     assert.match(lora.draw(unplugged).board, /One group\./);
-    let next = lora.act(unplugged, 'file', 'support');
-    assert.ok(!lora.draw(next).done);
-    for (let pair = 0; pair < 3; pair += 1) {
-      assert.match(lora.draw(next).board, pair === 2 ? /One reply\./ : /Two replies\./);
-      next = lora.act(next, 'file', 'onCall');
-      assert.ok(lora.draw(next).done);
-      assert.match(lora.draw(next).board, pair === 2 ? /Two repairs\./ : /One repair\./);
-      next = press(lora, next, ['pair'], ['file', 'support']);
-    }
-    assert.equal(next.pair, 0);
+    assert.ok(!lora.draw(unplugged).done);
+    const restored = lora.act(unplugged, 'file', 'support');
+    assert.ok(lora.draw(restored).done);
+    assert.equal(lora.tell(restored), lora.tell(test));
+    const other = lora.act(restored, 'file', 'onCall');
+    assert.match(lora.draw(other).board, /One problem\./);
+    const sam = press(lora, other, ['pair']);
+    assert.match(lora.draw(sam).board, /Two problems\./);
+    assert.match(lora.draw(lora.act(sam, 'file', 'support')).board, /One group\./);
   }
 });
 

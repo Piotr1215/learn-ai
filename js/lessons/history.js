@@ -116,7 +116,7 @@ export const history = {
     },
     {
       year: '2020', name: 'GPT-3', who: '[OpenAI](gpt3)',
-      what: 'The same exercise with 175 billion weights and 300 billion pieces of text. Show it three examples of a task in the prompt, and it often does the fourth one, although nobody trained it for that. In the same year people measure how predictably the loss falls when model and library grow.',
+      what: 'The same exercise with 175 billion weights and 300 billion pieces of text. Show it three examples of a task in the prompt, and it often does the fourth one, although nobody trained it for that. In the same year people measure how much better the guesses get as the model and its library grow.',
       job: ['late → delivery', 'broken → damage', 'charged twice → ▢'], result: ['late → delivery', 'broken → damage', 'charged twice → *payment'],
       ask: 'You type these three lines, and the last one is unfinished. What will GPT-3 probably write?',
       options: [

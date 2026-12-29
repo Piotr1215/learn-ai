@@ -125,23 +125,26 @@ export const examLine = (marks, cutoff, aria) => {
     + (cutoff === null ? '' : path(`M${x(cutoff)} 48V262`, 'none', 5, red, '10 9') + text(x(cutoff), 36, `Line at ${cutoff.toFixed(2)}`, 21)), aria);
 };
 
-// Lesson 28. Both markers share a scale. One stays fixed as the file learns.
-export const decisionShift = (original, combined, label) => {
-  const from = 28 + 544 * (1 - original);
-  const to = 28 + 544 * (1 - combined);
-  const place = (x, margin) => Math.min(600 - margin, Math.max(margin, x));
-  const baseX = place(from, 122);
-  const fileX = place(to, label === 'Repairs' ? 68 : 136);
-  const strip = rect(28, 79, 544, 32, '#d5e9ff', 16, 3)
-    + path('M300 79 H556 A16 16 0 0 1 556 111 H300 Z', mint, 3)
-    + path('M300 64V124', 'none', 3, ink, '6 6');
-  const anchor = path(`M${baseX} 53L${from} 72V95`, 'none', 4, blue) + dot(from, 95, 12, blue)
-    + text(baseX, 42, 'Original model', 29, { fill: '#164da2' });
-  const current = label === 'Unplugged' ? text(300, 164, 'No add-on attached', 29)
-    : path(`M${fileX} 133L${to} 119V111`, 'none', 4) + diamond(to, 108, 13, gold) + text(fileX, 164, label, 29);
-  return picture(600, 224, rect(2, 2, 596, 220, stock, 15, 3) + strip + anchor + current
-    + text(24, 206, 'One group', 28, { at: 'start' }) + text(576, 206, 'Two groups', 28, { at: 'end' }),
-  `Original model: ${Math.round(original * 100)} percent for one group. ${label}: ${Math.round(combined * 100)} percent for one group.`);
+// Scores add. The gold arrow starts exactly where the original score ended.
+// Keep the same scale for both teams and for the unseen pairs.
+export const decisionShift = ({ base, result }, attached) => {
+  const x = ([one, two]) => 300 + 62 * (two - one);
+  const a = x(base), b = x(result);
+  const arrow = (from, to, y, colour) => {
+    const sign = Math.sign(to - from);
+    const len = Math.min(15, Math.abs(to - from) * 0.6);
+    const neck = to - len * sign;
+    return path(`M${from} ${y - 6}H${neck}V${y - 14}L${to} ${y}L${neck} ${y + 14}V${y + 6}H${from}Z`, colour, 2);
+  };
+  const top = text(20, 35, 'Original', 26, { at: 'start', fill: '#164da2' }) + arrow(300, a, 28, blue);
+  const lower = text(578, 83, !attached ? 'Removed' : a === b ? 'Untrained' : 'Add-on', 25, { at: 'end' });
+  const shifted = a !== b ? path(`M${a} 29V75`, 'none', 2, ink, '4 5') + arrow(a, b, 75, gold) : '';
+  const pick = path(`M${b} ${a === b ? 29 : 75}V120`, 'none', 2) + dot(b, 120, 9, ink);
+  return picture(600, 176, rect(2, 2, 596, 172, stock, 15, 3)
+    + path('M300 12V136', 'none', 2, ink, '5 6') + path('M24 120H576', 'none', 3)
+    + top + lower + shifted + pick
+    + text(20, 161, 'Together', 27, { at: 'start' }) + text(580, 161, 'Separate', 27, { at: 'end' }),
+    `The original favours keeping the messages together. ${!attached ? 'The add-on is disconnected.' : a === b ? 'The add-on makes no change yet.' : 'The add-on moves the score towards ' + (b > a ? 'separate cases.' : 'one group.')} The combined choice is ${b > 300 ? 'separate' : 'together'}.`);
 };
 
 // The large table stays as it is, and a narrow path beside it learns.

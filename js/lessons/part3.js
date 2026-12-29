@@ -62,7 +62,7 @@ export const loss = {
   short: 'The loss is one number that says how wrong a guess was. Training means making it smaller.',
   happened: [
     '## The bill',
-    'The number on the bill is called loss. To find it, look at only one thing: ==how much chance did the guess give to the answer that was right?==',
+    'The number on the bill is the loss. The rule that works it out is the loss function. Here the rule depends on ==how much chance the model gave the right answer.==',
     bars([{ name: 'All of it', share: 0, words: 'loss 0' }, { name: 'Half', share: 0.69, words: '0.69' }, { name: 'A tenth', share: 2.3, words: '2.30' }, { name: 'A hundredth', share: 4.61, words: '4.61', tone: 'picked' }], { max: 4.61 }),
     'The closer the right answer gets to no chance at all, the faster the loss grows.',
     '## Why not count mistakes',
@@ -87,7 +87,7 @@ export const loss = {
       { say: 'The second.', right: true, why: 'Yes. It was very sure of something wrong. Its loss is 4.6, the loss of the first is 0.92.' },
     ],
   },
-  words: [['Loss', 'One number for how wrong the guesses are. Zero would be perfect.'], ['Cross-entropy', 'The usual way to measure that loss: how little chance did the right answer get?']],
+  words: [['Loss', 'One number for how wrong the guesses are. Zero would be perfect.'], ['Loss function', 'The rule that gives a guess its loss. Here it uses the chance the model gave the right answer.'], ['Fitness function', 'A rule for scoring possible solutions, often in algorithms that keep the best candidates and breed new ones. Here we learn by reducing a loss instead.'], ['Cross-entropy', 'The usual way to measure that loss: how little chance did the right answer get?']],
 };
 
 export const descent = {
@@ -112,7 +112,7 @@ export const descent = {
     'With two weights the hill becomes a landscape, and at each place there are two slopes, one for each direction. With four weights nobody can draw it any more, and nothing changes. ==Each weight has its own slope, and all of them take their step at the same moment.== This is what happens when you press “Take one step” in the second part: eight pairs go in, one loss comes out, and four weights move.',
     '{3}',
     '## A training step',
-    'Going down step by step is called gradient descent. One look at the examples and one move of all the weights is a training step. For our eight pairs the average loss falls from 0.69 to 0.07 in a hundred steps. In lesson 8 you turned the weights by hand, because you could look at the whole thing and think about it. The computer didn’t need to understand anything. ==It only followed the slopes.==',
+    'Going down step by step is called gradient descent. One training step uses a group of examples, called a batch, to update the weights once. One pass through all the training examples is an epoch. For our eight pairs the average loss falls from 0.69 to 0.07 in a hundred steps. In lesson 8 you turned the weights by hand, because you could look at the whole thing and think about it. The computer didn’t need to understand anything. ==It only followed the slopes.==',
     '## Small hollows',
     'Our hill has a single low place. Other hills have several, and then the walk can end in one that isn’t the deepest. For very large models it turned out to be [a smaller problem than people feared](hollows). With so many directions there is nearly always one that still leads down.',
   ],
@@ -133,8 +133,9 @@ export const descent = {
   words: [
     ['Gradient', 'The slope of the loss for each weight. It says which way is up and how steep it is.'],
     ['Gradient descent', 'Move every weight a little against its slope, and repeat.'],
-    ['Training step', 'One look at some examples, and one small change of all weights.'],
-    ['Batch', 'The handful of examples that one step looks at.'],
+    ['Training step', 'Compare a set of guesses with the answers, then update the weights that are allowed to change once.'],
+    ['Batch', 'The set of examples used in a training step.'],
+    ['Epoch', 'One pass through all the training examples. If they fit into ten batches and you update once per batch, one epoch takes ten steps.'],
   ],
 };
 

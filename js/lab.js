@@ -117,9 +117,11 @@ export const grouping = (file, clues) => {
 
 // Both factors learn from the same error. Starting the second one at zero
 // means that attaching an untrained file leaves every prediction unchanged.
-export const trainFile = (pairs, team, steps) => {
-  let down = [0.15, -0.13, 0.11, 0.08];
-  let up = [0, 0];
+// Start the narrow path with just the constant input. No clue or team
+// is favoured. Supplying a previous file continues training without mutating it.
+export const trainFile = (pairs, team, steps, initial) => {
+  let down = initial?.down ?? [0, 0, 0, 1];
+  let up = initial?.up ?? [0, 0];
   const rate = 0.4 / pairs.length;
   for (let step = 0; step < steps; step += 1) {
     const gradDown = down.map(() => 0);
