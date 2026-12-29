@@ -1,3 +1,21 @@
+Learn AI has two licences, one for the code and one for the course.
+
+1. The course: CC BY-NC 4.0
+
+The texts of the lessons, activities, start page and glossary, wherever they stand in the files, the drawings in `drawings/`, and `course.md` are Copyright (c) 2026 Piotr Zaniewski and licensed under Creative Commons Attribution-NonCommercial 4.0 International. You may share and adapt them if you give credit and say what you changed. You may not use them commercially.
+
+https://creativecommons.org/licenses/by-nc/4.0/legalcode.en
+
+2. The code: MIT
+
+The program code, the styles, the tests and the scripts in `tools/` are under the licence below. It does not cover the texts and drawings named above.
+
+3. Not ours
+
+The fonts in `fonts/` are under the SIL Open Font License, see the licence files beside them.
+
+---
+
 MIT License
 
 Copyright (c) 2026 Piotr Zaniewski

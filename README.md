@@ -13,4 +13,6 @@ python3 -m http.server 8000   # then open http://localhost:8000
 npm test
 ```
 
-The fonts Charis SIL and Lato are under the SIL Open Font License, see `fonts/`.
+## Licence
+
+The code is MIT. The texts and drawings are [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): share and adapt them with credit, and don't sell them. The fonts Charis SIL and Lato are under the SIL Open Font License. The details are in [LICENSE](LICENSE).
