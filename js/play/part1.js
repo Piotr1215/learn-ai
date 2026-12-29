@@ -103,12 +103,14 @@ const wrongs = {
   taste: 'There is nothing to choose between until he can write replies.',
   practise: 'He can only practise when he can already try. First he has to learn how to answer.',
 };
+// With good replies behind him he could practise at once, and some models are really made in that order.
+const early = 'That can come now too, and some models are made in this order. On our way he learns first what people prefer.';
 export const route = {
   needs: ['answers', 'growing'],
   start: () => ({ put: 0, last: null }),
   act(state, name, value) {
     if (name !== 'put') return state;
-    return stations[state.put][0] === value ? { put: state.put + 1, last: { right: true, say: stations[state.put][2] } } : { ...state, last: { right: false, say: wrongs[value] } };
+    return stations[state.put][0] === value ? { put: state.put + 1, last: { right: true, say: stations[state.put][2] } } : { ...state, last: { right: false, say: value === 'practise' && state.put === 2 ? early : wrongs[value] } };
   },
   draw({ put, last }, { answers, growing }) {
     const ask = 'My order arrived broken. What should I do?';

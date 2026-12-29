@@ -53,7 +53,7 @@ export const sure = {
   question: 'Why can it sound sure and be wrong?',
   where: ['The model answers now, in a friendly voice and without hesitation. That is exactly the problem. In the folder, every question has a confident answer. What does the model do with a question that it has no answer to?'],
   idea: ['A customer calls: “When are you open on Saturday?” The apprentice has read ten thousand notes from other shops, and in most of them the shop opens at nine. In the folder, a good colleague always answers at once and in a friendly way. So the apprentice says: “We open at nine!” He isn’t lying. He has simply never seen anyone say “I don’t know, let me check”.'],
-  task: 'Ask both models when the shop opens. Then put the opening hours in front of them and ask again.',
+  task: 'Ask both models when the shop opens. Then put the opening hours in front of the question and ask the chat model again.',
   done: 'You have seen an invented answer, and what helps against it.',
   short: 'For the model there are only likely sentences. A likely one that is false sounds exactly like a true one.',
   happened: [
@@ -71,7 +71,7 @@ export const sure = {
     'You saw both cures. This is the first.',
     'People find out which questions the model cannot answer, by asking it the same thing several times and seeing whether the answers agree. Then ==they put exactly these questions into the folder, with the answer “I don’t know”==. The second model had learned that. It said that the opening time was not given.',
     '## Putting the facts in front of it',
-    'The second cure is stronger: put the facts in front of it. When you added the opening hours, both could simply read them. ==What stands in the text is like a note on the desk.== What sits in the weights is like something you read years ago. A chat that searches the web does this for you: it looks something up, puts the result into its own text, and then answers from that.',
+    'The second cure is stronger: put the facts in front of it. When you added the opening hours, the chat model could simply read them. ==What stands in the text is like a note on the desk.== What sits in the weights is like something you read years ago. A chat that searches the web does this for you: it looks something up, puts the result into its own text, and then answers from that.',
     '## Facts that matter to you',
     'So for facts that matter, do not ask “do you know?”. ==Give it the document, or let it search, and look at the source.==',
   ],

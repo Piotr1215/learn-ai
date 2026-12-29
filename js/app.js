@@ -58,7 +58,11 @@ function act(name, value, which, { quiet, again } = {}) {
 function settle(pressed, before) {
   const task = $('.task');
   const same = pressed.isConnected && pressed.textContent === before.words;
-  if (pressed.matches('.nudge') && pressed.isConnected) { scrollBy(0, pressed.getBoundingClientRect().top - before.top); return; }
+  if (pressed.matches('.nudge') && pressed.isConnected) {
+    if (pressed.disabled) $('input', pressed.parentElement).focus({ preventScroll: true }); // the slider is at its end, and a disabled button loses the focus
+    scrollBy(0, pressed.getBoundingClientRect().top - before.top);
+    return;
+  }
   if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
   const bar = $('header');
   const top = (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 10;
@@ -122,11 +126,12 @@ async function startActivity(lesson) {
 function route() {
   // #descent opens the lesson, #descent-try opens it at the task, and #descent-stage shows only the question and the task, for a talk.
   const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage))?$/) ?? [null, ''];
-  if (slug === 'content') return;
+  if (slug === 'content' && $('h1', main)) return; // the skip link, but not as the first address
   if (panel.open) panel.close();
   open = course.find((x) => x.slug === slug) ?? null;
   stage = Boolean(open) && view === 'stage';
   visits.delete('stage');
+  sliding = false;
   document.documentElement.classList.toggle('onstage', stage);
   $('.place').textContent = open ? `Lesson ${open.number} of ${course.length}` : '';
   document.title = open ? `${open.title} | Learn AI` : 'Learn AI';

@@ -17,12 +17,14 @@ const set = (w, name, value) => w.map((x, i) => (i === Number(name) ? Number(val
 // Beside each number stands what it does at the moment, because a bare + or − says nothing.
 const does = (value, lean, [yes, no]) => (value === 0 ? (lean ? 'no lean' : 'doesn’t count') : `${lean ? 'towards' : 'speaks for'} ${value > 0 ? yes : no}`);
 const sliders = (w, max, { labels = names, sides = ['“same”', '“different”'], only = labels.map((_, i) => i) } = {}) => `<div class="sliders">${only.map((i) => slider(i, labels[i], { min: -max, max, step: 0.5, value: w[i], words: `<small>${does(w[i], i === w.length - 1, sides)}</small> ${short(w[i])}` })).join('')}</div>`;
+// The cause comes first in the neuron lesson: it is there alone at the start, and has to stay under the finger when the others join it.
+const order = [2, 0, 1, 3];
 // The sum of a neuron, written out for the two pairs.
 const sums = (w) => {
   const pairs = [training[0].clues, training[1].clues];
   const total = (clues) => clues.reduce((sum, c, i) => sum + c * w[i], w[3]);
   const row = (name, cells) => `<tr><th scope="row">${name}</th>${cells.map((x) => `<td>${x}</td>`).join('')}</tr>`;
-  return `<table class="figures"><thead><tr><th scope="col">Clue × weight</th><th scope="col">Maya and Leo</th><th scope="col">Maya, twice</th></tr></thead><tbody>${[0, 1, 2].map((i) => row(names[i], pairs.map((c) => `${c[i]} × ${short(w[i])} = ${short(c[i] * w[i])}`))).join('')}${row(names[3], pairs.map(() => short(w[3])))}</tbody><tfoot>${row('Sum', pairs.map((c) => `<b>${short(total(c))}</b>`))}</tfoot></table>`;
+  return `<table class="figures"><thead><tr><th scope="col">Clue × weight</th><th scope="col">Maya and Leo</th><th scope="col">Maya, twice</th></tr></thead><tbody>${order.slice(0, 3).map((i) => row(names[i], pairs.map((c) => `${c[i]} × ${short(w[i])} = ${short(c[i] * w[i])}`))).join('')}${row(names[3], pairs.map(() => short(w[3])))}</tbody><tfoot>${row('Sum', pairs.map((c) => `<b>${short(total(c))}</b>`))}</tfoot></table>`;
 };
 
 export const neuron = {
@@ -40,7 +42,7 @@ export const neuron = {
     if (at < 2) return { board: reply(last) + letters(training[at]), hint: `Pair ${at + 1} of 2`, head: 'Would one repair solve both?', copy: at ? 'This time Maya wrote twice. Read both messages.' : 'You are the repair team for a moment. Read both messages.', actions: choices('say', [['same', 'Same problem'], ['different', 'Different problems']]) };
     const [one, two] = [score(w, training[0].clues), score(w, training[1].clues)];
     const done = one >= 0.8 && two <= 0.2;
-    const board = `<div class="dials"><div><h3>Maya and Leo</h3><p class="sub">The team says: same</p>${dial(one, 'Maya and Leo')}</div><div><h3>Maya, twice</h3><p class="sub">The team says: different</p>${dial(two, 'Maya, twice')}</div></div>${sliders(w, 8, all ? {} : { only: [2] })}`;
+    const board = `<div class="dials"><div><h3>Maya and Leo</h3><p class="sub">The team says: same</p>${dial(one, 'Maya and Leo')}</div><div><h3>Maya, twice</h3><p class="sub">The team says: different</p>${dial(two, 'Maya, twice')}</div></div>${sliders(w, 8, { only: all ? order : [2] })}`;
     const help = choice('show', '', 'Show me a setting that works');
     if (done) return { board, hint: 'Done', done, head: 'He decides like the team.', copy: `<p>${shown ? 'Here only the cause counts, and he starts towards “different”. Other settings work too.' : 'You found weights that put both needles on the right side.'} The clues never changed. You changed how much each one counts, and that is all that learning means here.</p>${sums(w)}`, actions: '' };
     if (!all) return { board, hint: 'Now the apprentice', head: 'Make one clue count.', copy: `${reply(last)}<p>A clue is 1 when it is there, 0 when it isn’t, and something in between when it is there a little. The weight says how much the clue counts. Press + beside “Same cause” until the weight is 2, and watch the needles.</p>${sums(w)}`, actions: help };

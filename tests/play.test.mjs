@@ -24,6 +24,7 @@ for (const file of files) {
       for (const part of ['board', 'hint', 'head', 'copy', 'actions']) {
         assert.equal(typeof view[part], 'string', `${part} is missing at ${key}`);
         assert.doesNotMatch(view[part], /undefined|NaN|\[object|Infinity/, `${part} at ${key}`);
+        assert.doesNotMatch(view[part], /aria-[a-z]+="[^"]*</, `tags that a screen reader would read out, ${part} at ${key}`);
       }
       assert.equal(typeof play.tell(state, data), 'string');
       if (view.done) { ends += 1; continue; }
@@ -43,4 +44,24 @@ test('every taste leaves a way to fool the judge', async () => {
     const tries = [[], [0], [1], [2]].map((only) => (only.length ? Array(8).fill(['add', only[0]]) : [['empty', '']]));
     assert.ok(tries.some((list) => preference.draw(list.reduce((s, [a, v]) => preference.act(s, a, v), state)).done), `taste ${taste}`);
   }
+});
+
+test('the slider under the finger stays the first one when the others join it', async () => {
+  const { neuron } = await import('../js/play/part3.js');
+  const sliders = (state) => [...neuron.draw(state, data).board.matchAll(/<input id="s-(\d)"/g)].map(([, i]) => i);
+  const alone = ['same', 'different'].reduce((state, value) => neuron.act(state, 'say', value), neuron.start());
+  assert.deepEqual(sliders(alone), ['2']);
+  assert.deepEqual(sliders(neuron.act(alone, 'set', 2, '2')), ['2', '0', '1', '3']);
+});
+
+test('the number of cards on the slider is the one in the text', async () => {
+  const { scale } = await import('../js/play/part5.js');
+  assert.match(scale.draw(scale.act(scale.start(), 'run', 1), data).board, /<output for="s-cards">1,024</);
+});
+
+test('a wrong station gets an answer that fits the stations already there', async () => {
+  const { route } = await import('../js/play/part1.js');
+  const say = (...values) => route.tell(values.reduce((state, value) => route.act(state, 'put', value), route.start()));
+  assert.match(say('read', 'practise'), /learn how to answer/);
+  assert.doesNotMatch(say('read', 'replies', 'practise'), /learn how to answer/);
 });

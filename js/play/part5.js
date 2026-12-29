@@ -70,7 +70,7 @@ export const scale = {
   start: () => ({ weights: 8, tokens: 10, cards: 0, seen: [], shown: null }),
   act(state, name, value, extra) {
     if (name === 'set') return { ...state, [extra]: Number(value), shown: null };
-    if (name === 'run') return { weights: Math.log10(runs[value].weights), tokens: Math.log10(runs[value].tokens), cards: [0, 3, Math.log10(2048)][value], seen: [...new Set([...state.seen, Number(value)])], shown: Number(value) };
+    if (name === 'run') return { weights: Math.log10(runs[value].weights), tokens: Math.log10(runs[value].tokens), cards: [0, Math.log10(1024), Math.log10(2048)][value], seen: [...new Set([...state.seen, Number(value)])], shown: Number(value) };
     return state;
   },
   draw({ weights, tokens, cards, seen, shown }) {

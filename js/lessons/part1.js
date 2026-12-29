@@ -129,9 +129,9 @@ export const route = {
   ],
   real: [
     'The answers of the base model and the chat model in this lesson are recorded from two real files that belong together, [Qwen3 0.6B Base](qwenbase) and Qwen3 0.6B. ==The second one is the first one after more training.==',
-    'OpenAI described this way for the first time in [a paper about InstructGPT](instruct), a few months before ChatGPT.',
+    'OpenAI described the way through the first three stations in March 2022 in [a paper about InstructGPT](instruct). ChatGPT followed in November. ==The fourth station came later==: practice with a known answer became common after [o1](o1), a model from September 2024. Not every maker keeps to this order. With Qwen3, [practice on mathematics and code came early](qwen3), and the work on its general behaviour at the end.',
   ],
-  sources: ['instruct', 'qwenbase', 'qwen'],
+  sources: ['instruct', 'o1', 'qwen3', 'qwenbase', 'qwen'],
   watch: ['deep', 0, 'the whole way in one talk'],
   check: {
     ask: 'After which station would you first call it an assistant?',

@@ -32,7 +32,7 @@ export const dice = (seed) => {
 export const slider = (name, label, { min, max, step, value, words = value }) => {
   const to = (by) => Math.min(max, Math.max(min, Number((value + by).toFixed(4))));
   const button = (by, sign, say) => `<button type="button" class="nudge" data-act="set" data-name="${name}" data-value="${to(by)}" aria-label="${label}, ${say}"${to(by) === value ? ' disabled' : ''}>${sign}</button>`;
-  return `<div class="slider"><label for="s-${name}">${label}</label><output for="s-${name}">${words}</output>${button(-step, '−', 'less')}<input id="s-${name}" type="range" data-act="set" data-name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${words}">${button(step, '+', 'more')}</div>`;
+  return `<div class="slider"><label for="s-${name}">${label}</label><output for="s-${name}">${words}</output>${button(-step, '−', 'less')}<input id="s-${name}" type="range" data-act="set" data-name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${String(words).replace(/<[^>]*>/g, '')}">${button(step, '+', 'more')}</div>`;
 };
 
 // Small pictures made of words, for the text below an activity.
