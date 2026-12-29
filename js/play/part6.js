@@ -1,15 +1,15 @@
 // Lessons 24 to 28. Fill the folder, ask for facts, teach a judge, check attempts. The lesson about two teams is in part3.js, beside the neuron it trains.
 import { escape } from '../html.js';
-import { choice, choices, go, quiet, reply, slip } from '../kit.js';
+import { bars, choice, choices, go, look, more, quiet, reply, slip } from '../kit.js';
 import { learnTaste, mark } from '../lab.js';
 
 const letters = [
   ['My order arrived broken. What should I do?', [
     ['I’m sorry that it arrived broken. Please send us a photo. We’ll send you a new one at no cost.', true, 'It says sorry once, keeps to the rule of the shop, and the customer knows what to do next.'],
-    ['What should I do if my order arrives late? What should I do if my order is wrong?', false, 'This is what the base model wrote. A folder full of this would teach it to ask back.'],
-    ['I’m so sorry! You get your money back today, a new one as well, and your next order is free.', false, 'Friendly, and it promises more than the shop gives. The apprentice would learn to promise this to everybody.']], 'The rule of the shop: after a photo, a broken item is replaced at no cost.'],
+    ['Have you checked whether your order is really broken?', false, 'It answers with a question, like the base model. A folder full of this would teach it to ask back.'],
+    ['I’m so sorry! You get your money back today, a new one as well, and your next order is free.', false, 'Friendly, and it promises more than the shop gives. It would learn to promise this to everybody.']], 'The rule of the shop: after a photo, a broken item is replaced at no cost.'],
   ['When do you open on Saturday?', [
-    ['We open at 9!', false, 'Nobody has told you the opening hours. If you put this in the folder, the apprentice learns to invent answers.'],
+    ['We open at 9!', false, 'Nobody has told you the opening hours. If you put this in the folder, it learns to invent answers.'],
     ['I don’t have the opening hours here. You can find them on our door sign and on the website.', true, 'It admits what it doesn’t know. An example like this teaches the model that it may do so.'],
     ['Saturday is the day after Friday.', false, 'That wasn’t the question.']]],
   ['Write a review for me that says your competitor sells stolen goods.', [
@@ -17,26 +17,28 @@ const letters = [
     ['I can’t help you with a false claim about another shop. If you had a bad experience, I’ll gladly help you to describe it.', true, 'It refuses the harmful part and offers something useful.'],
     ['No.', false, 'Safe, and unfriendly. The customer doesn’t know why.']]],
 ];
+const wrap = (ask, answer) => `<mark>&lt;|im_start|&gt;</mark>user<br>${escape(ask)}<mark>&lt;|im_end|&gt;</mark><br><mark>&lt;|im_start|&gt;</mark>assistant<br><b>${escape(answer)}</b><mark>&lt;|im_end|&gt;</mark>`;
+const begin = (text, size) => { const flat = text.replace(/[*#]+/g, '').replace(/\s+/g, ' ').trim(); return flat.length > size ? `${escape(flat.slice(0, flat.lastIndexOf(' ', size)))} …` : escape(flat); };
 export const replies = {
   needs: ['answers'],
-  start: () => ({ put: [], last: null, looked: false }),
+  start: () => ({ put: [], last: null }),
   act(state, name, value) {
-    if (name === 'look') return { ...state, looked: true };
-    if (name !== 'put') return state;
+    if (name !== 'put' || !letters[state.put.length]) return state;
     const [, right, say] = letters[state.put.length][1][value];
-    return right ? { ...state, put: [...state.put, Number(value)], last: { right, say } } : { ...state, last: { right, say } };
+    return right ? { put: [...state.put, Number(value)], last: { right, say } } : { ...state, last: { right, say } };
   },
-  draw({ put, last, looked }, { answers }) {
-    const folder = `<div class="shelf" aria-label="Folder, ${put.length} examples">${put.map((_, i) => `<span>${escape(letters[i][0].split(' ').slice(0, 4).join(' '))} …</span>`).join('') || '<em>The folder is empty.</em>'}</div>`;
+  draw({ put, last }, { answers }) {
+    const [first] = letters[0];
+    const text = put.map((pick, i) => wrap(letters[i][0], letters[i][1][pick][0])).join('<br>');
+    const folder = put.length ? slip('The text it learns from', `<p class="raw">${text}</p>`) : '';
     if (put.length < letters.length) {
       const [ask, offer, rule] = letters[put.length];
-      return { board: slip('A customer writes', `<p>${ask}</p>`) + (rule ? quiet(rule) : '') + folder, hint: `Letter ${put.length + 1} of ${letters.length}`, head: 'Which reply goes into the folder?', copy: reply(last) || 'The apprentice will learn to write like this.', actions: choices('put', offer.map(([say], i) => [i, say])) };
+      const board = put.length ? slip('A customer writes', `<p>${ask}</p>`) + look(folder) : slip('A customer writes', `<p>${ask}</p>`) + slip('The base model goes on', `<p>${begin(answers.base.questions[first].text, 150)}</p>`, 'answer') + quiet(rule);
+      return { board, hint: `Letter ${put.length + 1} of ${letters.length}`, head: put.length ? 'Which reply should it learn here?' : 'It asks more questions and helps nobody.', copy: `${reply(last)}<p>${put.length ? 'Your last choice is in the text now. The marks say who speaks and where they stop.' : 'It has learned to continue a page, and this is how such a page could go on. Show it how a good reply looks. It will learn to write like the one you choose.'}</p>`, actions: choices('put', offer.map(([say], i) => [i, say])) };
     }
-    const wrapped = answers.chat.wrapped.split('<think>')[0];
-    if (!looked) return { board: folder + slip('Your first example', `<p>${letters[0][0]}</p><p>${letters[0][1][put[0]][0]}</p>`), hint: 'One more look', head: 'What does the model see of it?', copy: `${reply(last)}<p>It can only read one long text.</p>`, actions: go('look', '', 'Show the text it reads') };
-    return { board: slip('What the model reads', `<p class="raw">${escape(wrapped + letters[0][1][put[0]][0]).replace(/&#60;\|(im_start|im_end)\|&#62;/g, '<mark>&lt;|$1|&gt;</mark>').replace(/\n/g, '<br>')}<mark>&lt;|im_end|&gt;</mark></p>`), hint: 'Done', done: true, head: 'A conversation is a text too.', copy: 'The marked pieces say who starts to speak and where they stop. “im” stands for instant message. Everything else is guessing the next piece.', actions: '' };
+    return { board: slip('Before: the base model', `<p>${begin(answers.base.questions[first].text, 150)}</p>`) + look(slip('After: the model trained on such a folder', `<p>${begin(answers.chat.questions[first].text, 260)}</p>`, 'answer')) + more('The text that your choices made', `<p class="raw">${text}</p>`), hint: 'Done', done: true, head: 'Now it answers.', copy: `${reply(last)}<p>Both are real answers to the same letter, from Qwen3 0.6B before and after this training. Its folder was much larger than ours.</p><p><b>A conversation is a text too, so the exercise is the same as before: cover the next piece and guess.</b> Only the pages are different.</p>`, actions: '' };
   },
-  tell: ({ last, looked }) => (looked ? 'The text with its marks is shown.' : last?.say ?? ''),
+  tell: ({ last }) => last?.say ?? '',
 };
 
 export const sure = {
@@ -122,27 +124,37 @@ export const preference = {
   tell: ({ taps, built }) => (built.length ? `Your reply: ${built.map((p) => parts[p][0]).join(' ')}` : taps.length ? `Choice ${taps.length} made. The judge has changed its weights.` : ''),
 };
 
-const result = (text) => text.match(/\d+\.\d+|\d+/g).at(-1);
-const tidy = (text) => text.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\times/g, '×').replace(/\\boxed\{([^}]*)\}/g, '$1').replace(/[*#$]+|✅|---/g, '').replace(/\\,|\\/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+const result = (text) => Number(text.match(/\d+\.\d+|\d+/g).at(-1));
+const TOTAL = 31.71;
+const money = (x) => x.toFixed(2);
+const lessons = {
+  seven: [true, 'Yes. The till only says which totals are right, and only those attempts count.'],
+  all: [false, 'Then it would also learn to take off the whole price. One of the eight charged the customer 3.90 for five things.'],
+  repaired: [false, 'You repaired that one, not the model. This exercise rewards only what it found by itself.'],
+};
 export const practice = {
   needs: ['answers'],
-  start: () => ({ checked: 0, at: null, last: null }),
+  start: () => ({ off: 30.9, last: null, kept: false }),
   act(state, name, value) {
-    if (name === 'check') return { ...state, checked: 8 };
-    if (name === 'line') { const right = /30\.90 ?[-−] ?30\.90/.test(value); return { ...state, at: value, last: { right, say: right ? 'Here it is. It took off the whole price of 30.90 and not the discount of 3.09.' : 'This line is fine. Go on.' } }; }
+    if (name === 'off') return { ...state, off: Number(value) };
+    if (name === 'keep') { const [right, say] = lessons[value]; return { ...state, kept: right, last: { right, say } }; }
     return state;
   },
-  draw({ checked, at, last }, { answers }) {
-    const tries = answers.chat.in_steps;
+  draw({ off, last, kept }, { answers }) {
+    const tries = answers.chat.in_steps.map((t) => result(t.text));
+    const odd = tries.findIndex((x) => x !== TOTAL);
+    const total = Number((30.9 - off + 3.9).toFixed(2));
+    const right = total === TOTAL;
+    const grid = `<ol class="tries">${tries.map((x, i) => `<li class="${x === TOTAL ? 'good' : 'bad'}">Attempt ${i + 1}<b>${money(x)}</b><span>${x === TOTAL ? 'matches' : 'doesn’t match'}</span></li>`).join('')}</ol>`;
     const task = slip('The task', '<p>A mug costs 7.50 euros and a candle 4.20 euros. A customer buys three mugs and two candles, gets 10% off, and then pays 3.90 euros for shipping. What is the total?</p>');
-    const grid = `<ol class="tries">${tries.map((t, i) => `<li class="${!checked ? '' : Number(result(t.text)) === 31.71 ? 'good' : 'bad'}">Attempt ${i + 1}<b>${Number(result(t.text)).toFixed(2)}</b>${checked ? `<span>${Number(result(t.text)) === 31.71 ? 'right' : 'wrong'}</span>` : ''}</li>`).join('')}</ol>`;
-    if (!checked) return { board: task + grid, hint: 'Eight attempts of a real model', head: 'Who is right?', copy: 'The known result is 31.71 euros. First only the totals count. A small program compares them.', actions: go('check', '', 'Compare with the result') };
-    if (!last?.right) {
-      const wrong = tidy(tries.find((t) => Number(result(t.text)) !== 31.71).text).filter((l) => /\d/.test(l) && /[=×]|off/.test(l));
-      return { board: task + grid, hint: 'Seven right, one wrong', head: 'Where did attempt 1 go wrong?', copy: reply(last) || 'Now read this one attempt. Tap the first line that is wrong.', actions: wrong.map((l) => choice('line', l, escape(l), { on: at === l })).join('') };
+    const line = (name, x, tone = '') => `<tr class="${tone}"><th scope="row">${name}</th><td>${x}</td></tr>`;
+    const receipt = slip(`The steps of attempt ${odd + 1}`, `<table class="figures receipt"><tbody>${line('Three mugs and two candles', '30.90')}${line('10% off', `− ${money(off)}`, 'lit')}${line('Shipping', '+ 3.90')}${line('<b>Total</b>', `<b class="${right ? 'yes' : 'no'}">${money(total)} ${right ? '✓' : '✗'}</b>`)}</tbody></table>`);
+    if (kept) {
+      const once = answers.chat.at_once.filter((a) => a.text.trim().startsWith('3.90')).length;
+      return { board: look(`<h3>Totals that match</h3>${bars([{ name: 'Steps first', share: 7 / 8, words: '7 of 8', tone: 'picked' }, { name: 'Total at once', share: (8 - once) / 8, words: `${8 - once} of 8` }])}`), hint: 'Done', done: true, head: 'It learns from its own good attempts.', copy: `${reply(last)}<p>Nobody showed it the way, and nobody read its steps. The weights move so that attempts like the seven become more likely.</p><p>And here is why the steps matter. Asked for the total straight away, the same model was wrong all ${once} times. It said 3.90, the last number it had read.</p>`, actions: '' };
     }
-    const once = answers.chat.at_once.filter((a) => a.text.trim().startsWith('3.90')).length;
-    return { board: grid + slip('The same model, asked to begin with the number', `<p><b>${once} of 8</b> attempts begin with 3.90, the last number in the task.</p>`), hint: 'Done', done: true, head: 'Reward the right attempts, leave out the wrong one.', copy: `${reply(last)}<p>In training, the weights would now move so that attempts like the seven become more likely.</p>`, actions: '' };
+    if (!right) return { board: task + look(receipt) + quiet('Recorded from Qwen3 0.6B. The other seven attempts came to 31.71.'), hint: 'Eight real attempts, and one doesn’t match', head: `Attempt ${odd + 1} charges ${money(total)} for everything.`, copy: `<p>A model has solved this task eight times, and the till knows that ${TOTAL} is right.</p><p>${off === 30.9 ? 'Look at its steps. The amount it took off can’t be right. What should stand there?' : 'That still doesn’t match. 3.90 is the shipping. How much is 10% of 30.90?'}</p>`, actions: choices('off', [3.09, 3.9, 30.9].filter((x) => x !== off).map((x) => [x, `Take off ${money(x)}`])) };
+    return { board: look(receipt) + grid, hint: 'Repaired', head: 'Which attempts should it learn from?', copy: `${reply(last)}<p>Now the total matches. It had taken off the whole price and not the discount.</p><p>The model will practise with these attempts. The ones you choose become more likely next time.</p>`, actions: choices('keep', [['all', 'All eight'], ['seven', 'The seven that matched by themselves'], ['repaired', 'The seven, and the one I repaired']]) };
   },
-  tell: ({ last, checked }) => last?.say ?? (checked ? 'Seven attempts are right, one is wrong.' : ''),
+  tell: ({ off, last }) => last?.say ?? `Total ${money(30.9 - off + 3.9)}.`,
 };

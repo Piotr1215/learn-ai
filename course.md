@@ -92,23 +92,23 @@ Afterwards: what happens between the text and the guess.
 
 Afterwards: how the numbers in the file came about, and what pretraining, fine-tuning, RLHF, reinforcement learning and LoRA can each do that the others cannot. Somebody who asks how to train a model finds everything in this part.
 
-21. Reading the library. Every position in every text is an exercise with the answer already on the page. The visitor does a few, then watches the guesses of a real model at different moments of its training.
-22. The bill. Weights, pieces of text, graphics cards, time and money. More of each gives lower loss in a predictable way.
-23. The base model. It continues documents. Ask it a question and it may write more questions. How examples in the text already make it useful.
-24. Learning from good replies. A conversation is also just text, with marks for who speaks. The visitor writes or picks the model answer. Supervised fine-tuning.
+21. Reading the library. Every position in every text is an exercise with the answer already on the page. The visitor lets one weight practise on a note, changes the day in the note, and sees the guess turn round. Below it, samples from a real small model at different moments of its training.
+22. The bill. Weights, pieces of text, graphics cards, time and money. One slider shares a fixed job out over more cards, until it is done in time: the wait shrinks and the bill stays. The even split is an illustration, and the box says so.
+23. The base model. It continues documents. Two of three examples name a department and one names a problem, and a double charge lands in the wrong department. The visitor repairs the examples, and the same model writes a department that no example names. All eight combinations are recorded.
+24. Learning from good replies. A conversation is also just text, with marks for who speaks. The box begins with what the base model really writes to a customer. The visitor chooses the replies it should learn from, sees them land in the marked text, and compares the real answers before and after. Supervised fine-tuning.
 25. Why it makes things up. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. Choose the better of two replies. A second model learns the choices and becomes the judge. Then the visitor finds a reply that fools the judge.
-27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. Why a model that writes its steps down gets further.
-28. One more lesson for one job. Two teams want different answers from the same model. A small correction beside fixed weights, LoRA.
+27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. The visitor repairs the one wrong receipt, then decides which attempts the model may learn from. Why a model that writes its steps down gets further.
+28. One more lesson for one job. Two teams want different answers from the same model. The visitor swaps a small path beside the large table and gets the other answer. LoRA.
 
 ## Part 6. Using a language model
 
 Afterwards: why it forgets, why it stumbles over easy things, and what to be careful with.
 
-29. What it can remember. Weights, context, and what a long text costs.
-30. Good at hard things, bad at easy ones. Spelling, counting, sums in the head.
+29. What it can remember. The visitor predicts what the chat still knows when the sheet with the opening hours is gone. Then one slider, the length of the answer, shows the work with and without the store. Weights, context, cache.
+30. Good at hard things, bad at easy ones. The visitor picks a word, and a real model writes a sentence with it and counts a letter in it. Ten recorded words, chosen before the answers were seen. A few lines of code count exactly.
 31. Tools, pictures and sound. Everything becomes pieces.
-32. Tricks and attacks. Orders hidden in a text, and why the model cannot tell them from yours.
+32. Tricks and attacks. The same mail twice, as a person sees it and as the assistant gets it. The visitor taps the sentence that is meant for the assistant, then chooses the protection that still works when it is fooled.
 
 ## Part 7. Review
 

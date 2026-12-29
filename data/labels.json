@@ -1,0 +1,38 @@
+{
+  "model": "Qwen/Qwen3-0.6B-Base",
+  "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+  "examples": [
+    [
+      "Where is my parcel?",
+      [
+        "delivery",
+        "Dispatch department"
+      ]
+    ],
+    [
+      "The code does not work.",
+      [
+        "discount",
+        "Sales department"
+      ]
+    ],
+    [
+      "My mug has a crack.",
+      [
+        "damage",
+        "Returns department"
+      ]
+    ]
+  ],
+  "target": "I was charged twice.",
+  "first": {
+    "000": "overcharge",
+    "001": "refund",
+    "010": "billing",
+    "011": "Sales department",
+    "100": "charge",
+    "101": "Returns department",
+    "110": "charge",
+    "111": "Billing department"
+  }
+}

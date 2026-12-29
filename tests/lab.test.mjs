@@ -97,7 +97,7 @@ test('nobody can find the right answer by its place or its length', async () => 
   const { whole } = await import('../js/play/part7.js');
   const quiz = lessons.filter((l) => l.check).map((l) => [l.slug, l.check.options.map((o) => [o.say.length, Boolean(o.right)])]);
   const last = [];
-  for (let state = whole.start(); !whole.draw(state).done;) {
+  for (let state = whole.start(); state.at < 7;) {
     const buttons = [...whole.draw(state).actions.matchAll(/data-value="([^"]*)">([^<]*)</g)];
     const next = (value) => whole.act(state, 'say', value);
     if (buttons.length > 1) last.push([`whole ${state.at + 1}`, buttons.map(([, value, words]) => [words.length, next(value).right > state.right])]);
@@ -138,4 +138,11 @@ test('the lessons on steps and on new examples say what is worked out', async ()
 test('a push on a weight moves the guess as far as the picture says', () => {
   const guess = (first, second) => chain({ clue: 2, first, second, target: 5 }).guess;
   near(guess(3.1, 0.5) - guess(3, 0.5), 0.1, 1e-9); near(guess(3, 0.6) - guess(3, 0.5), 0.6, 1e-9);
+});
+
+test('the words for lesson 30 are counted here, and the model is right for one of ten', () => {
+  const { words } = JSON.parse(readFileSync(new URL('../data/letters.json', import.meta.url)));
+  const said = ({ count }) => Number(count.match(/\d+/g).at(-1));
+  assert.deepEqual(words.filter((w) => said(w) === w.word.split(w.letter).length - 1).map((w) => w.word), ['shop']);
+  for (const w of words) { assert.equal(w.pieces.join(''), w.word); assert.match(w.sentence.toLowerCase(), new RegExp(w.word)); }
 });

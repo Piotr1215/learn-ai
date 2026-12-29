@@ -41,9 +41,9 @@ export const neuron = {
     const sums = (i) => `<dl class="clues">${rows(training[i].clues)}</dl>`;
     const needles = `<div class="dials">${goals.map(({ name, goal, patch }, i) => `<div><h3>${name}</h3><p class="goalpost${met[i] ? ' met' : ''}">Goal: ${goal} ${met[i] ? '✓' : ''}</p>${dial(scores[i], name, { goal: patch })}${clue === 2 ? '' : sums(i)}</div>`).join('')}</div>`;
     const board = clue === 2 ? look(needles + slider('lean', names[3], { min: -8, max: 8, step: 0.5, value: lean, words: short(lean) })) + more('The arithmetic behind the needles', `<div class="dials">${goals.map(({ name }, i) => `<div><h3>${name}</h3>${sums(i)}</div>`).join('')}</div>`) : look(needles);
-    if (clue === null) return { board, hint: 'Now the apprentice', head: 'What should he look at?', copy: `${reply(last)}<p>He should decide the way you did. He can’t read, but he gets three clues for each pair, as numbers: 1 is yes, 0 is no, and 0.2 is a little.</p><p>None of them counts yet. Which one should?</p>`, actions: choices('clue', [0, 1, 2].map((i) => [i, names[i]])) };
+    if (clue === null) return { board, hint: 'Now the apprentice', head: 'What should he look at?', copy: `${reply(last)}<p>Get him to agree with the repair team. He can’t read, but he gets three clues for each pair, as numbers: 1 is yes, 0 is no, and 0.2 is a little.</p><p>None of them counts yet. Which one should?</p>`, actions: choices('clue', [0, 1, 2].map((i) => [i, names[i]])) };
     if (clue !== 2) return { board, hint: `Only one clue counts: ${names[clue].toLowerCase()}`, head: 'That doesn’t work.', copy: `${reply(last)}<p>Try another clue.</p>`, actions: choices('clue', [0, 1, 2].filter((i) => i !== clue).map((i) => [i, names[i]])) };
-    if (!both) return { board, hint: 'One more number', head: met[1] ? 'Leo’s needle has left its patch.' : lean > 0 ? 'Now both go the wrong way.' : lean < 0 ? 'Maya’s needle isn’t in its patch yet.' : 'Get both needles into their patches.', copy: met[1] ? '<p>That was too far. Go back a little.</p>' : lean > 0 ? '<p>Slide to the left.</p>' : `${lean ? '' : reply(last)}<p>Slide left until both needles are inside the white patches.</p>`, actions: '' };
+    if (!both) return { board, hint: 'One more number', head: met[1] ? 'Leo’s needle has left its patch.' : lean > 0 ? 'Maya’s needle has to go the other way.' : lean < 0 ? 'Maya’s needle isn’t in its patch yet.' : 'Get both needles into their patches.', copy: met[1] ? '<p>That was too far. Go back a little.</p>' : lean > 0 ? '<p>Slide to the left. Leo’s needle is fine where it is.</p>' : `${lean ? '' : reply(last)}<p>Slide left until both needles are inside the white patches.</p>`, actions: '' };
     return { board, hint: 'Done', done: true, head: 'He agrees with the repair team.', copy: '<p>The clues are the same as before. You only changed how much a clue counts, and where he starts.</p><p><b>These numbers are his weights, and changing them is all that learning means.</b> Every model works like this, with many more of them.</p>', actions: '' };
   },
   tell: ({ at, last, clue, lean }) => (at < 2 ? (last ? `${last.say} The next pair: Maya wrote twice.` : '') : [0, 1].map((i) => `${goals[i].name} ${score([0, 1, 2].map((k) => (k === clue ? 6 : 0)).concat(lean), training[i].clues).toFixed(2)}.`).join(' ')),
@@ -224,13 +224,14 @@ const papers = [
   { name: 'Two refused cards', pair: unseen[8], fresh: true }, { name: 'The app that closes', pair: unseen[6], fresh: true },
 ];
 export const exam = {
-  start: () => ({ asked: [], all: false }),
+  start: () => ({ asked: [], all: false, hired: null }),
   act(state, name, value) {
     if (name === 'ask') return { ...state, asked: [...state.asked.filter((x) => x !== Number(value)), Number(value)] };
     if (name === 'all') return { ...state, all: true };
+    if (name === 'hire') return { ...state, hired: value };
     return state;
   },
-  draw({ asked, all }) {
+  draw({ asked, all, hired }) {
     const byHeart = (p) => recall(p).onCall;
     const ticks = (pairs, rule) => { const right = pairs.map((p) => rule(p) === p.onCall); return `<div class="ticks">${right.map((ok) => `<i class="${ok ? 'good' : 'bad'}">${ok ? '✓' : '✗'}</i>`).join('')}<b>${right.filter(Boolean).length} of ${right.length}</b></div>`; };
     const sheet = (name, pairs) => `<h3>${name}</h3><div class="marks"><span>A</span>${ticks(pairs, learned)}<span>B</span>${ticks(pairs, byHeart)}</div>`;
@@ -239,7 +240,8 @@ export const exam = {
     const says = (who, same) => slip(who, `<p>${word(same)} problem${same ? '' : 's'}</p><p class="${same === now.pair.onCall ? 'yes' : 'no'}">${same === now.pair.onCall ? '✓ Right' : '✗ Wrong'}</p>`);
     const board = now && !all ? look(`<h3>${now.fresh ? 'New' : 'Practised'}: ${now.name}</h3>${letters(now.pair)}<div class="pair duo">${says('Apprentice A', learned(now.pair))}${says('Apprentice B', byHeart(now.pair))}</div>`) + table : look(table);
     const ask = papers.map((x, i) => [i, `${x.fresh ? 'New' : 'Practised'}: ${x.name}`]).filter(([i]) => i !== asked.at(-1));
-    if (all) return { board, hint: 'Done', done: true, head: 'Keep apprentice A.', copy: '<p>A is the neuron from the last lessons. It learned what the pairs have in common, so it also gets nearly all the new ones right.</p><p>B learned the eight answers by heart. To a new pair he gives the answer of the practised pair with the most words in common, and that is no better than a coin.</p><p><b>On the exercises both looked perfect. Only new examples show who has learned something.</b></p>', actions: '' };
+    if (all && !hired) return { board, hint: 'All the results', head: 'Which one do you keep for tomorrow’s messages?', copy: '<p>Tomorrow other customers write, and none of these pairs will come back.</p>', actions: choices('hire', [['a', 'Apprentice A'], ['b', 'Apprentice B']]) };
+    if (all) return { board, hint: 'Done', done: true, head: hired === 'a' ? 'A will manage tomorrow.' : 'With B, tomorrow will be difficult.', copy: `<p>${hired === 'a' ? 'A got 10 of the 11 new pairs right.' : 'B got only 5 of the 11 new pairs right, and A got 10.'} A is the neuron from the last lessons, and it learned what the pairs have in common.</p><p>B learned the eight answers by heart. To a new pair he gives the answer of the practised pair with the most words in common. Sometimes that fits.</p><p><b>On the exercises both looked perfect. Only new examples show who has learned something.</b></p>`, actions: hired === 'a' ? '' : choice('hire', 'a', 'Take A after all') };
     if (!now) return { board, hint: 'Goal: find out whom to keep', head: 'Both are perfect. Who has understood it?', copy: '<p>Two apprentices have practised the same eight pairs, and both get all of them right. But one has only learned the answers by heart.</p><p>You may ask them anything. Which pair of messages do you show them?</p>', actions: choices('ask', ask) };
     const caught = asked.some((i) => papers[i].fresh);
     const [a, b] = [learned(now.pair), byHeart(now.pair)].map((x) => x === now.pair.onCall);
@@ -252,24 +254,31 @@ export const exam = {
   tell: ({ asked, all }) => { const now = papers[asked.at(-1)]; return all ? 'A gets 10 of 11 new pairs right, B 5 of 11.' : now ? `A is ${learned(now.pair) === now.pair.onCall ? 'right' : 'wrong'}, B is ${recall(now.pair).onCall === now.pair.onCall ? 'right' : 'wrong'}.` : ''; },
 };
 
-const nicknames = ['Two expired codes', 'Expired, already used', 'The shop update', 'Parcel and invoice', 'Charged twice', 'Late and broken', 'Bank and slow shop', 'Two missed deliveries'];
 const teams = { onCall: train(start, training, 'onCall', 1, 300), support: train(start, training, 'support', 1, 300) };
+// The same neuron, trained once for each team, stands in for the small path. The messages stay the same.
+const sides = {
+  onCall: { name: 'Path for repairs', fill: '#96D7C2', says: ['One repair', 'Two repairs'], ask: 'The repair team counts causes' },
+  support: { name: 'Path for customers', fill: '#FFBE48', says: ['One reply', 'Two replies'], ask: 'The customer team counts people' },
+};
 export const lora = {
-  start: () => ({ step: 0, last: null }),
+  start: () => ({ path: 'onCall', pair: 0, last: null, swapped: false }),
   act(state, name, value) {
-    if (name === 'say') return { step: 1, last: { right: value === 'different', say: value === 'different' ? 'Yes. Maya and Leo each want a reply.' : 'For the repair, yes. But Maya and Leo are two people, and each wants a reply.' } };
-    if (name === 'step') return { step: state.step + 1, last: null };
+    if (name === 'large') return { ...state, last: { right: false, possible: true, say: 'That would work for the customer team. But it moves millions of numbers, and afterwards the repair team would get the wrong answer. Is there something smaller?' } };
+    if (name === 'path') return { ...state, path: value, swapped: true, last: null };
+    if (name === 'pair') return { ...state, pair: Number(value) };
     return state;
   },
-  draw({ step: at, last }) {
-    if (at === 0) return { board: letters(training[0]), hint: 'Two expired codes', head: 'What does the customer team say?', copy: 'For the repair team this is the same problem. The customer team counts how many people need a reply.', actions: choices('say', [['same', 'One reply is enough'], ['different', 'Two replies are needed']]) };
-    const table = `<table class="figures"><thead><tr><th>Pair</th><th>Repairs</th><th>Customers</th></tr></thead><tbody>${training.map((p, i) => `<tr class="${p.onCall === p.support ? '' : 'lit'}"><th>${nicknames[i]}</th><td>${p.onCall ? 'One repair' : 'Two repairs'}</td><td>${p.support ? 'One reply' : 'Two replies'}</td></tr>`).join('')}</tbody></table>`;
-    if (at === 1) return { board: table, hint: 'The same messages', head: 'The teams want different answers.', copy: `${reply(last)}<p>Now the same neuron learns twice from zero, once from each column.</p>`, actions: go('step', '', 'Train for both teams') };
-    const both = weights([{ name: 'Repairs', values: teams.onCall, fill: '#96D7C2' }, { name: 'Customers', values: teams.support, fill: '#FFBE48' }], names) + '<ul class="key"><li><i style="background:#96D7C2"></i>Upper bar: repair team</li><li><i style="background:#FFBE48"></i>Lower bar: customer team</li></ul>';
-    if (at === 2) return { board: both, hint: 'After 300 steps each', head: 'The same start, different results.', copy: 'For the repair team the cause has the large weight. For the customer team it is the person and the topic. A model with billions of weights is too large to be copied for each team. So its weights stay as they are, and only a small extra path is trained.', actions: go('step', '', 'Show me the large model') };
-    return { board: sidePath(), hint: 'Done', done: true, head: 'The large table stays as it is.', copy: 'Only the narrow path learns. In our run it had 1.7% of all the weights. You can keep one small path for each team and swap them.', actions: '' };
+  draw({ path, pair, last, swapped }) {
+    const { name, fill, says: [one, two], ask } = sides[path];
+    const messages = training[pair];
+    const same = score(teams[path], messages.clues) >= 0.5;
+    const strongest = names[teams[path].slice(0, 3).indexOf(Math.max(...teams[path].slice(0, 3)))].toLowerCase();
+    const board = letters(messages) + look(sidePath(name, fill) + slip('The answer', `<p class="draft">${same ? one : two}</p><p>${ask}. The clue that weighs most on this path is “${strongest}”.</p>`, 'answer')) + quiet('An illustration. The two paths are our neuron, trained with the labels of each team.');
+    if (!swapped) return { board, hint: 'The answer for the repair team', head: 'The customer team needs two replies here.', copy: `${reply(last)}<p>Both codes expired, so for the repair team this is one job. But Maya and Leo are two people, and each of them wants a reply.</p><p>The same model should work for both teams. What do you change?</p>`, actions: (last ? '' : choice('large', '', 'Train the whole model again')) + choice('path', 'support', 'Swap the small path') };
+    const other = path === 'onCall' ? 'support' : 'onCall';
+    return { board, hint: 'Done', done: true, head: `${same ? one : two}, and the large table hasn’t moved.`, copy: `<p>The messages are the same, and so is the large model. Only the small path beside it is another one.</p><p><b>Each team can have its own path, and they are small enough to keep them all.</b> In our run with a real model the path had 1.7% of all the weights.</p>`, actions: choice('path', other, `Put in the ${sides[other].name.toLowerCase()}`) + choice('pair', 1 - pair, pair ? 'Back to Maya and Leo' : 'Show two messages from Maya') };
   },
-  tell: ({ step: at, last }) => last?.say ?? ['', '', 'Both teams are trained.', 'A narrow path beside the large table.'][at],
+  tell: ({ path, pair, last }) => last?.say ?? `${sides[path].name}: ${sides[path].says[score(teams[path], training[pair].clues) >= 0.5 ? 0 : 1]}.`,
 };
 
 // Pictures for the reading part below an activity.

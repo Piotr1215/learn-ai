@@ -12,7 +12,7 @@ export const neuron = {
     'A language model has too many of them to watch. So we leave the note on the counter for a while and take a much smaller job, with four numbers. That is small enough to look at, and nothing about the method changes when there are billions.',
   ],
   idea: ['The shop has a pile of messages. Two of them may be about the same problem, and then one repair is enough. The apprentice should learn to say “same” or “different”. He gets three clues for each pair: is it the same person, the same topic, the same cause? What he doesn’t know is how much each clue should count.'],
-  task: 'Decide about two pairs of messages. Then get the apprentice to decide the same way, by choosing what counts for him.',
+  task: 'Decide about two pairs of messages. Then get the apprentice to agree with the repair team, by choosing what counts for him.',
   done: 'The apprentice sorts both pairs the way the team does.',
   short: 'An artificial neuron multiplies each clue with a weight and adds everything up. Learning means changing the weights.',
   happened: [

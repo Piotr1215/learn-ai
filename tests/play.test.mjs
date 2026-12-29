@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'file', 'words', 'looks', 'heat'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'heat', 'letters'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const presses = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
 
 for (const file of files) {
@@ -67,7 +67,7 @@ test('the sheet learns the words of the visitor, and any text can be typed', asy
 
 test('the number of cards on the slider is the one in the text', async () => {
   const { scale } = await import('../js/play/part5.js');
-  assert.match(scale.draw(scale.act(scale.start(), 'run', 1), data).board, /<output for="s-cards">1,024</);
+  assert.match(scale.draw(scale.act(scale.start(), 'set', 10, 'cards'), data).board, /<output for="s-cards">1,024</);
 });
 
 test('a wrong station gets an answer that fits the stations already there', async () => {

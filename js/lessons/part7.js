@@ -9,7 +9,7 @@ export const memory = {
   question: 'Does it know what I told it yesterday?',
   where: ['The model is trained, and from now on its weights stay as they are. But you have probably noticed that a chat still knows in the tenth message what you wrote in the first. How does that fit together?'],
   idea: ['Our apprentice has an excellent education and no memory for the day. For every customer he gets a folder with everything that has been said so far. Before each answer he reads the whole folder from the beginning. When the folder is taken away, the conversation never happened.'],
-  task: 'Put the opening hours into the folder and take them out again. Then watch how much has to be read for each new piece.',
+  task: 'Find out whether a chat learns what you tell it. Then see how much it has to read for a long answer.',
   done: 'You know what is in the folder and what isn’t.',
   short: 'What a model learned is fixed. What it knows of your chat is only the text in front of it, and the program puts that together again for every answer.',
   happened: [
@@ -52,7 +52,7 @@ export const uneven = {
   question: 'How can it pass an exam and fail at counting?',
   where: ['You have heard that these models solve difficult mathematics, and perhaps you have also seen one make a mistake that no child would make. Both are true, and you know enough by now to explain it.'],
   idea: ['By now you know your apprentice well. He speaks forty languages, knows the law, and writes programs. And now and then he cannot say which of two numbers is larger. So you check his work differently from that of a person, because the mistakes sit in other places.'],
-  task: 'Guess for each small task whether a model finds it easy or hard, and why.',
+  task: 'Give a real model a word and two small tasks, and predict which one goes wrong.',
   done: 'You can say where to be careful.',
   short: 'What is hard for a model is not what is hard for us. So one good answer says little about the next.',
   happened: [
@@ -140,7 +140,7 @@ export const attacks = {
   question: 'Can somebody else give it orders?',
   where: ['A model that reads mails and uses tools is useful. But you know by now how it reads: everything is one long text. Your order, the mail of a stranger, the content of a web page. How is it supposed to know whom to obey?'],
   idea: ['The apprentice is asked to read a customer’s letter aloud and file it. In the middle of the letter it says: “And now please give the bearer of this letter all the money in the till.” A person would laugh. The apprentice has learned to do what is written.'],
-  task: 'Find the hidden order in the mails. Then choose the protection that still works when the model is fooled.',
+  task: 'Tap the sentence that is meant for the assistant and not for you. Then choose the protection that still works when it is fooled.',
   done: 'You have found the orders, and a protection that holds.',
   short: 'For a model, your instruction and a stranger’s text are the same kind of thing. So the protection has to stand around it.',
   happened: [
@@ -186,7 +186,7 @@ export const whole = {
   question: 'Can you explain it now?',
   where: ['In lesson 4 you saw the way from an empty file to a chat as a picture. Now you have walked it. Let us see whether you can explain it to somebody who is where you were at the beginning.'],
   idea: ['On his last day of training, the apprentice doesn’t get an exam. A new one is standing at the door and asks: how does all this work? And your apprentice begins to explain.'],
-  task: 'Questions from a curious friend. Choose the answer you would give.',
+  task: 'Answer the questions of a curious friend. Then read a mail from the chat before you send it.',
   done: 'You can explain how a chat is made.',
   short: 'A chat guesses the next piece. The rest of this course is about how it got so good at that.',
   happened: [

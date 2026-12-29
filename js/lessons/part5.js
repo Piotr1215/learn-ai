@@ -1,4 +1,4 @@
-// Lessons 21 to 23, the first half of part 5, how to train a language model. The small run comes from data/growing.json, the answers from data/answers.json.
+// Lessons 21 to 23, the first half of part 5, how to train a language model. The small run comes from data/growing.json, the answers from data/labels.json.
 import { bars, cards, stats, table } from '../kit.js';
 
 export const reading = {
@@ -8,15 +8,15 @@ export const reading = {
   question: 'Where do the weights come from?',
   where: ['Now everything is on the table. A library cut into pieces. A network with embeddings, attention and layers. A loss, backpropagation and gradient descent. All the weights are still random. It is time to press the button.'],
   idea: ['The apprentice sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. The book itself has the answers.'],
-  task: 'Do a few of these exercises. Then watch a real small model at different moments of its training.',
-  done: 'You have seen it learn, and you have seen it learn by heart.',
+  task: 'Let the model practise on one note, then change the day to reverse its guess.',
+  done: 'You changed a weight by changing one word in a training note.',
   short: 'In pretraining, every position of every text is an exercise whose solution is already printed. Step by step, scattered guesses turn into language.',
   happened: [
     '## Exercises without labels',
     'This is pretraining. Every position in a text is an exercise with the solution already printed. A page of 500 pieces has 499 of them. ==Nobody has to write labels, so any text will do==, and that is why the library can be so large. It is often called self-supervised learning.',
     '## A model of our own',
     'For this lesson we trained a model ourselves, a transformer with 3.5 million weights, on the 8,826 notes of our library.',
-    table(['Steps', 'Loss on new notes', 'What it writes'], ['0', '7.02', '“frect serh muchat anymore”'], ['50', '4.76', 'mostly commas and “the”'], ['200', '2.58', '“closed, but I’ll be back soon”'], ['400', '2.25', 'the best of the six moments you saw']),
+    table(['Steps', 'Loss on new notes', 'What it writes'], ['0', '7.02', '“frect serh muchat anymore”'], ['50', '4.76', 'mostly commas and “the”'], ['200', '2.58', '“closed, but I’ll be back soon”'], ['400', '2.25', 'the best of the six recordings']),
     'Our counting sheet from lesson 7 had 2.80. ==After 200 steps the network has beaten it==, in about ten seconds of work.',
     '## Learning by heart',
     'Then we let it go on reading the same notes, and something happens that you know from lesson 14. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. ==The model has begun to learn the library by heart.==',
@@ -52,8 +52,8 @@ export const scale = {
   question: 'Why can only a few companies do this?',
   where: ['Our small model learned in ten seconds on a laptop, and it can write notes about mugs. To write about everything, it needs a larger library, and to make use of a larger library, it needs more weights. What does that cost?'],
   idea: ['You could give the apprentice ten times as many books. But then he also needs a larger head to keep it all, and much more time. If you only do one of them, something is wasted: a big head with few books learns them by heart, and a small head with many books forgets most of them.'],
-  task: 'Move the three sliders, for weights, pieces of text and graphics cards. Then find the settings of real models.',
-  done: 'You have seen what real models cost.',
+  task: 'Find the smallest setting that gets the work done in 60 days or less.',
+  done: 'You made the wait shorter and kept the same bill.',
   short: 'With more weights and more text, a model gets better along a curve that you can estimate in advance. That is why so much money goes into it.',
   happened: [
     '## The work',
@@ -99,8 +99,8 @@ export const base = {
   question: 'What can it do after all that reading?',
   where: ['The library is read, the graphics cards are quiet, and the file with the weights is saved. This is the moment when you would expect a chat. Let us ask it something.'],
   idea: ['The apprentice comes out of the library for the first time. He has read everything, and he has never spoken to anybody. A customer steps up to the counter and asks a question. The apprentice thinks: I know this kind of page. And he goes on with the page.'],
-  task: 'Ask the base model a few questions. Then get it to do something useful, without training it.',
-  done: 'You made it useful with nothing but examples.',
+  task: 'A double charge went to Sales. Change one example to send it to the Billing department.',
+  done: 'You changed the answer by editing only the examples.',
   short: 'A base model continues documents. It isn’t an assistant, but it can already pick up a pattern from a few examples.',
   happened: [
     '## Questions lead to more questions',
@@ -113,7 +113,7 @@ export const base = {
     cards(['Kept well', 'What stood there in thousands of places, such as the capital of France.', 'mint'], ['Blurred or gone', 'What stood there once.']),
     'So it remembers the library like you remember a book you read a year ago. ==If you need the exact words, put the page in front of it.==',
     '## A pattern from a few examples',
-    'But look what happens if you use that. You wrote three messages with a topic behind each, and then a fourth without one.',
+    'But look what happens if you use that. The model saw three messages with a topic after each, then a fourth without one.',
     table(['“I was charged twice. Topic:”', 'It goes on with'], ['With three examples', '“overcharge”'], ['Without examples', '“Customer service”, and then an apology']),
     '==It has understood the pattern from three examples, and none of its weights has changed.==',
     '## Few-shot prompting',

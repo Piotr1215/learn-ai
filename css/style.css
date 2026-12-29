@@ -246,7 +246,6 @@ mark.new{background:var(--gold)}
 .cover{color:var(--muted);letter-spacing:-.05em}
 .digits{font-variant-numeric:tabular-nums;font-size:var(--sm);word-spacing:.25em}
 .raw{font-size:var(--sm);overflow-wrap:anywhere}
-.hidden-order{outline:2px dashed var(--edge);outline-offset:2px;opacity:.55}
 .bits,.cut{display:flex;flex-wrap:wrap;gap:.4em}
 .bits span{border:1.5px solid var(--edge);border-radius:7px;background:var(--card);padding:.16em .55em;font-weight:700;white-space:pre}
 .bits .new,.cut .new{background:var(--gold);color:var(--ink);border-color:var(--ink)}
@@ -325,8 +324,10 @@ mark.new{background:var(--gold)}
 .mix span:first-child{border-left:0}
 .mix .most{background:var(--sky)}.mix .self,.mix .open{background:var(--gold)}.mix .rest{background:repeating-linear-gradient(90deg,#fff 0 3px,#d9d9d2 3px 4px)}
 .raffle{position:relative}
-.raffle i{position:absolute;top:-7px;height:calc(2.2em + 16px);border-left:5px solid var(--red);transform:translateX(-2.5px)}
-.raffle p{font-size:var(--sm);font-weight:700;transform:translateX(-2.5px);margin-top:.35em}
+.raffle{padding-top:15px}
+.raffle i{position:absolute;top:0;width:0;border:9px solid transparent;border-top:14px solid var(--red);transform:translateX(-9px)}
+.raffle p{font-size:var(--sm);margin-top:.35em}
+.raffle .mix b{font-weight:700}
 .ranking{display:grid;gap:.3em}
 .ranking div{display:grid;grid-template-columns:minmax(4.9em,27%) 1fr;gap:.8em;align-items:center}
 .ranking .word{min-height:40px;border:1.5px solid var(--edge);border-radius:8px;background:var(--card);color:var(--fg);font-weight:700;padding:.1em .4em;cursor:pointer}
@@ -338,6 +339,12 @@ mark.new{background:var(--gold)}
 .digits .lit{background:var(--gold);color:var(--ink);border-radius:4px;padding:0 .2em}
 .still{line-height:1.7}.still .filled{display:inline-block;min-width:7.2em;text-align:center;background:var(--gold);color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;line-height:1.35;padding:0 .3em}
 .still small{font-size:.66em;font-weight:400}.still u{text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:.2em}
+.lines{display:grid;gap:.35em}
+.lines .line{text-align:left;padding:.45em .7em;min-height:44px;border:1.5px dashed var(--edge);border-radius:9px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.lines .hidden-order{background:var(--marker)}
+.lines.inline{display:block;line-height:2}.lines.inline .line{padding:.1em .4em;min-height:0}
+.lines .struck{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--red);opacity:.75}
+.receipt td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .trail{font-size:var(--sm);line-height:1.5}
 .back{display:block;position:relative;height:.75em;margin:.3em 1.1em 0 .3em;border:solid var(--act);border-width:0 3px 3px 0;border-bottom-right-radius:8px}
 .back:before{content:"";position:absolute;left:-2px;bottom:-8px;width:10px;height:10px;border:solid var(--act);border-width:0 0 3px 3px;transform:rotate(45deg)}
@@ -428,3 +435,9 @@ p.key .two:before{border-top:4px dashed var(--red)}
 @media(max-height:500px){header{position:static}:root{--bar:4px}}
 @media(prefers-reduced-motion:no-preference){.primary,.choice{transition:box-shadow .14s,transform .12s}.needle{transition:transform .25s}.bars i,.taste i{transition:width .2s}}
 @media(forced-colors:active){.read mark{font-weight:700;text-decoration:underline}.sheet .used{outline:2px solid}.primary,.choice,.nudge{border:2px solid ButtonText}.choice[aria-pressed=true]{outline:3px solid Highlight}.drawing,.bars i,.taste i,.track i,.key i,.file,.shelf span,.cut i,.bits span{forced-color-adjust:none}}
+
+/* Part 5. Each example keeps its place when the label changes. */
+.examples{display:grid;gap:.45em;min-width:0}
+.examples div{display:grid;grid-template-columns:1fr minmax(12em,42%);gap:.5em;align-items:center}
+.examples button{color:var(--act);padding:.35em}
+@media(max-width:680px){.examples div{grid-template-columns:1fr;gap:.15em}.examples button{min-height:44px}}
