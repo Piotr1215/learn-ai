@@ -128,7 +128,7 @@ function route() {
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
 
-const mapPanel = () => `<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
+const mapPanel = () => `<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
 const wordList = (find) => {
   const found = glossary.filter(({ word, meaning }) => `${word} ${meaning}`.toLowerCase().includes(find));
   return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${word}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;

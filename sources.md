@@ -48,4 +48,6 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 
 ## Not published anywhere, recorded here
 
+In lesson 28 the narrow path has 10,092,544 of 606,142,464 weights, which is 1.7%. `tools/lora.py` counts them.
+
 `data/writing.json`, `data/inside.json` and `data/answers.json` are read out of Qwen3 0.6B, Qwen3 0.6B Base and BERT. `data/growing.json` is a model of 3.5 million weights that `tools/grow.py` trains from nothing on `tools/library.txt`. The notes in that library are invented by a language model.
