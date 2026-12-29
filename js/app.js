@@ -146,6 +146,7 @@ function route() {
     drawAnswer();
   } else main.innerHTML = home({ ...kept, lost });
   scrollTo(0, 0);
+  if (addresses[slug]) { show(addresses[slug]); return; }
   if (view === 'try' && open) $('.paper').scrollIntoView();
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
@@ -156,6 +157,7 @@ const wordList = (find) => {
   return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${term(word)}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
 };
 const wordPanel = () => `<label class="sr" for="find">Find a word</label><input id="find" type="search" placeholder="Find a word" autocomplete="off" autofocus><div class="found">${wordList('')}</div>`;
+const addresses = { about: 'about', curriculum: 'map', glossary: 'words' }; // #about opens the start page with this panel
 const panels = { about: ['About the course', about], map: ['Course curriculum', mapPanel], words: ['Glossary', wordPanel] };
 function show(what) {
   const [title, body] = panels[what];

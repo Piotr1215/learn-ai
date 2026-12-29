@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { course, parts } from '../js/course.js';
 import { sources, talks, words } from '../js/sources.js';
 import { clock, film, reading } from '../js/text.js';
+import { stamped } from '../tools/stamp.mjs';
 
 const slug = (n) => course[n - 1]?.slug;
 const pages = course.map((l) => ({ l, happened: reading(l.happened, slug, l.figures), real: reading(l.real, slug) }));
@@ -73,4 +74,9 @@ test('a part names only words that an earlier part has explained', () => {
       assert.ok(lesson.words.some(([w]) => w.toLowerCase().includes(word.replace(/s$/, ''))), `lesson ${lesson.number} does not explain “${word}”`);
     }
   });
+});
+
+test('the page names the current version of every script and style', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(page, stamped(page), 'run: npm run stamp');
 });

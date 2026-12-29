@@ -22,6 +22,7 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 ## Check
 
 ```bash
+npm run stamp   # after every change in js/ or css/, so that no browser mixes old and new files
 npm test
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
