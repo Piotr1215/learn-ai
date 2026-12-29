@@ -42,6 +42,10 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 - Notes of a thinking model leave out hints it used: https://arxiv.org/abs/2505.05410
 - Several specialists merged into one model: https://arxiv.org/abs/2606.19348 and https://arxiv.org/abs/2607.24653
 - Tools while thinking: https://openai.com/index/introducing-o3-and-o4-mini/
+- The people who build a model can't read it (lesson 2): https://www.anthropic.com/research/tracing-thoughts-language-model
+- Searching documents first, RAG (lesson 29): https://arxiv.org/abs/2005.11401
+- Knowing a fact in one direction, 79% and 33% (lesson 30): https://arxiv.org/abs/2309.12288
+- Votes between two hidden models (lesson 30): https://arxiv.org/abs/2403.04132, and what is wrong with such lists: https://arxiv.org/abs/2504.20879
 - 250 documents are enough to poison: https://arxiv.org/abs/2510.07192
 - Twelve protections broken: https://arxiv.org/abs/2510.09023
 - Prompt injection will probably not be solved completely: https://openai.com/index/hardening-atlas-against-prompt-injection/

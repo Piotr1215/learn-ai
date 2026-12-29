@@ -48,6 +48,7 @@ export const file = {
     'The numbers are called weights, and sometimes parameters, which means the same. This file has 596,049,920 of them. That is the 0.6 in the name Qwen3 0.6B, where B stands for billion. If you read one number per second, day and night, you would need almost nineteen years.',
     'You searched for a sentence and found none. The file holds no text to look things up in, only numbers between texts and guesses. A model that has read about Paris has slightly different numbers from one that has not, and those numbers together make “Paris” likely after “The capital of France is”. Sentences that appeared again and again can come out word for word, a little like a song you know by heart. But there is no page to turn to.',
     'This also explains why a model is hard to correct. If a price in a list is wrong, you change the price. Here no single number means “the shop opens at nine”. A fact is spread over very many numbers, and each number takes part in very many facts.',
+    'Can the people who build a model read these numbers? No. They know every calculation, because they wrote the small program. Why exactly these numbers lead to this answer is something they have to investigate, a little like doctors who look into a brain. They have found some pieces of it, and most of it is still unknown. That is why a new model is tested on what it does before people get to use it.',
     'Nobody typed these numbers in. At the start they were random, and the model wrote nonsense. Then they were changed a tiny bit, and again, a very large number of times, until the guesses became good. How that works is the heart of this course, and you will do it by hand in Part 3.',
   ],
   real: [
@@ -64,6 +65,7 @@ export const file = {
   },
   words: [
     ['Weights', 'The numbers in the file. Together they decide every guess. Also called parameters.'],
+    ['Interpretability', 'Research into what the numbers inside a model do together.'],
     ['0.6B, 70B', 'How many weights a model has. B stands for billion.'],
     ['Open-weight model', 'A model whose file of numbers anybody can download and run.'],
   ],

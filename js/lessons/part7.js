@@ -12,6 +12,7 @@ export const memory = {
     'The folder has a limit, the context window. In 2020 it was a few pages. Today many models can take several hundred pages, and some of them a million pieces, which is a shelf of novels. When a conversation gets too long, the program cuts off the beginning or writes a summary, and then the chat has “forgotten” something you said.',
     'Does it read the folder again for every single piece of its answer? In principle yes. To save work, the lists of numbers for the old pieces are kept and used again. This store is called a cache. It is the reason why the first word of an answer often takes longer than all the others: before it, the whole folder has to be read once.',
     'Some chats do know something about you the next day. This isn’t in the weights. The program has written a few notes about you into a file, and puts them into the folder at the beginning of a new conversation. You can usually look at these notes and delete them.',
+    'And your own documents? A company has far more of them than fit into the folder. So a program searches first. It cuts the documents into passages, looks for the few that match your question, and puts only those into the folder. Often it compares lists of numbers for this, like the ones in lesson 15, so that “money back” also finds a passage about refunds. Then the model answers from what is in front of it. This is called retrieval, or RAG. If the search brings the wrong passage, the answer is wrong too and sounds just as good. So open the source that it names.',
     'A full folder also has a disadvantage. What stands in the middle of a very long text is overlooked more easily. So give the model what it needs for the question, and not everything you have. For a new topic, start a new conversation.',
   ],
   real: ['Whether your conversations are used later to train a new model is decided by the company and by your settings, not by the technology. If that matters to you, look for the switch in the settings.'],
@@ -23,7 +24,7 @@ export const memory = {
       { say: 'It has to be told three times before it learns.', why: 'You can tell it as often as you like. The weights don’t change while you chat.' },
     ],
   },
-  words: [['Context', 'All the text the model has in front of it: your messages, its answers, documents, hidden notes.'], ['Context window', 'The largest amount of text it can take at once.']],
+  words: [['Context', 'All the text the model has in front of it: your messages, its answers, documents, hidden notes.'], ['Context window', 'The largest amount of text it can take at once.'], ['Retrieval, RAG', 'A program searches your documents for passages that match the question and puts them into the context. RAG stands for retrieval-augmented generation.']],
 };
 
 export const uneven = {
@@ -38,9 +39,10 @@ export const uneven = {
     'Counting the letters in a word is hard, because the model gets pieces and not letters. You saw this in lesson 6. Summarising a contract is easy, although for us it is work. Texts and their summaries were everywhere in the library.',
     'A sum in one go is hard, because all the calculation must fit into a single piece. You saw this in lesson 27. With written steps it gets easier, and with a calculator or a small program it gets safe. That is why good chats write a program for you when they have to calculate or count, and let the computer run it.',
     'We measure difficulty by how hard something is for us. The model has a different scale. What helps it is how often it has seen something similar, whether the information is in front of it, and whether it may take its time. People call this jagged intelligence: high peaks, and right beside them a hole.',
+    'It can even know a fact in one direction only. In 2023 researchers asked GPT-4 for the parents of a thousand famous people, and 79% of the answers were right. Then they turned the question round and asked for the famous child of these parents. Now only 33% were right. The likely reason is the library: many pages say who the mother of a film star is, and hardly any page begins with the mother. When the sentence stands in the chat, the model can turn it round without trouble.',
     'So test it on your own tasks, and don’t conclude from one success to the next. That it wrote an excellent speech does not say that the dates in it are right.',
   ],
-  real: ['These weaknesses move. The letters in “strawberry” were a famous joke, and most chats get it right now. Other holes stay open longer, and new ones are found. The reason behind them stays the same.'],
+  real: ['These weaknesses move. The letters in “strawberry” were a famous joke, and most chats get it right now. Other holes stay open longer, and new ones are found. The reason behind them stays the same.', 'How do people say which model is the best? One way is a benchmark, a fixed set of tasks with known answers. Another is a vote: you ask your own question, get two answers without knowing which models wrote them, and pick the better one. From many such votes comes a list. Both are a first hint, and both have a weak spot. The tasks may have been in the training text, and in a vote an answer can win because it sounds nice. What counts for you is how a model does your own work.'],
   check: {
     ask: 'You need the sum of 200 amounts from a table. What is the best way?',
     options: [
@@ -49,7 +51,7 @@ export const uneven = {
       { say: 'Ask two chats and take the average.', why: 'The average of two wrong sums is also wrong.' },
     ],
   },
-  words: [['Jagged intelligence', 'Very good at some hard things and poor at some easy ones, with no clear line between them.']],
+  words: [['Jagged intelligence', 'Very good at some hard things and poor at some easy ones, with no clear line between them.'], ['Benchmark', 'A fixed set of tasks with known answers, used to compare models.']],
 };
 
 export const tools = {
