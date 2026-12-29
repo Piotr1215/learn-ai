@@ -14,10 +14,10 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 
 ## Structure
 
-- `js/lessons/*.js` hold the texts, `js/play/*.js` the activities, `js/draw.js` the drawings. `js/course.js` joins them in reading order, and the start page, the map, the glossary and the links between lessons come from it.
+- `js/lessons/*.js` hold the texts, `js/play/*.js` the activities, `js/draw.js` the drawings. `js/course.js` joins them in reading order, and the start page, the curriculum, the glossary and the links between lessons come from it.
 - An activity has `start()`, `act(state, name, value, which, data)`, `draw(state, data)` and `tell(state, data)`, and `needs` for its recordings. A state is a plain object and is never changed in place, so Undo works everywhere. `draw` returns the board, the task beside it and `done` when the task is finished. `tell` is the sentence for a screen reader.
 - `js/kit.js` has the parts that activities share: buttons, bars, sliders, slips.
-- `js/app.js` does routing, undo, focus, the map and the glossary. `#descent` opens a lesson, `#descent-try` opens it at the task, `#descent-stage` shows only the question and the task for a talk.
+- `js/app.js` does routing, undo, focus and the panels behind About, Curriculum and Glossary. `#descent` opens a lesson, `#descent-try` opens it at the task, `#descent-stage` shows only the question and the task for a talk.
 
 ## Check
 

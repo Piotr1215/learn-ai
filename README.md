@@ -6,7 +6,7 @@ The way goes from the first guessed word through neurons, loss, gradient descent
 
 No model runs in the page and nothing is sent anywhere. The words, chances and lists of numbers were recorded from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small model that was trained for this course. Where a claim comes from is in [sources.md](sources.md).
 
-The course was hugely inspired by Andrej Karpathy and his series [Neural Networks: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ).
+The course was hugely inspired by Andrej Karpathy’s videos, above all the series [Neural Networks: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ).
 
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000

@@ -1,7 +1,7 @@
-// The frame: which page is open, the activity on it, the map, the glossary and what this browser remembers.
+// The frame: which page is open, the activity on it, the panels (about, curriculum, glossary) and what this browser remembers.
 import { course, glossary, parts } from './course.js';
 import { recording } from './data-files.js';
-import { home } from './home.js';
+import { about, home } from './home.js';
 import { escape } from './html.js';
 import { morph } from './morph.js';
 import { sources, talks, words } from './sources.js';
@@ -147,14 +147,17 @@ function route() {
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
 
-const mapPanel = () => `${open && open.number > 1 ? `<p class="back"><a href="#${course[open.number - 2].slug}${stage ? '-stage' : ''}">Previous lesson: ${course[open.number - 2].title}</a></p>` : ''}<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
+const mapPanel = () => `${open && open.number > 1 ? `<p class="previous"><a href="#${course[open.number - 2].slug}${stage ? '-stage' : ''}">Previous lesson: ${course[open.number - 2].title}</a></p>` : ''}<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
 const wordList = (find) => {
   const found = glossary.filter(({ word, meaning }) => `${word} ${meaning}`.toLowerCase().includes(find));
   return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${term(word)}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
 };
+const wordPanel = () => `<label class="sr" for="find">Find a word</label><input id="find" type="search" placeholder="Find a word" autocomplete="off" autofocus><div class="found">${wordList('')}</div>`;
+const panels = { about: ['About the course', about], map: ['Course curriculum', mapPanel], words: ['Glossary', wordPanel] };
 function show(what) {
-  $('h2', panel).textContent = what === 'map' ? 'Map of the course' : 'Glossary';
-  $('.panelBody').innerHTML = what === 'map' ? mapPanel() : `<label class="sr" for="find">Find a word</label><input id="find" type="search" placeholder="Find a word" autocomplete="off" autofocus><div class="found">${wordList('')}</div>`;
+  const [title, body] = panels[what];
+  $('h2', panel).textContent = title;
+  $('.panelBody').innerHTML = body();
   panel.showModal();
   $('.panelBody').scrollTop = 0;
   if (what === 'map') $('[aria-current]', panel)?.scrollIntoView({ block: 'center' });
@@ -182,7 +185,7 @@ document.addEventListener('click', (event) => {
     drawActivity();
     say(go === 'undo' ? 'Taken back.' : 'Started again. Undo brings your work back.');
     if (button.disabled) $('.task h3').focus({ preventScroll: true });
-  } else if (go === 'map' || go === 'words') show(go);
+  } else if (panels[go]) show(go);
   else if (go === 'close') panel.close();
   else if (go === 'theme') { keep({ dark: !document.documentElement.classList.contains('dark') }); dark(kept.dark); }
 });

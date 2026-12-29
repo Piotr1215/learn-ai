@@ -6,9 +6,9 @@ The source for every lesson. A change to the story goes in here first, then into
 
 An interactive course about large language models, for people who use AI, often only as a chat, and want to understand how it works. There are no prerequisites: no programming, no mathematics beyond adding and multiplying, and no account. The visitor does small pieces of the real work by hand, and each lesson then explains in full what they just did and how a real model does the same.
 
-Working name: Learn AI. Heading of the start page: How large language models work, step by step. The subject is LLMs as a whole; a chat is only the use that most people know.
+Working name: Learn AI. Heading of the start page: An interactive course on how large language models work. The subject is LLMs as a whole; a chat is only the use that most people know.
 
-The course was inspired by Andrej Karpathy, and the first line of the start page says so and links his series Neural Networks: Zero to Hero and his talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
+The course was inspired by Andrej Karpathy’s videos, and the first line of the start page says so and links the series Neural Networks: Zero to Hero and the talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
 
 ## The analogy
 
@@ -35,7 +35,7 @@ Where the analogy ends, the lesson says so. An apprentice understands, wants som
 
 1. Easy before hard. A lesson uses only words that an earlier lesson explained. A new word is explained in the sentence where it first appears.
 2. Each lesson answers a question that the one before left open.
-3. One screen, one task, one way forward. The map is there for people who want to jump, and it never competes with the Next button.
+3. One screen, one task, one way forward. The curriculum is there for people who want to jump, and it never competes with the Next button.
 4. The explanation is on the page, not behind a button. Only the arithmetic for the curious folds away, and the course works without it.
 5. Every lesson has the same parts, in the same order:
    - Where we are: what we know, and what is still missing.
@@ -130,7 +130,7 @@ A title says what is in the part or the lesson. A figure of speech says nothing 
 
 ## The start page
 
-It reads like the description of a professional course: what it is about, who it is for, the prerequisites, and the time it takes. The shop and its apprentice come after that. It makes no jokes about how little somebody needs to know.
+It is short: what the course is, one button to start, and the curriculum with a note on how to use it. Somebody can take all lessons in order or start with the part they need. Everything else stands behind About at the top. The heading says what the page is, an interactive course, and what about. The text reads like the description of a professional course: what it is about, who it is for, the prerequisites, and the time it takes. Its headings are the ones people know from a course description, such as “What you will learn” and “Course structure”. It makes no jokes about how little somebody needs to know.
 
 ## Marks in a lesson text
 

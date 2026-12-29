@@ -109,7 +109,7 @@ export const route = {
   where: ['You know what a model does, and that everything it learned sits in a file of numbers. You have also seen that it took decades until this worked. What remains is the way from random numbers to a chat that answers you politely. This lesson shows the whole way from above. The rest of the course walks along it slowly.'],
   idea: ['You will train an apprentice for the shop. He starts with nothing, he cannot even read. First he reads a whole library, and nobody explains anything. Then an experienced colleague shows him good replies to customers. Then the boss reads two of his replies at a time and says which is better. And at the end he practises tasks with a known answer, on his own, until he gets them right.'],
   task: 'Choose a station, ask the apprentice the same question again, and see how the answer changes. If a station comes too early, you learn why.',
-  done: 'That is the whole way, and it is also the map of this course.',
+  done: 'That is the whole way, and the parts of this course follow it.',
   short: 'A chat model reads first, then studies good replies, then learns what people prefer, and then practises. It is the same file of numbers all the way.',
   happened: [
     '## Pretraining',
