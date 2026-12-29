@@ -7,7 +7,7 @@ export const neuron = {
     'Counting took us surprisingly far, but the table knows only the pairs it has seen. We need a program that learns something more general, and that means weights: numbers that can be changed a little at a time.',
     'A language model has too many of them to watch. So we leave the note on the counter for a while and take a much smaller job, with four numbers. You can see every one of them move, and nothing about the method changes when there are billions.',
   ],
-  idea: ['The shop has a pile of messages. Two of them may be about the same problem, and then one repair is enough. The apprentice should learn to say “same” or “different”. It gets three clues for each pair: is it the same person, the same topic, the same cause? What it doesn’t know is how much each clue should count.'],
+  idea: ['The shop has a pile of messages. Two of them may be about the same problem, and then one repair is enough. The apprentice should learn to say “same” or “different”. He gets three clues for each pair: is it the same person, the same topic, the same cause? What he doesn’t know is how much each clue should count.'],
   task: 'First decide a few pairs yourself. Then turn the weights until the apprentice agrees with the repair team.',
   done: 'The apprentice sorts both pairs the way the team does.',
   happened: [
@@ -41,7 +41,7 @@ export const loss = {
   title: 'Loss: how wrong was the guess?',
   question: 'How does it notice that it is wrong?',
   where: ['You looked at the dial and saw that it pointed in the wrong direction. A program has no eyes for that. It needs a number that is large when the guess was bad and small when it was good.'],
-  idea: ['The apprentice gets no lecture after a mistake, only a bill. A wrong guess made carefully costs a little. A wrong guess made with great confidence costs a lot. After a while it learns to be confident only when there is a reason for it.'],
+  idea: ['The apprentice gets no lecture after a mistake, only a bill. A wrong guess made carefully costs a little. A wrong guess made with great confidence costs a lot. After a while he learns to be confident only when there is a reason for it.'],
   task: 'Pick the guess that costs more. Then use the four sliders to bring the average below 0.10.',
   done: 'The average loss of the eight pairs is below 0.10.',
   happened: [
@@ -202,7 +202,7 @@ export const exam = {
   title: 'Did it learn or memorise?',
   question: 'What does it do with messages it has never seen?',
   where: ['The loss on our eight pairs is close to zero. That sounds like success. But there is a boring way to reach it: learn the eight answers by heart. How can you tell the difference?'],
-  idea: ['You wouldn’t test an apprentice with the same exercises it has just practised. You would keep a few back, in a drawer, and take them out at the end.'],
+  idea: ['You wouldn’t test an apprentice with the same exercises he has just practised. You would keep a few back, in a drawer, and take them out at the end.'],
   task: 'Test the trained neuron on eleven new pairs. Then move the line between “same” and “different”, and see which mistakes you trade for which.',
   done: 'You have seen both kinds of mistake.',
   happened: [

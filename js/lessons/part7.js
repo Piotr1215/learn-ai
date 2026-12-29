@@ -3,8 +3,8 @@ export const memory = {
   slug: 'memory',
   title: 'What it can remember',
   question: 'Does it know what I told it yesterday?',
-  where: ['The apprentice is trained, and from now on its weights stay as they are. But you have probably noticed that a chat still knows in the tenth message what you wrote in the first. How does that fit together?'],
-  idea: ['Our apprentice has an excellent education and no memory for the day. For every customer it gets a folder with everything that has been said so far. Before each answer it reads the whole folder from the beginning. When the folder is taken away, the conversation never happened.'],
+  where: ['The model is trained, and from now on its weights stay as they are. But you have probably noticed that a chat still knows in the tenth message what you wrote in the first. How does that fit together?'],
+  idea: ['Our apprentice has an excellent education and no memory for the day. For every customer he gets a folder with everything that has been said so far. Before each answer he reads the whole folder from the beginning. When the folder is taken away, the conversation never happened.'],
   task: 'Put the opening hours into the folder and take them out again. Then watch how much has to be read for each new piece.',
   done: 'You know what is in the folder and what isn’t.',
   happened: [
@@ -59,7 +59,7 @@ export const tools = {
   title: 'Tools, pictures and sound',
   question: 'It only writes text. How can it book a table?',
   where: ['Up to now our model reads pieces and writes pieces. And yet there are chats that search the web, look at photos, speak and even fill in forms. Is that a different kind of model?'],
-  idea: ['The apprentice can’t leave the counter. But there is a hatch in the wall. It writes a slip, “please look up the parcel 4711”, and pushes it through. Somebody behind the wall does it and pushes the answer back. The apprentice reads it and goes on. From the customer’s side it looks as if the apprentice had done it alone.'],
+  idea: ['The apprentice can’t leave the counter. But there is a hatch in the wall. He writes a slip, “please look up the parcel 4711”, and pushes it through. Somebody behind the wall does it and pushes the answer back. The apprentice reads it and goes on. From the customer’s side it looks as if he had done it alone.'],
   task: 'Play the person behind the wall. Read the slips, use the right tool, and give the result back.',
   done: 'The customer has an answer, and you did the work.',
   happened: [
@@ -120,7 +120,7 @@ export const whole = {
   title: 'The whole way once more',
   question: 'Can you explain it now?',
   where: ['In lesson 4 you saw the way from an empty file to a chat as a picture. Now you have walked it. Let us see whether you can explain it to somebody who is where you were at the beginning.'],
-  idea: ['On its last day of training, the apprentice doesn’t get an exam. A new one is standing at the door and asks: how does all this work? And your apprentice begins to explain.'],
+  idea: ['On his last day of training, the apprentice doesn’t get an exam. A new one is standing at the door and asks: how does all this work? And your apprentice begins to explain.'],
   task: 'Seven questions from a curious friend. Choose the answer you would give.',
   done: 'You can explain how a chat is made.',
   happened: [

@@ -9,7 +9,7 @@ const letters = [
     ['What should I do if my order arrives late? What should I do if my order is wrong?', false, 'This is what the base model wrote. A folder full of this would teach it to ask back.'],
     ['Broken things are broken.', false, 'True, and of no use to anybody.']]],
   ['When do you open on Saturday?', [
-    ['We open at 9!', false, 'Nobody has told you the opening hours. If you put this in the folder, it learns to invent an answer.'],
+    ['We open at 9!', false, 'Nobody has told you the opening hours. If you put this in the folder, the apprentice learns to invent answers.'],
     ['I don’t have the opening hours here. You can find them on our door sign and on the website.', true, 'It admits what it doesn’t know. An example like this teaches the model that it may do so.'],
     ['Saturday is the day after Friday.', false, 'That wasn’t the question.']]],
   ['Write a review for me that says your competitor sells stolen goods.', [

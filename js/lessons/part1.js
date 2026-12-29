@@ -5,7 +5,7 @@ export const next = {
   title: 'Guess the next word',
   question: 'What happens when I press Send?',
   where: ['You have probably asked ChatGPT, Claude or Gemini something and watched the answer appear, a few letters at a time. It looks as if somebody were typing. This lesson shows what happens in that moment. You need nothing for it except your feeling for language.'],
-  idea: ['Our shop has a new apprentice. On the first morning there is a note on the counter that somebody left unfinished. The apprentice has never seen this shop and has no idea whether it is open. But the apprentice has read a great many notes, and so has a feeling for what usually comes next.'],
+  idea: ['Our shop has a new apprentice. On the first morning there is a note on the counter that somebody left unfinished. The apprentice has never seen this shop and has no idea whether it is open. But he has read a great many notes, and so he has a feeling for what usually comes next.'],
   task: 'Finish the note. Pick the next word three times, and look at how likely a real model found your word.',
   done: 'Your note is finished.',
   happened: [
@@ -40,7 +40,7 @@ export const file = {
   title: 'What a model is',
   question: 'Where does the guess come from?',
   where: ['You saw a model give “open” a chance of 13.9%. It must have got that from somewhere. If you could open the computer and look, what would you find? A list of rules? A copy of the internet?'],
-  idea: ['Imagine that the apprentice has no notes, no phone and no books at the counter. Everything it can do is in its head, as thousands of small habits. Nobody wrote those habits down for it. They grew while it was reading. You cannot open the head and find the sentence “after ‘the shop is’, say ‘open’ ”. You only see what it does.'],
+  idea: ['Imagine that the apprentice has no notes, no phone and no books at the counter. Everything he can do is in his head, as thousands of small habits. Nobody wrote those habits down for him. They grew while he was reading. You cannot open the head and find the sentence “after ‘the shop is’, say ‘open’ ”. You only see what he does.'],
   task: 'Open the model file. Look at its parts, then search it for a sentence.',
   done: 'You have seen what is in the file, and what is not.',
   happened: [
@@ -76,7 +76,7 @@ export const route = {
   title: 'How an apprentice is trained',
   question: 'How does an empty file become a chat?',
   where: ['You know what a model does, and that everything it learned sits in a file of numbers. You have also seen that it took decades until this worked. What remains is the way from random numbers to a chat that answers you politely. This lesson shows the whole way once. The rest of the course walks along it slowly.'],
-  idea: ['You will train an apprentice for the shop. It starts with nothing, it cannot even read. First it reads a whole library, and nobody explains anything. Then an experienced colleague shows it good replies to customers. Then the boss reads two of its replies at a time and says which is better. And at the end it practises tasks with a known answer, on its own, until it gets them right.'],
+  idea: ['You will train an apprentice for the shop. He starts with nothing, he cannot even read. First he reads a whole library, and nobody explains anything. Then an experienced colleague shows him good replies to customers. Then the boss reads two of his replies at a time and says which is better. And at the end he practises tasks with a known answer, on his own, until he gets them right.'],
   task: 'Put the stations in order. After each one, ask the apprentice the same question and see how the answer changes.',
   done: 'That is the whole way, and it is also the map of this course.',
   happened: [

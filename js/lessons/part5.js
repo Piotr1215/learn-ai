@@ -4,7 +4,7 @@ export const reading = {
   title: 'Reading the library',
   question: 'Where do the weights come from?',
   where: ['Now everything is on the table. A library cut into pieces. A network with embeddings, attention and layers. A loss, backpropagation and gradient descent. All the weights are still random. It is time to press the button.'],
-  idea: ['The apprentice sits down in the library with a strip of paper that covers everything to the right. It reads up to the strip, guesses the next word, moves the strip by one word and sees whether it was right. Then again, on every line of every page. Nobody has to stand beside it and mark the exercises. The book itself has the answers.'],
+  idea: ['The apprentice sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. The book itself has the answers.'],
   task: 'Do four of these exercises. Then watch a real small model at six moments of its training.',
   done: 'You have seen it learn, and you have seen it learn by heart.',
   happened: [
@@ -37,7 +37,7 @@ export const scale = {
   title: 'What it costs',
   question: 'Why can only a few companies do this?',
   where: ['Our small model learned in ten seconds on a laptop, and it can write notes about mugs. To write about everything, it needs a larger library, and to make use of a larger library, it needs more weights. What does that cost?'],
-  idea: ['You could give the apprentice ten times as many books. But then it also needs a larger head to keep it all, and much more time. If you only do one of them, something is wasted: a big head with few books learns them by heart, and a small head with many books forgets most of them.'],
+  idea: ['You could give the apprentice ten times as many books. But then he also needs a larger head to keep it all, and much more time. If you only do one of them, something is wasted: a big head with few books learns them by heart, and a small head with many books forgets most of them.'],
   task: 'Move the three sliders, for weights, pieces of text and graphics cards. Then find the settings of three real models.',
   done: 'You have seen the bill of three real models.',
   happened: [
@@ -70,7 +70,7 @@ export const base = {
   title: 'The base model',
   question: 'What can it do after all that reading?',
   where: ['The library is read, the graphics cards are quiet, and the file with the weights is saved. This is the moment when you would expect a chat. Let us ask it something.'],
-  idea: ['The apprentice comes out of the library for the first time. It has read everything, and it has never spoken to anybody. A customer steps up to the counter and asks a question. The apprentice thinks: I know this kind of page. And it goes on with the page.'],
+  idea: ['The apprentice comes out of the library for the first time. He has read everything, and he has never spoken to anybody. A customer steps up to the counter and asks a question. The apprentice thinks: I know this kind of page. And he goes on with the page.'],
   task: 'Ask the base model three questions. Then get it to do something useful, without training it.',
   done: 'You made it useful with nothing but examples.',
   happened: [

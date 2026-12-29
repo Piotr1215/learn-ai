@@ -4,7 +4,7 @@ export const replies = {
   title: 'Learning from good replies',
   question: 'How does a reader become an assistant?',
   where: ['The base model knows a lot and helps nobody. Ask it something, and it continues the page. We could put a few examples in front of every question, as you did in the last lesson. But nobody wants to do that before each message. The habit of answering should be in the weights.'],
-  idea: ['The apprentice has read the whole library, and today is the first day at the counter. An experienced colleague puts a folder down: a few thousand letters from customers, and under each one the reply that a good colleague would write. The apprentice does the same exercise as always, covers the next word and guesses. Only the pages are different now.'],
+  idea: ['The apprentice has read the whole library, and today is his first day at the counter. An experienced colleague puts a folder down: a few thousand letters from customers, and under each one the reply that a good colleague would write. The apprentice does the same exercise as always, covers the next word and guesses. Only the pages are different now.'],
   task: 'Three customers wrote. Choose the reply that should go into the folder. Then see what the model reads.',
   done: 'Three examples are in the folder.',
   happened: [
@@ -38,7 +38,7 @@ export const sure = {
   title: 'Why it makes things up',
   question: 'Why can it sound sure and be wrong?',
   where: ['The model answers now, in a friendly voice and without hesitation. That is exactly the problem. In the folder, every question has a confident answer. What does the model do with a question that it has no answer to?'],
-  idea: ['A customer calls: “When are you open on Saturday?” The apprentice has read ten thousand notes from other shops, and in most of them the shop opens at nine. In the folder, a good colleague always answers at once and in a friendly way. So the apprentice says: “We open at nine!” It isn’t lying. It has simply never seen anyone say “I don’t know, let me check”.'],
+  idea: ['A customer calls: “When are you open on Saturday?” The apprentice has read ten thousand notes from other shops, and in most of them the shop opens at nine. In the folder, a good colleague always answers at once and in a friendly way. So the apprentice says: “We open at nine!” He isn’t lying. He has simply never seen anyone say “I don’t know, let me check”.'],
   task: 'Ask both models when the shop opens. Then put the opening hours in front of them and ask again.',
   done: 'You have seen an invented answer, and what helps against it.',
   happened: [

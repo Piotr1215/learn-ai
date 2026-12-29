@@ -3,13 +3,13 @@ import { course, parts } from './course.js';
 
 const story = [
   ['The apprentice reads a whole library', 'Pretraining on text from the internet'],
-  ['While it reads, it guesses the next word and checks the page', 'Predicting the next token'],
-  ['It finds out how wrong its guesses were', 'Loss'],
-  ['It asks which habits were to blame, from the last one back to the first', 'Backpropagation'],
-  ['It adjusts all its habits a little after a batch of guesses', 'Gradient descent'],
-  ['It copies good replies of an experienced colleague', 'Fine-tuning'],
-  ['The boss picks the better of two replies', 'RLHF'],
-  ['It practises tasks with a known answer', 'Reinforcement learning'],
+  ['While he reads, he guesses the next word and checks the page', 'Predicting the next token'],
+  ['He finds out how wrong his guesses were', 'Loss'],
+  ['He asks which habits were to blame, from the last one back to the first', 'Backpropagation'],
+  ['He adjusts all his habits a little after a batch of guesses', 'Gradient descent'],
+  ['He copies good replies of an experienced colleague', 'Fine-tuning'],
+  ['The boss picks the better of two of his replies', 'RLHF'],
+  ['He practises tasks with a known answer', 'Reinforcement learning'],
 ];
 const answers = [
   ['What happens when I press Send?', 1], ['How does it learn from its mistakes?', 10], ['What does it know about a word?', 15], ['Why do I get another answer when I ask again?', 19],

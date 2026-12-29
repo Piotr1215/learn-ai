@@ -27,6 +27,8 @@ A small shop takes on an apprentice who knows nothing. The visitor trains the ap
 | Practises tasks with an answer that can be checked | Reinforcement learning |
 | A note on the desk, compared with something learned long ago | Context, compared with weights |
 
+The people in the shop are people: the apprentice is he, the boss is she. The model is it. So a pronoun always tells the reader whether we are in the shop or in the model.
+
 Where the analogy ends, the lesson says so. An apprentice understands, wants something and remembers yesterday. A model calculates.
 
 ## Rules for every lesson

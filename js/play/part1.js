@@ -91,16 +91,16 @@ export const history = {
 };
 
 const stations = [
-  ['read', 'Read a whole library', 'It has seen a lot of text now, and continues it.'],
-  ['replies', 'Study good replies', 'Now it has seen how questions are answered.'],
-  ['taste', 'Learn which of two replies people prefer', 'The replies get closer to what people like.'],
-  ['practise', 'Practise tasks with a known answer', 'It has learned to work in steps.'],
+  ['read', 'Read a whole library', 'He has read a lot of text now. He continues whatever you give him.'],
+  ['replies', 'Study good replies', 'Now he has seen how questions are answered.'],
+  ['taste', 'Learn which of two replies people prefer', 'His replies get closer to what people like.'],
+  ['practise', 'Practise tasks with a known answer', 'He has learned to work in steps.'],
 ];
 const wrongs = {
   read: 'Everything else builds on this one.',
-  replies: 'To learn from replies, it first has to understand language. It hasn’t read anything yet.',
-  taste: 'There is nothing to choose between until it can write replies.',
-  practise: 'It can only practise when it can already try. First it has to learn how to answer.',
+  replies: 'To learn from replies, he first has to understand language. He hasn’t read anything yet.',
+  taste: 'There is nothing to choose between until he can write replies.',
+  practise: 'He can only practise when he can already try. First he has to learn how to answer.',
 };
 export const route = {
   needs: ['answers', 'growing'],
@@ -120,7 +120,7 @@ export const route = {
       + (put === 2 || put === 3 ? quiet('From this moment we have no recording. The makers of this model publish the file after the library and the finished one.') : put === 0 ? quiet('The words come from our own small model, before its first step.') : '');
     return put === 4
       ? { board, hint: 'Done', done: true, head: 'From noise to a reply.', copy: 'The same kind of file wrote all of this. Only its numbers changed on the way.', actions: '' }
-      : { board, hint: `Station ${put + 1} of 4`, head: put ? 'What comes next?' : 'What comes first?', copy: reply(last) || 'The apprentice knows nothing. Which station does it need now?', actions: choices('put', order.map((id) => [id, stations.find((s) => s[0] === id)[1]])) };
+      : { board, hint: `Station ${put + 1} of 4`, head: put ? 'What comes next?' : 'What comes first?', copy: reply(last) || 'The apprentice knows nothing. Which station does he need now?', actions: choices('put', order.map((id) => [id, stations.find((s) => s[0] === id)[1]])) };
   },
   tell: ({ last }) => last?.say ?? '',
 };

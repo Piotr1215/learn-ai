@@ -34,7 +34,7 @@ export const neuron = {
     const board = `<div class="dials"><div><h3>Maya and Leo</h3><p class="sub">Team: Same</p>${dial(one, 'Maya and Leo')}</div><div><h3>Maya, twice</h3><p class="sub">Team: Different</p>${dial(two, 'Maya, twice')}</div></div>${sliders(w, 8)}`;
     const clues = '<table class="figures"><thead><tr><th>Clue</th><th>Maya and Leo</th><th>Maya, twice</th></tr></thead><tbody><tr><th>Same person</th><td>0</td><td>1</td></tr><tr><th>Same topic</th><td>1</td><td>0.9</td></tr><tr><th>Same cause</th><td>1</td><td>0.2</td></tr></tbody></table>';
     if (done) return { board, hint: 'Done', done, head: 'It decides like the team.', copy: shown ? 'This setting looks at the cause and nothing else, and starts with a lean towards “different”. Other settings work too.' : 'You found weights that put both needles on the right side. There are many settings that do.', actions: '' };
-    return { board, hint: 'Now the apprentice', head: 'Turn the weights.', copy: `${reply(last)}<p>Bring the first needle above 0.80 and the second below 0.20. These are the clues that it gets:</p>${clues}`, actions: choice('show', '', 'Show me a setting that works') };
+    return { board, hint: 'Now the apprentice', head: 'Turn the weights.', copy: `${reply(last)}<p>Bring the first needle above 0.80 and the second below 0.20. These are the clues that he gets:</p>${clues}`, actions: choice('show', '', 'Show me a setting that works') };
   },
   tell: ({ at, last, w }) => (at < 2 ? (last ? `${last.say} The next pair: Maya wrote twice.` : '') : `Maya and Leo ${score(w, training[0].clues).toFixed(2)}. Maya, twice ${score(w, training[1].clues).toFixed(2)}.`),
 };
