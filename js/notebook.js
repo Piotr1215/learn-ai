@@ -1,0 +1,141 @@
+// Optional, editable cells. There is no Python interpreter on the reading path.
+// Edits stay in the current page and no cell runs until the reader asks.
+import { examples } from './examples.js';
+import { escape } from './html.js';
+
+const drafts = new Map();
+const heading = (lesson) => `${lesson.number}. ${examples[lesson.number].title}`;
+const original = (lesson) => examples[lesson.number].code;
+const source = (lesson) => drafts.get(lesson.slug) ?? original(lesson);
+
+export function notebook(lessons) {
+  const cells = lessons.flatMap((lesson) => {
+    const { slug, number } = lesson;
+    const { try: tip, why, links = [] } = examples[number];
+    const intro = `## ${heading(lesson)}\n\n[Open the lesson](https://learn-ai.cloudrumble.net/#${slug})\n\n${tip}`;
+    const note = [why, ...links.map(([text, url]) => `[${text}](${url})`)].join('\n\n');
+    return [
+      { cell_type: 'markdown', metadata: {}, id: `intro-${slug}`, source: intro },
+      { cell_type: 'code', metadata: {}, id: `run-${slug}`, execution_count: null, outputs: [], source: source(lesson) },
+      { cell_type: 'markdown', metadata: {}, id: `notes-${slug}`, source: note },
+    ];
+  });
+  return { nbformat: 4, nbformat_minor: 5, metadata: { kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' } }, cells };
+}
+
+function download(lessons) {
+  const blob = new Blob([JSON.stringify(notebook(lessons), null, 2)], { type: 'application/x-ipynb+json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (lessons.length === 1 ? `learn-ai-${lessons[0].slug}` : 'learn-ai') + '.ipynb';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+export const catalogue = (course, parts) => `<article class="plain catalogue">
+  <h1 tabindex="-1">Python experiments</h1>
+  <p>Run a small experiment from any lesson. Change the code and run it again to see what your change did. All you need is this browser.</p>
+  <div class="row"><a class="primary" href="#next-code">Try the first experiment</a><button type="button" class="choice" data-cell="download">Download all for Jupyter</button></div>
+  <p class="sub">The notebook includes edits you made in this tab. The browser runs MicroPython. You can also use regular Python 3 in Jupyter.</p>
+  ${parts.map((part, i) => `<section><h2>${escape(part.title)}</h2><ol start="${course.find(l => l.part === i).number}">${course.filter(l => l.part === i).map(l => `<li><a href="#${l.slug}-code">${escape(examples[l.number].title)}</a></li>`).join('')}</ol></section>`).join('')}
+  <a href="#home">Back to the course</a></article>`;
+
+export function codeSection(lesson, expanded) {
+  const { title, try: tip, why, links = [] } = examples[lesson.number];
+  const code = source(lesson);
+  const rows = Math.max(6, Math.min(20, code.split('\n').length + 1));
+  return `<details class="notebook"${expanded ? ' open' : ''}>
+    <summary><span>For programmers</span> <b>Run Python in your browser</b></summary>
+    <div class="cell">
+      <div class="cell-intro"><h3>${escape(title)}</h3><p>${escape(tip)}</p></div>
+      <div class="console">
+        <div class="cell-bar"><label for="python">Python · ${lesson.slug}.py</label><button type="button" data-cell="reset">Reset code</button></div>
+        <textarea id="python" rows="${rows}" aria-describedby="hint-python" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off">${escape(code)}</textarea>
+        <div class="cell-controls"><button type="button" data-cell="run">▶ Run</button><span id="hint-python">Shift + Enter to run</span><button type="button" data-cell="copy">Copy code</button></div>
+        <div class="cell-out"><b>Output</b><span role="status"></span></div><pre tabindex="0" aria-label="Python output">Run the cell to see the result here.</pre>
+      </div>
+      <div class="cell-notes"><p>${escape(why)}</p>
+      <p class="sub">This runs in a fresh copy of MicroPython on your device. Use print() to see a value. Edits last until you reload.</p>
+      <div class="row"><a href="#python">All Python experiments</a><button type="button" data-cell="download">Download for Jupyter</button>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div></div>
+    </div></details>`;
+}
+
+let cancel;
+export function leaveCell() { cancel?.(); }
+
+export function connectCell(root, lessons) {
+  const box = root.querySelector('.notebook');
+  root.querySelector('[data-cell="download"]').onclick = () => download(lessons);
+  if (!box) return;
+  const [lesson] = lessons;
+  const edit = box.querySelector('textarea');
+  const output = box.querySelector('pre');
+  const status = box.querySelector('[role="status"]');
+  const run = box.querySelector('[data-cell="run"]');
+  let worker, timer;
+  function stop(message = 'Stopped', text = 'Run again when you’re ready.', error = false) {
+    clearTimeout(timer);
+    worker?.terminate();
+    worker = null;
+    cancel = null;
+    run.textContent = '▶ Run';
+    status.textContent = message;
+    output.textContent = text;
+    output.classList.toggle('failed', error);
+  }
+  const start = () => {
+    if (worker) return;
+    const active = edit.value;
+    status.textContent = 'Loading Python…';
+    output.textContent = '';
+    run.textContent = '■ Stop';
+    cancel = () => stop();
+    const failed = () => stop('Unavailable', 'Couldn’t load Python. Try again or download this example for Jupyter.', true);
+    try {
+      const url = import.meta.resolve ? import.meta.resolve('./sandbox.js') : new URL('./sandbox.js', import.meta.url);
+      const runner = new Worker(url, { type: 'module' });
+      worker = runner;
+      timer = setTimeout(failed, 15000);
+      runner.onerror = (error) => { error.preventDefault(); if (worker === runner) failed(); };
+      runner.onmessage = ({ data }) => {
+        if (worker !== runner) return;
+        if (data.ready) {
+          status.textContent = 'Running…';
+          clearTimeout(timer);
+          timer = setTimeout(() => stop('Time limit', 'Stopped after three seconds. Check whether a loop can finish.', true), 3000);
+          return;
+        }
+        const reveal = document.activeElement === run || document.activeElement === edit;
+        stop(active !== edit.value ? 'Code changed since run' : data.ok ? 'Finished' : 'Check the code', data.text || 'No output. Add print() to show a value.', !data.ok);
+        if (reveal && output.getBoundingClientRect().bottom > innerHeight - 15) output.scrollIntoView({ block: 'nearest' });
+      };
+      runner.postMessage(active);
+    } catch { failed(); }
+  };
+  run.onclick = () => worker ? stop() : start();
+  edit.onkeydown = (event) => {
+    if (event.key === 'Enter' && event.shiftKey) { event.preventDefault(); start(); }
+    else if (event.key === 'Enter' && !event.isComposing && edit.selectionStart === edit.selectionEnd) {
+      const line = edit.value.slice(0, edit.selectionStart).split('\n').at(-1);
+      const indent = line.match(/^[ \t]*/)[0] + (line.trimEnd().endsWith(':') ? '    ' : '');
+      if (indent) { event.preventDefault(); edit.setRangeText('\n' + indent, edit.selectionStart, edit.selectionEnd, 'end'); edit.dispatchEvent(new Event('input')); }
+    }
+  };
+  edit.oninput = () => {
+    drafts.set(lesson.slug, edit.value);
+    if (!worker) status.textContent = 'Edited · run to update';
+  };
+  box.querySelector('[data-cell="reset"]').onclick = () => {
+    stop('Original code restored', 'Run the cell to see the result here.');
+    drafts.delete(lesson.slug);
+    edit.value = original(lesson);
+    edit.scrollTop = edit.scrollLeft = 0;
+  };
+  box.querySelector('[data-cell="copy"]').onclick = async () => {
+    try { await navigator.clipboard.writeText(edit.value); status.textContent = 'Code copied'; }
+    catch { edit.focus(); edit.select(); status.textContent = 'Selected · use Copy'; }
+  };
+  box.ontoggle = () => { if (!box.open && worker) stop(); };
+}

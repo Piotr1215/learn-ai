@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'heat', 'letters', 'sheets', 'receipts', 'context', 'positions'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'context', 'positions'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const presses = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
 
 for (const file of files) {
@@ -102,16 +102,8 @@ test('a wrong station gets an answer that fits the stations already there', asyn
 });
 
 test('what the boxes of part 4 say about the recordings is in the recordings', async () => {
-  const { chances, bert, heads } = await import('../js/play/part4.js');
+  const { bert, heads } = await import('../js/play/part4.js');
   const after = (play, ...steps) => steps.reduce((state, [act, value]) => play.act(state, act, value, undefined, data), play.start());
-  const wins = data.heat.heat.map((h) => h.winner === ' open');
-  assert.deepEqual(wins, [true, true, true, false, false, false, false, false, false]);
-  for (const { strip, winner, temperature } of data.heat.heat) { // the ticket falls on the piece that was recorded as the winner
-    let sum = 0;
-    const hit = strip.find((x) => (sum += x.share) >= data.heat.ticket);
-    if (hit) assert.equal(hit.text, winner, `temperature ${temperature}`);
-  }
-  assert.ok(!chances.draw(after(chances, ['set', 0]), data).done && chances.draw(after(chances, ['set', 0], ['set', 2]), data).done);
   assert.match(bert.draw(bert.start(), data).board, /closed <small>73%/);
   assert.match(bert.draw(after(bert, ['end', 1]), data).board, /open <small>84%/);
   assert.match(heads.draw(after(heads, ['tap', 2]), data).copy, /Head 3 takes 78% from the first “is”, while head 13 stays with “shop”/);

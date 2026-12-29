@@ -183,10 +183,10 @@ export const chances = {
   name: 'Temperature',
   title: 'Temperature: how the next word is picked',
   question: 'Why do I get a different answer when I ask again?',
-  where: ['After the last layer, there is a list of 1,024 numbers on the card of the last word. But we wanted a word. How do you get from the one to the other?'],
+  where: ['After the last layer, there is a list of 1,024 numbers on the card of the last word. But we wanted a word. The step from the one to the other also explains why a chat rarely gives you the same answer twice.'],
   idea: ['The apprentice holds the finished card next to the map on the wall and asks for every word: how well do you fit? Every word gets a mark. Then the marks become tickets for a raffle. A word with a good mark gets many tickets, one with a bad mark hardly any. And then somebody draws.'],
-  task: 'A ticket has been drawn, and “open” didn’t win. Change that without drawing again.',
-  done: 'You have changed the answer without changing the model or the ticket.',
+  task: 'Ask the same question again and see what changes. Then find the temperature that gives your shop the same answer every time.',
+  done: 'You have seen why the answers differ, and what makes them stay the same.',
   short: 'The last list becomes a score for every piece, the scores become chances, and one piece is drawn.',
   happened: [
     '## Scores',

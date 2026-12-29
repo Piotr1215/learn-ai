@@ -14,7 +14,7 @@ export const home = ({ last, done, lost }) => {
     <div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
       <p>Large language models, LLMs for short, are the technology behind ChatGPT, Claude and Gemini. In each lesson you do a small piece of their work yourself, and then read how a real model does it.</p>
       <p>The course is for anyone who uses AI tools and wants to understand how they work.</p>
-      <div class="row">${start}<button type="button" class="choice" data-go="about">About the course</button></div>
+      <div class="row">${start}<button type="button" class="choice" data-go="about">About the course</button><a class="choice" href="#python">Python experiments</a></div>
       <p class="sub">Each lesson takes five to ten minutes. No account is needed, and your progress stays in your browser.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
       <div class="scene"><img src="drawings/shop.svg" alt="" width="460" height="358"><img src="drawings/apprentice-1.svg" alt="" width="240" height="240"></div></div>
 
@@ -33,6 +33,7 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
     <section><h3>A small model learns from you</h3>
       <p>In <a href="#preference-try">lesson 26</a> you choose how to reply about a broken mug. A tiny judge learns what you like. The apprentice practises for its marks. Watch what changes when a different customer asks for a refund.</p>
       <p>Both models run in your browser. The apprentice chooses from written replies. Your choices stay on this device.</p></section>
+    <section><h3>For programmers</h3><p>Every lesson comes with a short Python experiment. Change it, run it here in your browser or take it to Jupyter. <a href="#python">Browse the experiments</a>.</p></section>
     <section><h3>Course structure</h3>
       <p>The course has ${course.length} lessons in ${parts.length} parts. They build on each other, from easy to difficult. If you start in the middle, the glossary explains the words from earlier lessons.</p>
       <p>One example runs through all of them: an apprentice who starts in a small shop and learns to answer customers. You see each idea in the shop first, and then in a real model.</p>

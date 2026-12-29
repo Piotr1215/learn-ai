@@ -483,3 +483,38 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .shelf-hits{display:grid;grid-template-columns:repeat(12,1fr);margin:1em 0 .4em;gap:.12em}
 .shelf-hits span{text-align:center;border:1px solid currentColor;border-radius:4px;line-height:1.35}
 .keep-pct{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Small, independent Python cells below the practical work. */
+.copy p+.slip{margin-top:.8em}
+.catalogue h1{margin-bottom:.55em}
+.catalogue h2{font-size:1.28em;margin-bottom:.3em}
+.catalogue section{margin:1.35em 0}
+.catalogue .row{margin:.8em 0;align-items:center}
+.catalogue li a{display:inline-block;padding:.32em 0}
+.notebook{margin:1.4em auto 0;max-width:60em;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0}
+.notebook summary{gap:.65em;flex-wrap:wrap;min-height:60px;padding:.65em 1em}
+.notebook summary span{color:var(--muted)}
+.notebook summary b{margin-left:auto}
+.cell{padding:0 clamp(12px,2vw,26px) 1em;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:1em}
+.cell-intro{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.8em}
+.cell-intro p{margin-top:.3em;max-width:100%}
+.cell p{padding:0}
+.cell-notes{font-size:.94em}
+.cell-notes .row{margin-top:1em;align-items:center;gap:.45em 1em;font-size:var(--sm)}
+.cell-notes button{padding:0;text-decoration:underline;text-underline-offset:4px;font-weight:400}
+.console{font:1rem/1.5 ui-monospace,"DejaVu Sans Mono",monospace;min-width:0;align-self:start;border-radius:12px;background:#0a1c24;color:#eef8ec;overflow:hidden;border:1px solid var(--edge)}
+.console button{font-size:1rem;min-height:44px;color:#b5d7ff}
+.cell-bar,.cell-controls,.cell-out{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:4px 14px;background:#162f39;font:1rem/1.4 Lato,sans-serif}
+.console textarea,.console pre{margin:0;display:block;width:100%;padding:12px 14px;max-height:52vh;background:none;line-height:1.5;color:inherit;font:inherit;overflow:auto;tab-size:4;white-space:pre}
+.console textarea{min-height:8em;resize:vertical;border:0;outline-color:var(--gold);outline-offset:-3px;caret-color:var(--gold)}
+.console pre{white-space:pre-wrap;overflow-wrap:anywhere;min-height:4.7em;max-height:36vh;color:#a6e9cc}
+.console pre.failed{color:#ffbfa1}
+.cell-controls{justify-content:start;padding-block:8px}
+.cell-controls [data-cell=run]{border-radius:8px;padding:8px 18px;font-weight:900;color:#142f36;background:var(--mint)}
+.cell-controls [data-cell=copy],.cell-out span{margin-left:auto}
+.cell-controls span,.cell-out span{color:#b9d1da}
+.cell-out{border-top:1px solid #526670;padding-block:8px}
+.console :focus-visible{outline-color:var(--gold)}
+.console pre:focus-visible{outline-offset:-3px}
+@media(max-width:980px){.cell{grid-template-columns:minmax(0,1fr)}.cell-notes .row{align-items:flex-start}}
+@media(max-width:600px){.notebook summary{display:grid;grid-template-columns:auto 1fr;gap:0 .55em}.notebook summary:before{grid-row:span 2}.notebook summary b{margin:0}.cell-controls span{display:none}.cell-bar,.cell-controls,.cell-out{padding-inline:10px}.console textarea,.console pre{padding:10px}.console textarea{white-space:pre-wrap;overflow-wrap:anywhere}.cell-notes a{padding:.5em 0}.catalogue li a{padding:.5em 0}}

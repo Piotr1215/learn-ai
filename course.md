@@ -31,22 +31,64 @@ The people in the shop are people: the apprentice is he, and the owner of the sh
 
 Where the analogy ends, the lesson says so. An apprentice understands, wants something and remembers yesterday. A model calculates.
 
+The visitor is the person building the shop assistant. Each lesson gives them a job someone building or using a model would do. They take work through several stages, make decisions that affect later stages and see or test the result. A timeline shows the current stage. They can go back, change a decision and compare the outcome. A simulation may simplify a job, but it must say which part is calculated here, which is a recording and which is an illustration. Never make clicking through an explanation the job.
+
+## What the visitor does
+
+| Lesson | The job and how to tell whether it worked |
+| --- | --- |
+| 1 | Finish an order notice one piece at a time. Follow the changing choices, then take another branch and compare the two finished notes. |
+| 2 | Test a model before and after damaging copies of its weights. Work out what is lost first, then restore the original and check the same prompt. |
+| 3 | Take the shop through the timeline. Put each machine to work on a concrete order, inspect the result and carry its limitation to the next year. Keep the line of years and the working examples. |
+| 4 | Build the assistant in order. Send the same customer letter through successive versions and try the finished assistant on a different request. |
+| 5 | Sort the incoming pages, inspect the library that survived and see which customer questions it can support. Repair a bad choice and check again. |
+| 6 | Make a tokenizer with the shop's joins. Fit a note into a fixed allowance of pieces, then compare how those joins serve a different word or a note of your own. |
+| 7 | Train a tiny counter on a note, use it to complete a different note and mend an odd result by changing what it read. |
+| 8 | Set a filing rule from the messages. Choose the clues, tune the starting lean and run new messages through the resulting sorter. |
+| 9 | Give chances on real filing decisions and pay for mistakes. Revisit the costliest guess and see how a new confidence changes the bill. |
+| 10 | Keep the walk in fog. Use the slope to reach the valley, then put the same method to work on the filing task and check the change. |
+| 11 | Choose a step size, run a fixed training budget and inspect the path. Try the setting that worked from another start or compare it with a run that fails. |
+| 12 | Try the shop's discount policy with a single neuron, find a counterexample and assemble two helpers. Check the resulting discounts against every customer. |
+| 13 | Trace a wrong guess through the network, test the effect of changes, allocate a limited correction and run another forward pass to see its effect on the error. |
+| 14 | Interview the apprentices, decide what evidence to collect, use unseen cases to check the hiring decision and inspect a mistake. |
+| 15 | Use the model's real neighbours to build a shop search, test a term you haven't used yet and catch a misleading match. |
+| 16 | Trace two occurrences of the same word. Inspect the available pieces and see the effect of their actual shares compared with a uniform mix. |
+| 17 | Assemble complementary views for the same position. Compare a single head with simultaneous heads on the same recorded sentence. |
+| 18 | Probe successive layers with a readout. Find an early guess that changes and test where a reliable answer appears for this note. |
+| 19 | Repeat the same request, hold the draws fixed as the temperature changes and test a setting for reliable wording against one for variety. |
+| 20 | Restore a missing word using the surrounding clues. Change the ending, then try the same evidence on a model which must continue the prefix. |
+| 21 | Inspect snapshots from training on shop notes. Pick a checkpoint, measure it on fresh notes and compare another checkpoint before deciding which to keep. |
+| 22 | Plan a training run. Allocate graphics cards to hit the deadline, inspect the estimate and revise the plan for a changed deadline under the same assumptions. |
+| 23 | Try a question on a base model, build examples for routing mail, repair an inconsistent label and check what the model writes for a new message. |
+| 24 | Curate replies for supervised fine-tuning, inspect the training material that will be used, then evaluate what a separate, recorded assistant does with a fresh letter. |
+| 25 | Audit an invented answer, choose evidence, run the request again and check whether the claim is supported before replying. |
+| 26 | Give human preferences on drafts, watch a judge learn from those choices, inspect how the apprentice responds to the judge and correct a preference that backfires. |
+| 27 | Lay out the calculation for a bill, inspect the intermediate slips and check the total with the till. Alter a slip and see which attempts still pass. |
+| 28 | Choose the filing job, see how the original model handles it, label the training set and train a small add-on. Evaluate it against a separate set, inspect errors, revise labels and try the add-on in the inbox. Removing it brings back the original. |
+| 29 | Prepare the assistant's context for Maya. Keep the key facts available as the conversation grows, then meet a different customer's request with the same allowance. |
+| 30 | Try a language task and an exact count, compare the model with a program and use the reliable tool to check a new example of your own. |
+| 31 | Keep the tool desk. Carry a request from customer to assistant to tool and back, checking the result and getting approval for consequential actions. |
+| 32 | Test a simulated mail assistant, see the effect of an embedded instruction and change the permissions. Replay the same message and check what still works. |
+| 33 | Keep the final exam. Explain decisions to a colleague, check a sale email against the brief, repair it and practise missed situations on a new draft. |
+
 ## Rules for every lesson
 
 1. Easy before hard. A lesson uses only words that an earlier lesson explained. A new word is explained in the sentence where it first appears.
 2. Each lesson answers a question that the one before left open.
 3. One screen, one task, one way forward. The curriculum is there for people who want to jump, and it never competes with the Next button.
-4. The explanation is on the page, not behind a button. Only the arithmetic for the curious folds away, and the course works without it.
+4. The explanation is on the page, not behind a button. Optional arithmetic and Python examples fold away. The whole course works without opening either.
 5. Every lesson has the same parts, in the same order:
    - Where we are: what we know, and what is still missing.
    - The idea, in the shop.
-   - Try it: one activity with a clear task, and a sentence that says when it is done.
+   - Try it: one complete job with a clear goal, successive decisions and an outcome you can check.
    - What happened: the full explanation. It opens with one or two sentences that say the whole lesson (`short`). Then come stops with a plain heading. In each stop the sentence that matters is marked, or a small picture carries it: steps with arrows, two cards side by side, a table, bars, large numbers or a drawing. A stop has one or two short paragraphs, never a wall of text.
    - In a real model: a card of its own colour, with the real name, real sizes, who had the idea and when, and at its end the sources and a place in a talk where it is explained.
    - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
    - New words, collected in a glossary that can be opened from anywhere.
 6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
-7. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
+7. In Try it the visitor changes something that matters to the task. The result should show what that change did before the explanation starts. A learner can try another idea, and see what stays the same. A change of question or example needs a reason.
+8. For programmers, each lesson has an optional Python cell. Its first run works as printed, and a suggested edit changes the result. Name any simplification. Run it locally, with no account, remote service or install. The examples have their own index and can be taken to Jupyter.
+9. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
 
 ## Part 1. The big picture
 
@@ -70,7 +112,7 @@ Afterwards: what a model reads, and why it does not see letters.
 Afterwards: loss, gradient descent and backpropagation in the visitor's own words.
 
 8. An artificial neuron. Clues, weights and a sum. Turn the weights until the messages are sorted.
-9. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
+9. Loss, a number for how wrong. The loss function is the rule used to calculate it. A glossary note distinguishes a fitness function used to compare candidate solutions.
 10. Gradient descent. A hill in the fog: feel the slope, take a step down, repeat. First with one weight and a curve, then with several.
 11. The size of a step. Too small never arrives, too large jumps over the valley.
 12. Why one neuron is not enough. A rule that no single neuron can learn, and the second layer that solves it.
@@ -85,27 +127,27 @@ Afterwards: what happens between the text and the guess.
 16. Attention. First take the plain average of the words so far, then give each a weight, then see how a model finds the weights itself. Order matters, so each piece also carries its position.
 17. Many looks at once. Heads, and what each may look for.
 18. Layers. Attention mixes, the feed-forward step works on each piece alone, the list is kept and added to. Twenty-eight times.
-19. From scores to a choice. Scores become chances, the pick, and temperature.
+19. From scores to a choice. Ask again with the same note and temperature. See how a different draw can give another word. Change temperature and see what happens to the same draws.
 20. BERT and GPT. The same parts, two exercises: a hidden word with both sides visible, or the next word with only the left side. Why the second one became the chat.
 
 ## Part 5. How to train a language model
 
 Afterwards: how the numbers in the file came about, and what pretraining, fine-tuning, RLHF, reinforcement learning and LoRA can each do that the others cannot. Somebody who asks how to train a model finds everything in this part.
 
-21. Reading the library. Every position in every text is an exercise with the answer already on the page. The visitor lets one weight practise on a note, changes the day in the note, and sees the guess turn round. Below it, samples from a real small model at different moments of its training.
+21. Reading the library. Every position in the text has an answer on the page. Choose where to stop a recorded training run by watching what the shop model writes and measuring its loss on new notes. More practice on familiar notes can make it worse on new ones.
 22. The bill. Weights, pieces of text, graphics cards, time and money. One slider shares a fixed job out over more cards, until it is done in time: the wait shrinks and the bill stays. The even split is an illustration, and the box says so.
-23. The base model. It continues documents. Two of three examples name a department and one names a problem, and a double charge lands in the wrong department. The visitor repairs the examples, and the same model writes a department that no example names. All eight combinations are recorded.
+23. The base model. Ask a question and see what the base model actually writes next. To get useful work out of a model that continues documents, show it a pattern. Two of three examples name a department and one names a problem, and a double charge lands in the wrong department. The visitor repairs the examples, and the same model writes a department that no example names. All eight combinations are recorded.
 24. Learning from good replies. A conversation is also just text, with marks for who speaks. Each example keeps the customer’s letter and one good reply. The visitor sees the saved example beside the next customer and compares the recorded replies of the base and chat models. Supervised fine-tuning.
 25. Why it makes things up. The visitor judges an invented answer, then finds out what helps: asking for care, some other sheet, or the opening hours. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. The visitor picks which reply to send. A judge learns from those choices, then an apprentice practises for its marks. The visitor sees the effect on another customer's reply and can correct something the judge rewarded by mistake.
 27. Learning by practice. The visitor gives the same model room to write down parts of a calculation before it has to give the total. The till checks the result. What a model can use in the next step, and how a check on the answer can reward a way of working.
-28. Fine-tuning with LoRA. The same two messages describe one cause and belong to separate customer cases. Give the model an example and follow one update to a small add-on. The original weights stay fixed. Practise on labelled examples, then take the correction out, put it back and try a fresh pair. Distinguish the calculation in the browser from the training and merged model in the real run.
+28. Fine-tuning with LoRA. The visitor labels real training examples for the chosen job and runs a tiny rank-one update in the browser. The original weights stay fixed. Compare scores before and after on separate pairs, review errors, change training decisions and put the file to work. Distinguish the calculation in the browser from the training and merged model in the real run.
 
 ## Part 6. Using a language model
 
 Afterwards: why it forgets, why it stumbles over easy things, and what to be careful with.
 
-29. What it can remember. The opening day is still in the chat but outside the space the model can read. The visitor decides what to shorten or leave out to fit the facts the customer needs. Afterwards they can move an order through a long list and see the model miss a fact even when every line fits. Weights, context, cache.
+29. What it can remember. The opening day is still in the chat but outside the space the model can read. The visitor decides what to shorten or leave out to fit the facts the customer needs. A new request tests whether the same selection still has the right facts. Afterwards they can move an order through a long list and see the model miss a fact even when every line fits. Weights, context, cache.
 30. Good at hard things, bad at easy ones. The visitor picks a word, and a real model writes a sentence with it and counts a letter in it. Ten recorded words, chosen before the answers were seen. A few lines of code count exactly.
 31. Tools, pictures and sound. Everything becomes pieces.
 32. Security. In a simulated inbox the visitor asks for a summary. A stranger's instruction in the mail leads a fooled assistant to try to send a staff discount code. The visitor changes what the mail program allows, then tries the same mail again. The instruction still reaches the assistant, but the program can prevent the send.

@@ -4,6 +4,7 @@ import { course, glossary, parts } from './course.js';
 import { recording } from './data-files.js';
 import { about, home } from './home.js';
 import { escape } from './html.js';
+import { catalogue, codeSection, connectCell, leaveCell } from './notebook.js';
 import { morph } from './morph.js';
 import { sources, talks, words } from './sources.js';
 import { clock, film, out, reading } from './text.js';
@@ -113,7 +114,7 @@ const steps = (lesson) => `<nav class="steps" aria-label="Part ${lesson.part + 1
 // For somebody who starts with this part.
 const before = (part) => (part.before ? `<p class="sub">Good to know first: ${part.before.map(([word, slug]) => `<a href="#${slug}">${word}</a> (lesson ${course.find((x) => x.slug === slug).number})`).join(', ')}.</p>` : '');
 
-function lessonPage(lesson) {
+function lessonPage(lesson, code) {
   const part = parts[lesson.part];
   const next = course[lesson.number];
   const end = !lesson.last ? '' : next ? `<p class="gain"><b>That was part ${lesson.part + 1}.</b> It was about ${part.gain}.</p>` : '<p class="gain">Now try telling a friend how a chat learns and where it can go wrong.</p>';
@@ -121,6 +122,7 @@ function lessonPage(lesson) {
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it'}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
@@ -147,8 +149,9 @@ async function startActivity(lesson) {
 
 function route() {
   // #descent opens the lesson, #descent-try opens it at the task, and #descent-stage shows only the question and the task, for a talk.
-  const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage))?$/) ?? [null, ''];
+  const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code))?$/) ?? [null, ''];
   if (slug === 'content' && $('h1', main)) return; // the skip link, but not as the first address
+  leaveCell();
   if (panel.open) panel.close();
   open = course.find((x) => x.slug === slug) ?? null;
   stage = Boolean(open) && view === 'stage';
@@ -159,14 +162,23 @@ function route() {
   document.title = open ? `${open.title} | Learn AI` : 'Learn AI';
   if (open) {
     if (!stage) keep({ last: open.slug });
-    main.innerHTML = lessonPage(open);
+    main.innerHTML = lessonPage(open, view === 'code');
+    if (!stage) connectCell(main, [open]);
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
-    startActivity(open);
+    const currentCell = $('.notebook', main);
+    startActivity(open).then(() => {
+      if (view === 'code' && currentCell?.isConnected && currentCell.open && !currentCell.contains(document.activeElement)) currentCell.scrollIntoView();
+    });
     drawAnswer();
+  } else if (slug === 'python') {
+    document.title = 'Python experiments | Learn AI';
+    main.innerHTML = catalogue(course, parts);
+    connectCell(main, course);
   } else main.innerHTML = home({ ...kept, lost });
   scrollTo(0, 0);
   if (addresses[slug]) { show(addresses[slug]); return; }
   if (view === 'try' && open) $('.paper').scrollIntoView();
+  else if (view === 'code' && open) { $('.notebook').scrollIntoView(); }
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
 
@@ -224,6 +236,7 @@ main.addEventListener('change', ({ target }) => { if (target.dataset.act && data
 panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); panel.close(); } });
 panel.addEventListener('input', ({ target }) => { $('.found').innerHTML = wordList(target.value.trim().toLowerCase()); });
 $('.skip').addEventListener('click', (event) => { event.preventDefault(); main.focus(); });
+addEventListener('pagehide', leaveCell);
 addEventListener('hashchange', route);
 
 dark(document.documentElement.classList.contains('dark'));

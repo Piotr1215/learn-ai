@@ -128,28 +128,51 @@ export const layers = {
   tell: ({ guess, layer }, { inside }) => { if (!guess) return ''; const x = inside.places[1].guesses[layer].top[0]; return `Layer ${layer}: ${name(x.text)}, ${percent(x.chance)}.`; },
 };
 
+// Six recorded asks. Each has its own tickets, and they stay the same at every temperature.
+const clean = (text) => text.replace(/[\s\p{Cc}]+/gu, ' ');
+const wholeWords = (text, size = 50) => { const t = clean(text); return t.slice(0, t.lastIndexOf(' ', size)); };
+const steady = ({ asks }) => asks.every(({ text }) => text === asks[0].text);
 export const chances = {
-  needs: ['heat'],
-  start: () => ({ t: 1, low: false, high: false }),
-  act(state, act, value) {
-    if (act !== 'set') return state;
+  needs: ['draws'],
+  start: () => ({ asks: 1, t: 1, same: false }),
+  act(state, act, value, which, { draws }) {
+    if (act === 'ask' && state.asks < 6) return { ...state, asks: state.asks < 3 ? state.asks + 1 : 6 };
+    if (act !== 'set' || state.asks < 6) return state;
     const t = Number(value);
-    return { t, low: state.low || t <= 0.5, high: state.high || t >= 1.5 };
+    return { ...state, t, same: state.same || steady(draws.draws[t * 4]) };
   },
-  draw({ t, low, high }, { heat: { heat, ticket } }) {
-    const { strip, winner, text } = heat[Math.round(t * 4)];
-    const rest = 1 - strip.reduce((sum, x) => sum + x.share, 0);
-    const parts = [...strip.map((x) => ({ ...x, tone: x.text === ' open' ? 'open' : '' })), { text: '', share: Math.max(0, rest), tone: 'rest' }].filter((x) => x.share > 0.0005);
-    const open = winner === ' open';
-    const board = look(`<h3>All the words that could come next, each as wide as its chance</h3><div class="raffle"><div class="mix">${parts.map((x) => `<span class="${x.tone}" style="flex-grow:${x.share}">${x.tone === 'rest' ? (x.share > 0.25 ? 'thousands of others' : '') : x.share > 0.045 * x.text.length ? `<b>${escape(x.text.trim())}</b>` : ''}</span>`).join('')}</div><i style="left:${100 * ticket}%"></i><p>The ticket: ${100 * ticket}% along the strip → <b>${escape(winner.trim())}</b></p></div>`
-      + slider('t', 'Temperature', { min: 0, max: 2, step: 0.25, value: t, words: t }))
-      + slip('What the model writes', `<p class="draft">Your order is ready. The shop is<mark class="new">${escape(winner)}</mark>${escape(text.slice(winner.length).replace(/\s+/g, ' '))}…</p>`) + quiet('Recorded from Qwen3 0.6B. The tickets for the later words stay the same too. Only the temperature changes.');
-    const now = open ? `“Open” has ${percent(strip[0].share)} of the strip, and the ticket falls on it.` : `“Open” has only ${percent(strip[0].share)} of the strip, so the ticket falls on “${escape(winner.trim())}”.`;
-    if (low && high) return { board, hint: 'Done', done: true, head: 'The ticket never moved.', copy: `<p>${now}</p><p>The model gave the same scores each time. A low temperature makes the favourites wider, so the draw nearly always hits one of them. A high one gives the unlikely words more room, also those that make no sense.</p><p><b>So the same question can get different answers, and nobody has changed the model.</b></p>`, actions: '' };
-    if (!low) return { board, hint: 'Goal: “open” wins', head: t > 1 ? 'Now “open” is even narrower.' : 'Can you make “open” win without drawing again?', copy: `<p>${now}</p><p>A ticket has been drawn, and it stays where it is. You can only change the temperature. It decides how wide each word is on the strip.</p>`, actions: '' };
-    return { board, hint: open ? '“open” wins' : 'Another word wins', head: open ? 'The same ticket, and “open” wins.' : 'Now something else wins.', copy: `<p>${now}</p><p>${t === 0 ? 'At 0 the best word gets the whole strip, and every draw gives the same answer. ' : ''}Now go the other way. Give “open” less than 5% of the strip, and read what the model writes.</p>`, actions: '' };
+  draw({ asks, t, same }, { draws: { draws, tickets } }) {
+    const now = draws[t * 4];
+    const [open] = now.strip;
+    const rest = 1 - now.strip.reduce((sum, x) => sum + x.share, 0);
+    const parts = [...now.strip.map((x, i) => ({ ...x, tone: i ? '' : 'open' })), { text: '', share: Math.max(0, rest), tone: 'rest' }].filter((x) => x.share > 0.0005);
+    const strip = parts.map((x) => `<span class="${x.tone}" style="flex-grow:${x.share}">${x.tone === 'rest' ? (x.share > 0.25 ? 'thousands of others' : '') : x.share > 0.045 * x.text.length ? `<b>${escape(x.text.trim())}</b>` : ''}</span>`).join('');
+    const marks = tickets.slice(0, asks).map((x, i) => `<i style="left:${100 * x}%${asks < 6 && i < asks - 1 ? ';opacity:.3' : ''}"></i>`).join('');
+    const answers = now.asks.slice(0, asks).map(({ word, text }) => `<mark>${escape(clean(word))}</mark>${escape(wholeWords(text).slice(clean(word).length))} …`).join('<br>');
+    const board = look(`<h3>All the words that could come next, each as wide as its chance</h3><div class="raffle"><div class="mix">${strip}</div>${marks}${asks < 6 ? '<p>The red mark is the ticket. The word under it is written.</p>' : ''}</div>`
+      + (asks < 6 ? '' : slider('t', 'Temperature', { min: 0, max: 1.25, step: 0.25, value: t, words: t }))
+      + slip('“Your order is ready. The shop is …”', `<p>${answers}</p>`));
+    const word = said(clean(now.asks[asks - 1].word));
+    if (asks < 6) return {
+      board, hint: 'Same note, same model',
+      head: asks === 1 ? 'Ask it the same thing again.' : asks === 2 ? 'You asked the same, and it wrote something else.' : 'The same strip, and another ticket.',
+      copy: asks === 1 ? `<p>The model has given every word a chance. Then a ticket was drawn, and it fell on ${word}, so that is what it wrote.</p><p>What will happen if you ask again and change nothing?</p><p class="sub">Recorded from Qwen3 0.6B. We drew the tickets once, before we saw what they would give.</p>`
+        : asks === 2 ? `<p>The chances are the same as before. The new ticket fell on ${word}, and the rest of the sentence followed from there.</p>`
+          : `<p>This time it fell on ${word}. The model hasn’t changed its mind. It gives chances, and the draw picks the word.</p><p>But your shop needs an answer that stays the same.</p>`,
+      actions: go('ask', '', asks < 3 ? 'Ask again' : 'Ask three more times, then change the draw'),
+    };
+    const wide = `“Open” has ${percent(open.share)} of the strip now.`;
+    const first = now.asks.every((x) => x.word === now.asks[0].word);
+    const [head, copy] = steady(now) ? ['The same answer every time.', `<p>At 0 nothing is left to the draw. The model writes the likeliest word at every step, so the same note gives the same text.</p><p>That doesn’t make it true. Nobody has told this model when your shop is open.</p>`]
+      : t === 1 ? ['Which temperature keeps the answer the same?', '<p>The temperature changes how wide the words are. The tickets stay where they are.</p><p>Move the slider until all the answers match.</p>']
+        : t > 1 ? ['Now unlikely words win.', `<p>${wide} The others got wider, also those that make little sense here.</p>`]
+          : [first ? 'The same start, and still different answers.' : 'Closer, but not the same.', `<p>${wide} More tickets fall on it, and a ticket outside still gets another word.</p><p>There is a draw for every word after that too, so even answers that begin alike can go different ways.</p>`];
+    return { board, hint: same ? 'Done' : 'Goal: the same answer every time', done: same, head, copy, actions: '' };
   },
-  tell: ({ t }, { heat: { heat } }) => `Temperature ${t}. The shop is${heat[Math.round(t * 4)].text.replace(/\s+/g, ' ')}`,
+  tell({ asks, t }, { draws: { draws } }) {
+    const now = draws[t * 4];
+    return asks < 6 ? `Asked again. The shop is ${clean(now.asks[asks - 1].word).trim()}.` : `Temperature ${t}. ${steady(now) ? 'All the answers are the same.' : 'The answers differ.'}`;
+  },
 };
 
 const endings = ['for the holidays.', 'to the public.', '.'];

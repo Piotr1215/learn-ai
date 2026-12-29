@@ -1,58 +1,59 @@
-// Lessons 21 to 23. Change a training note, share out a fixed job, then change only the examples in a prompt.
-import { escape, number, percent } from '../html.js';
-import { bars, count, look, more, quiet, slider, slip, table } from '../kit.js';
-import { score, train } from '../math.js';
+// Lessons 21 to 23. Stop a training run in time, share out a fixed job, then ask a base model something and show it a pattern.
+import { escape } from '../html.js';
+import { choices, count, go, look, quiet, slider, slip } from '../kit.js';
+import { lines } from '../draw.js';
 
-// One position with two possible endings. The three unused clues stay at zero,
-// so the only weight that can move is the starting lean from lesson 8.
-const days = ['Monday', 'Sunday'];
-const clues = [0, 0, 0];
-function fit({ seed, day, reads }) {
-  const start = [0, 0, 0, seed];
-  const note = [{ clues, monday: day === 0 }];
-  const weights = train(start, note, 'monday', 1, reads);
-  const p = score(weights, clues);
-  return { weight: weights[3], before: score(start, clues), p };
-}
+// A recording can stop in the middle of a word. It is cut after the last whole one.
+const flat = (text) => text.replace(/\s+/g, ' ').trim();
+const wholeText = (text, size = 95) => { const t = flat(text); return t.length > size ? `${t.slice(0, t.lastIndexOf(' ', size))} …` : t; };
 
-// These are samples from a separate recorded run, never attributed to the visitor’s one-weight model.
-function samples({ moments, library }) {
-  return more('See a real model learn',
-    `<p>We trained it on ${count(library.notes)} shop notes. At each stop we gave it “Your order is ready. The shop is” and recorded how it went on.</p>`
-    + table(['Steps', 'One sample', 'Loss on new notes'], ...moments.map((m) => {
-      const t = m.starts[0].texts[0].trim();
-      return [count(m.step), escape(t.length > 44 ? t.slice(0, 42) + '…' : t), m.loss.toFixed(2)];
-    }))
-    + quiet('At 400 steps it did best on new notes. More training on the same library made it worse.'));
-}
+// Our own small model, recorded while it read the shop notes. The curve has a point every 50 steps:
+// the loss on notes it was reading, and on notes that were kept away from it.
+const last = ({ curve }) => curve.at(-1)[0];
+const point = ({ curve }, step) => curve.find(([at]) => at === step);
+const lowest = ({ curve }) => Math.min(...curve.map(([, , fresh]) => fresh));
+const close = 0.03; // the points next to the lowest one are as good as that one
+const wrote = ({ moments }, step) => moments.findLast((m) => m.step <= step);
+// `lines` counts one place per step, so the places between two recordings stay empty.
+const upTo = ({ curve }, step, which) => { const line = []; for (const row of curve) if (row[0] <= step) line[row[0]] = row[which]; return line; };
 
 export const reading = {
   needs: ['growing'],
-  start: () => ({ seed: (Math.round(Math.random() * 20) - 10) / 100, reads: 0, day: 0 }),
-  act(state, name, value) {
-    if (name === 'set') return { ...state, reads: Number(value) };
-    if (name === 'swap') return { ...state, day: 1 - state.day };
+  start: () => ({ step: 0, tested: 0, done: false }),
+  act(state, name, value, which, { growing }) {
+    if (name === 'set') return { ...state, step: Number(value) };
+    if (name === 'stop' && state.step) return { ...state, tested: Math.max(state.tested, state.step), done: point(growing, state.step)[2] <= lowest(growing) + close };
     return state;
   },
-  draw(state, { growing }) {
-    const { day, reads, seed } = state;
-    const { weight, before, p } = fit(state);
-    const done = Boolean(reads && day);
-    const note = slip('Training note', `<p class="draft">The shop is closed on <mark>${days[day]}</mark>.</p>`);
-    const control = slider('reads', 'Times read', { min: 0, max: 20, step: 1, value: reads });
-    const result = `<p>Weight <b>${number(seed)}${reads ? ' → ' + number(weight) : ''}</b></p>`
-      + `<div><h3>With the day covered, how likely is Monday?</h3>${bars([{ name: 'Before', share: before }, { name: 'Now', share: p, tone: 'picked' }])}</div>`;
-    const board = look(note + control + result);
-    const head = !reads ? 'Start with one random weight.' : day ? 'Now it guesses Sunday.' : 'Now it guesses Monday.';
-    const copy = !reads ? 'Move the slider to let it practise. It guesses Monday or Sunday. The day on the note gives it the right answer.'
-      : day ? `<p>Sunday pushed the same starting weight down. Monday pushed it up. In a language model the next piece on the page teaches many weights at once.</p>${samples(growing)}`
-        : 'Reading Monday pushed the weight up. Change the day and train again from the same start.';
-    const actions = reads ? `<button class="choice" type="button" data-act="swap" data-value="">Train on ${days[1 - day]} instead</button>` : '';
-    return { board, hint: reads ? 'One weight, two possible days' : 'Before training', head, copy, actions, done };
+  draw({ step, tested, done }, { growing }) {
+    const end = last(growing);
+    const [, library, fresh] = point(growing, step);
+    const known = step > 0 && step <= tested;
+    const sample = wrote(growing, step);
+    const good = fresh <= lowest(growing) + close;
+    const finished = done && known && good;
+    const [shown, compared] = finished ? [end, end] : [Math.max(step, tested), tested];
+    const runs = [{ name: `Practice batch, <b>${library.toFixed(2)}</b>`, values: upTo(growing, shown, 1), fill: '#356ACA' }, ...(tested ? [{ name: `New notes, ${known ? `<b>${fresh.toFixed(2)}</b>` : 'not tested here'}`, values: upTo(growing, compared, 2), fill: '#EE6A3F', dash: '3 11' }] : [])];
+    const board = look(slider('steps', 'Training', { min: 0, max: end, step: 50, value: step, words: `${count(step)} steps` })
+      + lines(runs, { steps: end, max: 7, aria: `Loss after ${count(step)} steps: ${library.toFixed(2)} on the notes it reads${known ? `, ${fresh.toFixed(2)} on new notes` : ''}` }));
+    const text = slip(`Last sample at step ${count(sample.step)} · “The shop is …”`, `<p>${escape(wholeText(sample.starts[0].texts[0]))}</p>`, 'answer');
+    const goal = 'Goal: the best model for new notes';
+    const stop = go('stop', '', 'Stop here and test it on new notes');
+    if (finished) return { board, hint: 'Done', done, head: 'You found the low part of the curve.', copy: `<p>The lowest recorded loss on new notes is 2.26 at step 400. Later the practice loss keeps falling while the loss on new notes climbs.</p><p><b>Nobody typed in these weights.</b> They were random at the start, and every batch of guesses moved them a little.</p>${text}`, actions: '' };
+    if (!step) return { board, hint: goal, done, head: 'All its weights are random.', copy: `<p>This is a small model of our own. It will read ${count(growing.library.notes)} notes from the shop, guess every next piece and correct its weights after each batch.</p><p>Let it practise, and decide when to stop.</p>${text}`, actions: '' };
+    if (!known) return { board, hint: goal, done, head: 'Would you stop here?', copy: `<p>The loss on this batch of practice notes is ${library.toFixed(2)}.</p><p>We kept ${count(growing.library.held)} notes away from it. When you stop, it has to guess those.</p>${text}`, actions: stop };
+    const early = step < growing.curve.find((row) => row[2] === lowest(growing))[0];
+    return {
+      board, hint: goal, done, head: good ? 'This looks like the lowest point.' : early ? 'It could still get better.' : 'It has practised for too long.',
+      copy: (good ? '<p>Stop here if you want to keep this one.</p>'
+        : early ? '<p>Both lines are still going down. More practice helps, also with notes it has never read.</p>'
+          : `<p>It knows the library notes better and better, and its guesses for new notes have become worse.</p><p>Go back to the place where the line for new notes is lowest.</p>`) + text,
+      actions: good ? go('stop', '', 'Stop here') : '',
+    };
   },
-  tell(state) {
-    const { weight, p } = fit(state);
-    return `${days[state.day]} on the note. Weight ${number(weight)}. Chance of Monday ${percent(p)}.`;
+  tell({ step, tested }, { growing }) {
+    const [, library, fresh] = point(growing, step);
+    return `${count(step)} steps. Loss ${library.toFixed(2)} on the notes it reads${step && step <= tested ? `, ${fresh.toFixed(2)} on new notes` : ''}.`;
   },
 };
 
@@ -85,31 +86,45 @@ export const scale = {
   tell: ({ power }) => `${count(2 ** power)} graphics cards. ${duration(cardDays / 2 ** power)}. The bill is still $${count(price)}.`,
 };
 
-// Keep the target and field name identical. Every combination has its own recorded first line.
+// First ask the base model something. Then show it a pattern. All eight sets of labels have their own recorded line.
+const questions = ['My order arrived broken. What should I do?', 'Can I return a mug I bought last week?', 'Who are you?'];
 export const base = {
-  needs: ['labels'],
-  start: () => ({ chosen: [0, 1, 1] }),
+  needs: ['answers', 'labels'],
+  start: () => ({ asked: null, sort: false, changed: false, chosen: [0, 1, 1] }),
   act(state, name, value) {
-    if (name !== 'label') return state;
-    return { chosen: state.chosen.map((x, i) => i === Number(value) ? 1 - x : x) };
+    if (name === 'ask' && !state.sort) return { ...state, asked: Number(value) };
+    if (name === 'sort' && state.asked !== null) return { ...state, sort: true };
+    if (name === 'label' && state.sort) return { ...state, changed: true, chosen: state.chosen.map((x, i) => i === Number(value) ? 1 - x : x) };
+    return state;
   },
-  draw({ chosen }, { labels }) {
+  draw({ asked, sort, changed, chosen }, { answers, labels }) {
+    if (!sort) {
+      const others = choices('ask', questions.map((q, i) => [i, q]).filter(([i]) => i !== asked));
+      if (asked === null) return { board: slip('The base model', '<p>It has read its library, and nothing else has happened to it. This one is Qwen3 0.6B Base.</p>'), hint: 'The first conversation', head: 'Ask it something.', copy: 'You know how a chat would answer. See what this model writes.', actions: others };
+      return {
+        board: look(slip('You write', `<p>${escape(questions[asked])}</p>`) + slip('The base model goes on', `<p>${escape(wholeText(answers.base.questions[questions[asked]].text, 230))}</p>`, 'answer')),
+        hint: 'The first conversation', head: 'It goes on with more questions.',
+        copy: '<p>This model hasn’t been trained as an assistant. It continues the page. A question can be followed by more questions, or sometimes by an answer, as you’ll see in lesson 25.</p><p>Can you still get something useful out of it?</p>',
+        actions: go('sort', '', 'Let it sort messages') + others,
+      };
+    }
     const result = labels.first[chosen.join('')];
     const done = result === 'Billing department';
     const examples = labels.examples.map(([msg, options], i) => {
       const now = chosen[i];
       return `<div><span>${escape(msg)}</span><button type="button" class="choice" data-act="label" data-value="${i}" aria-label="${escape(msg)} ${escape(options[now])}. Change to ${escape(options[1 - now])}">${escape(options[now])}</button></div>`;
     }).join('');
-    const board = look(`<div class="examples"><h3>Tap a label to switch between topic and department</h3>${examples}</div>`
-      + slip('New customer', `<p class="draft">${escape(labels.target)}</p><p>Topic: <mark>${escape(result)}</mark></p>`, 'answer')
-      + quiet('Same model, same message. Only the labels change.'));
-    const head = done ? 'Where did “Billing” come from?' : result.endsWith(' department') ? 'Right format, wrong department.' : 'Who should handle the double charge?';
-    const copy = done ? '“Billing” appeared in none of your examples. The model followed your pattern with a new department. Undo one change. The answer changes again, even though the weights stayed the same.'
-      : result.endsWith(' department') ? `The model copied “${escape(result)}” from your examples. Find the example that names a problem while the others name departments.`
-        : result === 'billing' ? 'The topic fits, but the form needs a department name. Check what the examples put after each message.'
-        : chosen.some(Boolean) ? 'The model still gives a topic. Which examples are showing it two different ways to finish a line?'
-          : 'Each example names a problem. Change the labels to show which department handles each one.';
-    return { board, hint: done ? 'A new label' : 'Sorting customer messages', head, copy, actions: '', done };
+    const board = look(`<div class="examples"><h3>The page you give it. Press a label to change it.</h3>${examples}</div>`
+      + slip('The last line of the page', `<p class="draft">${escape(labels.target)}</p><p>Topic: <mark>${escape(result)}</mark></p>`, 'answer'));
+    const department = result.endsWith(' department');
+    const mixed = new Set(chosen).size > 1;
+    const [head, copy] = done ? ['Now it goes to Billing.', '<p>“Billing” stands in none of your examples. The model went on with your pattern and filled in a new department.</p><p><b>None of its weights has changed.</b> You only changed the page in front of it.</p>']
+      : !changed ? ['It goes on with a page. So give it the right page.', '<p>Three messages have a label, and it writes the label for the last one. A double charge belongs in the Billing department, but it wrote “Sales department”.</p><p>You can’t change the model. You can change your examples.</p>']
+        : [department ? 'A department, but the wrong one.' : result === 'billing' ? 'The right topic, but not a department.' : 'It names the problem, not a department.', mixed ? '<p>Look at your labels as if you had to guess the next one. What would you write?</p>' : '<p>It does what your examples do. What should they name instead?</p>'];
+    return { board, hint: done ? 'Done' : 'Goal: “Billing department”', head, copy, actions: '', done };
   },
-  tell: ({ chosen }, { labels }) => `The model now writes “${labels.first[chosen.join('')]}” for “${labels.target}”`,
+  tell({ asked, sort, chosen }, { answers, labels }) {
+    if (sort) return `The model now writes “${labels.first[chosen.join('')]}” for “${labels.target}”`;
+    return asked === null ? '' : `The base model goes on: ${wholeText(answers.base.questions[questions[asked]].text)}`;
+  },
 };
