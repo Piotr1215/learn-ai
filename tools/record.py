@@ -18,7 +18,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 MODEL = 'Qwen/Qwen3-0.6B'
 PREFIX = 'Your order is ready. The shop is'
 ROOT = (' open', ' closed')
-DEPTH, CHOICES, TOP = 3, 2, 5
+DEPTH, TOP = 3, 5
 
 transformers.logging.set_verbosity_error()
 tok = AutoTokenizer.from_pretrained(MODEL)
@@ -58,8 +58,8 @@ def ranked(logits, count):
 
 
 def readable(entry):
-    """A choice a player can pick: a word or a punctuation mark, no special token and no broken character."""
-    return not entry.get('special') and entry['text'] and entry['text'].strip() and entry['text'].isprintable()
+    """A choice a player can pick. A single space is one too, and so is a full stop with a new line. No special token and no broken character."""
+    return not entry.get('special') and entry['text'] and entry['text'].replace('\n', '').isprintable()
 
 
 def node(ids, depth, pick):
@@ -68,17 +68,16 @@ def node(ids, depth, pick):
     out = {'text': tok.decode(ids, clean_up_tokenization_spaces=False), 'top': many[:TOP]}
     if depth:
         chosen = pick(out['text'], many)
-        out['temperature'] = at_temperatures(logits, [e['id'] for e in chosen])
+        if out['text'] == PREFIX:
+            out['temperature'] = at_temperatures(logits, [e['id'] for e in chosen])
         out['extra'] = [e for e in chosen if e['rank'] > TOP]
         out['next'] = {str(e['id']): node(ids + [e['id']], depth - 1, pick) for e in chosen}
     return out
 
 
 def choices(text, many):
-    """The first fork is set by hand, because "open" and "closed" end in opposite messages. After it, the two likeliest readable pieces."""
-    if text == PREFIX:
-        return [e for e in many if e['text'] in ROOT]
-    return [e for e in many if readable(e)][:CHOICES]
+    """The likeliest pieces, the same ones that the chart shows, so that every bar is also a button."""
+    return [e for e in many if readable(e)][:TOP]
 
 
 @torch.no_grad()

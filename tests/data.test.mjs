@@ -73,3 +73,7 @@ test('the score of a word is the last list against its row', () => {
     near(x.score, writing.tree.top.find((piece) => piece.text === word).score, 0.01);
   }
 });
+
+test('every bar of the first activity is also a button', () => {
+  for (const [node] of nodes(writing.tree)) if (node.next) assert.deepEqual(node.top.map((x) => String(x.id)).sort(), Object.keys(node.next).sort(), node.text);
+});

@@ -1,5 +1,6 @@
 // Lessons 24 to 28, the second half of part 5, how to train a language model. The recorded answers come from data/answers.json (Qwen3 0.6B Base and Qwen3 0.6B).
-import { bits, cards, facts, flow, table } from '../kit.js';
+import { flow, sequence } from '../diagram.js';
+import { bits, cards, facts, table } from '../kit.js';
 
 export const replies = {
   slug: 'replies',
@@ -103,7 +104,9 @@ export const preference = {
   short: 'People choose the better of two replies, a second model learns their taste, and the chat model practises for its marks.',
   happened: [
     '## A judge made from choices',
-    flow(['You choose', 'the better of two replies'], ['The judge learns', 'to give marks that fit your choices'], ['The chat model practises', 'to get higher marks']),
+    sequence(['You', 'The judge', 'The chat model'],
+      { again: 'For each pair of replies', steps: [[0, 1, 'the better one'], [1, 1, 'learns your taste']] },
+      { again: 'Then without you, many times', steps: [[2, 1, 'a reply'], [1, 2, 'a mark'], [2, 2, 'learns to get higher marks']] }),
     'It is called a reward model, because its mark is the reward that the chat model practises for. This is reinforcement learning from human feedback, RLHF for short. Reinforcement means that something is strengthened: ==replies with high marks become more likely, replies with low marks less likely==.',
     '## Choosing is easier than writing',
     'It works because choosing is easier than writing. ==It works for tone, for tact, for jokes and for summaries, where no rule could say what is right.== It made the step from a model that answers to a chat that people enjoyed using.',

@@ -138,13 +138,15 @@ It is short: what the course is, one button to start, and the curriculum with a 
 - `==the sentence that matters==` is marked like with a highlighter. At most one in a stop, and only words somebody should remember.
 - `[words](key)` links to a source or a talk in `js/sources.js`. The link sits on the words that make the claim. A paper is linked only when it supports exactly that sentence.
 - “lesson 9” becomes a link to that lesson by itself.
-- `flow`, `cards`, `table`, `bars`, `facts` and `bits` from `js/kit.js` are the small pictures made of words.
+- `cards`, `table`, `bars`, `facts` and `bits` from `js/kit.js` are the small pictures made of words.
+- `js/diagram.js` draws what happens in which order. `flow` is one step after the other, `loop` leads back to the first box, and `sequence` shows who sends what to whom, and `inside` shows that each thing is a part of the one before. Use `sequence` when somebody or something answers, and `loop` when it starts again: a box that says “start again” is an arrow.
 
 ## An activity explains itself
 
 - It says what a control does before it asks somebody to use it, and beside each slider stands what its value does now.
 - It starts with one control. The others appear when the first one has shown its effect.
 - It names the row or the place to look at. Nobody should have to guess what the goal is, or press at random.
+- What the picture shows can be chosen. A bar without a button makes people ask why. Something that can’t be seen, such as a space, has a name.
 - When a goal can’t be reached, it says so as soon as the visitor has seen it.
 - When a goal has a limit, such as more than half, the screen states it and ticks off what has been found.
 - An answer that also makes sense is called possible, and the screen says what made the other one likelier.
@@ -154,4 +156,5 @@ It is short: what the course is, one button to start, and the curriculum with a 
 - When a result looks odd and that is the point, the screen says so and says why.
 - When a direction matters, an arrow shows it, with a label that says who looks at what. The arrow comes when the answer is known, so that it does not give the question away.
 - The last screen says what the visitor has just learned, in words that work without the text below.
+- The best picture from the shop is a person nearly everybody has met, like the apprentice in lesson 2 who has read so much that everything he does is habit, and who can’t say where a habit came from. It holds for the whole lesson, also when somebody asks a question about it.
 - The story stays in the shop. A picture from outside, like the hill in the fog, needs a reason from the shop.

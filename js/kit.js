@@ -12,8 +12,10 @@ export const bars = (list, { digits = 1, max = 1 } = {}) => `<dl class="bars">${
 export const stats = (...list) => `<dl class="stats">${list.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
 export const quiet = (text) => `<p class="sub">${text}</p>`;
 
-// How a piece of text is named in a sentence.
-export const said = (text) => ({ ' ': 'a space', '.': 'a full stop', ',': 'a comma' }[text] ?? `“${escape(text.trim())}”`);
+// How a piece of text is named, on its own and in a sentence. Some pieces can’t be seen, so they have a name.
+const names = { ' ': 'a space', '.': 'a full stop', ',': 'a comma', '.\n': 'a full stop and a new line', '.\n\n': 'a full stop and an empty line' };
+export const label = (text) => names[text] ?? text.trim();
+export const said = (text) => names[text] ?? `“${escape(text.trim())}”`;
 
 // What the last press meant. Green and red are never the only sign, so the word says it too.
 export const reply = (last) => (last ? `<p class="${last.right ? 'yes' : last.possible ? 'possible' : 'no'}">${last.say}</p>` : '');
@@ -36,7 +38,6 @@ export const slider = (name, label, { min, max, step, value, words = value }) =>
 };
 
 // Small pictures made of words, for the text below an activity.
-export const flow = (...list) => `<ol class="flow">${list.map((x) => `<li>${Array.isArray(x) ? `<b>${x[0]}</b><span>${x[1]}</span>` : `<b>${x}</b>`}</li>`).join('')}</ol>`;
 export const cards = (...list) => `<div class="cards">${list.map(([name, text, tone = '']) => `<div class="slip ${tone}"><h4>${name}</h4>${text.startsWith('<') ? text : `<p>${text}</p>`}</div>`).join('')}</div>`;
 export const facts = (...list) => `<dl class="facts">${list.map(([n, what]) => `<div><dt>${what}</dt><dd>${n}</dd></div>`).join('')}</dl>`;
 export const table = (head, ...rows) => `<table class="figures"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;

@@ -1,10 +1,8 @@
 // Part 1. Finish a note, open the model file, walk through the years, put the stations in order.
 import { plain as unmarked, rich } from '../text.js';
 import { escape, percent } from '../html.js';
-import { bars, bits, choice, choices, count, go, quiet, reply, said, slip } from '../kit.js';
+import { bars, bits, choice, choices, count, go, label, quiet, reply, said, slip } from '../kit.js';
 import { history as lesson } from '../lessons/history.js';
-
-const plain = (text) => (text === ' ' ? 'a space' : text.trim());
 
 export const next = {
   needs: ['writing'],
@@ -14,20 +12,21 @@ export const next = {
     const path = picks.reduce((list, id) => [...list, list.at(-1).next[id]], [writing.tree]);
     const node = path.at(-1);
     const before = path.at(-2);
-    const all = (n) => [...n.top, ...(n.extra ?? [])].sort((a, b) => a.rank - b.rank);
-    const open = all(node).filter((x) => node.next?.[x.id]);
-    const last = before && all(before).find((x) => x.id === picks.at(-1));
-    const added = picks.map((id, i) => all(path[i]).find((x) => x.id === id).text);
-    const board = slip('Note on the counter', `<p class="draft">${escape(writing.tree.text)}${added.map((t, i) => `${t.startsWith(' ') ? ' ' : ''}<mark class="${i === added.length - 1 ? 'new' : ''}">${escape(t.trim())}</mark>`).join('')}${open.length ? '<span class="gap">…</span>' : ''}</p>`)
-      + (before ? `<h3>What the model had expected here</h3>${bars(all(before).slice(0, 5).map((x) => ({ name: plain(x.text), share: x.chance, tone: x.id === last.id ? 'picked' : '' })), { max: all(before)[0].chance })}${quiet(`${before.top.length < 5 ? '' : 'The five likeliest pieces. '}Thousands of others share the rest.${before.top.slice(0, 5).some((x) => x.text === ' ') ? ' After a space, a number would come next, such as 9:00.' : ''}`)}` : quiet('The model has already made its guess for this place. You will see it after your pick.'));
+    const open = node.next ? node.top : [];
+    const last = before?.top.find((x) => x.id === picks.at(-1));
+    const added = picks.map((id, i) => path[i].top.find((x) => x.id === id).text);
+    const space = before?.top.find((x) => x.text === ' ');
+    const number = space && /^\d/.test(before.next[space.id].top[0].text);
+    const board = slip('Note on the counter', `<p class="draft">${escape(writing.tree.text)}${added.map((t, i) => `${t.startsWith(' ') && t !== ' ' ? ' ' : ''}<mark class="${i === added.length - 1 ? 'new' : ''}">${t === ' ' ? '&nbsp;' : escape(t.trim())}</mark>`).join('')}${open.length ? '<span class="gap">…</span>' : ''}</p>`)
+      + (before ? `<h3>What the model had expected here</h3>${bars(before.top.map((x) => ({ name: label(x.text), share: x.chance, tone: x.id === last.id ? 'picked' : '' })), { max: before.top[0].chance })}${quiet(`The five likeliest pieces. Thousands of others share the rest.${space ? ` A space on its own counts as a piece too.${number ? ' Here a number usually comes after it, such as 9:00.' : ''}` : ''}`)}` : quiet('The model has already made its guess for this place. You will see it after your pick.'));
     const hint = open.length ? `Pick ${picks.length + 1} of 3` : 'Your note is finished';
     if (!open.length) {
       return { board, hint, done: true, head: `Its best guess now is ${said(node.top[0].text)}.`, copy: `It gives this piece a chance of ${percent(node.top[0].chance)}. A real chat goes on like this until it picks a special piece that means “stop”.`, actions: '' };
     }
     return {
       board, hint, head: 'How does the note go on?',
-      copy: last ? `You picked ${said(last.text)}. The model gave it a chance of ${percent(last.chance)}${last.rank === 1 ? ', more than anything else' : ''}. Now the text is longer, and it guesses again.` : 'Pick what sounds right to you. There is no wrong answer.',
-      actions: choices('pick', open.map((x) => [x.id, [',', '.'].includes(x.text) ? said(x.text) : escape(x.text.trim())])),
+      copy: last ? `You picked ${said(last.text)}. The model gave it a chance of ${percent(last.chance)}${last.rank === 1 ? ', more than anything else' : ''}. Now the text is longer, and it guesses again.` : 'These are the five pieces that the model finds likeliest. Pick what sounds right to you. There is no wrong answer.',
+      actions: choices('pick', open.map((x) => [x.id, label(x.text) === x.text.trim() ? escape(x.text.trim()) : `<i>${label(x.text)}</i>`])),
     };
   },
   tell: ({ picks }) => (picks.length ? `Pick ${picks.length} of 3 made.` : ''),

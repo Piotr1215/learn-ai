@@ -1,5 +1,6 @@
 // Part 3. How a machine learns. The numbers written here come from js/math.js and are checked in the tests.
-import { bars, cards, flow, table } from '../kit.js';
+import { flow, loop } from '../diagram.js';
+import { bars, cards, table } from '../kit.js';
 
 export const neuron = {
   slug: 'neuron',
@@ -250,7 +251,7 @@ export const blame = {
     '## Backpropagation and gradient descent',
     cards(['Backpropagation', 'finds the slopes.'], ['Gradient descent', 'uses them to take the step.', 'blue']),
     'A training step uses both.',
-    flow('Forwards', 'Loss', 'Backwards', 'Step'),
+    loop('the next example', 'Forwards', 'Loss', 'Backwards', 'Step'),
   ],
   real: [
     'David Rumelhart, Geoffrey Hinton and Ronald Williams [made the method famous in 1986](backprop). Others had found the mathematics before them. ==Every large language model is trained with it today.==',

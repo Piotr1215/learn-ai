@@ -1,4 +1,5 @@
 // The frame: which page is open, the activity on it, the panels (about, curriculum, glossary) and what this browser remembers.
+import { step } from './diagram.js';
 import { course, glossary, parts } from './course.js';
 import { recording } from './data-files.js';
 import { about, home } from './home.js';
@@ -191,6 +192,7 @@ document.addEventListener('click', (event) => {
     say(go === 'undo' ? 'Taken back.' : 'Started again. Undo brings your work back.');
     if (button.disabled) $('.task h3').focus({ preventScroll: true });
   } else if (panels[go]) show(go);
+  else if (go === 'step') step(button);
   else if (go === 'close') panel.close();
   else if (go === 'theme') { keep({ dark: !document.documentElement.classList.contains('dark') }); dark(kept.dark); }
 });

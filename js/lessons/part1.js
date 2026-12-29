@@ -1,6 +1,7 @@
 // Part 1. The words of each lesson. The activity it wraps lives in js/views.
 // Each text may use only words that this or an earlier lesson explains.
-import { cards, facts, flow, table } from '../kit.js';
+import { flow, sequence } from '../diagram.js';
+import { cards, facts, table } from '../kit.js';
 
 export const next = {
   slug: 'next',
@@ -9,20 +10,22 @@ export const next = {
   question: 'What happens when I press Send?',
   where: ['You have probably asked ChatGPT, Claude or Gemini something and watched the answer appear, a few letters at a time. It looks as if somebody were typing. This lesson shows what happens in that moment. You need nothing for it except your feeling for language.'],
   idea: ['Imagine that you run a small shop. You sell mugs, teapots and other gifts, at the counter and by post. You have just hired an apprentice, and he will be with you through the whole course. On his first morning there is a note on the counter that somebody left unfinished. He is new and has no idea whether the shop is open. But he has read a great many notes in his life, and so he has a feeling for what usually comes next.'],
-  task: 'Finish the note. Pick the next word three times, and look at how likely a real model found your word.',
+  task: 'Finish the note. Pick what comes next, three times, and look at how likely a real model found it.',
   done: 'Your note is finished.',
   short: 'A chat writes by guessing the next small piece of text, adding it, and guessing again.',
   happened: [
     '## The whole job of a chat',
-    'You have just done what a chat does for every word it writes.',
-    flow('Read the text so far', 'Judge what could come next', 'Add a small piece', 'Start again'),
-    '==A program that does this is called a language model.== LLM stands for large language model.',
+    'You have just done what a chat does for every word it writes. The chat on your screen is an ordinary program. Behind it is a second one, the model, and the model does the guessing.',
+    sequence(['You', 'The chat', 'The model'],
+      [0, 1, 'your question'],
+      { again: 'For each piece of the answer', steps: [[1, 2, 'the whole text so far'], [2, 1, 'a chance for each piece that could come next'], [1, 1, 'picks a piece and adds it to the text'], [1, 0, 'the new piece appears']] }),
+    '==A program that guesses the next piece like this is called a language model.== LLM stands for large language model.',
     '## A chance for every piece',
-    'The model does not simply name a word. ==It gives a chance to every piece of text in its list==, and this one has a list of about 151,000. For our note, “open” came first with 13.9%. “Closed” was fifth with 4.3%. First place with 13.9% also means that something else is more likely than “open”: “now”, “ready”, “in” and thousands of others share the rest.',
+    'The model does not simply name a word. ==It gives a chance to every piece of text in its list==, and this one has a list of about 151,000. Most pieces are words or parts of words. A comma is a piece too, and so is a single space. Lesson 6 shows how such a list is made. For our note, “open” came first with 13.9%. “Closed” was fifth with 4.3%. First place with 13.9% also means that something else is more likely than “open”: “now”, “ready”, “in” and thousands of others share the rest.',
     '## The draw',
     'Then a second, much simpler step picks one piece. It can take the best one every time, or it can draw, so that a piece with 14% wins about 14 times in 100. Most chats draw. This is one reason why ==the same question can give you two different answers==.',
     '## No way back',
-    'Now look at what your pick did. After “open” the model expected something like “from”. After “closed” it expected a full stop or a comma. Your word became part of the text, and the next guess was made for that text. ==The model cannot go back and cross a word out==. If it started badly, it has to go on from there, just like somebody who has already said the first half of a sentence aloud.',
+    'Now look at what your pick did. After “open” the model expected a space and a time, or a word like “from”. After “closed” it expected a full stop or a comma. Your word became part of the text, and the next guess was made for that text. ==The model cannot go back and cross a word out==. If it started badly, it has to go on from there, just like somebody who has already said the first half of a sentence aloud.',
     '## Likely or true',
     'And nobody checked the door. The model did not know whether the shop was open. It only knew which words often follow such a sentence.',
     cards(['Likely', 'What usually stands in such a sentence. This is all the model works with.', 'blue'], ['True', 'Whether the door is really open. Nobody told the model.']),

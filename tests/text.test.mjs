@@ -15,7 +15,7 @@ test('every lesson has a summary, headings, and something marked or shown in eac
     const stops = happened.split('<section class="stop">').slice(1);
     assert.ok(stops.length >= 3, l.slug);
     assert.ok(l.happened[0].startsWith('## '), l.slug);
-    for (const stop of stops) assert.match(stop, /<mark>|class="(out|flow|cards|facts|figures|bars|bits)"|<figure>/, `${l.slug}: ${stop.slice(0, 60)}`);
+    for (const stop of stops) assert.match(stop, /<mark>|class="(out|flow|sequence|nest|cards|facts|figures|bars|bits)"|<figure>/, `${l.slug}: ${stop.slice(0, 60)}`);
     assert.match(real, /<mark>|class="out"/, l.slug);
   }
 });

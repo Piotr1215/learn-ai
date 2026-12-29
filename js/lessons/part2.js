@@ -1,5 +1,6 @@
 // Part 2. Training text and tokens. The counts come from data/growing.json, which tools/grow.py works out from tools/library.txt.
-import { bars, bits, cards, facts, flow } from '../kit.js';
+import { flow } from '../diagram.js';
+import { bars, bits, cards, facts } from '../kit.js';
 
 export const library = {
   slug: 'library',

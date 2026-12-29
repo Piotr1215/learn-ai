@@ -1,5 +1,6 @@
 // Lessons 29 to 32 are part 6, using a language model. Lesson 33 is part 7, the review.
-import { bars, cards, flow, table } from '../kit.js';
+import { flow, loop, sequence } from '../diagram.js';
+import { bars, cards, table } from '../kit.js';
 
 export const memory = {
   slug: 'memory',
@@ -22,8 +23,8 @@ export const memory = {
     '## Notes about you',
     'Some chats do know something about you the next day. ==This isn’t in the weights.== The program has written a few notes about you into a file, and puts them into the folder at the beginning of a new conversation. You can usually look at these notes and delete them.',
     '## Your own documents',
-    'A company has far more documents than fit into the folder. So a program searches first.',
-    flow(['Cut', 'the documents into passages'], ['Search', 'the few that match your question'], ['Add', 'only those to the folder'], ['Answer', 'from what is in front of it']),
+    'A company has far more documents than fit into the folder. So a program cuts them into passages, and searches those first.',
+    sequence(['You', 'The program', 'The model'], [0, 1, 'your question'], [1, 1, 'finds the passages that match'], [1, 2, 'your question and these passages'], [2, 0, 'an answer from what is in front of it']),
     'Often it compares lists of numbers for this, like the ones in lesson 15, so that “money back” also finds a passage about refunds. This is called [retrieval, or RAG](rag). If the search brings the wrong passage, the answer is wrong too and sounds just as good. ==So open the source that it names.==',
     '## A folder that is too full',
     'A full folder also has a disadvantage. What stands in the middle of a very long text is [overlooked more easily](middle). So give the model what it needs for the question, and not everything you have. ==For a new topic, start a new conversation.==',
@@ -102,7 +103,7 @@ export const tools = {
   happened: [
     '## A request in writing',
     'A tool is nothing mysterious. In its training the model has [learned to write certain lines](toolformer) that mean “search for this” or “run this program”.',
-    flow(['The model writes', '“search for this”'], ['The program', 'stops it and does the search'], ['The result', 'goes into the text'], ['The model goes on', 'with the result in front of it']),
+    sequence(['The model', 'The program', 'The web search'], [0, 1, '“search for this”'], [1, 2, 'the search words'], [2, 1, 'the result'], [1, 0, 'the text so far, with the result in it'], [0, 0, 'goes on writing']),
     '## Agents',
     'If you repeat this, you get an agent: the model looks at the task, asks for a tool, reads the result, and decides what to do next, until it thinks that it is finished. It can work for minutes or hours like that. It can also run in the wrong direction for hours, because ==each step builds on the one before==.',
     '## Pictures and sound',
@@ -192,13 +193,13 @@ export const whole = {
     '## The program',
     'A chat is ==a program that guesses the next piece of a text, over and over==. What it knows sits in a file with billions of numbers, the weights. At first they are random.',
     '## Pretraining',
-    flow('Guess', 'Loss', 'Backpropagation', 'Step'),
+    loop('the next place in the text', 'Guess', 'Loss', 'Backpropagation', 'Step'),
     'Then it reads a large library. At each place it guesses the next piece, the loss says how wrong the guess was, backpropagation finds the share of each weight, and gradient descent moves all of them a tiny bit. After weeks on thousands of graphics cards ==you have a base model that can continue any text==.',
     '## Fine-tuning, RLHF and practice',
     flow('Good replies', 'Preferences', 'Practice'),
     'With a folder of good replies it learns to answer. People choose the better of two replies, and it learns what they like. With tasks that can be checked it practises to work in steps. ==After that the weights are fixed.==',
     '## When you write to it',
-    flow('Pieces', 'Rows', 'Layers', 'Chances', 'One piece'),
+    loop('again, with the new piece', 'Pieces', 'Rows', 'Layers', 'Chances', 'One piece'),
     'When you write to it, your text is cut into pieces. Every piece gets a row of numbers, looks back at the others in layer after layer, and at the end there is a chance for each possible next piece. ==One is drawn, and it starts again.==',
     '## What follows from this',
     'It does not look anything up unless it gets a tool. It does not remember you unless somebody puts a note into its context. ==It can be sure and wrong at the same time, because both come out of the same calculation.== And with all that, it can do things that nobody expected from guessing the next word, and people still argue about how much of this is understanding.',

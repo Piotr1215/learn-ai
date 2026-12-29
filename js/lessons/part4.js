@@ -1,5 +1,6 @@
 // Part 4. How the transformer works. The numbers come from data/inside.json and data/answers.json (Qwen3 0.6B and BERT).
-import { bars, cards, facts, flow, table } from '../kit.js';
+import { flow, loop } from '../diagram.js';
+import { bars, cards, facts, table } from '../kit.js';
 
 export const rows = {
   slug: 'rows',
@@ -199,7 +200,7 @@ export const chances = {
     '## Why the answers differ',
     'So the model itself always says the same about the same text. ==What makes the answers different is the draw.== After a different word the text is different too, and so the whole answer can go another way. With programs that need the same result each time, people simply take the best piece at every step.',
     '## The whole way',
-    flow('Text', 'Pieces', 'Rows', '28 times attention and feed-forward', 'Scores', 'Chances', 'One piece'),
+    loop('again, with the new piece', 'Text', 'Pieces', 'Rows', '28 times attention and feed-forward', 'Scores', 'Chances', 'One piece'),
     'The piece goes to the end of the text, and it starts again. ==For an answer of 500 pieces the model does this 500 times.==',
   ],
   real: [

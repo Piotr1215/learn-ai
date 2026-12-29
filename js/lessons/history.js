@@ -1,5 +1,6 @@
 // Lesson 3. Dates and claims are checked against the sources in sources.md.
-import { cards, flow } from '../kit.js';
+import { inside } from '../diagram.js';
+import { cards } from '../kit.js';
 
 export const history = {
   slug: 'history',
@@ -93,7 +94,7 @@ export const history = {
   ],
   real: [
     'AI is an old and wide word. Rules, spam filters and chess programs are all called AI. Each of these words is a part of the one before:',
-    flow(['AI', 'Any program that does something clever'], ['Machine learning', 'It learns from examples'], ['Deep learning', 'It learns with many layers'], ['Large language models', 'It learns to continue text']),
+    inside(['AI', 'Any program that does something clever'], ['Machine learning', 'It learns from examples'], ['Deep learning', 'It learns with many layers'], ['Large language models', 'It learns to continue text']),
     'Large language models are what ==most people mean today when they say AI==.',
   ],
   sources: ['shannon', 'perceptron', 'eliza', 'backprop', 'transformer', 'gpt3', 'chatgpt'],
