@@ -267,6 +267,7 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .paper{border-radius:14px}
 .onstage .stage{margin-top:.5em}
 .onstage .lesson{padding-bottom:1em}
+@media(min-width:1500px) and (min-height:900px){.onstage main{zoom:1.14;--max:86rem}.onstage .opening{margin:.6em 0 .5em}.onstage .paper{padding-block:.9em}.onstage :is(td,th){padding-block:.12em}}
 .onstage .turn{display:flex;justify-content:space-between;margin-top:1.2em}
 
 @media(min-width:1500px){:root{--max:93rem;--bar:84px}}
