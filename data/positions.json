@@ -1,0 +1,871 @@
+{
+ "model": "Qwen/Qwen3-0.6B",
+ "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+ "orders": 501,
+ "trials": [
+  {
+   "order": 7311,
+   "shelf": 802,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "345.",
+     "number": 345
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "7286.",
+     "number": 7286
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    }
+   ]
+  },
+  {
+   "order": 3201,
+   "shelf": 699,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "699.",
+     "number": 699
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "924.",
+     "number": 924
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "995.",
+     "number": 995
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "215.",
+     "number": 215
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "3201.",
+     "number": 3201
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "2870.",
+     "number": 2870
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "846.",
+     "number": 846
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "962.",
+     "number": 962
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "2343.",
+     "number": 2343
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "2934.",
+     "number": 2934
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "928.",
+     "number": 928
+    }
+   ]
+  },
+  {
+   "order": 1926,
+   "shelf": 245,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "245.",
+     "number": 245
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "245.",
+     "number": 245
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "245.",
+     "number": 245
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "245.",
+     "number": 245
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "2438.",
+     "number": 2438
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "2411.",
+     "number": 2411
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "209.",
+     "number": 209
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "2193.",
+     "number": 2193
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "2436.",
+     "number": 2436
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "226.",
+     "number": 226
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "245.",
+     "number": 245
+    }
+   ]
+  },
+  {
+   "order": 4898,
+   "shelf": 996,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "996.",
+     "number": 996
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "996.",
+     "number": 996
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "996.",
+     "number": 996
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "996.",
+     "number": 996
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "999.",
+     "number": 999
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "968.",
+     "number": 968
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "824.",
+     "number": 824
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "844.",
+     "number": 844
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "844.",
+     "number": 844
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "996.",
+     "number": 996
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "996.",
+     "number": 996
+    }
+   ]
+  },
+  {
+   "order": 4867,
+   "shelf": 118,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "118.",
+     "number": 118
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "118.",
+     "number": 118
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "108.",
+     "number": 108
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "108.",
+     "number": 108
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "486.",
+     "number": 486
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "118.",
+     "number": 118
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "486.",
+     "number": 486
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "486.",
+     "number": 486
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "4867.",
+     "number": 4867
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "4867.",
+     "number": 4867
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "118.",
+     "number": 118
+    }
+   ]
+  },
+  {
+   "order": 5185,
+   "shelf": 160,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "160.",
+     "number": 160
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "160.",
+     "number": 160
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "160.",
+     "number": 160
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "160.",
+     "number": 160
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "160.",
+     "number": 160
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "518.",
+     "number": 518
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "535.",
+     "number": 535
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "518.",
+     "number": 518
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "984.",
+     "number": 984
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "484.",
+     "number": 484
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "518.",
+     "number": 518
+    }
+   ]
+  },
+  {
+   "order": 2320,
+   "shelf": 755,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "755.",
+     "number": 755
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "755.",
+     "number": 755
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "834.",
+     "number": 834
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "834.",
+     "number": 834
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "2252.",
+     "number": 2252
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "2000.",
+     "number": 2000
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "229.",
+     "number": 229
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "2417.",
+     "number": 2417
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "2810.",
+     "number": 2810
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "802.",
+     "number": 802
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "2320.",
+     "number": 2320
+    }
+   ]
+  },
+  {
+   "order": 6305,
+   "shelf": 773,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "773.",
+     "number": 773
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "773.",
+     "number": 773
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "666.",
+     "number": 666
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "616.",
+     "number": 616
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "666.",
+     "number": 666
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "630.",
+     "number": 630
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "630.",
+     "number": 630
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "600.",
+     "number": 600
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "659.",
+     "number": 659
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "630.",
+     "number": 630
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "773.",
+     "number": 773
+    }
+   ]
+  },
+  {
+   "order": 4714,
+   "shelf": 445,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "445.",
+     "number": 445
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "445.",
+     "number": 445
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "285.",
+     "number": 285
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "417.",
+     "number": 417
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "319.",
+     "number": 319
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "389.",
+     "number": 389
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "683.",
+     "number": 683
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "4714.",
+     "number": 4714
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "319.",
+     "number": 319
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "4714.",
+     "number": 4714
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "445.",
+     "number": 445
+    }
+   ]
+  },
+  {
+   "order": 8585,
+   "shelf": 518,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "518.",
+     "number": 518
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "845.",
+     "number": 845
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "8585.",
+     "number": 8585
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "518.",
+     "number": 518
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "8585.",
+     "number": 8585
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "8585.",
+     "number": 8585
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "8585.",
+     "number": 8585
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "8585.",
+     "number": 8585
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "8585.",
+     "number": 8585
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "8585.",
+     "number": 8585
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "518.",
+     "number": 518
+    }
+   ]
+  },
+  {
+   "order": 1533,
+   "shelf": 648,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "648.",
+     "number": 648
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "648.",
+     "number": 648
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "648.",
+     "number": 648
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "860.",
+     "number": 860
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "860.",
+     "number": 860
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "648.",
+     "number": 648
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "415.",
+     "number": 415
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "415.",
+     "number": 415
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "648.",
+     "number": 648
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "648.",
+     "number": 648
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "648.",
+     "number": 648
+    }
+   ]
+  },
+  {
+   "order": 8411,
+   "shelf": 627,
+   "records": [
+    {
+     "at": 0,
+     "pieces": 6563,
+     "answer": "627.",
+     "number": 627
+    },
+    {
+     "at": 50,
+     "pieces": 6563,
+     "answer": "8411.",
+     "number": 8411
+    },
+    {
+     "at": 100,
+     "pieces": 6563,
+     "answer": "8411.",
+     "number": 8411
+    },
+    {
+     "at": 150,
+     "pieces": 6563,
+     "answer": "8411.",
+     "number": 8411
+    },
+    {
+     "at": 200,
+     "pieces": 6563,
+     "answer": "558.",
+     "number": 558
+    },
+    {
+     "at": 250,
+     "pieces": 6563,
+     "answer": "8411.",
+     "number": 8411
+    },
+    {
+     "at": 300,
+     "pieces": 6563,
+     "answer": "422.",
+     "number": 422
+    },
+    {
+     "at": 350,
+     "pieces": 6563,
+     "answer": "4239.",
+     "number": 4239
+    },
+    {
+     "at": 400,
+     "pieces": 6563,
+     "answer": "627.",
+     "number": 627
+    },
+    {
+     "at": 450,
+     "pieces": 6563,
+     "answer": "817.",
+     "number": 817
+    },
+    {
+     "at": 500,
+     "pieces": 6563,
+     "answer": "8411.",
+     "number": 8411
+    }
+   ]
+  }
+ ]
+}

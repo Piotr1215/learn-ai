@@ -100,5 +100,42 @@ export const practiseReplies = (drafts, pairs) => {
   return rounds;
 };
 
+// Lesson 28. A small rank-one LoRA experiment. The frozen table gives
+// two scores (together and separate) from person, topic, cause and a bias.
+// The adapter maps those four inputs to one number, then back to two.
+const fixed = [[0, 1.5, 0, -0.75], [0, -1.5, 0, 0.75]];
+const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
+const together = ([a, b]) => 1 / (1 + Math.exp(b - a));
+export const grouping = (file, clues) => {
+  const x = [...clues, 1];
+  const base = fixed.map((row) => dot(row, x));
+  const narrow = file ? dot(file.down, x) : 0;
+  const change = file ? file.up.map((w) => w * narrow) : [0, 0];
+  const result = base.map((v, i) => v + change[i]);
+  return { base, narrow, change, result, original: together(base), combined: together(result) };
+};
+
+// Both factors learn from the same error. Starting the second one at zero
+// means that attaching an untrained file leaves every prediction unchanged.
+export const trainFile = (pairs, team, steps) => {
+  let down = [0.15, -0.13, 0.11, 0.08];
+  let up = [0, 0];
+  const rate = 0.4 / pairs.length;
+  for (let step = 0; step < steps; step += 1) {
+    const gradDown = down.map(() => 0);
+    const gradUp = [0, 0];
+    for (const pair of pairs) {
+      const { narrow, combined } = grouping({ down, up }, pair.clues);
+      const error = combined - Number(pair[team]);
+      gradUp[0] += error * narrow;
+      gradUp[1] -= error * narrow;
+      [...pair.clues, 1].forEach((x, i) => { gradDown[i] += error * (up[0] - up[1]) * x; });
+    }
+    down = down.map((w, i) => w - rate * gradDown[i]);
+    up = up.map((w, i) => w - rate * gradUp[i]);
+  }
+  return { down, up };
+};
+
 // Lesson 22. Work for one run: about six calculations per weight and piece of text, forwards and backwards together.
 export const work = (weights, tokens) => 6 * weights * tokens;

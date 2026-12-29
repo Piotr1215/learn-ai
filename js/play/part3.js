@@ -1,9 +1,9 @@
-// Part 3. One neuron learns to sort pairs of messages. Lesson 28 trains it once more, for two teams.
+// Part 3. One neuron learns to sort pairs of messages. Lesson 28 trains a rank-one addition with the same examples.
 import { training, unseen } from '../data.js';
-import { basin, chain, dial, examLine, hill, hillLoss, hillSlope, levers, sidePath, weights } from '../draw.js';
+import { basin, chain, decisionShift, dial, examLine, hill, hillLoss, hillSlope, levers, sidePath, weights } from '../draw.js';
 import { escape } from '../html.js';
 import { bars, choice, choices, go, look, more, quiet, reply, slider, slip, stats } from '../kit.js';
-import { customers, says, twoLayers } from '../lab.js';
+import { customers, grouping, says, trainFile, twoLayers } from '../lab.js';
 import { meanLoss, score, step, train } from '../math.js';
 
 // What the repair team thinks of the first two pairs. Each sentence names its pair, because it stands beside the next one.
@@ -267,35 +267,74 @@ export const exam = {
   tell: ({ asked, all }) => { const now = papers[asked.at(-1)]; return all ? 'A gets 10 of 11 new pairs right, B 5 of 11.' : now ? `A is ${learned(now.pair) === now.pair.onCall ? 'right' : 'wrong'}, B is ${recall(now.pair).onCall === now.pair.onCall ? 'right' : 'wrong'}.` : ''; },
 };
 
-const teams = { onCall: train(start, training, 'onCall', 1, 300), support: train(start, training, 'support', 1, 300) };
-// The same neuron, trained once for each team, stands in for the small path. The messages stay the same.
-const sides = {
-  onCall: { name: 'Path for repairs', fill: '#96D7C2', says: ['One repair', 'Two repairs'], ask: 'The repair team wants one job for each cause' },
-  support: { name: 'Path for customers', fill: '#FFBE48', says: ['One reply', 'Two replies'], ask: 'The customer team wants one reply for each person and topic' },
+// A file really learns here. Only its two small tables change during training.
+// The transfer test uses messages that neither team trained with.
+const trainingSteps = [0, 20, 25, 30, 34, 36, 38, 40, 45, 50, 60, 100, 300];
+const files = trainingSteps.map((n) => trainFile(training, 'support', n));
+const repairs = trainFile(training, 'onCall', 300);
+const fileNames = { bare: 'No add-on', support: 'Customer replies', onCall: 'Repairs' };
+
+const resultFor = ({ step, path, pair }) => {
+  const messages = pair === 0 ? training[0] : unseen[pair - 1];
+  const file = path === 'onCall' ? repairs : path === 'support' ? files[step] : null;
+  const { original, combined } = grouping(file, messages.clues);
+  const joined = combined >= 0.5;
+  const answer = path === 'onCall' ? (joined ? 'One repair' : 'Two repairs')
+    : path === 'bare' ? (joined ? 'One group' : 'Two groups') : (joined ? 'One reply' : 'Two replies');
+  return { messages, original, combined, joined, answer };
 };
+
+const fileBoard = (state) => {
+  const { messages, original, combined, joined, answer } = resultFor(state);
+  const [a, b] = [messages.a[0], messages.b[0]];
+  const output = state.path === 'onCall' ? (state.pair === 0 ? 'Deal with both expired codes together.' : joined ? 'Fix the delayed sign-in codes.' : 'Fix the missing code and help Sam recover the email address.')
+    : state.path === 'bare' ? 'The original model groups messages by topic.'
+      : (joined ? (a === b ? `Reply to ${a} about both messages.` : `Only ${a} gets a reply. ${b} is left waiting.`) : `Reply to ${a} and to ${b} separately.`);
+  const train = state.desk ? '' : slider('steps', 'Training the add-on', { min: 0, max: trainingSteps.length - 1, step: 1, value: state.step, words: `${trainingSteps[state.step]} steps` });
+  return letters(messages) + look(train + decisionShift(original, combined, state.path === 'bare' ? 'Unplugged' : fileNames[state.path])
+    + slip(state.path === 'bare' ? 'The model alone' : fileNames[state.path], `<p><b>${answer}.</b> ${output}</p>`, 'answer'));
+};
+
 export const lora = {
-  start: () => ({ path: 'onCall', pair: 0, last: null, swapped: false }),
+  start: () => ({ step: 0, desk: false, pair: 0, path: 'support', used: [] }),
   act(state, name, value) {
-    if (name === 'large') return { ...state, last: { right: false, possible: true, say: 'That would work for the customer team. But it moves millions of numbers, and afterwards the repair team would get the wrong answer. Is there something smaller?' } };
-    if (name === 'path') return { ...state, path: value, swapped: true, last: null };
-    if (name === 'pair') return { ...state, pair: Number(value) };
+    if (name === 'set' && !state.desk) return { ...state, step: Number(value) };
+    if (name === 'unplug' && !resultFor(state).joined) return { ...state, desk: true, path: 'bare' };
+    if (name === 'file' && state.desk && value !== state.path) return { ...state, path: value, used: [...new Set([...state.used, value])] };
+    if (name === 'pair' && state.desk) return { ...state, pair: (state.pair + 1) % 3 };
     return state;
   },
-  draw({ path, pair, last, swapped }) {
-    const { name, fill, says: [one, two], ask } = sides[path];
-    const messages = training[pair];
-    const same = score(teams[path], messages.clues) >= 0.5;
-    const strongest = names[teams[path].slice(0, 3).indexOf(Math.max(...teams[path].slice(0, 3)))].toLowerCase();
-    const board = letters(messages) + look(sidePath(name, fill, 'trained separately') + slip('The answer', `<p class="draft">${same ? one : two}</p><p>${ask}. The clue that weighs most on this path is “${strongest}”.</p>`, 'answer')) + quiet('An illustration. The two paths are our neuron, trained with the labels of each team.');
-    if (!swapped) return { board, hint: 'The answer for the repair team', head: 'The customer team needs two replies here.', copy: `${reply(last)}<p>Both codes expired, so for the repair team this is one job. But Maya and Leo are two people, and each of them wants a reply.</p><p>The same model should work for both teams. What do you change?</p>`, actions: (last ? '' : choice('large', '', 'Train the whole model again')) + choice('path', 'support', 'Swap the small path') };
-    const other = path === 'onCall' ? 'support' : 'onCall';
-    return { board, hint: 'Done', done: true, head: `${same ? one : two}, and the large table hasn’t moved.`, copy: `<p>${pair ? 'Both messages come from Maya and are about her code, so one reply is enough. But they have two causes, so the repair team has two jobs.' : 'Maya and Leo have the same cause, so it is one repair. But they are two people, so it is two replies.'} You get the one answer or the other by swapping the small path.</p><p><b>Each team can have its own path, and they are small enough to keep them all.</b> In our run with a real model the path had 1.7% of all the weights.</p>`, actions: choice('path', other, `Put in the ${sides[other].name.toLowerCase()}`) + choice('pair', 1 - pair, pair ? 'Back to Maya and Leo' : 'Show two messages from Maya') };
+  draw(state) {
+    const { step, desk, pair, path, used } = state;
+    const board = fileBoard(state);
+    const { joined, answer } = resultFor(state);
+    if (!desk) return {
+      board, hint: 'First, train a small add-on',
+      head: joined ? 'Make sure Leo gets a reply.' : 'Now both customers get a reply.',
+      copy: joined ? `<p>The shop sends one reply per group. The model puts these messages together because both mention a discount code.</p><p>${step ? 'The blue mark stays put. Keep training until the gold mark crosses the middle.' : 'Move the slider to train a small set of extra weights. This add-on learns from examples where different customers get separate replies.'}</p>`
+        : '<p>The blue dot is the original decision. The add-on learned how far to shift it. Its weights fit in a separate file.</p><p>Take that file out. Will the model still separate Maya and Leo?</p>',
+      actions: joined ? '' : go('unplug', '', 'Take the add-on out'),
+    };
+    const done = used.includes('support') && used.includes('onCall');
+    const slots = ['support', 'onCall', 'bare'].map((key) => choice('file', key, fileNames[key], { on: path === key })).join('');
+    const why = ['Both codes expired. The repair team can handle them together. The customer team needs a reply for each person.', 'A single fault delayed both codes. One repair fixes it. Sam and Eva still need separate replies.', 'Sam needs one reply about signing in, but a missing code and a forgotten email address need different fixes.'][pair];
+    const next = path === 'bare' ? 'Put in a file to see what the team gets.' : `Now attach the file for ${path === 'support' ? 'repairs' : 'customer replies'}.`;
+    return {
+      board, done, hint: 'Now swap files on the same model',
+      head: done ? 'Each team keeps its own file.' : path === 'bare' ? 'The original model is still here.' : `${answer} for these messages.`,
+      copy: `<p>${why}</p><p>${done ? 'The blue mark stays put when you swap files. Each file adds its own correction. This is how LoRA works.' : next}</p>`,
+      actions: slots + (done ? choice('pair', '', ['Try a new case with Sam and Eva', 'Try two messages from Sam', 'Back to Maya and Leo'][pair]) : ''),
+    };
   },
-  tell: ({ path, pair, last }) => last?.say ?? `${sides[path].name}: ${sides[path].says[score(teams[path], training[pair].clues) >= 0.5 ? 0 : 1]}.`,
+  tell(state) {
+    const { answer, original, combined } = resultFor(state);
+    return `${answer}. Chance of grouping the messages together, ${Math.round(100 * original)} percent for the original model and ${Math.round(100 * combined)} percent now.`;
+  },
 };
 
 // Pictures for the reading part below an activity.
 export const figures = {
+  lora: { 1: [() => sidePath('The add-on', '#FFBE48', 'only these tables learn'), 'Both paths get the same input. The small tables learn a correction to add to the original result.'] },
   descent: { 3: [basin, 'Two weights, seen from above. Each ring joins places with the same loss. One step changes both weights together.'] },
   exam: { 6: [() => examLine(unseen.map((pair) => { const s = score(trained, pair.clues); return { score: s, same: pair.onCall, wrong: (s >= 0.58) !== pair.onCall }; }), 0.58, 'Eleven new pairs on a line from Different to Same. Two of them are on the wrong side of the line at 0.58.'), 'The eleven new pairs with the scores of the neuron. Circles belong together, diamonds don’t. The two with a white ring are on the wrong side of this line, and wherever you move it, at least one stays wrong.'] },
   backpropagation: { 1: [() => chain({ shown: 4 }), 'Read the top from left to right. Then start under the guess and follow the slopes back. The two green boxes are the weights.'], 5: [() => chain({ after: [3.04, 0.74] }), 'After the step, once more forwards. Both new weights are in place.'] },

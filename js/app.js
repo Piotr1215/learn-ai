@@ -14,8 +14,9 @@ const panel = $('dialog');
 const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('');
 const say = (text) => { $('#status').textContent = ''; requestAnimationFrame(() => { $('#status').textContent = text; }); };
 
-// What this browser remembers: the last lesson, which ones are done, and the theme. Everything works without it.
+// The quiz has its own key so opening a lesson in another tab cannot overwrite it.
 const KEY = 'learn-ai';
+const QUIZ = 'learn-ai-quiz-v1';
 const kept = { last: null, done: [], dark: null };
 try { Object.assign(kept, JSON.parse(localStorage.getItem(KEY))); } catch { /* private window */ }
 if (!Array.isArray(kept.done)) kept.done = [];
@@ -31,9 +32,23 @@ let stage = false; // shown in a talk: starts fresh and changes nothing that the
 
 const visit = () => {
   const key = stage ? 'stage' : open.slug;
-  if (!visits.has(key)) visits.set(key, { state: open.play.start(), past: [], answer: null });
+  if (!visits.has(key)) {
+    let work = { state: open.play.start(), past: [] };
+    if (key === 'whole') {
+      try { work = open.play.resume(JSON.parse(localStorage.getItem(QUIZ))); } catch { /* start fresh */ }
+    }
+    visits.set(key, { ...work, answer: null });
+  }
   return visits.get(key);
 };
+
+function saveQuiz({ state }) {
+  if (stage || open.slug !== 'whole') return;
+  try {
+    if (state.moves.length) localStorage.setItem(QUIZ, JSON.stringify(state.moves));
+    else localStorage.removeItem(QUIZ);
+  } catch { lost = true; }
+}
 
 function drawActivity() {
   const { state, past } = visit();
@@ -50,6 +65,7 @@ function act(name, value, which, { quiet, again } = {}) {
   if (next === now.state) return;
   if (!again) now.past.push(now.state);
   now.state = next;
+  saveQuiz(now);
   drawActivity();
   if (!quiet) say(open.play.tell(next, data));
 }
@@ -104,7 +120,7 @@ function lessonPage(lesson) {
   return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">Try it</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it'}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
@@ -190,6 +206,7 @@ document.addEventListener('click', (event) => {
   else if (go === 'undo' || go === 'restart') {
     const now = visit();
     if (go === 'undo') now.state = now.past.pop(); else { now.past.push(now.state); now.state = open.play.start(); }
+    saveQuiz(now);
     drawActivity();
     say(go === 'undo' ? 'Taken back.' : 'Started again. Undo brings your work back.');
     if (button.disabled) $('.task h3').focus({ preventScroll: true });

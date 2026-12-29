@@ -355,7 +355,20 @@ mark.new{background:var(--gold)}
 .still small{font-size:.66em;font-weight:400}.still u{text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:.2em}
 .lines{display:grid;gap:.35em}
 .lines .line{text-align:left;padding:.45em .7em;min-height:44px;border:1.5px dashed var(--edge);border-radius:9px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
-.lines .hidden-order{background:var(--marker)}
+.quiz-track{display:flex;gap:3px}
+.quiz-track i{height:.46em;flex:1;background:var(--line);border-radius:4px}
+.quiz-track i.current{background:var(--gold);outline:1.5px solid var(--ink)}
+.quiz-track i.passed{background:var(--act)}
+.quiz-results{list-style:none;padding:0}
+.quiz-results li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:.24em 0;gap:1em}
+.quiz-results b{font-variant-numeric:tabular-nums}
+.quiz-misses{list-style:none;padding:0;font-size:var(--sm)}
+.quiz-misses li{padding:.75em 0;border-top:1px solid var(--line)}
+.quiz-misses p{padding:0}
+.quiz-misses a{display:inline-flex;align-items:center;min-height:44px}
+.task:has(.quiz-misses){position:static}
+.task .row:has([data-act=answer]){display:grid}
+.task .choice[data-act=answer]{justify-content:start;text-align:left}
 .lines.inline{display:block;line-height:2}.lines.inline .line{padding:.1em .4em;min-height:0}
 .lines .struck{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--red);opacity:.75}
 .trail{font-size:var(--sm);line-height:1.5}
@@ -441,3 +454,31 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .examples div{display:grid;grid-template-columns:1fr minmax(12em,42%);gap:.5em;align-items:center}
 .examples button{color:var(--act);padding:.35em}
 @media(max-width:680px){.examples div{grid-template-columns:1fr;gap:.15em}.examples button{min-height:44px}}
+
+/* Lesson 29. The chat on the left of the border has no room in the window. */
+.chat{list-style:none;padding:0;display:grid;gap:.3em;counter-reset:m;font-size:var(--sm);line-height:1.35}
+.chat li{counter-increment:m;display:grid;grid-template-columns:auto 1fr auto;gap:0 .6em;align-items:center}
+.chat li:before{content:counter(m);width:1.6em;height:1.6em;display:grid;place-items:center;font-weight:900;border:1.5px solid var(--ink);border-radius:5px;color:var(--ink);background:#fff}
+.chat .story p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.chat li b{color:var(--bad);white-space:nowrap}
+.chat .gone p{color:var(--muted)}.chat .gone:before{border-style:dashed}
+.chat .hours:before,.window .hours{background:var(--gold)}
+.chat .maya:before,.window .maya{background:var(--mint)}
+.chat .story:before,.window .story{background:var(--sky)}
+.window{display:flex;height:3.4em;align-items:stretch}
+.window .past{flex:22 0 0;display:flex;min-width:0;padding-block:5px}
+.window .frame{flex:196 0 0;display:flex;min-width:0;border:4px solid var(--fg);border-radius:9px;overflow:hidden;background:var(--card)}
+.window span{min-width:0;display:grid;place-items:center;overflow:hidden;font-size:var(--sm);font-weight:900;color:var(--ink);background:#fff;border-right:1.5px solid var(--ink)}
+.window .past span{border:1.5px dashed var(--ink);border-radius:5px 0 0 5px;opacity:.75}
+.window .free{background:var(--card);border-right:0}
+.window .reserved{border:0;border-left:1.5px dashed var(--edge);color:var(--fg);font-weight:400;font-size:clamp(.8rem,1.2vw,.95rem);background:repeating-linear-gradient(135deg,var(--card) 0 7px,var(--wash) 7px 14px)}
+.look>.flag{font-size:var(--sm);font-weight:700;margin:.2em 0 0 calc(100%*22/218 + .3em)}
+.look>.flag.lost{margin-left:0;color:var(--bad)}
+.facts-check{display:flex;flex-wrap:wrap;gap:.1em 1.2em;font-size:var(--sm)}
+.look:has(>.window){gap:.45em}
+.onstage .chat{gap:.1em;margin-top:-.35em}.onstage .chat li:before{width:1.45em;height:1.45em}
+.onstage .chat .story p{-webkit-line-clamp:1}
+.onstage .window{height:2.3em}.onstage .look:has(>.window){gap:.34em}
+.onstage .look:has(>.window) .slip{padding-block:.45em .5em}
+.shelf-hits{display:grid;grid-template-columns:repeat(12,1fr);margin:1em 0 .4em;gap:.12em}
+.shelf-hits span{text-align:center;border:1px solid currentColor;border-radius:4px;line-height:1.35}

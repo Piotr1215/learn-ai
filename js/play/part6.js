@@ -117,7 +117,10 @@ const refundSlip = (rounds, picks) => {
   const previous = rounds.at(-2);
   const result = slip('The apprentice’s most likely reply', `<p class="draft">${now.draft}</p>`, 'answer');
   const percent = (p) => p > 0.995 ? 'over 99%' : p < 0.005 ? 'under 1%' : `${Math.round(100 * p)}%`;
-  const change = picks.length === 3 ? `<p class="sub">Chance of repeating a phrase <b>${percent(previous.repeats)} → ${percent(now.repeats)}</b></p>` : '';
+  const missing = picks[0] ? 0 : 1;
+  const trait = picks.length === 3 ? 'repeating a phrase' : missing ? 'naming a day' : 'apologising';
+  const chance = (r) => picks.length === 3 ? r.repeats : r.chances.reduce((sum, p, i) => sum + (refunds[i].clues[missing] ? p : 0), 0);
+  const change = `<p class="sub">Chance of ${trait} <b>${percent(chance(previous))} → ${percent(chance(now))}</b></p>`;
   return slip('Another customer', '<p>“I’m still waiting for my refund.”</p>') + look(
     slip('What the judge learned', `<p>${judgeSays(picks)}</p>`)
     + result + change + quiet(`Before this choice, his favourite was “${previous.draft}”`));

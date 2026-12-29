@@ -96,14 +96,17 @@ test('every lesson has all its parts and one right answer', async () => {
 test('nobody can find the right answer by its place or its length', async () => {
   const { whole } = await import('../js/play/part7.js');
   const quiz = lessons.filter((l) => l.check).map((l) => [l.slug, l.check.options.map((o) => [o.say.length, Boolean(o.right)])]);
+  const { questions } = await import('../js/quiz.js');
   const last = [];
-  for (let state = whole.start(); state.at < 7;) {
+  let state = whole.start();
+  for (const q of questions) {
     const buttons = [...whole.draw(state).actions.matchAll(/data-value="([^"]*)">([^<]*)</g)];
-    const next = (value) => whole.act(state, 'say', value);
-    if (buttons.length > 1) last.push([`whole ${state.at + 1}`, buttons.map(([, value, words]) => [words.length, next(value).right > state.right])]);
-    state = next(buttons[0][1]);
+    assert.equal(buttons.length, 3);
+    last.push([`whole ${state.at + 1}`, buttons.map(([, value, words]) => [words.length, Number(value) === q.right])]);
+    state = whole.act(whole.act(state, 'answer', buttons[0][1]), 'next', '');
+    assert.equal(state.at, last.length);
   }
-  assert.equal(last.length, 7);
+  assert.equal(last.length, 24);
   for (const list of [quiz, last]) {
     const places = [0, 0, 0];
     let longest = 0;

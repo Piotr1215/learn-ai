@@ -1,0 +1,112 @@
+{
+ "model": "Qwen/Qwen3-0.6B",
+ "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+ "room": 156,
+ "answer": 40,
+ "ask": "Write two sentences to Maya: what does she get, and when can she pick it up?",
+ "texts": {
+  "hours": "This week our shop is closed from Monday to Friday. It opens on Saturday.",
+  "maya": "Maya’s mug arrived broken. She gets a blue teapot instead.",
+  "story": "Here is the story for our website. The shop began with a single shelf of mugs in a former bakery. The oven is still there, and on cold days people warm their hands at it. Later we added candles, because a neighbour made them and had no place to sell them. In the first winter a storm broke the window, and the whole street helped us to carry the mugs to a dry place. Not one of them broke. Since then every mug has a small wave on its handle.",
+  "cat": "Sorry, my cat has just walked over the keyboard.",
+  "candles": "The new candles sell very well.",
+  "short": "Our website story: a former bakery, a storm, and mugs that did not break."
+ },
+ "size": {
+  "hours": 16,
+  "maya": 15,
+  "story": 102,
+  "cat": 11,
+  "candles": 7,
+  "short": 19,
+  "ask": 19
+ },
+ "answers": {
+  "maya+story+cat+candles": "Maya gets a new teapot and can pick it up in the winter.",
+  "maya+story+cat": "Maya gets a blue teapot and can pick it up when the weather is warm.",
+  "maya+story+candles": "Maya gets a small wave on the handle of a blue teapot, and she can pick it up when the weather is warm.",
+  "hours+maya+story": "Maya gets a blue teapot and can pick it up on Saturday.",
+  "hours+maya+short+cat+candles": "Maya will receive a blue teapot, and she can pick it up on Saturday.",
+  "hours+maya+short+cat": "Maya gets a blue teapot, and she can pick it up on Saturday.",
+  "hours+maya+short+candles": "Maya will receive a blue teapot, and she can pick it up on Saturday.",
+  "hours+maya+short": "Maya gets a blue teapot, and she can pick it up on Saturday.",
+  "hours+maya+cat+candles": "Maya will get a blue teapot, and she can pick it up on Saturday.",
+  "hours+maya+cat": "Maya gets a blue teapot, and she can pick it up on Saturday.",
+  "hours+maya+candles": "Maya will get a blue teapot, and she can pick it up on Saturday.",
+  "hours+maya": "Maya gets a blue teapot, and she can pick it up on Saturday.",
+  "hours+story+cat+candles": "Maya gets a set of new candles and can pick them up on Saturday.",
+  "hours+story+cat": "Maya gets a mug and can pick it up on Saturday.",
+  "hours+story+candles": "Maya gets a set of candles and can pick them up on Saturday.",
+  "hours+story": "Maya gets a mug and can pick it up on Saturday.",
+  "hours+short+cat+candles": "Maya will receive a set of new candles and can pick them up on Saturday.",
+  "hours+short+cat": "Maya will get a new set of mugs and a story book, and she can pick them up on Saturday.",
+  "hours+short+candles": "Maya will receive a set of new candles and can pick them up on Saturday.",
+  "hours+short": "Maya will get a set of mugs and a story book, and she can pick them up on Saturday.",
+  "hours+cat+candles": "Maya will get a new candle and can pick it up on Saturday.",
+  "hours+cat": "Maya gets a new keyboard and can pick it up on Saturday.",
+  "hours+candles": "Maya will get new candles and can pick them up on Saturday.",
+  "hours": "Maya will get a new item from the shop, and she can pick it up on Saturday."
+ },
+ "sampled": {
+  "maya+story+cat+candles": {
+   "saturday": 0,
+   "teapot": 50,
+   "of": 60
+  },
+  "maya+story+cat": {
+   "saturday": 0,
+   "teapot": 55,
+   "of": 60
+  },
+  "maya+story+candles": {
+   "saturday": 0,
+   "teapot": 51,
+   "of": 60
+  },
+  "hours+maya+story": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya+short+cat+candles": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya+short+cat": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya+short+candles": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya+short": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya+cat+candles": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya+cat": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya+candles": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  },
+  "hours+maya": {
+   "saturday": 60,
+   "teapot": 60,
+   "of": 60
+  }
+ }
+}

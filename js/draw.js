@@ -125,6 +125,25 @@ export const examLine = (marks, cutoff, aria) => {
     + (cutoff === null ? '' : path(`M${x(cutoff)} 48V262`, 'none', 5, red, '10 9') + text(x(cutoff), 36, `Line at ${cutoff.toFixed(2)}`, 21)), aria);
 };
 
-// Lesson 28. A large table that stays as it is, and a narrow path beside it that learns.
+// Lesson 28. Both markers share a scale. One stays fixed as the file learns.
+export const decisionShift = (original, combined, label) => {
+  const from = 28 + 544 * (1 - original);
+  const to = 28 + 544 * (1 - combined);
+  const place = (x, margin) => Math.min(600 - margin, Math.max(margin, x));
+  const baseX = place(from, 122);
+  const fileX = place(to, label === 'Repairs' ? 68 : 136);
+  const strip = rect(28, 79, 544, 32, '#d5e9ff', 16, 3)
+    + path('M300 79 H556 A16 16 0 0 1 556 111 H300 Z', mint, 3)
+    + path('M300 64V124', 'none', 3, ink, '6 6');
+  const anchor = path(`M${baseX} 53L${from} 72V95`, 'none', 4, blue) + dot(from, 95, 12, blue)
+    + text(baseX, 42, 'Original model', 29, { fill: '#164da2' });
+  const current = label === 'Unplugged' ? text(300, 164, 'No add-on attached', 29)
+    : path(`M${fileX} 133L${to} 119V111`, 'none', 4) + diamond(to, 108, 13, gold) + text(fileX, 164, label, 29);
+  return picture(600, 224, rect(2, 2, 596, 220, stock, 15, 3) + strip + anchor + current
+    + text(24, 206, 'One group', 28, { at: 'start' }) + text(576, 206, 'Two groups', 28, { at: 'end' }),
+  `Original model: ${Math.round(original * 100)} percent for one group. ${label}: ${Math.round(combined * 100)} percent for one group.`);
+};
+
+// The large table stays as it is, and a narrow path beside it learns.
 export const sidePath = (name = 'The narrow path', fill = mint, note = 'learns') => picture(668, 300, rect(2, 2, 664, 296, stock, 15, 4) + rect(180, 34, 300, 110, '#d5e9ff', 12) + text(330, 82, 'The large table') + text(330, 114, 'stays as it is', 21, { weight: 700 }) + rect(210, 196, 46, 62, fill, 8) + rect(404, 196, 46, 62, fill, 8) + path('M256 227H404M392 217L406 227 392 237', 'none', 5) + text(330, 184, name, 22) + text(330, note.length > 8 ? 284 : 262, note, 21, { weight: 700 })
   + path('M40 90H176M164 80L178 90 164 100M96 90V227H206M194 217L208 227 194 237M480 90H552M540 80L554 90 540 100M450 227H572V108') + dot(572, 90, 18, gold) + path('M572 81v18M563 90h18', 'none', 4) + path('M590 90H636M624 80L638 90 624 100'), 'The numbers go through the large table and through a narrow path beside it. Both results are added.');

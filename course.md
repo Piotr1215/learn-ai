@@ -99,20 +99,20 @@ Afterwards: how the numbers in the file came about, and what pretraining, fine-t
 25. Why it makes things up. The visitor judges an invented answer, then finds out what helps: asking for care, some other sheet, or the opening hours. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. The visitor picks which reply to send. A judge learns from those choices, then an apprentice practises for its marks. The visitor sees the effect on another customer's reply and can correct something the judge rewarded by mistake.
 27. Learning by practice. The visitor gives the same model room to write down parts of a calculation before it has to give the total. The till checks the result. What a model can use in the next step, and how a check on the answer can reward a way of working.
-28. One more lesson for one job. Two teams want different answers from the same model. The visitor swaps a small path beside the large table and gets the other answer. LoRA.
+28. LoRA. First teach a small addition to a model and see which part of the answer changes. Then put in each team's addition in turn. The same two messages need one repair and two replies. The original weights stay fixed throughout.
 
 ## Part 6. Using a language model
 
 Afterwards: why it forgets, why it stumbles over easy things, and what to be careful with.
 
-29. What it can remember. The visitor predicts what the chat still knows when the sheet with the opening hours is gone. Then one slider, the length of the answer, shows the work with and without the store. Weights, context, cache.
+29. What it can remember. The opening day is still in the chat but outside the space the model can read. The visitor decides what to shorten or leave out to fit the facts the customer needs. Afterwards they can move an order through a long list and see the model miss a fact even when every line fits. Weights, context, cache.
 30. Good at hard things, bad at easy ones. The visitor picks a word, and a real model writes a sentence with it and counts a letter in it. Ten recorded words, chosen before the answers were seen. A few lines of code count exactly.
 31. Tools, pictures and sound. Everything becomes pieces.
-32. Tricks and attacks. The same mail twice, as a person sees it and as the assistant gets it. The visitor taps the sentence that is meant for the assistant, then chooses the protection that still works when it is fooled.
+32. Security. In a simulated inbox the visitor asks for a summary. A stranger's instruction in the mail leads a fooled assistant to try to send a staff discount code. The visitor changes what the mail program allows, then tries the same mail again. The instruction still reaches the assistant, but the program can prevent the send.
 
-## Part 7. Review
+## Part 7. Final quiz
 
-33. The whole way again. The route from lesson 4, now explained by the visitor. The last question has no choices: the visitor answers it in their own words and then compares.
+33. Final quiz. The visitor works through examples from every part of the course and checks a sale announcement against the shop's plan. The result shows which answers need another look, why, and which lessons explain them. The quiz saves the visitor’s place in this browser. They can practise just those questions and keep the first score for comparison.
 
 ## Numbers in the texts
 
