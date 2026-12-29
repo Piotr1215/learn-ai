@@ -140,7 +140,7 @@ export const descent = {
 export const stride = {
   slug: 'stride',
   name: 'Step size',
-  title: 'How big should a step be?',
+  title: 'Learning rate: how big should a step be?',
   question: 'Why not take bigger steps and be done sooner?',
   where: ['The slope tells you the direction. And on steep ground, our rule takes a longer step than on flat ground, sometimes one that is too long. But how long is right? Somebody has to choose the size of the boots.'],
   idea: ['The next evening there is another parcel for the valley, and the fog is still there. With tiny steps the apprentice will arrive, but the customer waits all night. With giant steps he jumps across the valley and lands on the opposite side, perhaps higher than before. It is the same with his weights. After each bill he has to know how far to turn them.'],
@@ -176,7 +176,7 @@ export const stride = {
 export const layer = {
   slug: 'layer',
   name: 'Neurons in layers',
-  title: 'Why one neuron is not enough',
+  title: 'Neural networks: why a single neuron is not enough',
   question: 'What can a single neuron never learn?',
   where: ['A neuron can learn its weights, and you know how. So why not take one neuron with a great many clues and be done? Because there are simple rules that it cannot learn, whatever its weights are. You will find one now.'],
   idea: ['The shop has a rule at the till. A customer with a voucher gets a discount. A customer with a loyalty card gets a discount too. But the two cannot be combined, so somebody who shows both gets none. Every apprentice understands this in ten seconds.'],
@@ -276,7 +276,7 @@ export const blame = {
 export const exam = {
   slug: 'exam',
   name: 'Exam',
-  title: 'Did it learn or memorise?',
+  title: 'Overfitting: did it learn or memorise?',
   question: 'What does it do with messages it has never seen?',
   where: ['The loss on our eight pairs is close to zero. That sounds like success. But there is a boring way to reach it: learn the eight answers by heart. How can you tell the difference?'],
   idea: ['You wouldn’t test an apprentice with the same exercises he has just practised. You would keep a few back, in a drawer, and take them out at the end.'],

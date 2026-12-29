@@ -1,4 +1,4 @@
-// Part 5. Read with a covered page, pay the bill, meet the base model.
+// Lessons 21 to 23. Read with a covered page, pay the bill, meet the base model.
 import { escape, percent } from '../html.js';
 import { choices, count, go, quiet, reply, said, slider, slip, stats } from '../kit.js';
 import { work } from '../lab.js';

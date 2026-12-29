@@ -60,14 +60,14 @@ test('a time in a talk is written like on YouTube', () => {
 });
 
 test('no title or heading counts for the sound of it', () => {
-  const needed = ['Why one neuron is not enough', 'RLHF: the better of two', 'Facts in one direction']; // here the number is the subject
+  const needed = ['RLHF: the better of two', 'Facts in one direction']; // here the number is the subject
   const heads = course.flatMap((l) => [l.title, l.name, ...l.happened.filter((x) => x.startsWith('## ')).map((x) => x.slice(3))]);
   for (const head of heads) if (!needed.includes(head)) assert.doesNotMatch(head, /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i, head);
 });
 
 test('a part names only words that an earlier part has explained', () => {
   parts.forEach((part, p) => {
-    assert.equal(Boolean(part.before), p > 0, part.title);
+    assert.equal(Boolean(part.before), p > 0 && p < parts.length - 1, part.title); // the first part needs nothing, the review needs everything
     for (const [word, slug] of part.before ?? []) {
       const lesson = course.find((x) => x.slug === slug);
       assert.ok(lesson?.part < p, `${part.title}: ${slug} does not come before it`);

@@ -1,10 +1,10 @@
-// Part 4. Inside a language model. The numbers come from data/inside.json and data/answers.json (Qwen3 0.6B and BERT).
+// Part 4. How the transformer works. The numbers come from data/inside.json and data/answers.json (Qwen3 0.6B and BERT).
 import { bars, cards, facts, flow, table } from '../kit.js';
 
 export const rows = {
   slug: 'rows',
   name: 'Embeddings',
-  title: 'A place for every word',
+  title: 'Embeddings: a place for every word',
   question: 'How can a number say what a word means?',
   where: ['We know how a network learns. Now we give it language. The text is cut into pieces, and every piece has a number, but that number is only a place in a list. Number 374 isn’t “more” than number 285. And the counting sheet had shown us what is missing: a way to say that a mug and a cup are alike.'],
   idea: ['The apprentice hangs a map on the wall of the shop. Every word gets a pin. Words that turn up in the same kind of sentences move closer together, a little with every page. After a few thousand pages, “mug” hangs beside “cup”, and “invoice” hangs far away, near “payment”. Nobody told the apprentice where the pins belong.'],
@@ -95,7 +95,7 @@ export const attention = {
 export const heads = {
   slug: 'heads',
   name: 'Heads',
-  title: 'Many looks at once',
+  title: 'Attention heads: many looks at once',
   question: 'Can one look be enough?',
   where: ['With attention, “is” can find its shop. But a word usually has more than one question. Who is it about? What was the word directly before me? Was there a question mark somewhere?'],
   idea: ['One reader can look at the whole note, but takes from it only what fits one question. So sixteen people sit at the table for every word, each with a different question. At the end they put their notes together on one card.'],
@@ -180,7 +180,7 @@ export const layers = {
 export const chances = {
   slug: 'chances',
   name: 'Temperature',
-  title: 'From a list of numbers to a word',
+  title: 'Temperature: how the next word is picked',
   question: 'Why do I get a different answer when I ask again?',
   where: ['After the last layer, there is a list of 1,024 numbers on the card of the last word. But we wanted a word. How do you get from the one to the other?'],
   idea: ['The apprentice holds the finished card next to the map on the wall and asks for every word: how well do you fit? Every word gets a mark. Then the marks become tickets for a raffle. A word with a good mark gets many tickets, one with a bad mark hardly any. And then somebody draws.'],

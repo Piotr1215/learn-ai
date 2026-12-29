@@ -57,7 +57,7 @@ What the visitor can explain afterwards: a chat reply is made one small piece at
 3. A short history. A line of years to walk along. Every stop shows an idea, what it could do and the weakness that the next one repaired: written rules, counting words, a single artificial neuron, backpropagation, spam filters, places for words, attention, the transformer, BERT and GPT, ChatGPT, models that practise.
 4. How an apprentice is trained. The whole route on one picture: collect text, cut it up, read and guess, learn from good replies, learn from choices, practise. This picture is the map of the course.
 
-## Part 2. Text becomes numbers
+## Part 2. Training text and tokens
 
 Afterwards: what a model reads, and why it does not see letters.
 
@@ -77,7 +77,7 @@ Afterwards: loss, gradient descent and backpropagation in the visitor's own word
 13. Backpropagation. The answer was wrong, and there are two layers. Which weight was to blame, and by how much? Walk back from the loss, one connection at a time, and hand out the shares.
 14. Learning or memorising. Messages it has never seen, held back for a test.
 
-## Part 4. Inside a language model
+## Part 4. How the transformer works
 
 Afterwards: what happens between the text and the guess.
 
@@ -88,25 +88,20 @@ Afterwards: what happens between the text and the guess.
 19. From scores to a choice. Scores become chances, the pick, and temperature.
 20. BERT and GPT. The same parts, two exercises: a hidden word with both sides visible, or the next word with only the left side. Why the second one became the chat.
 
-## Part 5. Pretraining
+## Part 5. How to train a language model
 
-Afterwards: how the numbers in the file came about, and what the result can and cannot do.
+Afterwards: how the numbers in the file came about, and what pretraining, fine-tuning, RLHF, reinforcement learning and LoRA can each do that the others cannot. Somebody who asks how to train a model finds everything in this part.
 
 21. Reading the library. Every position in every text is an exercise with the answer already on the page. The visitor does a few, then watches the guesses of a real model at different moments of its training.
 22. The bill. Weights, pieces of text, graphics cards, time and money. More of each gives lower loss in a predictable way.
 23. The base model. It continues documents. Ask it a question and it may write more questions. How examples in the text already make it useful.
-
-## Part 6. From reader to assistant
-
-Afterwards: fine-tuning, RLHF and reinforcement learning, and what each one can do that the others cannot.
-
 24. Learning from good replies. A conversation is also just text, with marks for who speaks. The visitor writes or picks the model answer. Supervised fine-tuning.
 25. Why it makes things up. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. Choose the better of two replies. A second model learns the choices and becomes the judge. Then the visitor finds a reply that fools the judge.
 27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. Why a model that writes its steps down gets further.
 28. One more lesson for one job. Two teams want different answers from the same model. A small correction beside fixed weights, LoRA.
 
-## Part 7. What it can and can’t do
+## Part 6. Using a language model
 
 Afterwards: why it forgets, why it stumbles over easy things, and what to be careful with.
 
@@ -114,6 +109,9 @@ Afterwards: why it forgets, why it stumbles over easy things, and what to be car
 30. Good at hard things, bad at easy ones. Spelling, counting, sums in the head.
 31. Tools, pictures and sound. Everything becomes pieces.
 32. Tricks and attacks. Orders hidden in a text, and why the model cannot tell them from yours.
+
+## Part 7. Review
+
 33. The whole way again. The route from lesson 4, now explained by the visitor. The last question has no choices: the visitor answers it in their own words and then compares.
 
 ## Numbers in the texts
@@ -126,11 +124,11 @@ Only, never, nothing and cannot have to be true of every model. When they aren�
 
 ## Titles
 
-A title says what is in the part or the lesson. A figure of speech says nothing about it. Turn the title round as a test: when nobody would ever do the opposite, such as using something with closed eyes, it is a slogan.
+A title says what is in the part or the lesson. A figure of speech says nothing about it. Turn the title round as a test: when nobody would ever do the opposite, such as using something with closed eyes, it is a slogan. People look for a part or a lesson by the word they know, so the word stands first, as in “Tokens: cutting text into pieces”. Lessons are in one part because they answer one question. What is left over at the end doesn’t make a part.
 
 ## The start page
 
-It is short: what the course is, one button to start, and the curriculum with a note on how to use it. Somebody can take all lessons in order or start with the part they need. So every part after the first opens with the few words it builds on, each with a link to the lesson that explains it. Everything else stands behind About at the top. The heading says what the page is, an interactive course, and what about. The text reads like the description of a professional course: what it is about, who it is for, the prerequisites, and the time it takes. Its headings are the ones people know from a course description, such as “What you will learn” and “Course structure”. It makes no jokes about how little somebody needs to know.
+It is short: what the course is, one button to start, and the curriculum with a note on how to use it. Somebody can take all lessons in order or start with the part they need. So every part after the first opens with the few words it builds on, each with a link to the lesson that explains it. Everything else stands behind About at the top. The heading says what the page is, an interactive course, and what about. The text reads like the description of a professional course: what it is about, who it is for, and the time it takes. It needs no earlier knowledge, and it doesn’t say so: what isn’t there needs no sentence. Its headings are the ones people know from a course description, such as “What you will learn” and “Course structure”. It makes no jokes about how little somebody needs to know.
 
 ## Marks in a lesson text
 

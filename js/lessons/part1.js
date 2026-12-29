@@ -104,7 +104,7 @@ export const file = {
 export const route = {
   slug: 'route',
   name: 'The stations',
-  title: 'How an apprentice is trained',
+  title: 'How a chat model is trained',
   question: 'How does an empty file become a chat?',
   where: ['You know what a model does, and that everything it learned sits in a file of numbers. You have also seen that it took decades until this worked. What remains is the way from random numbers to a chat that answers you politely. This lesson shows the whole way from above. The rest of the course walks along it slowly.'],
   idea: ['You will train an apprentice for the shop. He starts with nothing, he cannot even read. First he reads a whole library, and nobody explains anything. Then an experienced colleague shows him good replies to customers. Then the boss reads two of his replies at a time and says which is better. And at the end he practises tasks with a known answer, on his own, until he gets them right.'],

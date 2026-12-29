@@ -1,10 +1,10 @@
-// Part 7. What it can and can’t do.
+// Lessons 29 to 32 are part 6, using a language model. Lesson 33 is part 7, the review.
 import { bars, cards, flow, table } from '../kit.js';
 
 export const memory = {
   slug: 'memory',
   name: 'Memory',
-  title: 'What it can remember',
+  title: 'Context: what it can remember',
   question: 'Does it know what I told it yesterday?',
   where: ['The model is trained, and from now on its weights stay as they are. But you have probably noticed that a chat still knows in the tenth message what you wrote in the first. How does that fit together?'],
   idea: ['Our apprentice has an excellent education and no memory for the day. For every customer he gets a folder with everything that has been said so far. Before each answer he reads the whole folder from the beginning. When the folder is taken away, the conversation never happened.'],
@@ -194,7 +194,7 @@ export const whole = {
     '## Pretraining',
     flow('Guess', 'Loss', 'Backpropagation', 'Step'),
     'Then it reads a large library. At each place it guesses the next piece, the loss says how wrong the guess was, backpropagation finds the share of each weight, and gradient descent moves all of them a tiny bit. After weeks on thousands of graphics cards ==you have a base model that can continue any text==.',
-    '## From reader to assistant',
+    '## Fine-tuning, RLHF and practice',
     flow('Good replies', 'Preferences', 'Practice'),
     'With a folder of good replies it learns to answer. People choose the better of two replies, and it learns what they like. With tasks that can be checked it practises to work in steps. ==After that the weights are fixed.==',
     '## When you write to it',

@@ -1,4 +1,4 @@
-// Part 6. Fill the folder, ask for facts, teach a judge, check attempts. The lesson about two teams is in part3.js, beside the neuron it trains.
+// Lessons 24 to 28. Fill the folder, ask for facts, teach a judge, check attempts. The lesson about two teams is in part3.js, beside the neuron it trains.
 import { escape } from '../html.js';
 import { choice, choices, go, quiet, reply, slip } from '../kit.js';
 import { learnTaste, mark } from '../lab.js';

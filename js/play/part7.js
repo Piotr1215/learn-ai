@@ -1,4 +1,4 @@
-// Part 7. Guess what is hard, be the tool, find the hidden order, explain it all.
+// Lessons 29 to 33. Guess what is hard, be the tool, find the hidden order, explain it all.
 import { escape } from '../html.js';
 import { choices, go, quiet, reply, slip, stats } from '../kit.js';
 

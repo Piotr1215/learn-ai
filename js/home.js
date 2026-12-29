@@ -3,7 +3,7 @@ import { course, parts } from './course.js';
 
 const answers = [
   ['What happens when I press Send?', 1], ['How does it learn from its mistakes?', 10], ['What does it know about a word?', 15], ['Why do I get another answer when I ask again?', 19],
-  ['Why does it take so much money to build one?', 22], ['Why is it polite?', 24], ['Why can it sound sure and be wrong?', 25], ['Does it remember what I told it?', 29],
+  ['Why does it take so much money to build one?', 22], ['Why is it polite?', 24], ['Why can it sound sure and be wrong?', 25], ['Can I train a model for my own work?', 28], ['Does it remember what I told it?', 29],
 ];
 const words = ['Token', 'Loss', 'Gradient descent', 'Backpropagation', 'Embedding', 'Attention', 'Transformer', 'BERT', 'GPT', 'Pretraining', 'Fine-tuning', 'RLHF', 'Reasoning', 'LoRA', 'Context window', 'Prompt injection'];
 
@@ -13,7 +13,7 @@ export const home = ({ last, done, lost }) => {
   return `<p class="thanks">This course was hugely inspired by Andrej Karpathy’s videos: the series <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ">Neural Networks: Zero to Hero</a> and the talk <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs</a>.</p>
     <div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
       <p>Large language models, LLMs for short, are the technology behind ChatGPT, Claude and Gemini. In each lesson you do a small piece of their work yourself, and then read how a real model does it.</p>
-      <p>The course is for anyone who uses AI tools and wants to understand how they work. Prerequisites: none.</p>
+      <p>The course is for anyone who uses AI tools and wants to understand how they work.</p>
       <div class="row">${start}<button type="button" class="choice" data-go="about">About the course</button></div>
       <p class="sub">Each lesson takes five to ten minutes. No account is needed, and your progress stays in your browser.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
       <div class="scene"><img src="drawings/shop.svg" alt="" width="460" height="358"><img src="drawings/apprentice-1.svg" alt="" width="240" height="240"></div></div>
@@ -22,7 +22,7 @@ export const home = ({ last, done, lost }) => {
       <p>New to all of this? Start with lesson 1 and take the lessons in order. Looking for something particular? Start with the part you need, and look up words from earlier parts in the glossary. The full list of lessons is under Curriculum at the top.</p><ol>${parts.map((part, p) => {
     const list = course.filter((x) => x.part === p);
     const ready = list.filter((x) => done.includes(x.slug)).length;
-    return `<li><a href="#${list[0].slug}"><img src="drawings/apprentice-${p + 1}.svg" alt="" width="240" height="240"><span><span class="kicker">Part ${p + 1}</span><b>${part.title}</b><span>${part.brief}</span><span class="sub">Lessons ${list[0].number} to ${list.at(-1).number}${ready ? `, ${ready} done` : ''}</span></span></a></li>`;
+    return `<li><a href="#${list[0].slug}"><img src="drawings/apprentice-${p + 1}.svg" alt="" width="240" height="240"><span><span class="kicker">Part ${p + 1}</span><b>${part.title}</b><span>${part.brief}</span><span class="sub">${list.length > 1 ? `Lessons ${list[0].number} to ${list.at(-1).number}` : `Lesson ${list[0].number}`}${ready ? `, ${ready} done` : ''}</span></span></a></li>`;
   }).join('')}</ol></section>`;
 };
 

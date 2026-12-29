@@ -1,10 +1,10 @@
-// Part 2. Text becomes numbers. The counts come from data/growing.json, which tools/grow.py works out from tools/library.txt.
+// Part 2. Training text and tokens. The counts come from data/growing.json, which tools/grow.py works out from tools/library.txt.
 import { bars, bits, cards, facts, flow } from '../kit.js';
 
 export const library = {
   slug: 'library',
   name: 'Library',
-  title: 'Collecting the library',
+  title: 'Training data: collecting the library',
   question: 'What does it read?',
   where: ['The first stop on the way is reading. But reading what? Somebody has to decide which texts go into the library. This decision comes before everything else, and no later lesson can repair it completely.'],
   idea: ['A van stops in front of the shop, and somebody unloads the whole internet on the pavement. There are good books in the heap, and also advertising leaflets, the same newspaper forty times, somebody’s bank statement, and pages with nothing but menus on them. You stand at the door and decide what the apprentice gets to read.'],
@@ -48,7 +48,7 @@ export const library = {
 export const pieces = {
   slug: 'pieces',
   name: 'Tokens',
-  title: 'Cutting text into pieces',
+  title: 'Tokens: cutting text into pieces',
   question: 'Does it read letters or words?',
   where: ['We have one very long text. A computer can only calculate with numbers, so the text has to become numbers. The simplest way would be a number for each letter. Another would be a number for each word. Both turn out to be a bad idea.'],
   idea: ['The apprentice wants to write down the whole library in shorthand. With one sign per letter there are few signs, but the lines get endless. With one sign per word the lines are short, but there are hundreds of thousands of signs, and for a new word like “teapotty” there is none. So the apprentice does something clever. Whenever two signs keep standing next to each other, they get a common new sign.'],

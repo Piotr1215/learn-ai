@@ -1,10 +1,10 @@
-// Part 5. Pretraining. The small run comes from data/growing.json, the answers from data/answers.json.
+// Lessons 21 to 23, the first half of part 5, how to train a language model. The small run comes from data/growing.json, the answers from data/answers.json.
 import { bars, cards, stats, table } from '../kit.js';
 
 export const reading = {
   slug: 'reading',
   name: 'Pretraining',
-  title: 'Reading the library',
+  title: 'Pretraining: reading the library',
   question: 'Where do the weights come from?',
   where: ['Now everything is on the table. A library cut into pieces. A network with embeddings, attention and layers. A loss, backpropagation and gradient descent. All the weights are still random. It is time to press the button.'],
   idea: ['The apprentice sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. The book itself has the answers.'],
@@ -48,7 +48,7 @@ export const reading = {
 export const scale = {
   slug: 'scale',
   name: 'Costs',
-  title: 'What it costs',
+  title: 'What the training costs',
   question: 'Why can only a few companies do this?',
   where: ['Our small model learned in ten seconds on a laptop, and it can write notes about mugs. To write about everything, it needs a larger library, and to make use of a larger library, it needs more weights. What does that cost?'],
   idea: ['You could give the apprentice ten times as many books. But then he also needs a larger head to keep it all, and much more time. If you only do one of them, something is wasted: a big head with few books learns them by heart, and a small head with many books forgets most of them.'],

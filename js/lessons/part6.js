@@ -1,10 +1,10 @@
-// Part 6. From reader to assistant. The recorded answers come from data/answers.json (Qwen3 0.6B Base and Qwen3 0.6B).
+// Lessons 24 to 28, the second half of part 5, how to train a language model. The recorded answers come from data/answers.json (Qwen3 0.6B Base and Qwen3 0.6B).
 import { bits, cards, facts, flow, table } from '../kit.js';
 
 export const replies = {
   slug: 'replies',
   name: 'Fine-tuning',
-  title: 'Learning from good replies',
+  title: 'Fine-tuning: learning from good replies',
   question: 'How does a reader become an assistant?',
   where: ['The base model knows a lot and helps nobody. Ask it something, and it continues the page. We could put a few examples in front of every question, as you did in the last lesson. But nobody wants to do that before each message. The habit of answering should be in the weights.'],
   idea: ['The apprentice has read the whole library, and today is his first day at the counter. An experienced colleague puts a folder down: a few thousand letters from customers, and under each one the reply that a good colleague would write. The apprentice does the same exercise as always, covers the next word and guesses. Only the pages are different now.'],
@@ -49,7 +49,7 @@ export const replies = {
 export const sure = {
   slug: 'sure',
   name: 'Making things up',
-  title: 'Why it makes things up',
+  title: 'Hallucination: why it makes things up',
   question: 'Why can it sound sure and be wrong?',
   where: ['The model answers now, in a friendly voice and without hesitation. That is exactly the problem. In the folder, every question has a confident answer. What does the model do with a question that it has no answer to?'],
   idea: ['A customer calls: “When are you open on Saturday?” The apprentice has read ten thousand notes from other shops, and in most of them the shop opens at nine. In the folder, a good colleague always answers at once and in a friendly way. So the apprentice says: “We open at nine!” He isn’t lying. He has simply never seen anyone say “I don’t know, let me check”.'],
@@ -140,7 +140,7 @@ export const preference = {
 export const practice = {
   slug: 'practice',
   name: 'Practice',
-  title: 'Learning by practice',
+  title: 'Reasoning models: learning by practice',
   question: 'Where do models that think come from?',
   where: ['The judge could be fooled because it was only a copy of somebody’s taste. For some tasks we don’t need taste. A sum is right or wrong. A program runs or it doesn’t. What if the model practises on those, with a judge that nobody can fool?'],
   idea: ['The apprentice remembers how he learned to do sums at school. The book explained something. Then it showed a solved example. And then came the exercises, with the solutions at the back. That was the part where he really learned it: he tried, looked at the back, and tried another way. In the shop, the library was the explanation and the folder was the solved examples. Now the boss puts a pile of orders on the counter, with the right total on the back of each.'],
@@ -191,7 +191,7 @@ export const practice = {
 export const adapter = {
   slug: 'lora',
   name: 'LoRA',
-  title: 'An extra lesson for a special job',
+  title: 'LoRA: training a model for your own work',
   question: 'Can you train a model for your own work?',
   where: ['Our assistant is finished. It is friendly, it knows a lot, and it can work on a problem step by step. But your shop has its own way of doing things. Two teams in the same shop may even want different answers to the same question. Can you teach it that without starting again?'],
   idea: ['The repair team and the customer team share the apprentice. Two messages arrive about broken vouchers. For the repair team they are the same problem, because the same repair solves both. For the customer team they are different, because two people are waiting for a reply. Nobody is wrong. They need different things.'],
