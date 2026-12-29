@@ -226,7 +226,7 @@ export const blame = {
     'Gradient descent needs a slope for every weight. For the last neuron that is easy, because its answer can be compared with the label. But a weight in the middle never touches the answer directly. How much of the mistake belongs to it?',
     'To see the method we take the plainest network there is: one clue, two weights, one after the other, and no curve in between. It is simpler than the rule at the till, so that you can follow every number.',
   ],
-  idea: ['The parcel arrived late, and the boss wants to know why. She doesn’t question the whole company. She starts at the end. The driver says: I was late because I left late. So she goes to the warehouse, and they say: we packed late because the list came late. At each desk she asks one question: how much of the delay came through you? Then she goes on to the desk before.'],
+  idea: ['A parcel arrived late, and you want to know why. You don’t question everybody at once. You start at the end. The driver says: I was late because I left late. So you go to the warehouse, and they say: we packed late because the list came late. At each desk you ask one question: how much of the delay came through you? Then you go on to the desk before.'],
   task: 'First calculate forwards. Then start at the loss and walk back, one connection at a time.',
   done: 'Every weight has its share. Now take the step.',
   short: 'Backpropagation walks from the mistake back to the beginning and finds out how much every weight had to do with it.',

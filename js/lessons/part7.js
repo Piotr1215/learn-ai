@@ -50,7 +50,7 @@ export const uneven = {
   title: 'Good at hard things, bad at easy ones',
   question: 'How can it pass an exam and fail at counting?',
   where: ['You have heard that these models solve difficult mathematics, and perhaps you have also seen one make a mistake that no child would make. Both are true, and you know enough by now to explain it.'],
-  idea: ['By now the shop knows its apprentice well. He speaks forty languages, knows the law, and writes programs. And now and then he cannot say which of two numbers is larger. So the boss checks his work differently from that of a person, because the mistakes sit in other places.'],
+  idea: ['By now you know your apprentice well. He speaks forty languages, knows the law, and writes programs. And now and then he cannot say which of two numbers is larger. So you check his work differently from that of a person, because the mistakes sit in other places.'],
   task: 'Guess for each small task whether a model finds it easy or hard, and why.',
   done: 'You can say where to be careful.',
   short: 'What is hard for a model is not what is hard for us. So one good answer says little about the next.',

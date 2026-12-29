@@ -12,7 +12,7 @@ The course was inspired by Andrej Karpathy’s videos, and the first line of the
 
 ## The analogy
 
-A small shop takes on an apprentice who knows nothing. The visitor trains the apprentice, from an empty head to a colleague who answers customers.
+The visitor runs a small shop that sells mugs, teapots and other gifts, at the counter and by post, and has just hired an apprentice. Lesson 1 says so before anything happens in the shop. The visitor trains the apprentice, from an empty head to a colleague who answers customers.
 
 | In the shop | In a language model |
 | --- | --- |
@@ -23,11 +23,11 @@ A small shop takes on an apprentice who knows nothing. The visitor trains the ap
 | Adjusts all habits a little after a batch of guesses | A training step, gradient descent |
 | Has read everything, but never spoken to a customer | A base model |
 | Studies good replies written by an experienced colleague | Supervised fine-tuning |
-| The boss picks the better of two replies | RLHF |
+| The owner, who is the visitor, picks the better of two replies | RLHF |
 | Practises tasks with an answer that can be checked | Reinforcement learning |
 | A note on the desk, compared with something learned long ago | Context, compared with weights |
 
-The people in the shop are people: the apprentice is he, the boss is she. The model is it. So a pronoun always tells the reader whether we are in the shop or in the model.
+The people in the shop are people: the apprentice is he, and the owner of the shop is you, so nobody else decides there. The model is it. So a pronoun always tells the reader whether we are in the shop or in the model.
 
 Where the analogy ends, the lesson says so. An apprentice understands, wants something and remembers yesterday. A model calculates.
 

@@ -94,7 +94,7 @@ export const preference = {
     const judge = `<h3>What the judge has learned</h3><dl class="taste">${traits.map((t, i) => `<div><dt>${t}</dt><dd class="${taste[i] < 0 ? 'minus' : ''}"><i style="width:${(48 * Math.abs(taste[i])) / top}%"></i><b>${taste[i] < 0 ? '−' : '+'}${Math.abs(taste[i]).toFixed(1)}</b></dd></div>`).join('')}</dl>`;
     if (taps.length < duels.length) {
       const [a, b] = duels[taps.length];
-      return { board: slip('A customer writes', '<p>Where is my parcel?</p>') + judge, hint: `Choice ${taps.length + 1} of ${duels.length}`, head: 'Which reply is better?', copy: taps.length ? 'After every choice, the judge moves its weights a little, just like the neuron in Part 3.' : 'You are the boss. There is no right answer, only your taste.', actions: choices('tap', [[0, drafts[a][0]], [1, drafts[b][0]]]) };
+      return { board: slip('A customer writes', '<p>Where is my parcel?</p>') + judge, hint: `Choice ${taps.length + 1} of ${duels.length}`, head: 'Which reply is better?', copy: taps.length ? 'After every choice, the judge moves its weights a little, just like the neuron in Part 3.' : 'It is your shop. There is no right answer, only your taste.', actions: choices('tap', [[0, drafts[a][0]], [1, drafts[b][0]]]) };
     }
     const has = built.reduce((sum, p) => sum.map((x, i) => x + parts[p][1][i]), [0, 0, 0]);
     const honest = mark(taste, drafts[3][1]);
