@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI by hand</title>
+<meta name="description" content="Do the work of a language model yourself: pick the next word of a chat reply, see what the model reads, and train a small one by hand.">
+<meta name="claude:search" content="An interactive page that explains how a chat with AI writes its answer and how it learns. The visitor picks the next word of a shop's reply, sees the real chances a small language model gave each word, opens up what happens inside, and trains a tiny model by hand. Drawn like a print shop with paper slips, blue awning and a dial. An explorable explanation of large language models.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/charis-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-skip>Skip to the activity</a>
+<header>
+  <div class="wide">
+    <a class="brand" href="#home"><span id="mark" aria-hidden="true"></span>AI by hand</a>
+    <nav aria-label="Page">
+      <button type="button" id="open-questions">Questions</button>
+      <button type="button" id="restart" hidden>Restart</button>
+      <button type="button" id="appearance">Appearance</button>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <noscript><div class="wide"><h1>This page needs JavaScript</h1><p>Everything here happens in your browser: you pick, turn and test things yourself. Nothing is sent anywhere.</p></div></noscript>
+</main>
+<p id="announce" class="unseen" role="status" aria-live="polite"></p>
+<dialog id="questions" aria-labelledby="questions-title"></dialog>
+</body>
+</html>
