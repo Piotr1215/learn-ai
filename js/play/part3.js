@@ -2,7 +2,7 @@
 import { training, unseen } from '../data.js';
 import { basin, chain, dial, examLine, hill, hillLoss, hillSlope, lines, sidePath, slopes, weights } from '../draw.js';
 import { escape } from '../html.js';
-import { choice, choices, go, quiet, reply, slider, slip, stats } from '../kit.js';
+import { bars, choice, choices, go, quiet, reply, slider, slip, stats } from '../kit.js';
 import { customers, says, twoLayers } from '../lab.js';
 import { exam as grade, loss as cost, meanLoss, score, step, train } from '../math.js';
 
@@ -14,49 +14,87 @@ const short = (x, digits = 2) => String(Number(x.toFixed(digits))).replace('-', 
 const letters = (pair) => `<div class="pair">${[pair.a, pair.b].map(([who, text]) => slip(who, `<p>${escape(text)}</p>`)).join('')}</div>`;
 const word = (same) => (same ? 'Same' : 'Different');
 const set = (w, name, value) => w.map((x, i) => (i === Number(name) ? Number(value) : x));
-const sliders = (w, max, labels = names) => `<div class="sliders">${w.map((value, i) => slider(i, labels[i], { min: -max, max, step: 0.5, value, words: short(value) })).join('')}</div>`;
+// Beside each number stands what it does at the moment, because a bare + or − says nothing.
+const does = (value, lean, [yes, no]) => (value === 0 ? (lean ? 'no lean' : 'doesn’t count') : `${lean ? 'towards' : 'speaks for'} ${value > 0 ? yes : no}`);
+const sliders = (w, max, { labels = names, sides = ['“same”', '“different”'], only = labels.map((_, i) => i) } = {}) => `<div class="sliders">${only.map((i) => slider(i, labels[i], { min: -max, max, step: 0.5, value: w[i], words: `<small>${does(w[i], i === w.length - 1, sides)}</small> ${short(w[i])}` })).join('')}</div>`;
+// The sum of a neuron, written out for the two pairs.
+const sums = (w) => {
+  const pairs = [training[0].clues, training[1].clues];
+  const total = (clues) => clues.reduce((sum, c, i) => sum + c * w[i], w[3]);
+  const row = (name, cells) => `<tr><th scope="row">${name}</th>${cells.map((x) => `<td>${x}</td>`).join('')}</tr>`;
+  return `<table class="figures"><thead><tr><th scope="col">Clue × weight</th><th scope="col">Maya and Leo</th><th scope="col">Maya, twice</th></tr></thead><tbody>${[0, 1, 2].map((i) => row(names[i], pairs.map((c) => `${c[i]} × ${short(w[i])} = ${short(c[i] * w[i])}`))).join('')}${row(names[3], pairs.map(() => short(w[3])))}</tbody><tfoot>${row('Sum', pairs.map((c) => `<b>${short(total(c))}</b>`))}</tfoot></table>`;
+};
 
 export const neuron = {
-  start: () => ({ at: 0, last: null, w: start, shown: false }),
+  start: () => ({ at: 0, last: null, w: start, all: false, shown: false }),
   act(state, name, value, which) {
     if (name === 'say') {
       const pair = training[state.at];
       return { ...state, at: state.at + 1, last: { right: (value === 'same') === pair.onCall, say: verdicts[state.at] } };
     }
-    if (name === 'set') return { ...state, w: set(state.w, which, value), shown: false };
-    if (name === 'show') return { ...state, w: [0, 0, 6, -3], shown: true };
+    if (name === 'set') { const w = set(state.w, which, value); return { ...state, w, all: state.all || w[2] >= 2, shown: false }; }
+    if (name === 'show') return { ...state, w: [0, 0, 6, -3], all: true, shown: true };
     return state;
   },
-  draw({ at, last, w, shown }) {
+  draw({ at, last, w, all, shown }) {
     if (at < 2) return { board: reply(last) + letters(training[at]), hint: `Pair ${at + 1} of 2`, head: 'Would one repair solve both?', copy: at ? 'This time Maya wrote twice. Read both messages.' : 'You are the repair team for a moment. Read both messages.', actions: choices('say', [['same', 'Same problem'], ['different', 'Different problems']]) };
     const [one, two] = [score(w, training[0].clues), score(w, training[1].clues)];
     const done = one >= 0.8 && two <= 0.2;
-    const board = `<div class="dials"><div><h3>Maya and Leo</h3><p class="sub">Team: Same</p>${dial(one, 'Maya and Leo')}</div><div><h3>Maya, twice</h3><p class="sub">Team: Different</p>${dial(two, 'Maya, twice')}</div></div>${sliders(w, 8)}`;
-    const clues = '<table class="figures"><thead><tr><th>Clue</th><th>Maya and Leo</th><th>Maya, twice</th></tr></thead><tbody><tr><th>Same person</th><td>0</td><td>1</td></tr><tr><th>Same topic</th><td>1</td><td>0.9</td></tr><tr><th>Same cause</th><td>1</td><td>0.2</td></tr></tbody></table>';
-    if (done) return { board, hint: 'Done', done, head: 'It decides like the team.', copy: shown ? 'This setting looks at the cause and nothing else, and starts with a lean towards “different”. Other settings work too.' : 'You found weights that put both needles on the right side. There are many settings that do.', actions: '' };
-    return { board, hint: 'Now the apprentice', head: 'Turn the weights.', copy: `${reply(last)}<p>Bring the first needle above 0.80 and the second below 0.20. These are the clues that he gets:</p>${clues}`, actions: choice('show', '', 'Show me a setting that works') };
+    const board = `<div class="dials"><div><h3>Maya and Leo</h3><p class="sub">The team says: same</p>${dial(one, 'Maya and Leo')}</div><div><h3>Maya, twice</h3><p class="sub">The team says: different</p>${dial(two, 'Maya, twice')}</div></div>${sliders(w, 8, all ? {} : { only: [2] })}`;
+    const help = choice('show', '', 'Show me a setting that works');
+    if (done) return { board, hint: 'Done', done, head: 'He decides like the team.', copy: `<p>${shown ? 'Here only the cause counts, and he starts towards “different”. Other settings work too.' : 'You found weights that put both needles on the right side.'} The clues never changed. You changed how much each one counts, and that is all that learning means here.</p>${sums(w)}`, actions: '' };
+    if (!all) return { board, hint: 'Now the apprentice', head: 'Make one clue count.', copy: `${reply(last)}<p>A clue is 1 when it is there, 0 when it isn’t, and something in between when it is there a little. The weight says how much the clue counts. Press + beside “Same cause” until the weight is 2, and watch the needles.</p>${sums(w)}`, actions: help };
+    return { board, hint: 'All four numbers', head: 'Now pull the second needle back.', copy: `<p>A plus pulls towards “same”, a minus towards “different”, and at 0 a clue is ignored. The starting lean pulls on both pairs. Bring the first needle above 0.80 and the second below 0.20.</p>${sums(w)}`, actions: help };
   },
   tell: ({ at, last, w }) => (at < 2 ? (last ? `${last.say} The next pair: Maya wrote twice.` : '') : `Maya and Leo ${score(w, training[0].clues).toFixed(2)}. Maya, twice ${score(w, training[1].clues).toFixed(2)}.`),
 };
 
 const nicknames = ['Two expired codes', 'Expired, already used', 'The shop update', 'Parcel and invoice', 'Charged twice', 'Late and broken', 'Bank and slow shop', 'Two missed deliveries'];
+const only = (i) => start.map((_, k) => (k === i ? 3 : k === 3 ? -1.5 : 0));
+const clueNames = ['Only the person', 'Only the topic', 'Only the cause'];
+const average = (w) => meanLoss(w, training, 'onCall');
+// Which slider brings the average down most, and which way.
+export const bestTurn = (w) => {
+  const now = average(w);
+  const turns = w.flatMap((x, i) => [0.5, -0.5].map((by) => ({ i, by, gain: now - average(w.map((y, k) => (k === i ? y + by : y))) })));
+  const calm = w[0] === 0 && w[1] === 0; // the cause and the lean are enough, as long as nobody touched the other two
+  return turns.filter(({ i, by }) => Math.abs(w[i] + by) <= 10 && (!calm || i > 1)).sort((x, y) => y.gain - x.gain)[0];
+};
+const bill = (w) => {
+  const rows = training.map((pair, i) => ({ name: nicknames[i], same: pair.onCall, score: score(w, pair.clues), loss: cost(w, pair.clues, pair.onCall) }));
+  const top = Math.max(...rows.map((r) => r.loss));
+  const worst = rows.find((r) => r.loss === top);
+  const table = `<table class="figures bill"><thead><tr><th scope="col">Pair</th><th scope="col">Team says</th><th scope="col">He says</th><th scope="col">Loss</th></tr></thead><tbody>${rows.map((r) => `<tr class="${r === worst && w.some(Boolean) ? 'lit' : ''}"><th scope="row">${r.name}</th><td>${word(r.same)}</td><td>${r.score.toFixed(2)}</td><td><i style="width:${Math.min(100, 50 * r.loss)}%"></i>${r.loss.toFixed(2)}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row" colspan="3">Average loss</th><td><b>${average(w).toFixed(2)}</b></td></tr></tfoot></table>`;
+  return { table, worst };
+};
 export const loss = {
-  start: () => ({ picked: false, last: null, w: start, shown: false }),
+  start: () => ({ picked: false, last: null, w: start, tried: [], tune: false, shown: false }),
   act(state, name, value, which) {
     if (name === 'pick') return { ...state, picked: true, last: { right: value === 'sure', say: value === 'sure' ? 'Yes. Being wrong and very sure is expensive.' : 'The other one. It was just as wrong, and much more sure of it.' } };
+    if (name === 'try') return { ...state, last: null, w: only(Number(value)), tried: [...new Set([...state.tried, Number(value)])] };
+    if (name === 'tune') return { ...state, w: only(2), tune: true };
     if (name === 'set') return { ...state, w: set(state.w, which, value), shown: false };
     if (name === 'show') return { ...state, w: [-1, 0, 6.5, -3.5], shown: true };
     return state;
   },
-  draw({ picked, last, w, shown }) {
+  draw({ picked, last, w, tried, tune, shown }) {
     if (!picked) return { board: letters(training[1]) + `<div class="dials"><div><h3>Guess A</h3>${dial(0.6, 'Guess A')}</div><div><h3>Guess B</h3>${dial(0.95, 'Guess B')}</div></div>`, hint: 'The team says: different', head: 'Which guess costs more?', copy: 'One code expired, the other was already used. Both guesses lean towards “same”, so both are wrong.', actions: choices('pick', [['unsure', 'Guess A, 0.60'], ['sure', 'Guess B, 0.95']]) };
-    const average = meanLoss(w, training, 'onCall');
-    const done = average < 0.1;
-    const board = `<table class="figures"><thead><tr><th>Pair</th><th>Team</th><th>Score</th><th>Loss</th></tr></thead><tbody>${training.map((pair, i) => `<tr><th>${nicknames[i]}</th><td>${word(pair.onCall)}</td><td>${score(w, pair.clues).toFixed(2)}</td><td>${cost(w, pair.clues, pair.onCall).toFixed(2)}</td></tr>`).join('')}</tbody></table>${stats(['Average loss of the eight', average.toFixed(2)])}${sliders(w, 10)}`;
-    if (done) return { board, hint: 'Done', done, head: `The average is ${average.toFixed(2)}.`, copy: shown ? 'A large weight for the cause does most of the work here.' : 'You did by hand what training does. You looked at one number and turned the weights until it was small.', actions: '' };
-    return { board, hint: 'Goal: below 0.10', head: 'Make the average small.', copy: `${reply(last)}<p>Guess A has a loss of 0.92 and guess B one of 3.00. Now turn the four weights. Which clue helps the most?</p>`, actions: choice('show', '', 'Show me a setting that works') };
+    const { table, worst } = bill(w);
+    if (!tune) {
+      const all = tried.length === 3;
+      const results = tried.length ? bars([0, 1, 2].filter((i) => tried.includes(i)).map((i) => ({ name: clueNames[i], share: average(only(i)), words: average(only(i)).toFixed(2), tone: i === 2 ? 'picked' : '' })), { max: 1.2 }) : '';
+      const tries = [0, 1, 2].map((i) => choice('try', i, clueNames[i], { on: w[i] !== 0 })).join('');
+      if (all) return { board: table, hint: 'The average of each', head: 'The cause makes the bill smallest.', copy: `${results}<p>The repair team looks at causes, so this clue fits its answers best. One number told us that. Nobody had to read the messages again.</p>`, actions: tries + go('tune', '', 'Go on with the cause') };
+      return { board: table, hint: `${tried.length} of 3 clues tried`, head: 'Which clue makes the bill smallest?', copy: tried.length ? `<p>The marked pair costs most now. He says ${worst.score.toFixed(2)}, and the team says ${word(worst.same).toLowerCase()}. Look at the average at the bottom, then try another clue.</p>${results}` : `${reply(last)}<p>Guess A costs 0.92 and guess B 3.00. This cost is called the loss.</p><p>Now eight pairs. No clue counts yet, so he says 0.50 to each of them, and each costs the same. Let one clue count at a time and look at the average.</p>`, actions: tries };
+    }
+    const mean = average(w);
+    const done = mean < 0.1;
+    const board = table + sliders(w, 10);
+    if (done) return { board, hint: 'Done', done, head: `The average is ${mean.toFixed(2)}.`, copy: `<p>${shown ? 'The cause does most of the work in this setting.' : 'You looked at one number and turned the weights until it was small.'} <b>That is what training a model means.</b></p><p>But how can a program know which weight to turn, and which way? That is the next lesson.</p>`, actions: '' };
+    const turn = bestTurn(w);
+    return { board, hint: 'Goal: average below 0.10', head: 'Now make it even smaller.', copy: `<p>The most expensive pair is “${worst.name}”. The team says ${word(worst.same).toLowerCase()}, and he says ${worst.score.toFixed(2)}.</p><p>What helps most at the moment: <b>${names[turn.i]}, ${turn.by > 0 ? 'plus' : 'minus'}</b>. ${turn.i === 3 ? `It pulls every pair towards “${turn.by > 0 ? 'same' : 'different'}”.` : `It pulls the pairs with the ${names[turn.i].toLowerCase()} towards “${turn.by > 0 ? 'same' : 'different'}”.`}</p>`, actions: choice('show', '', 'Show me a setting that works') };
   },
-  tell: ({ picked, last, w }) => (picked && w.some(Boolean) ? `Average loss ${meanLoss(w, training, 'onCall').toFixed(2)}.` : last?.say ?? ''),
+  tell: ({ picked, last, w, tune, tried }) => (picked && (tune || tried.length) ? `Average loss ${average(w).toFixed(2)}.` : last?.say ?? ''),
 };
 
 const bottom = (w) => (hillLoss(w) < 0.001 ? 'under 0.001' : hillLoss(w).toFixed(2));
@@ -118,6 +156,12 @@ export const stride = {
 const pairings = { plus: [[1, 1, -0.5], 'If either column says yes'], minus: [[1, -2, -0.5], 'If “At least one?” says yes and “Both?” says no'], turn: [[-1, 1, -0.5], 'If “Both?” says yes and “At least one?” says no'] };
 const inner = [[1, 1, -0.5], [1, 1, -1.5]];
 const till = ['no voucher, no card', 'a voucher', 'a loyalty card', 'both'];
+const teach = (w, best, wrong) => {
+  if (best > 2) return { head: 'Three of four is the most.', copy: '<p>One neuron can’t learn this rule. A voucher alone has to end above zero, and so does a card alone. But whoever has both gets both weights, and ends up even higher. There the answer should be no.</p><p>Adding can’t do that. We need something in between.</p>' };
+  const rule = '<p>The column “Should be” is the rule: a voucher or a card gives a discount, but not both. The neuron adds up the weights of what the customer has, and the starting lean. Above zero it says yes.</p>';
+  if (!w.some(Boolean)) return { head: 'Make “a voucher” say yes.', copy: `${rule}<p>Press + beside “Voucher”, and watch the first and the last column.</p>` };
+  return { head: 'Now look at the rows with a ✗.', copy: `${rule}<p>Still wrong: ${wrong.join(', ')}. Can you repair one without breaking another?</p>` };
+};
 export const layer = {
   start: () => ({ w: [0, 0, 0], two: false, last: null, best: 0 }),
   act(state, name, value, which) {
@@ -130,8 +174,8 @@ export const layer = {
     const answer = (c) => (two ? last && twoLayers(...inner, pairings[last][0], [c.voucher, c.card]) : says(w, [c.voucher, c.card]));
     const right = customers.filter((c) => answer(c) === c.discount).length;
     const yes = (x) => (x ? 'yes' : 'no');
-    const table = `<table class="figures"><thead><tr><th>Customer with</th>${two ? '<th>At least one?</th><th>Both?</th>' : '<th>Sum</th>'}<th>Rule</th><th>Answer</th></tr></thead><tbody>${customers.map((c, i) => `<tr class="${two && !last ? '' : answer(c) === c.discount ? 'good' : 'bad'}"><th>${till[i]}</th>${two ? inner.map((n) => `<td>${yes(says(n, [c.voucher, c.card]))}</td>`).join('') : `<td>${short(w[0] * c.voucher + w[1] * c.card + w[2])}</td>`}<td>${yes(c.discount)}</td><td>${two && !last ? '?' : `${yes(answer(c))} ${answer(c) === c.discount ? '✓' : '✗'}`}</td></tr>`).join('')}</tbody></table>`;
-    if (!two) return { board: table + sliders(w, 3, ['Voucher', 'Loyalty card', 'Starting lean']), hint: `${right} of 4 right${best > right ? `, your best was ${best}` : ''}`, head: 'Teach it the rule.', copy: 'One of the two gives a discount. Both together don’t. The neuron says yes when its sum is above zero.', actions: choice('two', '', 'Try a second layer') };
+    const table = `<table class="figures"><thead><tr><th>Customer with</th><th>Should be</th>${two ? '<th>At least one?</th><th>Both?</th><th>Answer</th>' : '<th>Sum</th><th>Neuron says</th>'}</tr></thead><tbody>${customers.map((c, i) => `<tr class="${two && !last ? '' : answer(c) === c.discount ? 'good' : 'bad'}"><th>${till[i]}</th><td>${yes(c.discount)}</td>${two ? inner.map((n) => `<td>${yes(says(n, [c.voucher, c.card]))}</td>`).join('') : `<td>${short(w[0] * c.voucher + w[1] * c.card + w[2])}</td>`}<td>${two && !last ? '?' : `${yes(answer(c))} ${answer(c) === c.discount ? '✓' : '✗'}`}</td></tr>`).join('')}</tbody></table>`;
+    if (!two) return { board: table + sliders(w, 3, { labels: ['Voucher', 'Loyalty card', 'Starting lean'], sides: ['“yes”', '“no”'] }), hint: `${right} of 4 right`, ...teach(w, best, customers.flatMap((c, i) => (answer(c) === c.discount ? [] : [till[i]]))), actions: best > 2 ? go('two', '', 'Add two neurons in between') : choice('two', '', 'Skip to the second layer') };
     if (right < 4 || !last) return { board: table, hint: 'Two new neurons in between', head: 'When should the till give a discount?', copy: last ? reply({ right: false, say: `${right} of 4. Look at the row where both answers are yes. There the result has to be no.` }) : 'The first new neuron asks whether there is at least one. The second asks whether there are both. The last one only sees these two answers.', actions: choices('last', Object.entries(pairings).map(([key, [, words]]) => [key, words])) };
     return { board: table, hint: 'Done', done: true, head: 'All four are right.', copy: '“At least one, but not both.” The last neuron can say this, because the two in the middle prepared it.', actions: '' };
   },

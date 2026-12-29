@@ -1,9 +1,17 @@
 // Part 4. Follow one piece through a real model. All numbers come from a recording of Qwen3 0.6B.
 import { escape, number, percent } from '../html.js';
-import { bars, choice, choices, count, dice, go, quiet, reply, slider, slip } from '../kit.js';
+import { bars, bits, choice, choices, count, dice, go, quiet, reply, said, slider, slip } from '../kit.js';
 
 const name = (text) => (text === '<|endoftext|>' ? 'end of the text' : text.trim() || 'a space');
-const note = (tokens, active, upto = active) => slip('The note, cut into pieces', `<div class="bits">${tokens.map((t, i) => `<span class="${i === active ? 'new' : i > upto ? 'ghost' : ''}">${escape(t.text.trim())}</span>`).join('')}</div>`);
+const pieces = (tokens, active) => slip('The note, cut into pieces', bits(tokens.map((t, i) => ({ text: t.text.trim(), tone: i === active ? 'new' : '' }))));
+
+// A piece only looks back, so the line runs from it to the left, and what comes later stands apart.
+const look = (tokens, active) => {
+  const piece = (t, i) => `<span class="${i === active ? 'new' : i > active ? 'ghost' : ''}">${escape(t.text.trim())}</span>`;
+  const word = said(tokens[active].text);
+  const later = tokens.slice(active + 1);
+  return slip('The note, cut into pieces', `<div class="sight"><div><div class="bits">${tokens.slice(0, active + 1).map(piece).join('')}</div><i class="back" aria-hidden="true"></i><p>${word} looks back at these, and at itself</p></div>${later.length ? `<div><div class="bits">${later.map((t, i) => piece(t, active + 1 + i)).join('')}</div><p class="late">Comes later, so ${word} can’t see it</p></div>` : ''}</div>`);
+};
 const share = (tokens, shares) => bars(shares.map((s, i) => ({ name: `${name(tokens[i].text)}${i === 2 ? ' (first)' : i === 7 ? ' (second)' : ''}`, share: s, tone: s === Math.max(...shares) ? 'picked' : '' })), { max: Math.max(...shares) });
 
 export const rows = {
@@ -12,8 +20,8 @@ export const rows = {
   act: (state, act, value) => (act === 'open' ? { ...state, open: true } : act === 'guess' ? { ...state, guess: value } : state),
   draw({ open, guess }, { inside, file }) {
     const row = (word) => slip(`Row ${count(file.rows[word].id)}, “${word.trim()}”`, `<p class="digits">${file.rows[word].first.map((x) => number(x, 3)).join('  ')}  …</p>`);
-    if (!open) return { board: note(inside.tokens, 6, 7), hint: 'One of 151,936 rows', head: 'What does the model know about “shop”?', copy: `Its number is ${count(file.rows[' shop'].id)}. That is the line to read in the table.`, actions: go('open', '', 'Open the row') };
-    if (!guess) return { board: note(inside.tokens, 6, 7) + row(' shop') + quiet('The first 12 of 1,024 numbers.'), hint: 'This is “shop”', head: 'Which row is most like it?', copy: 'You can’t see it in the numbers. Use your own feeling for the words, then measure.', actions: choices('guess', [' order', ' banana', ' store'].map((w) => [w, w.trim()])) };
+    if (!open) return { board: pieces(inside.tokens, 6), hint: 'One of 151,936 rows', head: 'What does the model know about “shop”?', copy: `Its number is ${count(file.rows[' shop'].id)}. That is the line to read in the table.`, actions: go('open', '', 'Open the row') };
+    if (!guess) return { board: pieces(inside.tokens, 6) + row(' shop') + quiet('The first 12 of 1,024 numbers.'), hint: 'This is “shop”', head: 'Which row is most like it?', copy: 'You can’t see it in the numbers. Use your own feeling for the words, then measure.', actions: choices('guess', [' order', ' banana', ' store'].map((w) => [w, w.trim()])) };
     const list = [' store', ' order', ' banana'];
     return { board: row(' shop') + row(guess) + `<h3>How alike are they?</h3>${bars(list.map((w) => ({ name: w.trim(), share: file.rows[w].like_shop, words: file.rows[w].like_shop.toFixed(3), tone: w === ' store' ? 'picked' : '' })))}${quiet('1 would be the same direction, 0 has nothing in common. This way to compare is called cosine similarity.')}`, hint: 'Done', done: true, head: '“store” is the closest.', copy: reply({ right: guess === ' store', say: guess === ' store' ? 'Your feeling was right.' : `“${guess.trim()}” is further away, although it can appear in the same note.` }) + '<p>Nobody typed this in. The rows moved together during training.</p>', actions: '' };
   },
@@ -32,11 +40,11 @@ export const attention = {
   },
   draw({ step, last }, { inside }) {
     const { tokens, trace, places } = inside;
-    if (step === 0) return { board: note(tokens, 7), hint: 'The second “is”', head: 'What does this “is” know?', copy: 'So far it only has its row from the table, the same one as every other “is”. It has to find out what the note is about.', actions: go('mix', '', 'Mix all cards equally') };
-    if (step === 1) return { board: note(tokens, 7) + share(tokens, tokens.map(() => 1 / tokens.length)), hint: 'An equal share for each', head: 'Everybody talks at once.', copy: 'The full stop counts as much as “shop”. Which piece should “is” listen to the most?', actions: choices('who', [[0, 'Your'], [1, 'order'], [6, 'shop']]) };
-    if (step === 2) return { board: note(tokens, 7) + share(tokens, trace.tokens.map((x) => x.share)) + quiet('One recorded look, from layer 1. The next lesson shows the others.'), hint: 'Now it chooses itself', head: `“shop” gets ${percent(trace.tokens[6].share)}.`, copy: `${reply(last)}<p>“Is” compared its question with the sign of every piece, and these are the shares that came out.</p>`, actions: go('on', '', 'Look at the first “is”') };
-    if (step === 3) return { board: note(tokens, 2), hint: 'The first “is”', head: 'Can it listen to “shop” too?', copy: 'It stands near the beginning: “Your order is …”', actions: choices('first', [['yes', 'Yes'], ['no', 'No']]) };
-    return { board: note(tokens, 2) + share(tokens, places[0].attention.heads[0][2].slice(0, 3)), hint: 'Done', done: true, head: 'It only sees what came before.', copy: `${reply(last)}<p>The same word, the same row, the same weights. But the two get different information, and from now on their lists are different.</p>`, actions: '' };
+    if (step === 0) return { board: pieces(tokens, 7), hint: 'The second “is”', head: 'What does this “is” know?', copy: 'So far it only has its row from the table, the same one as every other “is”. It has to find out what the note is about.', actions: go('mix', '', 'Mix all cards equally') };
+    if (step === 1) return { board: look(tokens, 7) + share(tokens, tokens.map(() => 1 / tokens.length)), hint: 'An equal share for each', head: 'Everybody talks at once.', copy: 'The full stop counts as much as “shop”. Which piece should “is” listen to the most?', actions: choices('who', [[0, 'Your'], [1, 'order'], [6, 'shop']]) };
+    if (step === 2) return { board: look(tokens, 7) + share(tokens, trace.tokens.map((x) => x.share)) + quiet('One recorded look, from layer 1. The next lesson shows the others.'), hint: 'Now it chooses itself', head: `“shop” gets ${percent(trace.tokens[6].share)}.`, copy: `${reply(last)}<p>“Is” compared its question with the sign of every piece, and these are the shares that came out.</p>`, actions: go('on', '', 'Look at the first “is”') };
+    if (step === 3) return { board: pieces(tokens, 2), hint: 'The first “is”', head: 'Can it listen to “shop” too?', copy: 'It stands near the beginning: “Your order is …”', actions: choices('first', [['yes', 'Yes'], ['no', 'No']]) };
+    return { board: look(tokens, 2) + share(tokens, places[0].attention.heads[0][2].slice(0, 3)), hint: 'Done', done: true, head: 'It only sees what came before.', copy: `${reply(last)}<p>The same word, the same row, the same weights. But the two get different information, and from now on their lists are different.</p>`, actions: '' };
   },
   tell: ({ step, last }) => last?.say ?? ['', 'Every piece gets 12.5%.', '', 'The first “is”.', ''][step],
 };
@@ -55,12 +63,12 @@ export const heads = {
   draw({ head, before, other, seen }, { inside }) {
     const { tokens, places, size } = inside;
     const buttons = `<div class="grid" role="group" aria-label="The heads of layer ${LAYER}">${Array.from({ length: size.heads }, (_, i) => choice('head', i + 1, i + 1, { on: head === i + 1 })).join('')}</div>`;
-    if (!head) return { board: note(tokens, 7), hint: `Layer ${LAYER}, 16 heads`, head: 'Sixteen looks at the same time.', copy: 'Find a head that looks mostly at “shop”, the piece directly before “is”. And one that prefers something else.', actions: buttons };
+    if (!head) return { board: look(tokens, 7), hint: `Layer ${LAYER}, 16 heads`, head: 'Sixteen looks at the same time.', copy: 'Find a head that looks mostly at “shop”, the piece directly before “is”. And one that prefers something else.', actions: buttons };
     const shares = places[1].attention.heads[LAYER - 1][head - 1];
     const top = shares.indexOf(Math.max(...shares));
     const looks = top === 6 ? 'the piece directly before' : top === 7 ? 'itself' : top === 2 ? 'the other “is”, the same word' : `“${name(tokens[top].text)}”`;
     const done = before !== null && other !== null;
-    const board = note(tokens, 7) + `<h3>Head ${head}</h3>${share(tokens, shares)}`;
+    const board = look(tokens, 7) + `<h3>Head ${head}</h3>${share(tokens, shares)}`;
     return done
       ? { board, hint: 'Done', done, head: `Head ${before} and head ${other} look at different things.`, copy: `Head ${head} looks mostly at ${looks}. Nobody has given them these jobs. You can go on trying the others.`, actions: buttons }
       : { board, hint: `${seen.length} of 16 opened`, head: `Head ${head} looks mostly at ${looks}.`, copy: before === null ? 'Go on until you find one that gives “shop” more than half.' : 'That is the first one. Now find a head that prefers something else.', actions: buttons };
@@ -82,7 +90,7 @@ export const layers = {
     const turn = guesses.findIndex((g) => g.top[0].text === ' open');
     const done = seen.includes(turn) && seen.includes(turn - 1);
     const where = layer === 0 ? 'Straight from the table' : layer === 28 ? 'After the last layer' : `After layer ${layer}`;
-    const board = note(inside.tokens, 7) + slider('layer', 'Layer', { min: 0, max: 28, step: 1, value: layer }) + `<h3>${where}</h3>${bars(top.slice(0, 4).map((x, i) => ({ name: name(x.text), share: x.chance, tone: i ? '' : 'picked' })))}`;
+    const board = pieces(inside.tokens, 7) + slider('layer', 'Layer', { min: 0, max: 28, step: 1, value: layer }) + `<h3>${where}</h3>${bars(top.slice(0, 4).map((x, i) => ({ name: name(x.text), share: x.chance, tone: i ? '' : 'picked' })))}`;
     if (done) return { board, hint: 'Done', done, head: `Layer ${turn} makes it “open”.`, copy: 'One layer before, “ready” was still in front. Only the list after the last layer counts for the answer. We looked at the others out of curiosity.', actions: '' };
     const actions = [layer + 5 <= 28 && ['to', layer + 5, 'Five layers on'], layer < 28 && ['to', layer + 1, 'One layer on'], layer > 0 && ['to', layer - 1, 'One layer back']].filter(Boolean).map(([act, value, words]) => choice(act, value, words)).join('');
     const hint = top[0].text === ' open' ? ['The guess is “open”.', 'Was it already “open” one layer before? Go back until it changes.']

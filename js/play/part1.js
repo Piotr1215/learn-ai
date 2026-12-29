@@ -1,4 +1,5 @@
 // Part 1. Finish a note, open the model file, walk through the years, put the stations in order.
+import { plain as unmarked, rich } from '../text.js';
 import { escape, percent } from '../html.js';
 import { bars, bits, choice, choices, count, go, quiet, reply, said, slip } from '../kit.js';
 import { history as lesson } from '../lessons/history.js';
@@ -80,14 +81,14 @@ export const history = {
     const stop = lesson.stops[at];
     const last = at === lesson.stops.length - 1;
     const rail = `<ol class="rail" aria-hidden="true">${lesson.stops.map((s, i) => `<li class="${i === at ? 'current' : i < at ? 'past' : ''}"><i></i></li>`).join('')}</ol>`;
-    const board = `${rail}<p class="year">${stop.year}</p>${slip(stop.who, `<h3>${stop.name}</h3>${bits(shows[stop.year].map((text) => ({ text, tone: ['→', '←', '+', 'or', '?'].includes(text) ? 'bare' : '' })))}<p>${stop.what}</p>`)}`;
+    const board = `${rail}<p class="year">${stop.year}</p>${slip(rich(stop.who), `<h3>${stop.name}</h3>${bits(shows[stop.year].map((text) => ({ text, tone: ['→', '←', '+', 'or', '?'].includes(text) ? 'bare' : '' })))}<p>${rich(stop.what)}</p>`)}`;
     return {
       board, hint: `Stop ${at + 1} of ${lesson.stops.length}`, done: last && open,
-      head: stop.ask, copy: open ? `<span class="answer">${stop.missing}</span>` : 'Think about it for a moment, then look.',
+      head: stop.ask, copy: open ? `<span class="answer">${rich(stop.missing)}</span>` : 'Think about it for a moment, then look.',
       actions: (open ? (last ? '' : go('on', '', `On to ${lesson.stops[at + 1].year}`)) : choice('open', '', 'Show the answer')) + (at ? choice('go', at - 1, `Back to ${lesson.stops[at - 1].year}`) : ''),
     };
   },
-  tell: ({ at, open }) => (open ? lesson.stops[at].missing : `${lesson.stops[at].year}. ${lesson.stops[at].name}. ${lesson.stops[at].what}`),
+  tell: ({ at, open }) => unmarked(open ? lesson.stops[at].missing : `${lesson.stops[at].year}. ${lesson.stops[at].name}. ${lesson.stops[at].what}`),
 };
 
 const stations = [

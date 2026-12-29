@@ -4,6 +4,8 @@ import { recording } from './data-files.js';
 import { home } from './home.js';
 import { escape } from './html.js';
 import { morph } from './morph.js';
+import { sources, talks, words } from './sources.js';
+import { clock, film, out, reading } from './text.js';
 
 const $ = (selector, from = document) => from.querySelector(selector);
 const main = $('main');
@@ -66,6 +68,10 @@ function settle(pressed, before) {
   if (box.top < top || box.height > room) scrollBy(0, box.top - top); else if (box.bottom > top + room) scrollBy(0, box.bottom - top - room);
 }
 
+const link = (n) => course[n - 1]?.slug;
+const sourceList = ({ sources: keys, watch }) => `<div class="sources"><h3>Sources</h3><ul>${keys.map((k) => `<li>${out(sources[k][2], sources[k][0])}<span>${sources[k][1]}</span></li>`).join('')}${watch ? `<li>${out(film(talks[watch[0]], watch[1]), `Video: ${watch[2]}`)}<span>Andrej Karpathy, “${talks[watch[0]][0]}”${watch[1] ? `, from ${clock(watch[1])}` : ''}</span></li>` : ''}</ul></div>`;
+const term = (word) => out(words[word], word);
+
 const check = ({ ask, options }) => `<section class="paper check"><h2>Check yourself</h2><p>${ask}</p><div class="row">${options.map((o, i) => `<button type="button" class="choice" data-check="${i}">${o.say}</button>`).join('')}</div><div class="answer" role="status"></div></section>`;
 
 function drawAnswer() {
@@ -78,19 +84,21 @@ function drawAnswer() {
   box.innerHTML = option ? `<p>${option.right ? '' : 'Not quite. '}${option.why}</p>` : '';
 }
 
+// The part this lesson belongs to, and its place in it.
+const steps = (lesson) => `<nav class="steps" aria-label="Part ${lesson.part + 1}"><p class="kicker">Part ${lesson.part + 1} of ${parts.length}. ${parts[lesson.part].title}</p><ol>${course.filter((x) => x.part === lesson.part).map((x) => `<li${kept.done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}"${x === lesson ? ' aria-current="page"' : ''}><b>${x.number}</b><span>${x.name}</span></a></li>`).join('')}</ol></nav>`;
+
 function lessonPage(lesson) {
   const part = parts[lesson.part];
   const next = course[lesson.number];
-  const figure = (i) => (lesson.figures[i] ? `<figure>${lesson.figures[i][0]()}<figcaption>${lesson.figures[i][1]}</figcaption></figure>` : '');
   const end = !lesson.last ? '' : next ? `<p class="gain"><b>That was part ${lesson.part + 1}.</b> It was about ${part.gain}.</p>` : '<p class="gain">Now try telling a friend how a chat learns and where it can go wrong.</p>';
-  return `<article class="lesson"><section class="opening"><p class="kicker"><span class="count">Lesson ${lesson.number} of ${course.length}. </span>Part ${lesson.part + 1}. ${part.title}</p><h1 tabindex="-1">${lesson.question}</h1>
+  return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">Try it</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="stage"><p class="sub">Getting the recording…</p></div></section>
-    <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2>${lesson.happened.map((p, i) => `<p>${p}</p>${figure(i)}`).join('')}</section>
-      <section><h2>In a real model</h2>${paragraphs(lesson.real)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}</section>
+    <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
+      <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
-      ${lesson.words.length ? `<section><h2>New words</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${w}</dt><dd>${m}</dd>`).join('')}</dl></section>` : ''}
+      ${lesson.words.length ? `<section><h2>New words</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl></section>` : ''}
       <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${next.question}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;
 }
 
@@ -137,7 +145,7 @@ function route() {
 const mapPanel = () => `${open && open.number > 1 ? `<p class="back"><a href="#${course[open.number - 2].slug}${stage ? '-stage' : ''}">Previous lesson: ${course[open.number - 2].title}</a></p>` : ''}<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
 const wordList = (find) => {
   const found = glossary.filter(({ word, meaning }) => `${word} ${meaning}`.toLowerCase().includes(find));
-  return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${word}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
+  return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${term(word)}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
 };
 function show(what) {
   $('h2', panel).textContent = what === 'map' ? 'Map of the course' : 'Glossary';

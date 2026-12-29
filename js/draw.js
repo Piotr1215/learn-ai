@@ -39,9 +39,12 @@ export const hill = (walk, { clear = false } = {}) => {
 
 // Two weights, seen from above.
 export const basin = () => {
-  const rings = [5, 4, 3, 2, 1].map((i) => `<ellipse cx="371" cy="175" rx="${i * 51}" ry="${i * 27}" fill="${['', mint, '#C5E7D7', '#E3F0D8', '#FFE3A0', '#FFD483'][i]}" stroke="${ink}" stroke-width="2.5"/>`).join('');
-  return picture(668, 336, rect(2, 2, 664, 332, stock, 14, 4) + rings + path('M65 34V295H620M55 46L65 32 75 46M606 284L622 295 606 306') + text(343, 323, 'First weight increases', 22) + text(78, 36, 'Second', 18, { at: 'start' }) + text(78, 58, 'weight', 18, { at: 'start' })
-    + dot(371, 175, 10, stock) + text(384, 213, 'Lowest loss') + path('M166 103H268V139', 'none', 4, ink, '6 7') + path('M166 103L268 139M244 144L268 139 258 119', 'none', 6) + dot(166, 103, 10, stock) + dot(268, 139, 10, red) + text(174, 79, 'Start') + text(345, 117, 'One step', 23),
+  const [cx, cy] = [400, 160];
+  const rings = [4, 3, 2, 1].map((i) => `<ellipse cx="${cx}" cy="${cy}" rx="${i * 50}" ry="${i * 28}" fill="${['', mint, '#C5E7D7', '#E3F0D8', '#FFE3A0'][i]}" stroke="${ink}" stroke-width="2.5"/>`).join('');
+  const tag = (x, y, w, words) => rect(x, y, w, 29, stock, 7, 2.5) + text(x + w / 2, y + 21, words, 19);
+  // The step crosses the rings at a right angle, because that is the steepest way down.
+  return picture(668, 336, rect(2, 2, 664, 332, stock, 14, 4) + rings + path('M65 34V295H620M55 46L65 32 75 46M606 284L622 295 606 306') + text(343, 323, 'First weight increases', 22) + text(82, 42, 'Second', 18, { at: 'start' }) + text(82, 63, 'weight', 18, { at: 'start' })
+    + dot(cx, cy, 9, stock) + tag(344, 180, 112, 'Lowest loss') + path('M250 86H290V147', 'none', 4, ink, '6 7') + path('M250 86L286 139M267 130L286 139 287 119', 'none', 6) + dot(250, 86, 10, stock) + dot(290, 147, 10, red) + text(232, 84, 'Start', 24, { at: 'end' }) + tag(303, 83, 88, 'One step'),
   'A map from above. Each ring joins places with the same loss. One step to the right and down changes both weights together.');
 };
 

@@ -27,6 +27,12 @@ export const home = ({ last, done, lost }) => {
       ${start}<p class="sub">33 lessons of about five to ten minutes. No account. Nothing you do here is sent anywhere.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
       <div class="scene"><img src="drawings/shop.svg" alt="" width="460" height="358"><img src="drawings/apprentice-1.svg" alt="" width="240" height="240"></div></div>
 
+    <section class="groups"><h2>The parts of the course</h2><ol>${parts.map((part, p) => {
+    const list = course.filter((x) => x.part === p);
+    const ready = list.filter((x) => done.includes(x.slug)).length;
+    return `<li><a href="#${list[0].slug}"><img src="drawings/apprentice-${p + 1}.svg" alt="" width="240" height="240"><span><span class="kicker">Part ${p + 1}</span><b>${part.title}</b><span>${part.brief}</span><span class="sub">Lessons ${list[0].number} to ${list.at(-1).number}${ready ? `, ${ready} done` : ''}</span></span></a></li>`;
+  }).join('')}</ol></section>
+
     <section class="plain"><h2>One story from beginning to end</h2>
       <p>A small shop takes on an apprentice who knows nothing, not even a language. You are going to train this apprentice, from an empty head to a colleague who answers customers. This is also one common way to train a chat model. So each time something new comes up, you first see it in the shop and then in the model.</p>
       <table class="story"><thead><tr><th scope="col">In the shop</th><th scope="col">In a language model</th></tr></thead><tbody>${story.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>

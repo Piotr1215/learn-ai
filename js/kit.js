@@ -34,3 +34,9 @@ export const slider = (name, label, { min, max, step, value, words = value }) =>
   const button = (by, sign, say) => `<button type="button" class="nudge" data-act="set" data-name="${name}" data-value="${to(by)}" aria-label="${label}, ${say}"${to(by) === value ? ' disabled' : ''}>${sign}</button>`;
   return `<div class="slider"><label for="s-${name}">${label}</label><output for="s-${name}">${words}</output>${button(-step, '−', 'less')}<input id="s-${name}" type="range" data-act="set" data-name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${words}">${button(step, '+', 'more')}</div>`;
 };
+
+// Small pictures made of words, for the text below an activity.
+export const flow = (...list) => `<ol class="flow">${list.map((x) => `<li>${Array.isArray(x) ? `<b>${x[0]}</b><span>${x[1]}</span>` : `<b>${x}</b>`}</li>`).join('')}</ol>`;
+export const cards = (...list) => `<div class="cards">${list.map(([name, text, tone = '']) => `<div class="slip ${tone}"><h4>${name}</h4>${text.startsWith('<') ? text : `<p>${text}</p>`}</div>`).join('')}</div>`;
+export const facts = (...list) => `<dl class="facts">${list.map(([n, what]) => `<div><dt>${what}</dt><dd>${n}</dd></div>`).join('')}</dl>`;
+export const table = (head, ...rows) => `<table class="figures"><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([first, ...rest]) => `<tr><th scope="row">${first}</th>${rest.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;

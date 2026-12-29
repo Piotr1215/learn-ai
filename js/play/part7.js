@@ -23,7 +23,7 @@ export const uneven = cases([
   { name: 'A long contract, summarised.', short: 'Easy, it has read many summaries.', answer: 'easy', why: 'The whole text is in front of it, and the library was full of texts with summaries.', board: slip('Task', '<p>Summarise this contract of 30 pages in five sentences.</p>') },
   { name: 'A large sum in the head.', short: 'Hard, all the work falls on one moment.', answer: 'hard', why: 'It has to say the result without room for the steps. With notes or a calculator it gets much better.', board: slip('Task', '<p>What is 48,317 × 9,264? Answer with the number only.</p>') },
   { name: 'A polite letter in Portuguese.', short: 'Easy, it is language.', answer: 'easy', why: 'Languages that are common in the library are its strongest side.', board: slip('Task', '<p>Turn these notes into a friendly letter in Portuguese.</p>') },
-], { ask: 'Easy or hard for a model?', options: [['easy', 'Easy'], ['hard', 'Hard']], hint: 'Task', end: (right, all) => `You judged ${right} of ${all} correctly.` });
+], { ask: 'Easy or hard for a model?', options: [['easy', 'Easy'], ['hard', 'Hard']], hint: 'Task', end: (right, all) => `${right} of ${all}. What is easy for us can be hard for a model, and the other way round.` });
 
 const parcel = '<p>Hello, where is my parcel 4711, and will it be here before my holiday on Friday?</p>';
 const slot = (say) => slip('The model writes a slip', `<p class="raw">${say}</p>`, 'answer');
@@ -75,7 +75,7 @@ export const memory = {
     const row = (n, fresh) => `<div class="reads"><b>Piece ${n}</b><span class="track">${'<i></i>'.repeat(fresh)}${'<i class="kept"></i>'.repeat(folder + n - 1 - fresh)}</span></div>`;
     const board = slip('Everything again for each piece', all.map((n, i) => row(i + 1, n)).join('')) + slip('With the store', all.map((n, i) => row(i + 1, i ? 1 : n)).join('')) + '<ul class="key"><li><i class="read"></i>Worked out now</li><li><i class="kept"></i>Kept from before</li></ul>' + stats(['Without the store', total], ['With the store', folder + wrote - 1]);
     if (wrote < 4) return { board, hint: `Piece ${wrote} of the answer`, head: wrote === 1 ? 'First it reads the whole folder.' : 'One piece longer.', copy: wrote === 1 ? `There are ${folder} pieces in it. This is why you wait a moment before the first word.` : 'Without the store, all the old pieces are worked out again. With it, only the newest one is.', actions: go('write', '', 'Write the next piece') };
-    return { board, hint: 'Done', done: true, head: `${total} or ${folder + wrote - 1}.`, copy: 'For an answer of 500 pieces the difference is enormous. The text is the same in both cases.', actions: '' };
+    return { board, hint: 'Done', done: true, head: `${folder + wrote - 1} pieces to work out instead of ${total}.`, copy: 'That was for four pieces of an answer. For 500 the difference is enormous. The text is the same in both cases, so the store costs only space.', actions: '' };
   },
   tell: ({ hours, tried, wrote }) => (wrote ? `Piece ${wrote} written.` : tried.length ? (hours ? 'With the hours in the folder it can answer.' : 'Without them it can’t.') : ''),
 };

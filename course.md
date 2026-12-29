@@ -41,8 +41,8 @@ Where the analogy ends, the lesson says so. An apprentice understands, wants som
    - Where we are: what we know, and what is still missing.
    - The idea, in the shop.
    - Try it: one activity with a clear task, and a sentence that says when it is done.
-   - What happened: the full explanation, four to eight short paragraphs with a drawing.
-   - In a real model: the real name, real sizes, who had the idea and when.
+   - What happened: the full explanation. It opens with one or two sentences that say the whole lesson (`short`). Then come stops with a plain heading. In each stop the sentence that matters is marked, or a small picture carries it: steps with arrows, two cards side by side, a table, bars, large numbers or a drawing. A stop has one or two short paragraphs, never a wall of text.
+   - In a real model: a card of its own colour, with the real name, real sizes, who had the idea and when, and at its end the sources and a place in a talk where it is explained.
    - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
    - New words, collected in a glossary that can be opened from anywhere.
 6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
@@ -115,3 +115,23 @@ Afterwards: why it forgets, why it stumbles over easy things, and what to be car
 31. Tools, pictures and sound. Everything becomes pieces.
 32. Tricks and attacks. Orders hidden in a text, and why the model cannot tell them from yours.
 33. The whole way once more. The route from lesson 4, now explained by the visitor.
+
+## Marks in a lesson text
+
+`js/text.js` turns these into markup. `tests/text.test.mjs` checks that none is left over and that every link leads somewhere.
+
+- `## The hill` starts a stop.
+- `==the sentence that matters==` is marked like with a highlighter. At most one in a stop, and only words somebody should remember.
+- `[words](key)` links to a source or a talk in `js/sources.js`. The link sits on the words that make the claim. A paper is linked only when it supports exactly that sentence.
+- “lesson 9” becomes a link to that lesson by itself.
+- `flow`, `cards`, `table`, `bars`, `facts` and `bits` from `js/kit.js` are the small pictures made of words.
+
+## An activity explains itself
+
+- It says what a control does before it asks somebody to use it, and beside each slider stands what its value does now.
+- It starts with one control. The others appear when the first one has shown its effect.
+- It names the row or the place to look at. Nobody should have to guess what the goal is, or press at random.
+- When a goal can’t be reached, it says so as soon as the visitor has seen it.
+- When a direction matters, an arrow shows it, with a label that says who looks at what. The arrow comes when the answer is known, so that it does not give the question away.
+- The last screen says what the visitor has just learned, in words that work without the text below.
+- The story stays in the shop. A picture from outside, like the hill in the fog, needs a reason from the shop.
