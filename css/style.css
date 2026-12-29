@@ -201,6 +201,8 @@ details p{padding-bottom:.8em}
 .who b{margin-inline:.3em;padding:.45em .3em;border:1.5px solid var(--ink);border-radius:9px;background:var(--gold);color:var(--ink);display:grid;place-items:center;text-align:center}
 .who b:nth-child(2){background:var(--sky)}
 .who b:nth-child(3){background:var(--mint)}
+.sequence.walking .who{position:sticky;top:var(--top,0);z-index:1;background:var(--card)}
+.sequence.walking button{position:sticky;bottom:10px;z-index:1;background:var(--card);box-shadow:0 0 0 1.5px var(--edge);border-radius:9px}
 .sequence ol{list-style:none;padding:0}
 .sequence>ol{padding-block:.5em .6em;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--edge) 0,var(--edge) calc(50% + 1px),transparent 0) 0 0/calc(100%/var(--k)) 100%}
 .message{position:relative;width:calc(100%/var(--k)*var(--span));margin:.35em 0 .75em calc(100%/var(--k)*(var(--at) + .5));padding:.2em .7em .3em;border-bottom:2px solid var(--act);text-align:center}
@@ -344,6 +346,7 @@ mark.new{background:var(--gold)}
 .lines .hidden-order{background:var(--marker)}
 .lines.inline{display:block;line-height:2}.lines.inline .line{padding:.1em .4em;min-height:0}
 .lines .struck{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--red);opacity:.75}
+.receipt thead th{text-align:right;font-size:var(--sm)}
 .receipt td{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 .trail{font-size:var(--sm);line-height:1.5}
 .back{display:block;position:relative;height:.75em;margin:.3em 1.1em 0 .3em;border:solid var(--act);border-width:0 3px 3px 0;border-bottom-right-radius:8px}

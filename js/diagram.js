@@ -27,12 +27,23 @@ export const sequence = (who, ...steps) => {
   return `<div class="sequence" style="--k:${who.length}"><div class="who" aria-hidden="true">${who.map((x) => `<b>${x}</b>`).join('')}</div><ol>${steps.map(one).join('')}</ol><button type="button" data-go="step">Go through it step by step</button></div>`;
 };
 
-// Lights up the next step of a sequence, and shows all of them again after the last one.
-export const step = (button) => {
+// Lights up the next step of a sequence, and shows all of them again after the last one. `top` is where the page begins to be free, below the header.
+export const step = (button, top = 0) => {
   const box = button.closest('.sequence');
   const all = [...box.querySelectorAll('.message')];
   const now = all.findIndex((x) => x.classList.contains('on')) + 1;
   all.forEach((x, i) => x.classList.toggle('on', i === now));
   box.classList.toggle('walking', now < all.length);
   button.textContent = now === all.length ? 'Go through it step by step' : now === all.length - 1 ? 'Show all steps' : 'Next step';
+  // On a phone the button can stand far below the step it lights up. The names and the button stay in sight, and the step moves between them.
+  box.style.setProperty('--top', `${top}px`);
+  const place = box.getBoundingClientRect();
+  if (place.height <= innerHeight - top - 20) {
+    if (place.top < top + 10) scrollBy(0, place.top - top - 10); else if (place.bottom > innerHeight - 10) scrollBy(0, place.bottom - innerHeight + 10);
+  } else if (all[now]) {
+    const lit = all[now].getBoundingClientRect();
+    const from = top + box.querySelector('.who').offsetHeight + 10;
+    const to = innerHeight - button.offsetHeight - 24;
+    if (lit.top < from) scrollBy(0, lit.top - from); else if (lit.bottom > to) scrollBy(0, lit.bottom - to);
+  }
 };

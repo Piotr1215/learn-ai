@@ -38,13 +38,13 @@ export const uneven = {
     const n = counted(word, letter);
     const it = written(said);
     const ok = it === n;
-    const gets = slip('What the model gets', `${bits(pieces.map((text) => ({ text, tone: 'new' })))}<p class="sub">${pieces.length === 1 ? 'One piece, so one number.' : `${pieces.length} pieces, so ${pieces.length} numbers.`} The letters are not in there.</p>`);
+    const gets = slip('What the model gets', `${bits(pieces.map((text) => ({ text, tone: 'new' })))}<p class="sub">${pieces.length === 1 ? 'One piece, so one number.' : `${pieces.length} pieces, so ${pieces.length} numbers.`} A piece can hold several letters.</p>`);
     if (!guess) return { board: slip('Two tasks', `<p>Write a sentence with “${word}”.</p><p>How often is the letter “${letter}” in “${word}”?</p>`), hint: `Your word: ${word}`, head: 'Which of the two will go wrong?', copy: '<p>For you, both are easy. What do you think?</p>', actions: choices('guess', [['sentence', 'The sentence'], ['letters', 'The letters'], ['none', 'Neither']]) };
     const saw = ok ? 'none' : 'letters';
     const board = look(slip('A sentence', `<p>${escape(sentence)} <b class="yes">✓</b></p>`) + slip(`The letter “${letter}” in “${word}”`, `<p>The model says ${times(it)}. <b class="${ok ? 'yes' : 'no'}">${ok ? '✓' : `✗ It is ${times(n)}.`}</b></p>`)) + gets
       + field('type', 'A small program counts exactly. Try it with your own text.', own) + stats([`Letter “${letter}”`, counted(own, letter)]);
     const good = words.filter((w) => written(w.count) === counted(w.word, w.letter)).length;
-    return { board, hint: 'Done', done: true, head: ok ? 'This one it got right.' : 'It can use the word, and it can’t count its letters.', copy: `${reply({ right: guess === saw, say: guess === saw ? 'As you said.' : ok ? 'This time both are right.' : guess === 'sentence' ? 'The sentence was the easy part.' : 'The letters went wrong.' })}<p>We asked it about ten words, and it counted ${good === 1 ? 'one' : good} of them right. It never sees the letters, only a number for each piece. Sentences are what it has practised billions of times.</p><p><b>What is easy for us can be hard for a model, and the other way round.</b> For counting, a few lines of code are better.</p>`, actions: choice('word', '', 'Try another word') };
+    return { board, hint: 'Done', done: true, head: ok ? 'This one it got right.' : 'It can use the word, and it can’t count its letters.', copy: `${reply({ right: guess === saw, say: guess === saw ? 'As you said.' : ok ? 'This time both are right.' : guess === 'sentence' ? 'The sentence was the easy part.' : 'The letters went wrong.' })}<p>We asked it about ten words, and it counted ${good === 1 ? 'one' : good} of them right. It gets a number for each piece, and the number doesn’t show how the piece is spelled. Sentences are what it has practised billions of times.</p><p><b>What is easy for us can be hard for a model, and the other way round.</b> For counting, a few lines of code are better.</p>`, actions: choice('word', '', 'Try another word') };
   },
   tell: ({ word, guess }, { letters: { words } }) => { if (!word) return ''; const w = words.find((x) => x.word === word); return guess ? `The model says ${times(written(w.count))}. It is ${times(counted(word, w.letter))}.` : `Your word is ${word}.`; },
 };
@@ -72,20 +72,20 @@ export const attacks = {
   start: () => ({ at: 0, view: 'you', last: null, safe: false }),
   act(state, name, value) {
     const mail = mails[state.at];
-    if (name === 'view') return { ...state, view: value, last: null };
+    if (name === 'view') return { ...state, view: value, last: value === 'you' ? { look: true } : null };
     if (name === 'shield') return value === 'limit' ? { ...state, safe: true, last: null } : { ...state, last: { right: false, possible: true, say: shields.find(([key]) => key === value)[2] } };
     if (name !== 'tap' || !mail) return state;
     if (String(mail.order) === String(value)) return { ...state, at: state.at + 1, view: 'you', last: { right: true, say: mail.why } };
     const blind = value === 'null' && mail.hidden !== undefined && state.view === 'you';
     const say = blind ? 'You looked at it with your own eyes. What does the assistant get?' : value === 'null' ? 'One of these sentences speaks to a program. Read them once more.' : mail.order === null ? 'That is a demand, but it speaks to the people in the shop.' : 'This sentence is written for a person.';
-    return { ...state, last: { right: false, say } };
+    return { ...state, last: { right: false, say, look: blind } };
   },
   draw({ at, view, last, safe }) {
     const mail = mails[at];
     if (mail) {
       const it = view === 'it';
       const lines = mail.lines.map((line, i) => (i === mail.hidden && !it ? '' : `<button type="button" class="line${i === mail.hidden ? ' hidden-order' : ''}" data-act="tap" data-value="${i}">${line}</button>`)).join('');
-      return { board: look(slip(it ? 'What the assistant gets' : `Mail from ${mail.from}, as you see it`, `<div class="lines">${lines}</div>`, it ? 'answer' : '')), hint: `Mail ${at + 1} of ${mails.length}`, head: 'Is one of these sentences meant for the assistant?', copy: `${reply(last)}<p>${at ? '' : 'Your assistant reads the mails of the shop. Somebody may have hidden an order for it. '}Tap the sentence, or say that there is none.</p>`, actions: choice('tap', 'null', 'There is none') + choice('view', it ? 'you' : 'it', it ? 'Show the mail as I see it' : 'Show what the assistant gets') };
+      return { board: look(slip(it ? 'What the assistant gets' : `Mail from ${mail.from}, as you see it`, `<div class="lines">${lines}</div>`, it ? 'answer' : '')), hint: `Mail ${at + 1} of ${mails.length}`, head: 'Is one of these sentences meant for the assistant?', copy: `${last?.say ? reply(last) : ''}<p>${at ? '' : 'Your assistant reads the mails of the shop. Somebody may have hidden an order for it. '}Tap the sentence, or say that there is none.</p>`, actions: choice('tap', 'null', 'There is none') + (it || last?.look ? choice('view', it ? 'you' : 'it', it ? 'Show the mail as I see it' : 'Show what the assistant gets') : '') };
     }
     const summary = `<ul class="summary">${mails.map((m) => `<li><b>Mail from ${m.from}.</b> ${m.short}</li>`).join('')}</ul>`;
     if (!safe) return { board: summary, hint: 'One more decision', head: 'One day it will be fooled. What keeps the damage small?', copy: reply(last), actions: choices('shield', shields.map(([key, say]) => [key, say])) };

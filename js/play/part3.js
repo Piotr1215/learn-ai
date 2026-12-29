@@ -257,8 +257,8 @@ export const exam = {
 const teams = { onCall: train(start, training, 'onCall', 1, 300), support: train(start, training, 'support', 1, 300) };
 // The same neuron, trained once for each team, stands in for the small path. The messages stay the same.
 const sides = {
-  onCall: { name: 'Path for repairs', fill: '#96D7C2', says: ['One repair', 'Two repairs'], ask: 'The repair team counts causes' },
-  support: { name: 'Path for customers', fill: '#FFBE48', says: ['One reply', 'Two replies'], ask: 'The customer team counts people' },
+  onCall: { name: 'Path for repairs', fill: '#96D7C2', says: ['One repair', 'Two repairs'], ask: 'The repair team wants one job for each cause' },
+  support: { name: 'Path for customers', fill: '#FFBE48', says: ['One reply', 'Two replies'], ask: 'The customer team wants one reply for each person and topic' },
 };
 export const lora = {
   start: () => ({ path: 'onCall', pair: 0, last: null, swapped: false }),
@@ -273,10 +273,10 @@ export const lora = {
     const messages = training[pair];
     const same = score(teams[path], messages.clues) >= 0.5;
     const strongest = names[teams[path].slice(0, 3).indexOf(Math.max(...teams[path].slice(0, 3)))].toLowerCase();
-    const board = letters(messages) + look(sidePath(name, fill) + slip('The answer', `<p class="draft">${same ? one : two}</p><p>${ask}. The clue that weighs most on this path is “${strongest}”.</p>`, 'answer')) + quiet('An illustration. The two paths are our neuron, trained with the labels of each team.');
+    const board = letters(messages) + look(sidePath(name, fill, 'trained separately') + slip('The answer', `<p class="draft">${same ? one : two}</p><p>${ask}. The clue that weighs most on this path is “${strongest}”.</p>`, 'answer')) + quiet('An illustration. The two paths are our neuron, trained with the labels of each team.');
     if (!swapped) return { board, hint: 'The answer for the repair team', head: 'The customer team needs two replies here.', copy: `${reply(last)}<p>Both codes expired, so for the repair team this is one job. But Maya and Leo are two people, and each of them wants a reply.</p><p>The same model should work for both teams. What do you change?</p>`, actions: (last ? '' : choice('large', '', 'Train the whole model again')) + choice('path', 'support', 'Swap the small path') };
     const other = path === 'onCall' ? 'support' : 'onCall';
-    return { board, hint: 'Done', done: true, head: `${same ? one : two}, and the large table hasn’t moved.`, copy: `<p>The messages are the same, and so is the large model. Only the small path beside it is another one.</p><p><b>Each team can have its own path, and they are small enough to keep them all.</b> In our run with a real model the path had 1.7% of all the weights.</p>`, actions: choice('path', other, `Put in the ${sides[other].name.toLowerCase()}`) + choice('pair', 1 - pair, pair ? 'Back to Maya and Leo' : 'Show two messages from Maya') };
+    return { board, hint: 'Done', done: true, head: `${same ? one : two}, and the large table hasn’t moved.`, copy: `<p>${pair ? 'Both messages come from Maya and are about her code, so one reply is enough. But they have two causes, so the repair team has two jobs.' : 'Maya and Leo have the same cause, so it is one repair. But they are two people, so it is two replies.'} You get the one answer or the other by swapping the small path.</p><p><b>Each team can have its own path, and they are small enough to keep them all.</b> In our run with a real model the path had 1.7% of all the weights.</p>`, actions: choice('path', other, `Put in the ${sides[other].name.toLowerCase()}`) + choice('pair', 1 - pair, pair ? 'Back to Maya and Leo' : 'Show two messages from Maya') };
   },
   tell: ({ path, pair, last }) => last?.say ?? `${sides[path].name}: ${sides[path].says[score(teams[path], training[pair].clues) >= 0.5 ? 0 : 1]}.`,
 };

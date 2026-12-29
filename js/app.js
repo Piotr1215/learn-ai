@@ -56,6 +56,7 @@ function act(name, value, which, { quiet, again } = {}) {
 
 // After a press: stay on a button that is still the same one, otherwise go to the new task.
 // Then move the page only as far as needed to see the whole activity, or the task when both don't fit.
+const underBar = () => { const bar = $('header'); return getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0; };
 function settle(pressed, before) {
   const task = $('.task');
   const same = pressed.isConnected && pressed.textContent === before.words;
@@ -65,8 +66,7 @@ function settle(pressed, before) {
     return;
   }
   if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
-  const bar = $('header');
-  const top = (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 10;
+  const top = underBar() + 10;
   const room = innerHeight - 10 - top;
   const stage = $('.stage').getBoundingClientRect();
   const [work, part] = [task.getBoundingClientRect(), $('.artboard [data-look]')?.getBoundingClientRect()];
@@ -194,7 +194,7 @@ document.addEventListener('click', (event) => {
     say(go === 'undo' ? 'Taken back.' : 'Started again. Undo brings your work back.');
     if (button.disabled) $('.task h3').focus({ preventScroll: true });
   } else if (panels[go]) show(go);
-  else if (go === 'step') step(button);
+  else if (go === 'step') step(button, underBar());
   else if (go === 'close') panel.close();
   else if (go === 'theme') { keep({ dark: !document.documentElement.classList.contains('dark') }); dark(kept.dark); }
 });
