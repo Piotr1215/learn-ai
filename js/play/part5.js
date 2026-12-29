@@ -1,10 +1,13 @@
 // Part 5. Read with a covered page, pay the bill, meet the base model.
-import { escape } from '../html.js';
-import { choices, count, go, quiet, reply, slider, slip, stats } from '../kit.js';
+import { escape, percent } from '../html.js';
+import { choices, count, go, quiet, reply, said, slider, slip, stats } from '../kit.js';
 import { work } from '../lab.js';
 
 const page = ['Your', 'order', 'is', 'ready.', 'The', 'shop', 'is', 'closed', 'on', 'Monday.'];
 const covered = [[3, ['ready.', 'purple.', 'the.']], [5, ['shop', 'yes', 'quickly']], [7, ['closed', 'open', 'order']], [9, ['Monday.', 'mug.', 'Sunday.']]];
+const bare = (word) => word.replace('.', '');
+// The page up to a place, with the piece that was uncovered last.
+const upto = (end, fresh) => page.slice(0, end).map((w, k) => (k === fresh ? `<mark class="new">${w}</mark>` : w)).join(' ');
 const readings = ['Before the first step', 'After 10 steps', 'After 50 steps', 'After 200 steps', 'After 400 steps', 'After 1,500 steps'];
 const remarks = [
   'Pieces from the list in no order at all. Every piece is about as likely as any other.',
@@ -15,20 +18,23 @@ const remarks = [
   'On new notes it got worse. It is learning the library by heart.',
 ];
 // Both curves of the training, drawn over the steps. The upper one is the loss on notes it never read.
-const lines = ({ curve }, upto) => {
+const lines = ({ curve }, now) => {
   const x = (step) => 46 + (step / 1500) * 540;
   const y = (loss) => 14 + ((7.2 - loss) / 7.2) * 190;
-  const seen = curve.filter(([step]) => step <= upto);
+  const seen = curve.filter(([step]) => step <= now);
+  const [step, own, fresh] = seen.at(-1);
+  const apart = fresh - own > 1;
   const line = (i) => seen.map((c, k) => `${k ? 'L' : 'M'}${x(c[0]).toFixed(1)} ${y(c[i]).toFixed(1)}`).join('');
-  return `<svg class="chart" viewBox="0 0 600 236" role="img" aria-label="Loss after ${upto} steps: ${seen.at(-1)[1]} on the library, ${seen.at(-1)[2]} on new notes"><path class="axis" d="M46 10V204H590"/>${[0, 2, 4, 6].map((v) => `<path class="grid" d="M46 ${y(v)}H590"/><text x="38" y="${y(v) + 5}" text-anchor="end">${v}</text>`).join('')}
-    <path class="line one" d="${line(1)}"/><path class="line two" d="${line(2)}"/><circle class="one" cx="${x(seen.at(-1)[0])}" cy="${y(seen.at(-1)[1])}" r="5"/><circle class="two" cx="${x(seen.at(-1)[0])}" cy="${y(seen.at(-1)[2])}" r="5"/><text x="46" y="228">0 steps</text><text x="590" y="228" text-anchor="end">1,500 steps</text></svg>
-    <p class="key"><span class="one">Loss on the library</span><span class="two">Loss on new notes</span></p>`;
+  return `<svg class="chart" viewBox="0 0 600 236" role="img" aria-label="Two curves of the loss up to step ${step}. At the last point it is ${own} on the library and ${fresh} on new notes."><path class="axis" d="M46 10V204H590"/>${[0, 2, 4, 6].map((v) => `<path class="grid" d="M46 ${y(v)}H590"/><text x="38" y="${y(v) + 5}" text-anchor="end">${v}</text>`).join('')}
+    <path class="line one" d="${line(1)}"/><path class="line two" d="${line(2)}"/><circle class="one" cx="${x(seen.at(-1)[0])}" cy="${y(seen.at(-1)[1])}" r="5"/><circle class="two" cx="${x(seen.at(-1)[0])}" cy="${y(seen.at(-1)[2])}" r="5"/>${apart ? `<text x="${x(step) - 8}" y="${y(fresh) - 12}" text-anchor="end">new notes</text><text x="${x(step) - 8}" y="${y(own) - 12}" text-anchor="end">library</text>` : ''}<text x="46" y="228">0 steps</text><text x="590" y="228" text-anchor="end">1,500 steps</text></svg>
+    <p class="key"><span class="one">Loss on the library</span><span class="two">Loss on new notes</span><span>Last point of the chart: step ${count(step)}</span></p>
+    <div class="sr"><table><caption>The points of the chart</caption><thead><tr><th>Step</th><th>Loss on the library</th><th>Loss on new notes</th></tr></thead><tbody>${seen.map((c) => `<tr>${c.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 };
 export const reading = {
   needs: ['growing'],
   start: () => ({ at: 0, look: -1, last: null }),
   act(state, name, value) {
-    if (name === 'guess') { const [i, [right]] = covered[state.at]; return { ...state, at: state.at + 1, last: { right: value === right, say: value === right ? `The page says “${page[i]}” too. A small loss.` : `The page says “${page[i]}”. ${value === 'open' || value === 'Sunday.' ? 'Your guess made sense, and it still costs.' : 'A large loss.'}` } }; }
+    if (name === 'guess') { const [i, [right]] = covered[state.at]; return { ...state, at: state.at + 1, last: { right: value === right, say: value === right ? `You picked “${bare(value)}”, and the page says it too.` : `You picked “${bare(value)}”. The page says “${bare(page[i])}”.${value === 'open' || value === 'Sunday.' ? ' Your guess made sense too.' : ''}` } }; }
     if (name === 'look') return { ...state, look: Number(value) };
     return state;
   },
@@ -36,15 +42,17 @@ export const reading = {
     if (at < covered.length) {
       const [i, offer] = covered[at];
       const order = [offer[1], offer[0], offer[2]];
-      return { board: slip('A page from the library', `<p class="draft">${page.slice(0, i).join(' ')} <span class="gap">…</span> <span class="cover" aria-hidden="true">${'▒'.repeat(10)}</span></p>`), hint: `Exercise ${at + 1} of ${covered.length}`, head: 'What is under the strip?', copy: reply(last) || 'Guess, then move the strip. The page will tell you whether you were right.', actions: choices('guess', (at % 2 ? order : offer).map((w) => [w, escape(w)])) };
+      return { board: slip('A page from the library', `<p class="draft">${upto(i, covered[at - 1]?.[0])} <span class="gap">…</span> <span class="cover" aria-hidden="true">${'▒'.repeat(10)}</span></p>`), hint: `Exercise ${at + 1} of ${covered.length}`, head: 'What is under the strip?', copy: reply(last) || 'Guess, then move the strip. The page will tell you whether you were right.', actions: choices('guess', (at % 2 ? order : offer).map((w) => [w, escape(w)])) };
     }
-    if (look < 0) return { board: slip('The whole page', `<p class="draft">${page.join(' ')}</p>`), hint: 'Now the machine', head: 'The page had all the answers.', copy: `${reply(last)}<p>A model does the same exercise at every place in the text. We let one do it with our library of ${count(growing.library.notes)} notes.</p>`, actions: go('look', 0, 'Watch it learn') };
+    if (look < 0) return { board: slip('The whole page', `<p class="draft">${upto(page.length, 9)}</p>`), hint: 'Now the machine', head: 'The page had all the answers.', copy: `${reply(last)}<p>A model does the same exercise at every place in the text, and it gives each piece a chance. The smaller the chance it gave the piece on the page, the larger its loss. We let one do it with our library of ${count(growing.library.notes)} notes.</p>`, actions: go('look', 0, 'Watch it learn') };
     const m = growing.moments[look];
     const heart = growing.by_heart;
     const example = heart.library.examples.find((e) => e.same);
-    const board = `<h3>${readings[look]}</h3>${m.starts[0].texts.slice(0, look === growing.moments.length - 1 ? 1 : 2).map((t) => slip('Your order is ready. The shop is …', `<p>${escape(t.trim().slice(0, 100) || '…')}</p>`)).join('')}${look ? lines(growing, Math.max(...growing.curve.map((c) => c[0]).filter((s) => s <= Math.max(m.step, 50)))) : ''}`;
-    if (look < growing.moments.length - 1) return { board: board + stats(['Loss on new notes', m.loss.toFixed(2)], ['Pieces read', count(m.read)]), hint: `Moment ${look + 1} of ${growing.moments.length}`, head: remarks[look].split('. ')[0].replace(/\.$/, '') + '.', copy: remarks[look].split('. ').slice(1).join('. '), actions: go('look', look + 1, readings[look + 1]) };
-    return { board: board + stats(['Loss on new notes', m.loss.toFixed(2)], ['Pieces read', count(m.read)]) + slip('It gets the first words of a note from the library', `<p>${escape(example.start)}<mark>${escape(example.model)}</mark></p>${quiet('This is exactly how the note goes on.')}`), hint: 'Done', done: true, head: 'Now it recites.', copy: `Of ${heart.library.tried} notes from the library, it finished ${heart.library.same} word for word. Of ${heart.held.tried} notes it had never read, ${heart.held.same}.`, actions: '' };
+    const best = m.starts[0].top[0];
+    const facts = stats(['Most likely next piece', `${said(best.piece)}, ${percent(best.share)}`], ['Loss on new notes', m.loss.toFixed(2)], ['Pieces read', count(m.read)]);
+    const board = `<h3>${readings[look]}</h3>${m.starts[0].texts.slice(0, look === growing.moments.length - 1 ? 1 : 2).map((t, k) => slip(`Your order is ready. The shop is … (sample ${k + 1})`, `<p>${escape(t.trim().slice(0, 100) || '…')}</p>`)).join('')}${look ? lines(growing, m.step) : ''}`;
+    if (look < growing.moments.length - 1) return { board: board + facts, hint: `Moment ${look + 1} of ${growing.moments.length}`, head: remarks[look].split('. ')[0].replace(/\.$/, '') + '.', copy: remarks[look].split('. ').slice(1).join('. '), actions: go('look', look + 1, readings[look + 1]) };
+    return { board: board + facts + slip('It gets the first words of a note from the library', `<p>${escape(example.start)}<mark>${escape(example.model)}</mark></p>${quiet('This is exactly how the note goes on.')}`), hint: 'Done', done: true, head: 'Now it recites.', copy: `Of ${heart.library.tried} notes from the library, it finished ${heart.library.same} word for word. Of ${heart.held.tried} notes it had never read, ${heart.held.same}.`, actions: '' };
   },
   tell: ({ look, last }) => (look >= 0 ? `${readings[look]}. ${remarks[look]}` : last?.say ?? ''),
 };

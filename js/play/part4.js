@@ -125,7 +125,7 @@ export const bert = {
   needs: ['answers'],
   start: () => ({ at: 0, last: null, cut: false }),
   act(state, act, value) {
-    if (act === 'say') { const right = value === gaps[state.at][1]; return { ...state, at: state.at + 1, last: { right, say: right ? 'BERT says the same.' : `BERT says “${gaps[state.at][1]}”. Read what stands to the right of the gap.` } }; }
+    if (act === 'say') { const right = value === gaps[state.at][1]; return { ...state, at: state.at + 1, last: { right, say: `${['For the holidays', 'To the public'][state.at]}, BERT ${right ? 'also chose' : 'chose'} “${gaps[state.at][1]}”.${right ? '' : ' Look at what stands to the right of the gap.'}` } }; }
     if (act === 'cut') return { ...state, cut: true, last: null };
     return state;
   },
@@ -133,7 +133,7 @@ export const bert = {
     const top = (text) => bars(answers.bert[text].slice(0, 3).map((x, i) => ({ name: x.word, share: x.share, tone: i ? '' : 'picked' })));
     const gap = (text) => `<p class="draft">${text.replace('[MASK]', '<span class="gap">▒▒▒▒</span>')}</p>`;
     const solved = gaps.slice(0, at).map(([text]) => slip('BERT', gap(text) + top(text))).join('');
-    if (at < 2) return { board: slip('The covered word', gap(gaps[at][0])) + solved, hint: `Note ${at + 1} of 2`, head: 'Which word is covered?', copy: reply(last) || 'This time you may read both sides.', actions: choices('say', [['open', 'open'], ['closed', 'closed']]) };
+    if (at < 2) return { board: solved + slip('The covered word', gap(gaps[at][0])), hint: `Note ${at + 1} of 2`, head: 'Which word is covered?', copy: reply(last) || 'This time you may read both sides.', actions: choices('say', [['open', 'open'], ['closed', 'closed']]) };
     if (!cut) return { board: solved, hint: 'The left side was the same', head: 'And if you cover the right side too?', copy: `${reply(last)}<p>This is how GPT has to work. It writes, so there is no right side yet.</p>`, actions: go('cut', '', 'Cover the right side') };
     const bare = 'The shop is [MASK].';
     return { board: slip('BERT without the right side', gap(bare) + top(bare)) + slip('GPT', '<p class="draft">The shop is <span class="gap">…</span></p><p>It goes on writing, and with each new piece it guesses again.</p>'), hint: 'Done', done: true, head: 'Now it is less sure.', copy: '“Closed” has only 47%, and a new word appears, “empty”. Reading is easier when you may see everything. Writing means going on without it.', actions: '' };

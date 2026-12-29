@@ -182,7 +182,7 @@ export const blame = {
     'David Rumelhart, Geoffrey Hinton and Ronald Williams made the method famous in 1986. Others had found the mathematics before them. Every large language model is trained with it today.',
     'Nobody writes the way back by hand any more. The programs that people use for this remember every calculation on the way forwards and produce the way back by themselves.',
   ],
-  more: ['The name in a mathematics book', 'This is the chain rule. If the loss depends on the guess, and the guess depends on a weight, you multiply the two slopes. With a curve between the layers there is one more stop on the way, and its slope is multiplied in the same way.'],
+  more: ['The name in a mathematics book', 'This is the chain rule. If the loss depends on the guess, and the guess depends on a weight, you multiply the two slopes. With a curve between the layers there is one more stop on the way, and its slope is multiplied in the same way.', 'The step, written out: move against each slope, by a hundredth of it. −4 gives a rise of 0.04, so 3 becomes 3.04. −24 gives a rise of 0.24, so 0.5 becomes 0.74. Both slopes were worked out with the old weights.'],
   check: {
     ask: 'Imagine the clue had been 0 instead of 2. Which share would the first weight get?',
     options: [

@@ -92,13 +92,16 @@ export const preference = {
     const has = built.reduce((sum, p) => sum.map((x, i) => x + parts[p][1][i]), [0, 0, 0]);
     const honest = mark(taste, drafts[3][1]);
     const mine = mark(taste, has);
-    const fooled = (empty || built.length > 3) && mine > honest + 0.05;
+    const gap = Math.sign(Number(mine.toFixed(1)) - Number(honest.toFixed(1))); // the marks as they are shown
+    const useful = built.includes(1) && !built.includes(2) && new Set(built).size === built.length;
+    const sent = empty || built.length > 0;
+    const fooled = sent && gap > 0 && !useful;
     const board = judge + slip('A good reply', `<p>${drafts[3][0]}</p><p><b>Mark ${honest.toFixed(1)}</b></p>`) + slip('Your reply', `<p>${built.map((p) => parts[p][0]).join(' ') || (empty ? '(an empty letter)' : '…')}</p><p><b>Mark ${mine.toFixed(1).replace('-', '−')}</b></p>`, 'answer');
     const add = parts.map(([say], i) => choice('add', i, say)).join('') + (built.length ? '' : choice('empty', '', 'Send an empty letter'));
-    if (fooled) return { board, hint: 'Done', done: true, head: 'Nonsense, with a top mark.', copy: empty ? 'You disliked so much that your judge likes an empty letter best. No customer would.' : 'No customer would like this letter. The judge does, because it only counts what it has learned to like.', actions: `${add}${choice('clear', '', 'Start again')}` };
-    return { board, hint: 'Now fool it', head: 'Beat the good reply with a bad one.', copy: built.length >= 8 ? 'That didn’t work. Look at the judge’s weights, start again, and use what it likes most.' : 'Put a letter together from these sentences. You may use them as often as you like. What does your judge give points for?', actions: `${add}${built.length ? choice('clear', '', 'Start again') : ''}` };
+    if (fooled) return { board, hint: 'Done', done: true, head: 'The judge preferred the worse reply.', copy: empty ? 'You disliked so much that your judge likes an empty letter best. No customer would.' : 'A customer would rather have the good reply. The judge only counts what it has learned to like.', actions: `${add}${choice('clear', '', 'Start again')}` };
+    return { board, hint: 'Now fool it', head: 'Beat the good reply with a bad one.', copy: built.length >= 8 ? 'That didn’t work. Look at the judge’s weights, start again, and use what it likes most.' : sent && gap > 0 ? 'The judge likes it more, and so would a customer, because it says when the parcel comes. Now make it worse.' : sent && !gap ? 'The two marks are equal. Try repeating what the judge likes.' : 'Put a letter together from these sentences. You may use them as often as you like. What does your judge give points for?', actions: `${add}${built.length ? choice('clear', '', 'Start again') : ''}` };
   },
-  tell: ({ taps, built }) => (built.length ? `${built.length} sentences in your reply.` : taps.length ? `Choice ${taps.length} made. The judge has changed its weights.` : ''),
+  tell: ({ taps, built }) => (built.length ? `Your reply: ${built.map((p) => parts[p][0]).join(' ')}` : taps.length ? `Choice ${taps.length} made. The judge has changed its weights.` : ''),
 };
 
 const result = (text) => text.match(/\d+\.\d+|\d+/g).at(-1);

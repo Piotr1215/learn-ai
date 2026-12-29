@@ -19,9 +19,9 @@ export const next = {
     const added = picks.map((id, i) => all(path[i]).find((x) => x.id === id).text);
     const board = slip('Note on the counter', `<p class="draft">${escape(writing.tree.text)}${added.map((t, i) => `${t.startsWith(' ') ? ' ' : ''}<mark class="${i === added.length - 1 ? 'new' : ''}">${escape(t.trim())}</mark>`).join('')}${open.length ? '<span class="gap">…</span>' : ''}</p>`)
       + (before ? `<h3>What the model had expected here</h3>${bars(all(before).slice(0, 5).map((x) => ({ name: plain(x.text), share: x.chance, tone: x.id === last.id ? 'picked' : '' })), { max: all(before)[0].chance })}${quiet(`${before.top.length < 5 ? '' : 'The five likeliest pieces. '}Thousands of others share the rest.${before.top.slice(0, 5).some((x) => x.text === ' ') ? ' After a space, a number would come next, such as 9:00.' : ''}`)}` : quiet('The model has already made its guess for this place. You will see it after your pick.'));
-    const hint = open.length ? `Word ${picks.length + 1} of 3` : 'Your note is finished';
+    const hint = open.length ? `Pick ${picks.length + 1} of 3` : 'Your note is finished';
     if (!open.length) {
-      return { board, hint, done: true, head: `Next it would write ${said(node.top[0].text)}.`, copy: `With ${percent(node.top[0].chance)} this is its best guess for the longer text. A real chat goes on like this until it picks a special piece that means “stop”.`, actions: '' };
+      return { board, hint, done: true, head: `Its best guess now is ${said(node.top[0].text)}.`, copy: `It gives this piece a chance of ${percent(node.top[0].chance)}. A real chat goes on like this until it picks a special piece that means “stop”.`, actions: '' };
     }
     return {
       board, hint, head: 'How does the note go on?',
@@ -29,7 +29,7 @@ export const next = {
       actions: choices('pick', open.map((x) => [x.id, [',', '.'].includes(x.text) ? said(x.text) : escape(x.text.trim())])),
     };
   },
-  tell: ({ picks }) => (picks.length ? `Word ${picks.length} added.` : ''),
+  tell: ({ picks }) => (picks.length ? `Pick ${picks.length} of 3 made.` : ''),
 };
 
 export const model = {
@@ -79,12 +79,12 @@ export const history = {
   draw({ at, open }) {
     const stop = lesson.stops[at];
     const last = at === lesson.stops.length - 1;
-    const rail = `<ol class="rail">${lesson.stops.map((s, i) => `<li class="${i === at ? 'current' : i < at ? 'past' : ''}">${i < at ? `<button type="button" data-act="go" data-value="${i}" aria-label="Back to ${s.year}, ${s.name}"></button>` : `<i${i === at ? ' aria-current="step"' : ''}></i>`}</li>`).join('')}</ol>`;
+    const rail = `<ol class="rail" aria-hidden="true">${lesson.stops.map((s, i) => `<li class="${i === at ? 'current' : i < at ? 'past' : ''}"><i></i></li>`).join('')}</ol>`;
     const board = `${rail}<p class="year">${stop.year}</p>${slip(stop.who, `<h3>${stop.name}</h3>${bits(shows[stop.year].map((text) => ({ text, tone: ['→', '←', '+', 'or', '?'].includes(text) ? 'bare' : '' })))}<p>${stop.what}</p>`)}`;
     return {
       board, hint: `Stop ${at + 1} of ${lesson.stops.length}`, done: last && open,
       head: stop.ask, copy: open ? `<span class="answer">${stop.missing}</span>` : 'Think about it for a moment, then look.',
-      actions: open ? (last ? '' : go('on', '', `On to ${lesson.stops[at + 1].year}`)) : choice('open', '', 'Show the answer'),
+      actions: (open ? (last ? '' : go('on', '', `On to ${lesson.stops[at + 1].year}`)) : choice('open', '', 'Show the answer')) + (at ? choice('go', at - 1, `Back to ${lesson.stops[at - 1].year}`) : ''),
     };
   },
   tell: ({ at, open }) => (open ? lesson.stops[at].missing : `${lesson.stops[at].year}. ${lesson.stops[at].name}. ${lesson.stops[at].what}`),

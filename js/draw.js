@@ -46,18 +46,18 @@ export const basin = () => {
 };
 
 // The four weights of the shop's neuron as bars to the left and right of zero. `teams` puts two sets side by side.
-export const weights = (sets, names) => {
+export const weights = (sets, names, digits = 2) => {
   const high = 54 + sets.length * 14;
   const row = (name, i) => {
     const top = 62 + i * high;
     return text(22, top + 8 + (sets.length - 1) * 14, name, 23, { weight: 700, at: 'start' }) + sets.map(({ values, fill }, k) => {
       const at = top + k * 32;
       const length = Math.max(-155, Math.min(155, (155 * values[i]) / 9));
-      return path(`M210 ${at}h330`, 'none', 2, '#637778') + rect(Math.min(375, 375 + length), at - 12, Math.max(2, Math.abs(length)), 24, fill ?? (length < 0 ? gold : mint), 5, 2) + text(638, at + 8, `${values[i] > 0 ? '+' : ''}${minus(values[i], 2)}`, 23, { at: 'end' });
+      return path(`M210 ${at}h330`, 'none', 2, '#637778') + rect(Math.min(375, 375 + length), at - 12, Math.max(2, Math.abs(length)), 24, fill ?? (length < 0 ? gold : mint), 5, 2) + text(638, at + 8, `${values[i] > 0 ? '+' : ''}${minus(values[i], digits)}`, 23, { at: 'end' });
     }).join('');
   };
-  const height = 40 + names.length * high;
-  return picture(660, height, rect(2, 2, 656, height - 4, stock, 15, 4) + path(`M375 34V${height - 34}`, 'none', 3) + names.map(row).join('') + text(375, height - 12, '0', 18), sets.map((s) => `${s.name ?? 'Weights'}: ${names.map((n, i) => `${n} ${minus(s.values[i], 2)}`).join(', ')}`).join('. '));
+  const height = 40 + names.length * high + (sets.length - 1) * 26;
+  return picture(660, height, rect(2, 2, 656, height - 4, stock, 15, 4) + path(`M375 34V${height - 34}`, 'none', 3) + names.map(row).join('') + text(375, height - 12, '0', 18), sets.map((s) => `${s.name ?? 'Weights'}: ${names.map((n, i) => `${n} ${minus(s.values[i], digits)}`).join(', ')}`).join('. '));
 };
 
 // Loss over steps for several runs. Every line has its own dash, so colour is not the only sign.

@@ -3,10 +3,10 @@ import { course, parts } from './course.js';
 
 const story = [
   ['The apprentice reads a whole library', 'Pretraining on text from the internet'],
-  ['It guesses the next word of every sentence and checks the page', 'Predicting the next token'],
-  ['It finds out how wrong each guess was', 'Loss'],
-  ['It changes its habits a little after every mistake', 'Gradient descent'],
-  ['It asks which habit was to blame, from the last one back to the first', 'Backpropagation'],
+  ['While it reads, it guesses the next word and checks the page', 'Predicting the next token'],
+  ['It finds out how wrong its guesses were', 'Loss'],
+  ['It asks which habits were to blame, from the last one back to the first', 'Backpropagation'],
+  ['It adjusts all its habits a little after a batch of guesses', 'Gradient descent'],
   ['It copies good replies of an experienced colleague', 'Fine-tuning'],
   ['The boss picks the better of two replies', 'RLHF'],
   ['It practises tasks with a known answer', 'Reinforcement learning'],
@@ -17,18 +17,18 @@ const answers = [
 ];
 const words = ['Token', 'Loss', 'Gradient descent', 'Backpropagation', 'Embedding', 'Attention', 'Transformer', 'BERT', 'GPT', 'Pretraining', 'Fine-tuning', 'RLHF', 'Reasoning', 'LoRA', 'Context window', 'Prompt injection'];
 
-export const home = ({ last, done }) => {
+export const home = ({ last, done, lost }) => {
   const at = course.find((x) => x.slug === last);
   const start = at ? `<a class="primary" href="#${at.slug}">Continue with lesson ${at.number}</a>` : `<a class="primary" href="#${course[0].slug}">Start with lesson 1</a>`;
   return `<p class="thanks">This course was hugely inspired by Andrej Karpathy. If you want to go further and build one in code, watch his <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ">Neural Networks: Zero to Hero</a>, or his <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs</a> for the same ground in a long talk.</p>
     <div class="hero"><div><h1 tabindex="-1">How AI chats work, step by step</h1>
       <p>This is an interactive course about the technology behind ChatGPT, Claude and Gemini. You learn it by doing small pieces of the work yourself, and after each one you read what you have just done and how a real model does it.</p>
       <p>It is made for people who use such a chat and wonder what happens behind it. You don’t need to program, and you don’t need more maths than plus and times.</p>
-      ${start}<p class="sub">33 lessons of about five to ten minutes. No account. Nothing you do here is sent anywhere.</p></div>
+      ${start}<p class="sub">33 lessons of about five to ten minutes. No account. Nothing you do here is sent anywhere.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
       <div class="scene"><img src="drawings/shop.svg" alt="" width="460" height="358"><img src="drawings/apprentice-1.svg" alt="" width="240" height="240"></div></div>
 
     <section class="plain"><h2>One story from beginning to end</h2>
-      <p>A small shop takes on an apprentice who knows nothing, not even a language. You are going to train this apprentice, from an empty head to a colleague who answers customers. A language model is trained at the same stations, in the same order. So each time something new comes up, you first see it in the shop and then in the model.</p>
+      <p>A small shop takes on an apprentice who knows nothing, not even a language. You are going to train this apprentice, from an empty head to a colleague who answers customers. This is also one common way to train a chat model. So each time something new comes up, you first see it in the shop and then in the model.</p>
       <table class="story"><thead><tr><th scope="col">In the shop</th><th scope="col">In a language model</th></tr></thead><tbody>${story.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>
       <p>You don’t have to know the words on the right yet. Each of them gets its own lesson. And where the comparison is wrong, the lesson says so: an apprentice understands and wants something, a model calculates.</p></section>
 
@@ -42,7 +42,7 @@ export const home = ({ last, done }) => {
 
     <section class="road"><h2>The way through the course</h2>
       ${parts.map((part, p) => `<section class="part"><img src="drawings/apprentice-${p + 1}.svg" alt="" width="240" height="240" loading="lazy"><div><h3>Part ${p + 1}. ${part.title}</h3><p>${part.about}</p>
-        <ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li${done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}">${x.title}</a>${done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</li>`).join('')}</ol></div></section>`).join('')}
+        <ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li${done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}">${x.title}${done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></div></section>`).join('')}
       <p>${start}</p></section>
 
     <section class="plain"><h2>Where the numbers come from</h2>

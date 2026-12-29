@@ -16,7 +16,9 @@ const KEY = 'learn-ai';
 const kept = { last: null, done: [], dark: null };
 try { Object.assign(kept, JSON.parse(localStorage.getItem(KEY))); } catch { /* private window */ }
 if (!Array.isArray(kept.done)) kept.done = [];
-const keep = (change) => { Object.assign(kept, change); try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* stays for this visit */ } };
+let lost = false; // this browser remembers nothing, so the place lasts as long as the page is open
+const keep = (change) => { Object.assign(kept, change); try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { lost = true; } };
+keep({});
 
 // One entry for each lesson opened in this visit: where the activity stands, and every step before that.
 const visits = new Map();
@@ -49,15 +51,19 @@ function act(name, value, which, { quiet, again } = {}) {
   if (!quiet) say(open.play.tell(next, data));
 }
 
-// After a press: stay on a button that is still the same one, otherwise go to the new task. Then make sure that it can be seen.
+// After a press: stay on a button that is still the same one, otherwise go to the new task.
+// Then move the page only as far as needed to see the whole activity, or the task when both don't fit.
 function settle(pressed, before) {
   const task = $('.task');
   const same = pressed.isConnected && pressed.textContent === before.words;
-  if (!same && $('h3', task).textContent !== before.head) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
+  if (pressed.matches('.nudge') && pressed.isConnected) { scrollBy(0, pressed.getBoundingClientRect().top - before.top); return; }
+  if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
+  const bar = $('header');
+  const top = (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 10;
+  const room = innerHeight - 10 - top;
   const stage = $('.stage').getBoundingClientRect();
-  const top = $('header').offsetHeight + 12;
-  const box = task.getBoundingClientRect();
-  if (stage.height < innerHeight - top) { if (stage.top < top || stage.bottom > innerHeight) $('.paper').scrollIntoView({ block: 'start' }); } else if (box.top < top || box.bottom > innerHeight) task.scrollIntoView({ block: box.height < innerHeight - top ? 'nearest' : 'start' });
+  const box = stage.height <= room ? stage : task.getBoundingClientRect();
+  if (box.top < top || box.height > room) scrollBy(0, box.top - top); else if (box.bottom > top + room) scrollBy(0, box.bottom - top - room);
 }
 
 const check = ({ ask, options }) => `<section class="paper check"><h2>Check yourself</h2><p>${ask}</p><div class="row">${options.map((o, i) => `<button type="button" class="choice" data-check="${i}">${o.say}</button>`).join('')}</div><div class="answer" role="status"></div></section>`;
@@ -76,7 +82,7 @@ function lessonPage(lesson) {
   const part = parts[lesson.part];
   const next = course[lesson.number];
   const figure = (i) => (lesson.figures[i] ? `<figure>${lesson.figures[i][0]()}<figcaption>${lesson.figures[i][1]}</figcaption></figure>` : '');
-  const end = lesson.last ? `<p class="gain"><b>That was part ${lesson.part + 1}.</b> You can now explain ${part.gain}.</p>` : '';
+  const end = !lesson.last ? '' : next ? `<p class="gain"><b>That was part ${lesson.part + 1}.</b> It was about ${part.gain}.</p>` : '<p class="gain">Now try telling a friend how a chat learns and where it can go wrong.</p>';
   return `<article class="lesson"><section class="opening"><p class="kicker"><span class="count">Lesson ${lesson.number} of ${course.length}. </span>Part ${lesson.part + 1}. ${part.title}</p><h1 tabindex="-1">${lesson.question}</h1>
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
@@ -122,20 +128,20 @@ function route() {
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
     startActivity(open);
     drawAnswer();
-  } else main.innerHTML = home(kept);
+  } else main.innerHTML = home({ ...kept, lost });
   scrollTo(0, 0);
   if (view === 'try' && open) $('.paper').scrollIntoView();
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
 
-const mapPanel = () => `<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
+const mapPanel = () => `${open && open.number > 1 ? `<p class="back"><a href="#${course[open.number - 2].slug}${stage ? '-stage' : ''}">Previous lesson: ${course[open.number - 2].title}</a></p>` : ''}<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
 const wordList = (find) => {
   const found = glossary.filter(({ word, meaning }) => `${word} ${meaning}`.toLowerCase().includes(find));
   return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${word}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
 };
 function show(what) {
   $('h2', panel).textContent = what === 'map' ? 'Map of the course' : 'Glossary';
-  $('.panelBody').innerHTML = what === 'map' ? mapPanel() : `<label class="sr" for="find">Find a word</label><input id="find" type="search" placeholder="Find a word" autocomplete="off"><div class="found">${wordList('')}</div>`;
+  $('.panelBody').innerHTML = what === 'map' ? mapPanel() : `<label class="sr" for="find">Find a word</label><input id="find" type="search" placeholder="Find a word" autocomplete="off" autofocus><div class="found">${wordList('')}</div>`;
   panel.showModal();
   $('.panelBody').scrollTop = 0;
   if (what === 'map') $('[aria-current]', panel)?.scrollIntoView({ block: 'center' });
@@ -153,7 +159,7 @@ document.addEventListener('click', (event) => {
   if (!button) return;
   const { act: name, value, name: which, check: picked, go } = button.dataset;
   if (name && data) {
-    const before = { words: button.textContent, head: $('.task h3').textContent };
+    const before = { words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
     act(name, value, which);
     settle(button, before);
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { $('#read').focus({ preventScroll: true }); $('#read').scrollIntoView(); } else if (go === 'again') startActivity(open);

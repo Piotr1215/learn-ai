@@ -19,8 +19,8 @@ A small shop takes on an apprentice who knows nothing. The visitor trains the ap
 | The apprentice reads a whole library | Pretraining on text from the internet |
 | Guesses the next word of each sentence and checks the page | Predicting the next token |
 | Finds out how wrong each guess was | Loss |
-| Changes a habit a little after each mistake | A training step, gradient descent |
-| Asks which habit was to blame, from the last one back to the first | Backpropagation |
+| Asks which habits were to blame, from the last one back to the first | Backpropagation |
+| Adjusts all habits a little after a batch of guesses | A training step, gradient descent |
 | Has read everything, but never spoken to a customer | A base model |
 | Studies good replies written by an experienced colleague | Supervised fine-tuning |
 | The boss picks the better of two replies | RLHF |

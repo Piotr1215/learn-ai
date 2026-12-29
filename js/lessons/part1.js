@@ -24,7 +24,7 @@ export const next = {
     ask: 'A chat tells you “Your parcel arrives on Tuesday”. Nobody gave it any delivery information. What do you know now?',
     options: [
       { say: 'The parcel arrives on Tuesday.', why: 'The sentence is only likely. Many messages about parcels name a weekday, so a weekday is a good guess for the next word. It says nothing about your parcel.' },
-      { say: 'Tuesday was a likely next word.', right: true, why: 'Yes. Without the delivery information, the model can only write what such messages usually say.' },
+      { say: 'It picked “Tuesday”. I still don’t know when the parcel comes.', right: true, why: 'Yes. Without the delivery information, the model can only write what such messages usually say. From the reply alone you can’t even see how likely that word was.' },
       { say: 'It looked in the system of the delivery company.', why: 'A language model by itself has no connection to anything. Some chats can look things up with a tool, and then you can usually see that they did. That is lesson 31.' },
     ],
   },
