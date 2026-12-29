@@ -29,7 +29,7 @@ export default {
     const now = score(w, pair.clues);
     return {
       lead: choice === null ? 'Choose what should count most. Watch the needle.' : replies[choice][p],
-      work: `<div class="slip duo"><div class="copy"><p class="caption">Shop repairs wants the same cause</p>${notes(pair)}<p class="row"><span>The team’s label: <b>${word(pair.onCall)}</b></span>${button('swap', '', 'Swap the second note', { key: 'n' })}</p></div>
+      work: `<div class="slip duo"><div class="copy"><p class="caption">Shop repairs wants the same cause</p>${notes(pair)}<p class="row"><span>The team’s label: <b>${word(pair.onCall)}</b></span>${button('swap', '', 'Swap the second note')}</p></div>
         <div>${dial(now)}<p class="fine middle">${choice === null ? 'Even chance' : 'How strongly it leans toward Same'}</p></div></div>
         <div class="tickets three">${[0, 1, 2].map((i) => `<button type="button" class="ticket" data-act="choice" data-value="${i}" data-hotkey="${i + 1}" aria-pressed="${choice === i}"><kbd aria-hidden="true">${i + 1}</kbd><span class="word">${clueNames[i]}</span><span class="odds">${clueWord(pair.clues[i])}${choice === i ? `, weight +${pull}` : ''}</span></button>`).join('')}</div>
         ${choice === null ? '' : `<p class="feedback">The pull you gave that clue is its weight. The number under the needle is the score for Same. Closer to 1 means a stronger lean toward Same. ${button('pulls', '', pulls ? 'Hide the pulls' : 'See the pulls').replace('<button type="button"', '<button type="button" class="plain"')}</p>`}
@@ -38,7 +38,7 @@ export default {
           <p>Add the pulls. At zero the needle sits in the middle. Near either end it takes a bigger push to move it.</p>
           <details><summary>From the sum to the score</summary><p>Give Same the total pull and Different zero. Raise e, about 2.718, to each of those two numbers. Give Same its share of the two amounts: ${number(Math.exp(sum(w, pair.clues)), 2)} out of ${number(Math.exp(sum(w, pair.clues)) + 1, 2)}, which is ${scoreText(now)}. This smooth conversion is called a sigmoid.</p></details></div>` : ''}
         ${invented}`,
-      foot: `<span class="onward">${link('loss', 'Check both guesses', undefined, choice === null ? undefined : 'main')}</span>`,
+      foot: `<span class="onward">${link('loss', 'Check both guesses', choice === null ? undefined : 'n', choice === null ? undefined : 'main')}</span>`,
     };
   },
 

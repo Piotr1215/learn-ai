@@ -19,23 +19,23 @@ import training from './views/training.js';
 import weight from './views/weight.js';
 
 export const entries = [
-  { slug: 'next', question: 'What happens when I press Send?', drawing: 'slip', view: next },
+  { slug: 'next', question: 'What happens when I press Send?', drawing: 'slip', view: next, chapter: 'writing' },
   { slug: 'pieces', question: 'What does it read?', drawing: 'pieces', view: pieces, inside: true },
   { slug: 'rows', question: 'How does a word become numbers?', drawing: 'rows', view: rows, inside: true },
   { slug: 'attention', question: 'How does it use the words around it?', drawing: 'look', view: attention, inside: true },
   { slug: 'layers', question: 'When does the guess change?', drawing: 'layers', view: layers, inside: true },
   { slug: 'chances', question: 'Why do I get a different answer?', drawing: 'ticket', view: chances, inside: true },
-  { slug: 'training', question: 'How did it learn that?', drawing: 'dial', view: training },
-  { slug: 'weight', question: 'Which clue would you trust?', drawing: 'dial', view: weight },
-  { slug: 'loss', question: 'What did a bad guess cost?', drawing: 'dial', view: loss },
-  { slug: 'step', question: 'Can it improve its own guesses?', drawing: 'dial', view: step },
-  { slug: 'stride', question: 'Does a bigger step help?', drawing: 'dial', view: stride },
-  { slug: 'exam', question: 'What happens with new messages?', drawing: 'dial', view: exam },
-  { slug: 'team', question: 'Would you send one reply or two?', drawing: 'dial', view: team },
-  { slug: 'large', question: 'Does this work with real text?', drawing: 'layers', view: large },
-  { slug: 'learning', question: 'What was it taught before this job?', drawing: 'layers', view: learning },
-  { slug: 'sure', question: 'Why can it sound sure and be wrong?', drawing: 'sign', view: sure },
-  { slug: 'memory', question: 'What can it remember?', drawing: 'strip', view: memory },
+  { slug: 'training', question: 'How did it learn that?', drawing: 'dial', view: training, chapter: 'training' },
+  { slug: 'weight', question: 'Which clue would you trust?', drawing: 'dial', view: weight, chapter: 'training' },
+  { slug: 'loss', question: 'What did a bad guess cost?', drawing: 'dial', view: loss, chapter: 'training' },
+  { slug: 'step', question: 'Can it improve its own guesses?', drawing: 'dial', view: step, chapter: 'training' },
+  { slug: 'stride', question: 'Does a bigger step help?', drawing: 'dial', view: stride, chapter: 'training' },
+  { slug: 'exam', question: 'What happens with new messages?', drawing: 'dial', view: exam, chapter: 'training' },
+  { slug: 'team', question: 'Would you send one reply or two?', drawing: 'dial', view: team, chapter: 'training' },
+  { slug: 'large', question: 'Does this work with real text?', drawing: 'layers', view: large, chapter: 'training' },
+  { slug: 'learning', question: 'What was it taught before this job?', drawing: 'layers', view: learning, chapter: 'training' },
+  { slug: 'sure', question: 'Why can it sound sure and be wrong?', drawing: 'sign', view: sure, chapter: 'more' },
+  { slug: 'memory', question: 'What can it remember?', drawing: 'strip', view: memory, chapter: 'more' },
 ];
 
 export const find = (slug) => entries.find((entry) => entry.slug === slug);

@@ -60,9 +60,10 @@ export default {
           <div class="row">${n < 100 ? button('go', n + 1, 'Take one step', { main: true, key: guess || n ? '1' : undefined }) + (n < 90 ? button('go', n + 10, 'Run 10 more') : '') + button('go', 100, n ? `Run ${100 - n} more` : 'Run to 100') : button('go', 0, 'Run again', { main: true })}${n ? button('go', n - 1, 'Back one step') : ''}${button('read', '', read ? 'Hide the steps' : 'Read the steps')}</div></div>
         ${read ? `<div class="panel"><table class="figures"><thead><tr><th scope="col">Step</th><th scope="col">Average loss</th></tr></thead><tbody>${losses.slice(0, n + 1).map((x, i) => `<tr><td>${i}</td><td>${number(x, 3)}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${steps(list, state)}<div class="row">${state.reached ? nextStep(list, state) : button('step', 1, 'Follow one change')}</div>${invented}`,
-      foot: `<a class="back" href="#loss" data-keep="mine">Edit by hand</a><span class="onward">${link('stride', 'What if the step is too big?', 'n', 'main')}</span>`,
+      foot: `<a class="back" href="#loss" data-keep="mine">Edit by hand</a><span class="onward">${n ? link('team', 'Try the other team') : ''}${link('stride', 'What if the step is too big?', 'n', 'main')}</span>`,
     };
   },
 
+  focus: 'button.main',
   tell: ({ n, guess }) => (n ? `Step ${n}. Average loss ${number(losses[n])}. ${clueNames.map((x, i) => `${x} ${signed(run[n][i], 2)}`).join(', ')}.` : guess ? 'A small rise of the cause weight helps.' : `Average loss ${number(losses[0])}.`),
 };

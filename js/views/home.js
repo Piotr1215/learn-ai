@@ -4,13 +4,13 @@ import { escape } from '../html.js';
 const beside = ['training', 'sure', 'chances', 'memory'];
 const row = (entry, words) => `<li><a href="#${entry.slug}">${drawing(entry.drawing)}<span>${escape(words ?? entry.question)}</span></a></li>`;
 
-export default (entries, last) => {
+export default (entries, last, lost) => {
   const find = (slug) => entries.find((entry) => entry.slug === slug);
   const others = beside.map(find).filter(Boolean);
   const inside = entries.filter((entry) => entry.inside);
   const saved = last && find(last.slug);
   return `<div class="wide home" id="home">
-    <div class="ask"><h1 tabindex="-1">How does a chat reply take shape?</h1><p class="lead">Try a customer message. You choose what comes next.</p></div>
+    <div class="ask"><h1 tabindex="-1">How does a chat reply take shape?</h1><p class="lead">Try a customer message. You choose what comes next.</p>${lost ? '<p class="lost">That question isn’t here. Choose one below.</p>' : ''}</div>
     <div class="start">
       <a class="first slip note" href="#next">${shop()}
         <span class="copy"><span class="asked">What happens when I press Send?</span>

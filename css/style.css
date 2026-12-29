@@ -305,6 +305,12 @@ dialog { border: 2px solid var(--control-edge); border-radius: var(--paper-radiu
 dialog::backdrop { background: rgb(7 20 27 / .55); }
 dialog form { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: .8rem; }
 dialog h2 { font: 700 var(--choice)/var(--choice-line) var(--display); }
+dialog h3 { font: 700 var(--note)/var(--note-line) var(--ui); color: var(--quiet); margin: 1rem 0 .3rem; }
+dialog li a span { font-size: var(--note); margin-left: .6rem; }
+[data-keys-off] kbd { display: none !important; }
+.loading { padding-block: 48px; display: grid; gap: 1rem; justify-items: start; }
+.lost { font-weight: 700; color: var(--alert); }
+svg, .bar, .long, .climb, .ruler, .meter, .slips, .tracks { forced-color-adjust: none; }
 dialog li { border-top: 1px solid var(--rule); }
 dialog li a { display: block; padding: .7rem .2rem; font-weight: 700; color: var(--ink); text-decoration: none; }
 dialog li a:hover { background: var(--action-wash); }
