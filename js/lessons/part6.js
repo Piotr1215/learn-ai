@@ -9,8 +9,8 @@ export const replies = {
   question: 'How does a reader become an assistant?',
   where: ['The base model knows a lot and helps nobody. Ask it something, and it continues the page. We could put a few examples in front of every question, as you did in the last lesson. But nobody wants to do that before each message. The habit of answering should be in the weights.'],
   idea: ['The apprentice has read the whole library, and today is his first day at the counter. An experienced colleague puts a folder down: a few thousand letters from customers, and under each one the reply that a good colleague would write. The apprentice does the same exercise as always, covers the next word and guesses. Only the pages are different now.'],
-  task: 'The base model gives no answers. Choose the replies it should learn from, and compare what it writes before and after.',
-  done: 'You have seen the same model before and after the folder.',
+  task: 'Build a folder of good examples. Keep one reply for each customer, then compare the base model with the chat model.',
+  done: 'You’ve seen which parts of each conversation go into training.',
   short: 'The assistant comes from a folder of good conversations. The learning is the same as before, only the text is different.',
   happened: [
     '## The same exercise, another text',

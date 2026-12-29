@@ -30,16 +30,31 @@ export const replies = {
   },
   draw({ put, last }, { answers }) {
     const [first] = letters[0];
-    const text = put.map((pick, i) => wrap(letters[i][0], letters[i][1][pick][0])).join('<br>');
-    const folder = put.length ? slip('The text it learns from', `<p class="raw">${text}</p>`) : '';
+    const examples = put.map((pick, i) => wrap(letters[i][0], letters[i][1][pick][0]));
     if (put.length < letters.length) {
       const [ask, offer, rule] = letters[put.length];
-      const board = put.length ? slip('A customer writes', `<p>${ask}</p>`) + look(folder) : slip('A customer writes', `<p>${ask}</p>`) + slip('The base model goes on', `<p>${begin(answers.base.questions[first].text, 150)}</p>`, 'answer') + quiet(rule);
-      return { board, hint: `Letter ${put.length + 1} of ${letters.length}`, head: put.length ? 'Which reply should it learn here?' : 'It asks more questions and helps nobody.', copy: `${reply(last)}<p>${put.length ? 'Your last choice is in the text now. The marks say who speaks and where they stop.' : 'It has learned to continue a page, and this is how such a page could go on. Show it how a good reply looks. It will learn to write like the one you choose.'}</p>`, actions: choices('put', offer.map(([say], i) => [i, say])) };
+      const actions = choices('put', offer.map(([say], i) => [i, say]));
+      const correction = last?.right === false ? reply(last) : '';
+      if (!put.length) return {
+        board: slip('A customer writes', `<p>${ask}</p>`) + slip('The base model goes on', `<p>${begin(answers.base.questions[first].text, 150)}</p>`, 'answer') + quiet(rule),
+        hint: `Letter 1 of ${letters.length}`, head: 'Which reply should it learn to write?',
+        copy: correction || 'The base model kept asking questions. Show it how to answer. Only the reply you keep goes into the example.', actions,
+      };
+      const saved = letters[put.length - 1][1][put.at(-1)];
+      const note = `<p class="yes">Saved letter ${put.length}. ${saved[2]}</p>`;
+      return {
+        board: slip('Latest example in the folder', `<p class="raw">${examples.at(-1)}</p>${correction ? '' : look(note)}`),
+        hint: `Letter ${put.length + 1} of ${letters.length} · A new customer writes`, head: `“${ask}”`,
+        copy: correction || 'Which reply would you put under this letter?', actions,
+      };
     }
-    return { board: slip('The first letter again', `<p>${first}</p>`) + slip('Before: the base model', `<p>${begin(answers.base.questions[first].text, 150)}</p>`) + look(slip('After: the model trained on such a folder', `<p>${begin(answers.chat.questions[first].text, 260)}</p>`, 'answer')) + more('The text that your choices made', `<p class="raw">${text}</p>`), hint: 'Done', done: true, head: 'Now it answers.', copy: `${reply({ ...last, say: `Your last choice: ${last.say}` })}<p>Both are real answers to the same letter, from Qwen3 0.6B before and after this training. Its folder was much larger than ours.</p><p><b>A conversation is a text too, so the exercise is the same as before: cover the next piece and guess.</b> Only the pages are different.</p>`, actions: '' };
+    return {
+      board: slip('The first letter again', `<p>${first}</p>`) + slip('Before: the base model', `<p>${begin(answers.base.questions[first].text, 150)}</p>`) + look(slip('After: the chat model', `<p>${begin(answers.chat.questions[first].text, 260)}</p>`, 'answer')) + more('Your folder of examples', `<p class="raw">${examples.join('<br>')}</p>`),
+      hint: 'Done', done: true, head: 'Now it answers.',
+      copy: `<p class="yes">Saved the reply about the review. ${last.say}</p><p>Your folder keeps each question and one reply. The marks show who speaks and where they stop. The model practises predicting the next piece of the reply.</p><p class="sub">We recorded both versions of Qwen3 0.6B in advance. Your examples show how to prepare training text.</p>`, actions: '',
+    };
   },
-  tell: ({ last }) => last?.say ?? '',
+  tell: ({ put, last }) => last?.right ? `Saved letter ${put.length}. ${last.say} ${letters[put.length]?.[0] ?? 'Compare the two recorded answers.'}` : last?.say ?? '',
 };
 
 const offers = {
@@ -139,7 +154,7 @@ export const preference = {
       board: slip('Birthday delivery', '<p class="draft">“My birthday mug arrived in pieces.”</p><p>You’ve sent a replacement. It will arrive on Tuesday.</p>')
         + quiet('This tiny apprentice chooses from written replies. Your feedback changes how often he uses each one.'),
       hint: 'You give the feedback', head: 'Which reply would you send?',
-      copy: 'Both are true. A judge learns from your choice. The apprentice practises to get higher marks from that judge.', actions: actions(),
+      copy: 'Both are true. In lesson 24 you kept one reply. Here a judge sees both replies and learns which you prefer. The apprentice practises to get higher marks from that judge.', actions: actions(),
     };
     const board = refundSlip(rounds, picks);
     if (picks.length === 1) return {

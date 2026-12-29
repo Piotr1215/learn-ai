@@ -5,12 +5,33 @@ import { course } from '../js/course.js';
 import { training, unseen } from '../js/data.js';
 import { grouping, trainFile } from '../js/lab.js';
 import { lora } from '../js/play/part3.js';
-import { preference } from '../js/play/part6.js';
+import { preference, replies } from '../js/play/part6.js';
 import { attacks, mailDemo, memory, whole } from '../js/play/part7.js';
 import { questions } from '../js/quiz.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const press = (play, s, ...moves) => moves.reduce((state, [name, value = '']) => play.act(Object.freeze(state), name, String(value)), s);
+
+test('a saved example stays with its feedback and the next question stays with its choices', () => {
+  const data = { answers: load('answers') };
+  const second = replies.act(replies.start(), 'put', '0');
+  const seen = replies.draw(second, data);
+  assert.match(seen.board, /arrived broken[\s\S]*Saved letter 1/);
+  assert.match(seen.head, /When do you open/);
+  assert.doesNotMatch(seen.copy, /says sorry/);
+  const rejected = replies.act(second, 'put', '0');
+  assert.equal(rejected.put.length, 1);
+  assert.match(replies.draw(rejected, data).copy, /opening hours/);
+  const third = replies.act(rejected, 'put', '1');
+  const next = replies.draw(third, data);
+  assert.match(next.board, /opening hours[\s\S]*Saved letter 2/);
+  assert.match(next.head, /Write a review/);
+  assert.doesNotMatch(next.copy, /admits what/);
+  const final = replies.draw(replies.act(third, 'put', '1'), data);
+  assert.equal((final.board.match(/mark>assistant/g) ?? []).length, 3);
+  assert.doesNotMatch(final.board, /We open at 9!/);
+  assert.match(final.copy, /recorded both versions/);
+});
 
 test('the first preference shows the effect on a trait nobody rated in isolation', () => {
   for (const [i, trait] of ['naming a day', 'apologising'].entries()) {
@@ -58,6 +79,16 @@ test('every successful stopping point lets the learner unplug, switch teams and 
       next = press(lora, next, ['pair'], ['file', 'support']);
     }
     assert.equal(next.pair, 0);
+  }
+});
+
+test('rewinding the chat never offers edits to messages that have not arrived', () => {
+  const data = { context: load('context') };
+  for (const edit of [[], [['leave', 'maya']], [['leave', 'story']], [['short']]]) {
+    const state = press(memory, memory.start(), ['set', 5], ...edit, ['set', 2]);
+    const view = memory.draw(state, data);
+    assert.doesNotMatch(view.actions, /story|cat|candles/);
+    if (state.out.includes('maya')) assert.match(view.actions, /Put Maya/);
   }
 });
 
