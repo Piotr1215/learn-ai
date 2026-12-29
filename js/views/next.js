@@ -1,5 +1,5 @@
 import { writing } from '../data-files.js';
-import { shopWithSign } from '../art.js';
+import { shop } from '../art.js';
 import { link } from '../entries.js';
 import { escape, percent } from '../html.js';
 import { marker, punctuation, ranking, said, shown, strip } from '../parts.js';
@@ -30,8 +30,8 @@ const ticket = (x, i, odds) => {
   const mark = punctuation(x.text);
   return `<button type="button" class="ticket" data-act="pick" data-value="${x.id}" data-hotkey="${i + 1}">
     <kbd aria-hidden="true">${i + 1}</kbd>
-    <span class="word">${mark ? `<span aria-hidden="true">${escape(x.text)}</span> <small>${mark}</small>` : escape(x.text.trim())}</span>
-    ${odds ? `<span class="odds">${marker(i)}${percent(x.chance)}</span>` : ''}</button>`;
+    ${odds ? marker(i) : ''}<span class="word">${mark ? `<span aria-hidden="true">${escape(x.text)}</span> ${mark}` : escape(x.text.trim())}</span>
+    ${odds ? `<span class="odds">${percent(x.chance)}</span>` : ''}</button>`;
 };
 
 export default {
@@ -55,34 +55,35 @@ export default {
     const done = picked(picks);
     const open = choices(node);
     const side = done[0] ? done[0].text.trim() : 'edge';
-    const draft = `<p class="draft">${escape(root.text)}${done.map((x, i) => `<span class="${i === done.length - 1 ? 'new' : 'old'}">${escape(x.text)}</span>`).join('')}<span class="caret" aria-hidden="true"></span></p>`;
+    // The space in front of a piece stays outside its underline.
+    const added = (x, i) => `${x.text.startsWith(' ') ? ' ' : ''}<span class="${i === done.length - 1 ? 'new' : 'old'}">${escape(x.text.trimStart())}</span>`;
+    const [first, second] = root.text.split('. ');
+    const draft = `<p class="draft">${escape(first)}. <br class="wide-only">${escape(second)}${done.map(added).join('')}<span class="caret" aria-hidden="true"></span></p>`;
     const before = path.at(-2);
     const top = node.top[0];
 
     const fork = open.length
-      ? `<h2 class="${picks.length ? '' : 'unseen'}">What comes next${picks.length ? ' now' : ''}?</h2>
+      ? `<h2>${picks.length ? 'What comes next now?' : 'Pick the next piece yourself.'}</h2>
         <div class="tickets">${open.map((x, i) => ticket(x, i, picks.length > 0)).join('')}</div>
-        ${picks.length ? `${strip(open.map((x) => x.chance))}<p class="fine">We picked two to try. The model considered many more. <button type="button" class="plain" data-act="list" aria-expanded="${list}">${list ? 'Back to the choices' : 'See the list'}</button></p>`
-          : '<p class="fine">We recorded a language model finishing just this text. Nothing is sent.</p>'}
-        ${list ? `<div class="panel">${ranking(node, open.map((x) => x.id))}</div>` : ''}`
+        <div class="odds-line${picks.length ? '' : ' waiting'}">${picks.length ? strip(open.map((x) => x.chance)) : ''}
+          ${picks.length ? `<button type="button" class="plain" data-act="list" aria-expanded="${list}">${list ? 'Back to the choices' : 'See the list'}</button>` : ''}</div>`
       : `<h2 id="next-guess" tabindex="-1">Next guess</h2>
         <p class="guess"><b class="word">${shown(top.text)}</b> <span>${percent(top.chance)}</span></p>
-        <p class="fine">The recording stops here. A chat can keep adding one piece at a time until it picks a stop signal or reaches a limit.</p>
+        <p>The recording stops here. A chat can keep adding one piece at a time until it picks a stop signal or reaches a limit.</p>
         <p><button type="button" class="main" data-act="other" data-hotkey="1">Try the other start</button></p>`;
 
     return {
-      lead: 'Imagine you asked a chat to finish this note to a customer. Pick the next piece yourself.',
-      work: `<div class="note-row">
-        <div class="slip"><p class="caption">Customer note</p>${draft}
-          <p class="feedback">${feedback(picks)}</p>
+      lead: picks.length ? feedback(picks) : 'Imagine you asked a chat to finish this note to a customer.',
+      work: `<div class="slip note">${shop(side)}
+        <div class="copy"><p class="caption">Customer note</p>${draft}
           ${earlier ? `<p class="earlier"><span>Earlier draft</span> ${escape(reply(earlier))}</p>` : ''}
-        </div>
-        ${shopWithSign(side)}
+          <div class="fork">${fork}</div></div>
       </div>
-      <div class="fork">${fork}</div>
-      ${past && before ? `<div class="panel"><h2>The choices before this pick</h2>${strip(choices(before).map((x) => x.chance))}${ranking(before, choices(before).map((x) => x.id))}</div>` : ''}`,
+      ${list && open.length ? `<div class="panel">${ranking(node, open.map((x) => x.id))}</div>` : ''}
+      ${past && before ? `<div class="panel"><h2>The choices before this pick</h2>${ranking(before, choices(before).map((x) => x.id))}</div>` : ''}
+      <p class="fine">${!open.length ? '' : picks.length ? 'We picked two to try. The model considered many more.' : 'We recorded a language model finishing just this text. Nothing is sent.'}</p>`,
       foot: `${before ? `<button type="button" data-act="past" aria-expanded="${past}">${past ? 'Hide' : 'See'} the previous choices</button>` : ''}
-        <span class="onward">${link('pieces', 'Look inside', 'i')}${link('training', 'How did it learn that?', 'n')}</span>`,
+        <span class="onward">${link('pieces', 'Look inside', 'i', 'main')}${link('training', 'How did it learn that?', 'n')}</span>`,
     };
   },
 

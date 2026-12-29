@@ -12,10 +12,9 @@ export default (entries, last) => {
   return `<div class="wide home" id="home">
     <div class="ask"><h1 tabindex="-1">How does a chat reply take shape?</h1><p class="lead">Try a customer message. You choose what comes next.</p></div>
     <div class="start">
-      <a class="first" href="#next">
-        ${shop()}
-        <span class="paper"><span class="asked">What happens when I press Send?</span>
-        <span class="draft">Your order is ready. The shop <span class="whole">is<span class="caret" aria-hidden="true"></span></span></span>
+      <a class="first slip note" href="#next">${shop()}
+        <span class="copy"><span class="asked">What happens when I press Send?</span>
+        <span class="draft">Your order is ready. <br class="wide-only">The shop <span class="whole">is<span class="caret" aria-hidden="true"></span></span></span>
         <span class="go">Finish the reply</span></span>
       </a>
       <div class="more">

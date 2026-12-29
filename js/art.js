@@ -4,67 +4,52 @@
 const svg = (box, body, kind = '') => `<svg class="art ${kind}" viewBox="0 0 ${box}" aria-hidden="true" focusable="false"><g stroke="var(--press-outline)" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
 const shape = (d, fill, width = 5) => `<path d="${d}" fill="${fill}" stroke-width="${width}"/>`;
 const line = (d, width = 5) => `<path d="${d}" fill="none" stroke-width="${width}"/>`;
-const shadow = (d) => `<path d="${d}" fill="var(--shadow)" stroke="none"/>`;
-const ink = { stock: 'var(--press-stock)', tape: 'var(--press-tape)', red: 'var(--press-vermilion)', mint: 'var(--press-mint)', blue: 'var(--press-blue)', shade: 'var(--press-shade)', white: 'var(--press-white)' };
+const ink = { stock: 'var(--press-stock)', tape: 'var(--press-tape)', red: 'var(--press-vermilion)', mint: 'var(--press-mint)', blue: 'var(--press-blue)' };
 
-function awning(top, bottom, y1, y2, stripes) {
-  const at = ([a, b], i) => a + ((b - a) * i) / stripes;
-  const r = (bottom[1] - bottom[0]) / stripes / 2;
-  return Array.from({ length: stripes }, (_, i) => {
-    const [x1, x2, x3, x4] = [at(top, i), at(top, i + 1), at(bottom, i + 1), at(bottom, i)];
-    return shape(`M${x1} ${y1}L${x2} ${y1}L${x3} ${y2}a${r} ${r * 0.8} 0 0 1 ${-2 * r} 0Z`, i % 2 ? ink.stock : ink.blue);
-  }).join('');
-}
+// The shop of the customer note. The sign on the door shows what the note says, and hangs edge on until then.
+export const shop = (side = 'edge') => `<svg class="art shop" viewBox="0 0 460 358" aria-hidden="true" focusable="false">
+  <defs>
+  <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.55" fill="#356aca" opacity=".42"/></pattern>
+  <path id="stripe" d="M0 0h44l4 55v7a24 22 0 0 1-48 0V55Z"/>
+  </defs>
+  <path fill="url(#dots)" d="M22 248Q-8 113 140 44T400 99Q485 201 416 283T118 332Z"/>
+  <g stroke="#142f36" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+  <path fill="#142f36" d="M64 317q188-19 357-1l-44 10H92z"/>
+  <path fill="#96d7c2" d="M78 80h302v229H78z"/>
+  <path fill="#fff9df" d="M64 62h300v245H64z"/>
+  <path fill="#ffbe48" d="M59 288h311v20H59z"/>
+  <path fill="#96d7c2" d="M83 135h148v133H83z"/>
+  <path fill="#356aca" d="M248 135h94v153h-94z"/>
+  <path fill="#fff9df" d="M264 151h62v83h-62z"/>
+  <path stroke="#fff9df" stroke-width="7" d="m96 172 20-19m-18 40 38-37"/>
+  <path stroke="#96d7c2" stroke-width="6" d="m276 183 20-21m-19 40 38-37"/>
+  <path fill="#ffbe48" d="M259 252a5 5 0 1 0 10 0 5 5 0 1 0-10 0Z"/>
+  <path fill="#224885" d="M48 98h337l-25-57H82z"/>
+  <g transform="translate(49 41)"><path fill="#356aca" d="M33 0h45L48 55v7A24 22 0 0 1 0 62v-7Z"/>
+  <path fill="#fff9df" d="M78 0h39L96 55v7a24 22 0 0 1-48 0v-7Z"/>
+  <path fill="#356aca" d="M117 0h40l-13 55v7a24 22 0 0 1-48 0v-7Z"/>
+  <path fill="#fff9df" d="M157 0h40l-5 55v7a24 22 0 0 1-48 0v-7Z"/>
+  <path fill="#356aca" d="M197 0h40l3 55v7a24 22 0 0 1-48 0v-7Z"/>
+  <path fill="#fff9df" d="M237 0h40l11 55v7a24 22 0 0 1-48 0v-7Z"/>
+  <path fill="#356aca" d="M277 0h35l24 55v7a24 22 0 0 1-48 0v-7Z"/>
+  <path fill="none" d="M0 55h336"/></g>
+  <rect x="76" y="30" width="289" height="14" rx="6" fill="#ee6a3f"/>
+  <path fill="#ee6a3f" d="M114 192h59v35q0 26-30 26t-29-26Z"/>
+  <path d="M174 201q24-8 24 10t-24 18" stroke-width="8" fill="none"/>
+  <path stroke="#fff9df" stroke-width="5" d="M125 204v19"/>
+  <path fill="#ffbe48" d="M77 256h158v14H77z"/>
+  <g transform="translate(362 145) rotate(5)"><path fill="none" d="M-25 37 15 0l44 37"/><circle cx="15" cy="0" r="4" fill="#142f36"/>
+  ${side === "edge" ? "<path d=\"M-34 34H66v11H-34Z\" fill=\"#ffbe48\"/>" : `<g><rect x="-35" y="31" width="102" height="50" rx="9" fill="#ffbe48"/><text x="16" y="64">${side === "open" ? "Open" : "Closed"}</text></g>`}</g>
+  <g transform="translate(12 265) rotate(-6)">
+  <path d="M0 0 47-17l79 5 1 55-42 17L0 54Z" fill="#ee6a3f"/>
+  <path d="M0 0 86 5l40-17-79-5Z" fill="#fff9df"/><path d="m0 0 86 5-1 55L0 54Z" fill="#ffbe48"/>
+  <path d="m30 2 44-17 20 1L51 3v26l-21-2z" fill="#96d7c2"/>
+  <path d="m56 46 16 1m-15-9 13 1" stroke-width="3"/></g>
+  <path stroke="#ee6a3f" stroke-width="6" d="m402 51 18-21m-11 38 25-5M55 32 41 16"/>
+  </g>
+</svg>`;
 
-const mug = (x, y) => [
-  line(`M${x + 78} ${y + 22}q34 -4 34 22t-36 26`, 11),
-  shape(`M${x} ${y}h80l-6 84q-1 8 -10 8h-48q-9 0 -10 -8Z`, ink.red),
-  line(`M${x + 14} ${y + 16}l3 40`, 4), line(`M${x + 26} ${y + 16}l1 20`, 4),
-  line(`M${x + 24} ${y - 20}q-12 -14 0 -28t0 -28`, 4), line(`M${x + 54} ${y - 20}q-12 -14 0 -28t0 -28`, 4),
-].join('');
-
-const parcel = (x, y) => [
-  shape(`M${x} ${y + 34}l34 -34h150l30 34v116q0 6 -6 6h-202q-6 0 -6 -6Z`, ink.tape),
-  shape(`M${x} ${y + 34}h214`, 'none'),
-  shape(`M${x + 88} ${y + 34}l8 -34h28l10 34v48l-12 -9l-12 9l-11 -9l-11 9Z`, ink.stock, 4),
-  shape(`M${x + 134} ${y + 100}h58v36h-58Z`, ink.white, 4),
-  line(`M${x + 144} ${y + 112}h36`, 4), line(`M${x + 144} ${y + 124}h22`, 4),
-  line(`M${x + 16} ${y + 128}l14 -14`, 4), line(`M${x + 16} ${y + 142}l28 -28`, 4),
-].join('');
-
-export const shop = () => svg('660 520', [
-  shadow('M70 60H556L624 184V470H64V184Z'),
-  shape('M92 150H552V432H92Z', ink.stock),
-  shape('M116 196H528V400H116Z', ink.mint),
-  line('M140 372l44 -44', 4), line('M140 344l22 -22', 4), line('M470 232l34 -34', 4), line('M486 246l18 -18', 4),
-  shape('M52 398H596V446q0 8 -8 8H60q-8 0 -8 -8Z', ink.tape),
-  line('M76 426h52', 4), line('M144 426h18', 4), line('M500 426h66', 4),
-  mug(168, 306), parcel(312, 242),
-  awning([104, 540], [44, 604], 46, 166, 7),
-  shape('M96 28H548q8 0 8 8v14H88V36q0 -8 8 -8Z', ink.shade),
-].join(''), 'shop');
-
-// The same shop with a sign on a string. The word on it is live text in the page.
-export const shopWithSign = (side) => `<div class="sign-shop" data-side="${side}">${svg('660 520', [
-  shadow('M70 60H556L624 184V470H64V184Z'),
-  shape('M92 150H552V432H92Z', ink.stock),
-  shape('M116 196H528V400H116Z', ink.mint),
-  line('M486 232l24 -24', 4), line('M480 262l34 -34', 4),
-  shape('M52 398H596V446q0 8 -8 8H60q-8 0 -8 -8Z', ink.tape),
-  line('M76 426h52', 4), line('M144 426h18', 4), line('M500 426h66', 4),
-  parcel(300, 242),
-  awning([104, 540], [44, 604], 46, 166, 7),
-  shape('M96 28H548q8 0 8 8v14H88V36q0 -8 8 -8Z', ink.shade),
-].join(''), 'shop')}
-  <div class="sign"><i></i><b>${{ open: 'Open', closed: 'Closed' }[side] ?? ''}</b></div>
-  <p class="fine">${side === 'edge' ? '' : 'In the draft'}</p></div>`;
-
-export const mark = () => svg('64 64', [
-  shape('M24 10h28q3 0 3 3v36q0 3 -3 3H24Z', ink.mint, 4),
-  shape('M10 17q0 -3 3 -3h20l12 12v26q0 3 -3 3H13q-3 0 -3 -3Z', ink.stock, 4),
-  shape('M33 14v9q0 3 3 3h9Z', ink.tape, 4),
-  line('M18 36h18', 4), line('M18 45h11', 4),
-].join(''), 'mark');
+export const mark = () => `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g stroke="#142f36" stroke-width="2.8" stroke-linejoin="round"><path fill="#356aca" d="M5 10 32 4l8 32-27 6z"/><path fill="#ffbe48" d="m18 7 19 3 6 9-5 25-26-5z"/><path fill="#fff9df" d="m37 10-2 8 8 1"/><path d="m21 23 13 2m-14 5 9 2"/></g></svg>`;
 
 const small = {
   slip: [shape('M14 14h68v62l-8 -6l-9 6l-8 -6l-9 6l-9 -6l-8 6l-9 -6l-8 6Z', ink.stock), line('M26 32h44'), line('M26 46h30'), shape('M60 40h26v18h-26Z', ink.tape, 4)],
