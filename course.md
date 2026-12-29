@@ -4,9 +4,9 @@ The source for every lesson. A change to the story goes in here first, then into
 
 ## What it is
 
-An interactive course about large language models, for people who use an AI chat and wonder what happens behind it. No programming, no mathematics beyond plus and times, no account. The visitor does small pieces of the real work by hand, and each lesson then explains in full what they just did and how a real model does the same.
+An interactive course about large language models, for people who use AI, often only as a chat, and wonder what happens behind it. No programming, no mathematics beyond plus and times, no account. The visitor does small pieces of the real work by hand, and each lesson then explains in full what they just did and how a real model does the same.
 
-Working name: Learn AI. Heading of the start page: How AI chats work, step by step.
+Working name: Learn AI. Heading of the start page: How large language models work, step by step. The subject is LLMs as a whole; a chat is only the use that most people know.
 
 The course was inspired by Andrej Karpathy, and the first line of the start page says so and links his series Neural Networks: Zero to Hero and his talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
 
