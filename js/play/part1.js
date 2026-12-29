@@ -19,9 +19,9 @@ export const next = {
     const number = space && /^\d/.test(before.next[space.id].top[0].text);
     const board = slip('Note on the counter', `<p class="draft">${escape(writing.tree.text)}${added.map((t, i) => `${t.startsWith(' ') && t !== ' ' ? ' ' : ''}<mark class="${i === added.length - 1 ? 'new' : ''}">${t === ' ' ? '&nbsp;' : escape(t.trim())}</mark>`).join('')}${open.length ? '<span class="gap">…</span>' : ''}</p>`)
       + (before ? `<h3>What the model had expected here</h3>${bars(before.top.map((x) => ({ name: label(x.text), share: x.chance, tone: x.id === last.id ? 'picked' : '' })), { max: before.top[0].chance })}${quiet(`The five likeliest pieces. Thousands of others share the rest.${space ? ` A space on its own counts as a piece too.${number ? ' Here a number usually comes after it, such as 9:00.' : ''}` : ''}`)}` : quiet('The model has already made its guess for this place. You will see it after your pick.'));
-    const hint = open.length ? `Pick ${picks.length + 1} of 3` : 'Your note is finished';
+    const hint = open.length ? `Pick ${picks.length + 1} of 3` : 'You have made three picks';
     if (!open.length) {
-      return { board, hint, done: true, head: `Its best guess now is ${said(node.top[0].text)}.`, copy: `It gives this piece a chance of ${percent(node.top[0].chance)}. A real chat goes on like this until it picks a special piece that means “stop”.`, actions: '' };
+      return { board, hint, done: true, head: `Its best guess now is ${said(node.top[0].text)}.`, copy: `It gives this piece a chance of ${percent(node.top[0].chance)}. The note doesn’t have to end here. A real chat goes on like this until it picks a special piece that means “stop”.`, actions: '' };
     }
     return {
       board, hint, head: 'How does the note go on?',
@@ -32,34 +32,40 @@ export const next = {
   tell: ({ picks }) => (picks.length ? `Pick ${picks.length} of 3 made.` : ''),
 };
 
+// Numbers are deleted from a real model, more each time. `next` is the button that leads to the next stage.
+const stages = [
+  { deleted: 0, next: '' },
+  { deleted: 1, hint: 'One number deleted', head: 'Nothing has changed.', next: 'Delete a million',
+    copy: (guess) => `<p>${guess === 'one' ? 'One was not enough. ' : ''}The model writes the same text as before. So “Paris” was not in this number.</p>` },
+  { deleted: 1e6, hint: 'A million deleted', head: 'It still knows Paris.', next: 'Delete 6 million',
+    copy: (guess, now, whole) => `<p>${guess === 'thousand' ? 'A thousand were not enough either. ' : ''}One number in 600 is gone. The chance of “Paris” fell from ${percent(whole)} to ${percent(now)}, and it is still the best guess.</p>` },
+  { deleted: 6e6, hint: '6 million deleted, one in a hundred', head: 'Now Paris is gone.', next: 'Delete 60 million',
+    copy: (guess) => `<p>${guess === 'million' ? 'You were right, it took millions. ' : ''}The model still writes English, but the sentence says nothing. Nobody deleted the word Paris. A little of it was in very many numbers, and now too many of them are missing.</p>${quiet('We did this with three random draws. In one of them Paris survived this step.')}` },
+  { deleted: 6e7, hint: '60 million deleted, one in ten', head: 'Now the language is gone too.', next: 'Make all the numbers random',
+    copy: () => '<p>Its grammar was in these numbers as well. No programmer ever wrote a rule of English into the model.</p>' },
+  { random: true, hint: 'Done', head: 'This is how every model begins.',
+    copy: () => '<p>All the numbers are random now. The file is as large as before, and the program that calculates with it is the same. What is missing is everything the model had learned.</p><p>The rest of the course shows how random numbers turn into good ones.</p>' },
+];
 export const model = {
-  needs: ['file'],
-  start: () => ({ part: null, seen: [], asked: null }),
+  needs: ['damage'],
+  start: () => ({ at: 0, guess: null }),
   act(state, name, value) {
-    if (name === 'part') return { ...state, part: value, seen: [...new Set([...state.seen, value])], asked: null };
-    if (name === 'find') return { ...state, asked: value };
+    if (name === 'guess') return { at: 1, guess: value };
+    if (name === 'on') return { ...state, at: Math.min(state.at + 1, stages.length - 1) };
     return state;
   },
-  draw({ part, seen, asked }, { file }) {
-    const parts = {
-      table: ['The word table', file.table, 'One line of 1,024 numbers for each of 151,936 pieces of text.'],
-      attention: ['How words share information', file.attention * file.layers, 'The model goes through a text in 28 rounds, called layers. In each round, these numbers let the words look at each other. Part 4 shows how.'],
-      feed_forward: ['How each word is processed', file.feed_forward * file.layers, 'In each of the 28 rounds, called layers, these numbers work on every word alone.'],
-    };
-    const tone = { table: 'gold', attention: 'blue', feed_forward: 'mint' };
-    const board = `<div class="file" role="img" aria-label="The model file, drawn to scale">${Object.entries(parts).map(([key, [name, n]]) => `<div class="${tone[key]}${part === key ? ' lit' : ''}" style="flex-grow:${n}"><b>${name}</b><span>${count(n)}</span></div>`).join('')}</div>`
-      + (part && !asked ? slip('The first numbers of this part', `<p class="digits">${file.numbers[part].map((x) => String(x).replace('-', '−')).join('  ')}  …</p>`) : part ? '' : quiet('The whole file, drawn to scale. Its size is 1.2 gigabytes.'))
-      + (asked ? slip('Search in the file', `<p>“${escape(asked)}”</p><p><b>Not found as text.</b></p>`) : '');
-    const open = Object.keys(parts).filter((key) => !seen.includes(key));
-    if (open.length) {
-      return { board, hint: `${seen.length} of 3 parts opened`, head: part ? parts[part][0] : 'What is in there?', copy: part ? parts[part][2] : 'Open one part after the other and look at what it holds.', actions: open.map((key) => choice('part', key, parts[key][0])).join('') };
-    }
-    if (!asked) {
-      return { board, hint: 'One more try', head: 'Is a sentence hidden in it?', copy: `${parts[part][2]} So far there were only numbers. Let the computer search all ${count(file.bytes)} bytes for a sentence.`, actions: choices('find', Object.keys(file.found).map((s) => [s, `“${s}”`])) };
-    }
-    return { board, hint: 'Done', done: true, head: 'None of them is written in there.', copy: 'We searched the real file for all three sentences and didn’t find them as text. The model can still write every one of them, and a text that it has read very often it may even repeat from memory.', actions: choices('find', Object.keys(file.found).filter((s) => s !== asked).map((s) => [s, `“${s}”`])) };
+  draw({ at, guess }, { damage }) {
+    const found = ({ deleted, random }) => damage.steps.find((s) => (random ? s.random : s.deleted === deleted));
+    const [whole, now] = [found(stages[0]), found(stages[at])];
+    const numbers = now.numbers.slice(0, 40);
+    const board = `<div class="numbers" aria-hidden="true">${numbers.map((x, i) => `<i${x === whole.numbers[i] ? '' : ' class="new"'}>${String(x).replace('-', '−')}</i>`).join('')}</div>${quiet(`${numbers.length} of the ${count(damage.weights)} numbers in the file`)}`
+      + slip('What the model writes', `<p class="draft">${escape(damage.text)}${now.text.startsWith(' ') ? ' ' : ''}<mark class="new">${escape(now.text.trim())}</mark></p>`)
+      + bars([{ name: 'Chance of “Paris”', share: now.chance, words: percent(now.chance), tone: 'picked' }]);
+    if (!at) return { board, hint: 'A file of 1.2 gigabytes', head: 'Where in this file is “Paris”?', copy: '<p>The file holds nothing but numbers like these. We searched it for the sentence “The capital of France is Paris”, and it isn’t in there. And yet the model writes it.</p><p>Let us delete some numbers, at random places. How many can go before it forgets Paris?</p>', actions: choices('guess', [['one', 'One is enough'], ['thousand', 'About a thousand'], ['million', 'Millions']]) };
+    const stage = stages[at];
+    return { board, hint: stage.hint, done: Boolean(stage.random), head: stage.head, copy: stage.copy(guess, now.chance, whole.chance), actions: stage.next ? go('on', '', stage.next) : '' };
   },
-  tell: ({ part, asked }) => (asked ? 'Not found.' : part ? 'Part opened.' : ''),
+  tell: ({ at }, { damage }) => (at ? `${stages[at].hint}. The model writes: ${damage.text}${damage.steps.find((s) => (stages[at].random ? s.random : s.deleted === stages[at].deleted)).text}` : ''),
 };
 
 const shows = {
@@ -114,15 +120,15 @@ export const route = {
   draw({ put, last }, { answers, growing }) {
     const ask = 'My order arrived broken. What should I do?';
     const short = (text) => `${escape(text.replace(/\*\*/g, '').replace(/\s*\n+\s*(\d\.|-)?\s*/g, ' ').trim().split(' ').slice(0, 42).join(' '))} …`;
-    const says = put === 0 ? ['Before any training', escape(growing.moments[0].starts[0].texts[0].trim().slice(0, 110))]
-      : put < 4 ? ['After the library', short(answers.base.questions[ask].text)] : ['After all four stations', short(answers.chat.questions[ask].text)];
+    const says = put === 0 ? ['What he answers before the training', escape(growing.moments[0].starts[0].texts[0].trim().slice(0, 110))]
+      : put < 4 ? [put === 1 ? 'What he answers after the library' : 'Still the answer from after the library', short(answers.base.questions[ask].text)] : ['What he answers at the end', short(answers.chat.questions[ask].text)];
     const order = ['practise', 'replies', 'read', 'taste'].filter((id) => stations.findIndex((s) => s[0] === id) >= put);
     const board = `<ol class="stations">${stations.map(([, name], i) => `<li class="${i < put ? 'in' : ''}">${i < put ? name : '…'}</li>`).join('')}</ol>`
       + slip('A customer writes', `<p>${ask}</p>`) + slip(says[0], `<p>${says[1]}</p>`, 'answer')
-      + (put === 2 || put === 3 ? quiet('From this moment we have no recording. The makers of this model publish the file after the library and the finished one.') : put === 0 ? quiet('The words come from our own small model, before its first step.') : '');
+      + (put === 2 || put === 3 ? quiet('We have no recording from this step. The makers of the model publish the file after the library and the finished one.') : put === 0 ? quiet('These lines come from our own small model, before its first step.') : '');
     return put === 4
-      ? { board, hint: 'Done', done: true, head: 'From noise to a reply.', copy: 'The same kind of file wrote all of this. Only its numbers changed on the way.', actions: '' }
-      : { board, hint: `Station ${put + 1} of 4`, head: put ? 'What comes next?' : 'What comes first?', copy: reply(last) || 'The apprentice knows nothing. Try any station, and watch what changes in the reply. This is the usual order. Some models are made in another one.', actions: choices('put', order.map((id) => [id, stations.find((s) => s[0] === id)[1]])) };
+      ? { board, hint: 'Done', done: true, head: 'From noise to a reply.', copy: 'The first lines came from our own small model before its first step. The two answers came from Qwen3 0.6B, after the library and at the end. In both models, training changed only the numbers.', actions: '' }
+      : { board, hint: `Step ${put + 1} of 4`, head: put ? 'What comes next?' : 'What comes first?', copy: reply(last) || 'The apprentice knows nothing yet. Which of these steps has to come before all the others? This is the usual order. Some models are made in another one.', actions: choices('put', order.map((id) => [id, stations.find((s) => s[0] === id)[1]])) };
   },
   tell: ({ last }) => last?.say ?? '',
 };

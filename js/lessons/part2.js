@@ -19,7 +19,7 @@ export const library = {
     '## Choices at the door',
     'Then come the filters. Whole addresses are blocked because they are known for spam or worse. A small program guesses the language of each page, and somebody decides which languages stay. If you keep mostly English, the model will later be good at English and weak in the rest. That isn’t a technical accident. ==It is a choice made at the door.==',
     '## Copies and private data',
-    'Copies go out too. A text that appears a thousand times would be read a thousand times, and ==the model would learn it by heart==. And pages with addresses, account numbers and other private data should go. This works well, but not perfectly, because no filter catches everything.',
+    'Copies go out too. The more often a text is repeated, ==the more likely the model is to repeat it word for word==. And pages with addresses, account numbers and other private data should go. This works well, but not perfectly, because no filter catches everything.',
     '## Who decides',
     'Nobody reads the pages one by one. There are billions of them. The decisions are made by rules and by small models, which are trained on examples of good and bad pages. Yes, ==programs that learned from examples decide what the next program learns from==.',
     '## The end of its knowledge',
@@ -73,7 +73,7 @@ export const pieces = {
     'From now on we say “piece” or “token” and mean the same.',
   ],
   real: [
-    facts(['100,000', 'tokens in the list of GPT-4'], ['151,000', 'in the list of Qwen3'], ['262,000', 'in the list of Gemma 4']),
+    facts(['100,000', 'tokens in the list of GPT-4'], ['152,000', 'in the list of Qwen3'], ['262,000', 'in the list of Gemma 4']),
     'The method is called byte pair encoding. Philip Gage thought of it in 1994 to make files smaller, and in 2015 [Rico Sennrich and his colleagues](subwords) used it for language.',
     '==Tokens are also what you pay for.== If a company charges for its model by the token, a hundred English words cost about 130 of them. Other languages often need more, because the list was made from a library that is mostly English.',
   ],
@@ -119,8 +119,8 @@ export const counting = {
   ],
   real: [
     '[Models that count pairs, triples and longer groups](ngrams) were not a toy. For decades they suggested the next word on phones and helped programs to understand speech.',
-    'You can measure how good the sheet is. A lower loss is better, and lesson 9 explains what a loss is.',
-    bars([{ name: 'Pure guessing', share: 6.9, words: '6.9' }, { name: 'Our sheet', share: 2.8, words: '2.80', tone: 'picked' }], { max: 6.9 }),
+    'How good is such a sheet? We made a much larger one from the shop notes of lesson 6, and counted pieces instead of words. Then we tried it on notes that it had never read. The score says how wrong its guesses are, so lower is better. Lesson 9 shows how it is worked out.',
+    bars([{ name: 'Pure guessing', share: 6.9, words: '6.9' }, { name: 'The large sheet', share: 2.8, words: '2.80', tone: 'picked' }], { max: 6.9 }),
     'Keep the 2.80 in mind. In lesson 21 a small network will try to beat it.',
   ],
   sources: ['ngrams', 'guessing'],

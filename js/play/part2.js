@@ -7,7 +7,7 @@ const pages = [
   ['A page about teapots', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.', true, 'Whole sentences by somebody who knows the subject. This is what the library is for.'],
   ['The top of a web page', 'Home | Shop | Cart (0) | Login | Home | Shop | Cart (0) | Login', false, 'A menu. It stands on every page of the site and says nothing.'],
   ['A mail that ended up online', 'Dear Ms Berger, your new PIN is 4471 and your account number …', false, 'Private data has no place in the library. The model could repeat it later.'],
-  ['The same page about teapots, copied', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.', false, 'You have it already. A text that is read a thousand times is learned by heart.'],
+  ['The same page about teapots, copied', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.', false, 'It is in the library already. The more often a text is repeated, the more likely the model is to repeat it word for word.'],
   ['A forum', 'my mug has a crack, can i still use it?? — Yes, but don’t put it in the microwave.', true, 'Not beautiful, but real language, with a question and an answer. Pages like this are very useful.'],
   ['An advertisement', 'BEST mugs CHEAP mugs buy mugs mugs online mugs best price CLICK NOW mugs', false, 'Written for search engines and not for people. If you keep it, the model learns to write like this.'],
   ['A page in Polish', 'Sklep jest otwarty od środy do soboty.', null, 'This one is your choice. It says that the shop is open from Wednesday to Saturday. If you drop all pages like it, the model will not speak Polish.'],
@@ -17,8 +17,10 @@ export const library = {
   start: () => ({ at: 0, kept: [], last: null }),
   act(state, name, value) {
     if (name !== 'sort') return state;
-    const [title, , good, why] = pages[state.at];
+    let [title, , good, why] = pages[state.at];
     const keep = value === 'keep';
+    // The copy is only a copy when the first one was kept.
+    if (state.at === 3 && !state.kept.includes(0)) [good, why] = [true, keep ? 'You dropped the first one, so now the page is in the library once.' : 'You dropped the first one too, so now this page is missing.'];
     return { at: state.at + 1, kept: keep ? [...state.kept, state.at] : state.kept, last: { right: good === null || good === keep, say: `${title}: ${good === null ? '' : good === keep ? 'Yes. ' : good ? 'A filter would keep it. ' : 'A filter would drop it. '}${why}` } };
   },
   draw({ at, kept, last }) {

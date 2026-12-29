@@ -295,11 +295,9 @@ mark.new{background:var(--gold)}
 .dial figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-top:.2em}
 .dial b{font-size:1.3em;color:var(--fg)}
 .needle{transform-origin:150px 160px}
-.file{display:flex;flex-direction:column;height:19em;border:2px solid var(--ink);border-radius:12px;overflow:hidden;color:var(--ink)}
-.file div{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:0 1em;border-bottom:2px solid var(--ink);flex-basis:0;font-variant-numeric:tabular-nums}
-.file div:last-child{border:0}
-.file .gold{background:var(--gold)}.file .blue{background:var(--sky)}.file .mint{background:var(--mint)}
-.file .lit{box-shadow:inset 0 0 0 5px var(--blue)}
+.numbers{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.3em,1fr));gap:.1em .5em;font-size:var(--sm);line-height:1.5;font-variant-numeric:tabular-nums}
+.numbers i{font-style:normal;text-align:right;color:var(--muted);padding-inline:.2em;border-radius:4px}
+.numbers .new{background:var(--marker);color:var(--fg);font-weight:700}
 .rail{list-style:none;padding:0;display:flex;align-items:center;position:relative}
 .rail:before{content:"";position:absolute;inset:50% 0 auto;border-top:3px solid var(--edge)}
 .rail li{flex:1;display:grid;place-items:center;position:relative;min-height:34px}
