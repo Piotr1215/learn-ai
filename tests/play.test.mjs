@@ -5,6 +5,9 @@ import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
 const data = Object.fromEntries(['writing', 'damage', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'context', 'positions', 'folders', 'desk', 'attempts', 'muted', 'gap', 'gifts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+// Load the same training pages as the browser.
+const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
+data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
 const buttons = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
 
 // Test real range positions including both endpoints. Text fields also
@@ -63,12 +66,13 @@ test('the sheet learns the words of the visitor, and any text can be typed', asy
   const { counting, pieces } = await import('../js/play/part2.js');
   for (const text of ['', ' ', 'The cat is hungry', '<b>&"', 'Żółw is  slow!!', '…', '12 mugs?', 'a'.repeat(70)]) {
     const typed = counting.act(counting.start(), 'type', text);
-    for (const name of ['write', 'more', 'two']) { const view = counting.draw(counting.act(typed, name, ''), data); assert.doesNotMatch(view.board + view.copy, /undefined|NaN|<b>&"/); }
+    for (const name of ['use']) { const view = counting.draw(counting.act(typed, name, ''), data); assert.doesNotMatch(view.board + view.copy, /undefined|NaN|<b>&"/); }
     for (const at of [0, 5, 26]) assert.doesNotMatch(JSON.stringify(pieces.draw({ text, at, send: true, learned: true }, data)), /undefined|NaN|<b>&/);
   }
   const edited = counting.act(counting.start(), 'type', 'The shop is haunted.');
-  assert.match(counting.draw(counting.act(edited, 'more', ''), data).board, /Your order <\/span><b>is<\/b> → <mark>haunted/);
-  assert.doesNotMatch(counting.draw(counting.act(edited, 'two', ''), data).board, /order is<\/b> → <mark>haunted/);
+  const used = counting.act(edited,'use');
+  assert.match(counting.draw(used,data).board, /<mark>haunted/);
+  assert.match(counting.draw(counting.act(used,'place','is'),data).board,/haunted × 1/);
 });
 
 test('the number of cards on the slider is the one in the text', async () => {

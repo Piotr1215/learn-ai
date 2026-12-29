@@ -126,74 +126,7 @@ export const history = {
   tell: ({ at, said }) => { const { year, name, what, options } = lesson.stops[at]; return unmarked(said[at] === undefined ? `${year}. ${name}. ${what}` : options[said[at]][1]); },
 };
 
-// A classroom simulation. Each choice changes the same reply template. Only
-// the two extracts explicitly labelled Qwen are continuations from Qwen.
-const broken = 'My order arrived broken. What should I do?';
-const workshop = [
-  [['full', 'Refund the goods and delivery.'], ['goods', 'Refund the goods only.']],
-  [['photo', 'Please send a photo of the damage.'], ['number', 'Please send the order number.']],
-  [['warm', 'I’m sorry about your order.'], ['direct', 'I can help with that.']],
-  [['goods', 'The price of the goods'], ['full', 'Goods plus delivery']],
-];
-const answer = (choices, i) => workshop[i].find(([id]) => id === choices[i])?.[1] ?? '';
-const extract = text => escape(text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 25).join(' ')) + '…';
-export const route = {
-  needs: ['answers', 'growing'],
-  start: () => ({ decisions: [] }),
-  act({ decisions }, name, value) {
-    if (name === 'fix') return { decisions: decisions.slice(0, 3) };
-    return name === 'build' && workshop[decisions.length]?.some(([key]) => key === value)
-      ? { decisions: [...decisions, value] } : { decisions };
-  },
-  draw({ decisions: d }, { answers, growing }) {
-    const n = d.length;
-    const letter = slip('Customer letter', `<p>${broken}</p>`);
-    const policy = `Your refund policy · ${answer(d, 0)}`;
-    const demo = answer(d, 1);
-    const intro = answer(d, 2);
-    const build = (options = workshop[n]) => choices('build', options);
-    if (!n) return {
-      board: letter + slip('Before training · a sample from the shop model', `<p>${escape(growing.moments[0].starts[0].texts[0].slice(0, 76))}</p>`, 'answer'),
-      hint: 'First, give it something to read', head: 'What does your shop refund?',
-      copy: '<p>Choose the page to put in its library. Keep the rule in mind. You’ll need it to check a refund later.</p>' + quiet('This is a simulation. Your choices shape a sample reply. The recordings show what real models wrote.'),
-      actions: build(),
-    };
-    if (n === 1) return {
-      board: letter + look(slip('After reading · Qwen base model, recorded', `<p>${extract(answers.base.questions[broken].text)}</p>`, 'answer')) + quiet(policy),
-      hint: 'It kept asking questions', head: 'Give it an example of a useful reply.',
-      copy: '<p>Reading taught the model to continue a page. Now give it a conversation to copy. What should a customer send you?</p>',
-      actions: build(),
-    };
-    if (n === 2) return {
-      board: letter + look(slip('After your example', `<p>${demo}</p>`, 'answer')) + quiet(policy),
-      hint: 'Now it answers', head: 'Which draft would you send?',
-      copy: '<p>Both ask for the same thing. Your choice teaches the apprentice how you like to greet a customer.</p>',
-      actions: build(workshop[n].map(([key, text]) => [key, text + ' ' + demo])),
-    };
-    if (n === 3) return {
-      board: letter + look(slip('After your preference', `<p>${intro} ${demo}</p>`, 'answer')) + slip('Practice receipt', '<p>Two mugs at €6 each · €3 for delivery</p>') + quiet(policy),
-      hint: 'Practice with an answer the till can check', head: 'What should earn a point?',
-      copy: '<p>The apprentice tries different refund amounts. Tell the till how to check them. We’ll use the method it rewards on a new order.</p>',
-      actions: build(),
-    };
-    const bill = (goods, postage, rule) => goods + (rule === 'full' ? postage : 0);
-    const test = bill(18, 5, d[3]), wanted = bill(18, 5, d[0]);
-    const good = wanted === test;
-    const practice = bill(12, 3, d[3]);
-    return {
-      board: slip('New customer', '<p>“My €18 teapot arrived cracked. I also paid €5 for delivery. How much will I get back?”</p>')
-        + look(slip('Your simulated assistant', `<p>${intro} ${demo} Your refund will be <mark>€${test}</mark>.</p>`, 'answer')) + quiet(policy),
-      hint: 'New order', head: good ? 'The refund fits your policy.' : 'The till rewarded the wrong rule.',
-      copy: `<p>You rewarded €${practice} on the mug order. The same calculation gives €${test} here.${good ? '' : ` Your page promised €${wanted}.`}</p>`
-        + (good ? '<p>Your example taught it what to ask for. Your preference set the tone. The till checked the amount.</p>'
-          + more('What the real chat model wrote', `<p>On the original broken order, Qwen3 0.6B wrote “${extract(answers.chat.questions[broken].text)}”</p>`)
-          : '<p>Change what the till rewards. Keep your library and both replies.</p>'),
-      actions: choice('fix', '', 'Change the check'), done: good,
-    };
-  },
-  tell(state, data) { return this.draw(state, data).head; },
-};
+export { route } from './first-day.js';
 
 withTrail(next, ['Write a note', 'Change one choice', 'Compare both notes'], (s) => !s.saved ? 0 : s.picks.length < 3 ? 1 : 2);
 withTrail(model, ['Predict', 'Test damaged copies', 'Restore the original'], (s) => !s.guess ? 0 : s.found ? 2 : 1);
-withTrail(route, ['Library', 'Example', 'Preference', 'Practice', 'New order'], s => s.decisions.length);

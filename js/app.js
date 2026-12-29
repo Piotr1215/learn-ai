@@ -1,4 +1,6 @@
 // The frame: which page is open, the activity on it, the panels (about, curriculum, glossary) and what this browser remembers.
+import { pathBar, push, travel } from './journey.js';
+import { enableSorting } from './sorting.js';
 import { step } from './diagram.js';
 import { course, glossary, parts } from './course.js';
 import { recording } from './data-files.js';
@@ -12,6 +14,7 @@ import { clock, film, out, reading } from './text.js';
 const $ = (selector, from = document) => from.querySelector(selector);
 const main = $('main');
 const panel = $('dialog');
+enableSorting(main);
 const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('');
 const say = (text) => { $('#status').textContent = ''; requestAnimationFrame(() => { $('#status').textContent = text; }); };
 
@@ -38,7 +41,7 @@ const visit = () => {
     if (key === 'whole') {
       try { work = open.play.resume(JSON.parse(localStorage.getItem(QUIZ))); } catch { /* start fresh */ }
     }
-    visits.set(key, { ...work, answer: null });
+    visits.set(key, { ...work, future: [], answer: null });
   }
   return visits.get(key);
 };
@@ -51,15 +54,26 @@ function saveQuiz({ state }) {
   } catch { lost = true; }
 }
 
+// A running simulation owns one timer. Pause, navigation, Undo and Restart
+// cancel the pending frame. A whole run is one action in the undo history.
+let frame;
 function drawActivity() {
+  clearTimeout(frame);
   const { state, past } = visit();
   const view = open.play.draw(state, data);
+  if (view.pulse) {
+    const activity = open, session = visit();
+    frame = setTimeout(() => {
+      if (open !== activity || session !== visit() || session.state !== state || !data) return;
+      act('tick', '', '', { quiet: true, again: true });
+      if (!session.state.running) say(open.play.tell(session.state, data));
+    }, view.pulse);
+  }
   const track = $('.work-path');
   track.hidden = !view.path;
-  if (view.path) {
-    track.setAttribute('aria-label', 'Stage ' + (view.at + 1) + ' of ' + view.path.length);
-    morph(track, view.path.map((label, i) => `<li${i === view.at ? ' aria-current="step"' : i < view.at ? ' class="past"' : ''}><b>${i + 1}</b><span>${escape(label)}</span></li>`).join(''));
-  }
+  morph(track, pathBar(visit(), view));
+  const redo = $('[data-go=redo]');
+  redo.hidden = !visit().future.length;
   morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div>${view.actions || view.done ? `<div class="row">${view.actions}${view.done && !stage ? '<button type="button" class="primary" data-go="read">Read what happened</button>' : ''}</div>` : ''}</div>`);
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
@@ -70,8 +84,7 @@ function act(name, value, which, { quiet, again } = {}) {
   const now = visit();
   const next = open.play.act(now.state, name, value, which, data);
   if (next === now.state) return;
-  if (!again) now.past.push(now.state);
-  now.state = next;
+  push(now, next, again);
   saveQuiz(now);
   drawActivity();
   if (!quiet) say(open.play.tell(next, data));
@@ -82,7 +95,7 @@ function act(name, value, which, { quiet, again } = {}) {
 const underBar = () => { const bar = $('header'); return getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0; };
 function settle(pressed, before) {
   const task = $('.task');
-  if (pressed.isConnected && pressed.matches('.mail-row')) return;
+  if (pressed.isConnected && pressed.matches('.mail-row, [data-stay]')) return;
   const same = pressed.isConnected && pressed.textContent === before.words;
   if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
   const top = underBar() + 10;
@@ -123,7 +136,7 @@ function lessonPage(lesson, code) {
   return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it'}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><ol class="work-path" hidden></ol><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Simulated task'}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}${sourceList(lesson)}</section>
@@ -150,6 +163,7 @@ async function startActivity(lesson) {
 }
 
 function route() {
+  clearTimeout(frame);
   // #descent opens the lesson, #descent-try opens it at the task, and #descent-stage shows only the question and the task, for a talk.
   const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code))?$/) ?? [null, ''];
   if (slug === 'content' && $('h1', main)) return; // the skip link, but not as the first address
@@ -217,13 +231,14 @@ document.addEventListener('click', (event) => {
     act(name, value, which);
     settle(button, before);
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { $('#read').focus({ preventScroll: true }); $('#read').scrollIntoView(); } else if (go === 'again') startActivity(open);
-  else if (go === 'undo' || go === 'restart') {
+  else if (['undo', 'redo', 'previous', 'forward', 'visit', 'restart'].includes(go)) {
     const now = visit();
-    if (go === 'undo') now.state = now.past.pop(); else { now.past.push(now.state); now.state = open.play.start(); }
+    if (go === 'restart') push(now, open.play.start(), false, true); else if (!travel(now, go, value)) return;
     saveQuiz(now);
     drawActivity();
-    say(go === 'undo' ? 'Taken back.' : 'Started again. Undo brings your work back.');
-    if (button.disabled) $('.task h3').focus({ preventScroll: true });
+    say(go === 'restart' ? 'Started again. Undo brings your work back.' : open.play.tell(now.state, data));
+    if (button.disabled || button.hidden || !button.isConnected) $('.task h3').focus({ preventScroll: true });
+    if (['previous','forward','visit'].includes(go) && $('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
   } else if (panels[go]) show(go);
   else if (go === 'step') step(button, underBar());
   else if (go === 'close') panel.close();

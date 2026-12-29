@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { pathBar, push, travel } from '../js/journey.js';
+
+const path = ['Collect', 'Label data', 'Test', 'Use'];
+const newSession = () => ({ state: { at: 0 }, past: [], future: [] });
+const show = session => pathBar(session, { path, at: session.state.at });
+function walk(session, ...states) {
+  show(session);
+  for (const state of states) {
+    push(session, state);
+    show(session);
+  }
+}
+
+test('reached steps are clickable, the next locked step has no action', () => {
+  const s = newSession();
+  const labels = { at: 1, keep: ['terms'] };
+  const reviewed = { at: 2, test: 'fail' };
+  const final = { at: 2, test: 'pass' };
+  walk(s, { at: 1 }, labels, reviewed, final);
+  assert.match(show(s), /aria-current="step"/);
+  assert.match(show(s), /Go to step 2. Label data/);
+  assert.doesNotMatch(show(s), /Go to step 4/);
+  assert.equal(travel(s,'visit',3),false);
+  assert.ok(travel(s, 'previous'));
+  assert.equal(s.state, labels);
+  assert.ok(travel(s, 'previous'));
+  assert.equal(s.state.at, 0);
+  assert.ok(travel(s, 'forward'));
+  assert.equal(s.state, labels);
+  assert.ok(travel(s, 'forward'));
+  assert.equal(s.state, final);
+  assert.ok(travel(s, 'undo'));
+  assert.equal(s.state, reviewed);
+  assert.ok(travel(s, 'redo'));
+  assert.equal(s.state, final);
+  assert.ok(travel(s, 'visit','0'));
+  assert.equal(s.state.at, 0);
+  assert.ok(travel(s, 'visit','2'));
+  assert.equal(s.state, final);
+  travel(s,'visit',1);
+  push(s,{at:1, keep:['more']});
+  assert.equal(travel(s,'forward'),false);
+  assert.equal(travel(s,'redo'),false);
+  assert.doesNotMatch(show(s), /Go to step 3/);
+});
+
+test('restart separates runs while Undo can still recover a run', () => {
+  const s = newSession();
+  walk(s, {at:1}, {at:2});
+  push(s,{at:0},false,true);
+  assert.doesNotMatch(show(s), /Go to step|Previous/);
+  assert.equal(travel(s,'visit',2), false);
+  assert.equal(travel(s,'undo'), true);
+  assert.equal(s.state.at,2);
+  assert.match(show(s),/Go to step 1/);
+  assert.ok(travel(s, 'redo'));
+  walk(s,{at:1});
+  assert.doesNotMatch(show(s),/Go to step 3/);
+});
+
+test('clock ticks do not create extra clicks, returning to a live frame leaves it paused', () => {
+  const s = newSession();
+  walk(s,{at:1, running:true, n:0});
+  push(s,{at:1,running:true,n:8},true);
+  show(s);
+  assert.equal(s.past.length,1);
+  walk(s,{at:2, running:false});
+  assert.ok(travel(s,'previous'));
+  assert.deepEqual(s.state,{at:1, running:false,n:8});
+  assert.ok(travel(s,'forward'));
+  assert.equal(s.state.at,2);
+  assert.equal(pathBar(s,{}),'');
+});

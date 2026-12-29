@@ -5,6 +5,9 @@ import { next, model, history, route } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
 const data = Object.fromEntries(['writing', 'damage', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
+// Load the same training pages as the browser.
+const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
+data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
 const press = (play, state, act, value) => play.act(state, act, value, undefined, data);
 
 test('the opening jobs use a progress trail except for the history timeline', () => {
@@ -40,17 +43,30 @@ test('weight damage requires reaching the fact-loss point and restoring the inta
   assert.match(view.head, /intact copy/);
 });
 
-test('a language filter can drop the only page with an answer and the filters can be revised', () => {
+test('crawl boundaries, human labels and deduplication determine the training text', async () => {
+  const { crawl, prepare } = await import('../js/play/collection.js');
+  assert.equal(crawl(true).length, 50);
+  assert.equal(crawl(false).length, 5);
   let s = library.start();
-  for (const id of ['personal','repeat','junk']) s = press(library,s,'rule',id);
-  const check = () => library.draw(press(library,s,'check'), data);
-  assert.match(check().board, /only opening hours/);
-  assert.equal(check().done, false);
-  s = press(library,s,'rule','only');
-  assert.match(check().board, /Wednesday to Saturday/);
-  assert.equal(check().done, true);
-  s = press(library,s,'rule','personal');
-  assert.equal(check().done, false);
+  const run = (name, value) => (s = press(library, s, name, value));
+  run('fetch', 'web'); run('finish'); run('sample');
+  for (const direction of ['in', 'out', 'in', 'out', 'out', 'in']) run('file', direction);
+  run('policy', 'raw');
+  assert.equal(prepare(s).length, 44);
+  assert.match(library.draw(s).board, /40 times/);
+  run('edit'); run('policy', 'english');
+  assert.equal(prepare(s).length, 3);
+  assert.match(library.draw(s).board, /only notice with the opening days is missing/);
+  run('edit'); run('policy', 'unique');
+  assert.match(library.draw(s).board, /Wednesday to Saturday/);
+  assert.equal(prepare(s).length, 5);
+  assert.equal(library.draw(s).done, false);
+  run('publish');
+  const final = library.draw(s);
+  assert.ok(final.done);
+  assert.match(final.board, /Nasz sklep/);
+  assert.doesNotMatch(final.board, /Balance|BUY NOW/);
+  assert.equal(prepare({ ...s, labels: { ...s.labels, bank:'in' } }).filter(([k]) => ['bank','invoice'].includes(k)).length, 2);
 });
 
 test('history remains a reversible dated timeline with the real shop job visible', () => {
@@ -64,31 +80,73 @@ test('history remains a reversible dated timeline with the real shop job visible
   assert.match(history.draw(state, data).board, /1948/);
 });
 
-test('the refund, greeting and request each follow their own teaching example', () => {
-  const build = (list) => list.reduce((s, value) => press(route, s, 'build', value), route.start());
-  for (const page of ['full', 'goods']) for (const ask of ['photo', 'number']) for (const tone of ['warm','direct']) {
-    const wrong = build([page, ask, tone, page === 'goods' ? 'full' : 'goods']);
-    assert.equal(route.draw(wrong, data).done, false);
-    const corrected = press(route, press(route, wrong, 'fix', ''), 'build', page);
-    const view = route.draw(corrected, data);
-    assert.ok(view.done);
-    assert.ok(view.board.includes(page === 'full' ? '€23' : '€18</mark>'));
-    assert.ok(view.board.includes(ask === 'photo' ? 'a photo' : 'order number'));
-    assert.ok(view.board.includes(tone === 'warm' ? 'sorry' : 'can help'));
-    assert.match(view.copy, /Qwen3 0.6B/);
+test('the reading run trains on the full library and examples change a real next-word count', async () => {
+  const { teachReply, prefer, practiceLog } = await import('../js/play/first-day.js');
+  assert.equal(data.pages.length, 8826);
+  assert.match(teachReply(data.pages, null, 0).text, /^Ella,/);
+  for (const pick of [0, 1]) {
+    const state = teachReply(data.pages, pick, 3);
+    assert.deepEqual([state.before, state.oldCount, state.first, state.please], ['ella', 2, 'please', 3]);
+    assert.match(state.text, pick ? /order number/ : /photo/);
+    assert.equal(teachReply(data.pages, pick, 2).first, 'ella');
+    for (const a of [1,0]) for (const b of [1,0]) {
+      const ranking = prefer(state.text, [a,b]);
+      assert.deepEqual(ranking[0].flags, [a,b]);
+      assert.ok(Math.abs(ranking.reduce((t,x) => t + x.chance, 0) - 1) < 1e-8);
+      assert.ok(ranking[0].chance > 0.75);
+    }
+  }
+  assert.equal(practiceLog([0]).total, 7);
+  assert.equal(practiceLog([1]).total, 26);
+  for (const ids of [[0,1],[1,0]]) assert.equal(practiceLog(ids).total, 21);
+});
+
+test('a practice case with a coincidentally correct answer can be repaired with a second receipt', () => {
+  for (const k of [0, 1]) {
+    let state = route.start();
+    const run = (name, value) => (state = press(route, state, name, value));
+    run('read', k);
+    while (state.running) run('tick');
+    assert.equal(state.n, data.pages.length);
+    assert.match(route.draw(state, data).board, k ? /closed for a holiday/i : /ready to be picked up/i);
+    run('ask'); run('teach', k); run('finish'); run('compare');
+    run('prefer', 0); run('prefer', 1); run('practice');
+    run('bill', k); run('finish'); run('test'); run('settle');
+    assert.equal(route.draw(state, data).done, false);
+    run('retry'); run('bill', 1 - k); run('finish'); run('test'); run('settle');
+    const view = route.draw(state, data);
+    assert.equal(view.done, true);
+    assert.match(view.board, /€21/);
+    assert.match(view.board, k ? /order number/ : /a photo/);
+    assert.match(view.board, /sorry/);
+    assert.doesNotMatch(view.board, /check it the same day/);
   }
 });
 
-test('the same draw after the same word repeats, learning a longer row changes one note', () => {
-  for (const [subject, word] of [['cat', 'hungry'], ['kettle', 'boiling']]) {
-    const raw = press(counting, counting.start(), 'type', 'The ' + subject + ' is ' + word + '.');
-    const one = press(counting,raw,'write');
-    const repeated = press(counting,one,'more');
-    for (const stage of [one,repeated]) assert.equal(counting.draw(stage,data).board.split('<mark>'+word+'</mark>').length,3);
-    const two = counting.draw(press(counting,repeated,'two'),data);
-    assert.ok(two.done);
-    assert.doesNotMatch(two.board, new RegExp('order is</b> → <mark>'+word));
-    assert.match(two.board,new RegExp(subject+' is</b> → <mark>'+word));
+test('adding copies flips both suggestions, changing the history separates the two notes', () => {
+  for (const [subject, word] of [['cat', 'hungry'], ['kettle', 'boiling'], ['Żółw', 'slow']]) {
+    let state = counting.start();
+    const run = (name, x) => (state = press(counting, state, name, x));
+    const view = () => counting.draw(state, data);
+    run('type', 'The ' + subject + ' is ' + word + '.'); run('use');
+    run('place', 'subject');
+    assert.match(view().copy, /skip/);
+    run('place', 'is'); run('train');
+    assert.equal(view().board.split('<mark>ready</mark>').length, 3);
+    run('repeat');
+    assert.equal(view().board.split('<mark>' + word + '</mark>').length, 3);
+    run('long');
+    assert.match(view().board, /order is<\/b> <mark>ready/);
+    assert.ok(view().board.includes(subject.toLowerCase() + ' is</b> <mark>' + word));
+    run('test');
+    for (const id of [0,2]) {
+      run('add', id);
+      assert.equal(view().done, false);
+      assert.match(view().board, /No row/);
+    }
+    run('add', 1);
+    assert.equal(view().done, true);
+    assert.match(view().board, /parcel is<\/b> <mark>ready/);
   }
 });
 
