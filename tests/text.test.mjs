@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { course } from '../js/course.js';
+import { course, parts } from '../js/course.js';
 import { sources, talks, words } from '../js/sources.js';
 import { clock, film, reading } from '../js/text.js';
 
@@ -62,4 +62,15 @@ test('no title or heading counts for the sound of it', () => {
   const needed = ['Why one neuron is not enough', 'RLHF: the better of two', 'Facts in one direction']; // here the number is the subject
   const heads = course.flatMap((l) => [l.title, l.name, ...l.happened.filter((x) => x.startsWith('## ')).map((x) => x.slice(3))]);
   for (const head of heads) if (!needed.includes(head)) assert.doesNotMatch(head, /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i, head);
+});
+
+test('a part names only words that an earlier part has explained', () => {
+  parts.forEach((part, p) => {
+    assert.equal(Boolean(part.before), p > 0, part.title);
+    for (const [word, slug] of part.before ?? []) {
+      const lesson = course.find((x) => x.slug === slug);
+      assert.ok(lesson?.part < p, `${part.title}: ${slug} does not come before it`);
+      assert.ok(lesson.words.some(([w]) => w.toLowerCase().includes(word.replace(/s$/, ''))), `lesson ${lesson.number} does not explain “${word}”`);
+    }
+  });
 });

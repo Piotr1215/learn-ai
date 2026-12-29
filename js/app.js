@@ -91,12 +91,15 @@ function drawAnswer() {
 // The part this lesson belongs to, and its place in it.
 const steps = (lesson) => `<nav class="steps" aria-label="Part ${lesson.part + 1}"><p class="kicker">Part ${lesson.part + 1} of ${parts.length}. ${parts[lesson.part].title}</p><ol>${course.filter((x) => x.part === lesson.part).map((x) => `<li${kept.done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}"${x === lesson ? ' aria-current="page"' : ''}><b>${x.number}</b><span>${x.name}</span></a></li>`).join('')}</ol></nav>`;
 
+// For somebody who starts with this part.
+const before = (part) => (part.before ? `<p class="sub">Good to know first: ${part.before.map(([word, slug]) => `<a href="#${slug}">${word}</a> (lesson ${course.find((x) => x.slug === slug).number})`).join(', ')}.</p>` : '');
+
 function lessonPage(lesson) {
   const part = parts[lesson.part];
   const next = course[lesson.number];
   const end = !lesson.last ? '' : next ? `<p class="gain"><b>That was part ${lesson.part + 1}.</b> It was about ${part.gain}.</p>` : '<p class="gain">Now try telling a friend how a chat learns and where it can go wrong.</p>';
   return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
-      ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>` : ''}${paragraphs(lesson.where)}
+      ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">Try it</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
@@ -147,7 +150,7 @@ function route() {
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
 
-const mapPanel = () => `${open && open.number > 1 ? `<p class="previous"><a href="#${course[open.number - 2].slug}${stage ? '-stage' : ''}">Previous lesson: ${course[open.number - 2].title}</a></p>` : ''}<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
+const mapPanel = () => `${open && open.number > 1 ? `<p class="previous"><a href="#${course[open.number - 2].slug}${stage ? '-stage' : ''}">Previous lesson: ${course[open.number - 2].title}</a></p>` : ''}<ol class="map">${parts.map((part, p) => `<li><img src="drawings/apprentice-${p + 1}.svg" alt="" width="240" height="240"><div><h3>Part ${p + 1}. ${part.title}</h3><p class="sub">${part.brief}</p><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}${stage ? '-stage' : ''}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></div></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
 const wordList = (find) => {
   const found = glossary.filter(({ word, meaning }) => `${word} ${meaning}`.toLowerCase().includes(find));
   return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${term(word)}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
