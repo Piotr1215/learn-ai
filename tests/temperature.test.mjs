@@ -29,13 +29,15 @@ test('asking again changes the answer while the temperature stays the same', () 
   assert.doesNotMatch(chances.draw(after(...asked.slice(0, 2)), data).board, /type="range"/);
 });
 
-test('only temperature 0 gives the same answer every time, and the goal asks for nothing else', () => {
+test('only a steady notice lets the learner take the setting to the gift shelf', () => {
   for (const { temperature, asks } of draws) {
     const same = new Set(asks.map((x) => x.text)).size === 1;
     assert.equal(same, temperature === 0);
     const view = chances.draw(after(...asked, ['set', String(temperature)]), data);
-    assert.equal(view.done, same);
-    assert.equal(/every time\./.test(view.head), same);
+    assert.equal(view.actions.includes('data-act="ideas"'), same);
+    assert.equal(/Same words/.test(view.head), same);
+    assert.deepEqual(view.path, ['Ask again', 'Match the notices', 'Choose gifts']);
+    assert.equal(view.at, 1);
   }
-  assert.ok(chances.draw(after(...asked, ['set', 0], ['set', 1.25]), data).done, 'the slider stays free after the goal');
+  assert.equal(chances.draw(after(...asked, ['set', 0], ['set', 1.25]), data).done, false, 'the current setting must still meet the chosen job');
 });

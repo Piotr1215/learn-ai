@@ -27,14 +27,15 @@ const mailbox = (inbox, ids, flags) => `<div class="priority-list">${ids.map(i =
 export function compareMail(inbox, state, file) {
   const rows = testIds.map(i => {
     const mail = inbox.messages[i];
-    return { text: mail.text, user: state.keep.includes(i), base: scoreMail(mail).first, after: scoreMail(mail, file).first };
+    const trained = scoreMail(mail, file);
+    return { text: mail.text, user: state.keep.includes(i), base: scoreMail(mail).first, after: trained.first, chance: trained.chance };
   });
   const correct = (key) => rows.filter(r => r.user === r[key]).length;
   return { rows, before: correct('base'), after: correct('after') };
 }
 
 const answers = (rows, trained) => `<table class="mail-test"><thead><tr><th scope="col">Your test inbox</th><th scope="col">You</th><th scope="col">Original</th>${trained ? '<th scope="col">Trained</th>' : ''}</tr></thead><tbody>${rows.map(r => {
-  const mark = (v, label) => `<td data-col="${label}"${v !== r.user ? ' class="no"' : ''}>${v !== r.user ? '<span aria-label="Disagrees">✗</span> ' : ''}${v ? 'First' : 'Later'}</td>`;
+  const mark = (v, label) => `<td data-col="${label}"${v !== r.user ? ' class="no"' : ''}>${v !== r.user ? '<span aria-label="Disagrees">✗</span> ' : ''}${v ? 'First' : 'Later'}${label === 'Trained' ? `<small>${percent(r.chance, 1)} first</small>` : ''}</td>`;
   return `<tr><th scope="row">${escape(r.text)}</th>${mark(r.user, 'You')}${mark(r.base, 'Original')}${trained ? mark(r.after, 'Trained') : ''}</tr>`;
 }).join('')}</tbody></table>`;
 const revise = (state) => (state.batch < batches.length - 1 ? choice('extend', '', 'Teach with more mail') : '') + choice('edit', '', 'Review my labels');
@@ -113,7 +114,9 @@ export const lora = {
       const prior = previous ? compareMail(inbox, state, run(inbox, previous).adapter).after : before;
       const title = after > prior ? 'More of your choices match.' : after < prior ? 'Fewer of your choices match.' : 'The score stayed the same.';
       const feedback = after < rows.length
-        ? 'The crosses show where the model disagrees. Review your teaching labels and try again.'
+        ? batch < batches.length - 1
+          ? 'A cross marks a disagreement. See whether more examples help it recognise your rule.'
+          : 'A cross marks a disagreement. Even with consistent labels, twelve examples can leave gaps.'
         : 'It matches your rule on this small check. Try it on another delivery before trusting it with a real inbox.';
       return {
         ...progress, board: look(answers(rows, true)), hint: previous ? 'Compared with your last run' : 'Compared with the original',
@@ -136,7 +139,7 @@ export const lora = {
       ...progress, done: true, board: look(display(true) + display(false)) + quiet('The percentage is the model’s chance of choosing “first” over “later”.'),
       hint: `Fresh mail · Delivery ${delivery + 1}`, head: attached ? 'Your add-on is sorting the inbox.' : 'The original is sorting the same inbox.',
       copy: `<p>${attached ? 'Take the add-on out. Which messages change places?' : 'Your rule lives in those extra weights. You can put them back without training again.'}</p><p>${download}</p>`
-        + more('Use it on your computer', '<p>The file contains only the learned numbers and model settings. <a download href="tools/inbox.py">Download the Python program</a> and put both files in the same folder.</p><p>With uv installed, run this in that folder. It downloads Qwen3 0.6B and runs it locally.</p><pre class="local-apply">uv run --with torch==2.16.0 --with transformers==5.27.1 python inbox.py my-shop.json "The party starts in an hour. Where are the mugs?"</pre>'),
+        + more('Use it on your computer', '<p>The file contains only the learned numbers and model settings. <a download href="tools/inbox.py">Download the Python program</a> and put both files in the same folder.</p><p>With uv installed, run this in that folder. It downloads Qwen3 0.6B and runs it locally.</p><pre class="local-apply">uv run --with torch==2.16.0 --with transformers==5.27.1 python inbox.py my-shop.json "My party is tonight and the cups are not here yet."</pre>'),
       actions: go('apply', attached ? 'bare' : 'mine', attached ? 'Remove my add-on' : 'Put my add-on back') + choice('delivery', '', 'Next delivery') + revise(state),
     };
   },

@@ -1,120 +1,209 @@
 // Part 2. Sort the library, cut a sentence into pieces, count what follows.
 import { escape } from '../html.js';
-import { bars, choice, choices, count, dice, field, go, look, quiet, reply, slider, slip, stats } from '../kit.js';
+import { choice, choices, count, dice, field, go, look, quiet, reply, slider, slip, stats } from '../kit.js';
 import { draw as roll, follows, join, letters, words } from '../lab.js';
+import { withTrail } from './trail.js';
 
 const pages = [
-  ['A page about teapots', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.', true, 'Whole sentences by somebody who knows the subject. This is what the library is for.'],
-  ['The top of a web page', 'Home | Shop | Cart (0) | Login | Home | Shop | Cart (0) | Login', false, 'A menu. It stands on every page of the site and says nothing.'],
-  ['A mail that ended up online', 'Dear Ms Berger, your new PIN is 4471 and your account number …', false, 'Private data has no place in the library. The model could repeat it later.'],
-  ['The same page about teapots, copied', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.', false, 'It is in the library already. The more often a text is repeated, the more likely the model is to repeat it word for word.'],
-  ['A forum', 'my mug has a crack, can i still use it?? — Yes, but don’t put it in the microwave.', true, 'Not beautiful, but real language, with a question and an answer. Pages like this are very useful.'],
-  ['An advertisement', 'BEST mugs CHEAP mugs buy mugs mugs online mugs best price CLICK NOW mugs', false, 'Written for search engines and not for people. If you keep it, the model learns to write like this.'],
-  ['A page in Polish', 'Sklep jest otwarty od środy do soboty.', null, 'This one is your choice. It says that the shop is open from Wednesday to Saturday. If you drop all pages like it, the model will not speak Polish.'],
-  ['An old encyclopedia', 'The Moon is a planet that moves around the Earth.', null, 'Also your choice. People called it that a long time ago. Filters check the style of a page much better than its truth, so sentences like this do get in.'],
+  ['A page about teapots', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.'],
+  ['The top of a web page', 'Home | Shop | Cart (0) | Login | Home | Shop | Cart (0) | Login'],
+  ['A mail that ended up online', 'Dear Ms Berger, your new PIN is 4471 and your account number …'],
+  ['The same page about teapots, copied', 'Rinse the pot with hot water first. The tea stays warm longer, and the pot doesn’t crack.'],
+  ['A forum', 'Is the cup still available? Yes, in blue or red.'],
+  ['An advertisement', 'BEST mugs CHEAP mugs buy mugs mugs online mugs best price CLICK NOW mugs'],
+  ['A page in Polish', 'Sklep jest otwarty od środy do soboty.'],
+  ['An old encyclopedia', 'The Moon orbits the Earth.'],
 ];
+// The page filters are a small, deliberately legible catalogue of rules.
+// The test asks what can be found among the pages, not what a model remembers.
+const filters = [
+  ['only', 'English pages only', [6]],
+  ['personal', 'Remove private details', [2]],
+  ['junk', 'Remove menus and adverts', [1, 5]],
+  ['repeat', 'Keep one copy of each text', [3]],
+];
+const retained = rules => pages.map((_, i) => i).filter(i => !filters.some(([key, , ids]) => rules.includes(key) && ids.includes(i)));
+const libraryCheck = rules => {
+  const ids = retained(rules);
+  return [
+    ['When can I visit?', ids.includes(6), 'The shop is open Wednesday to Saturday.', 'The only opening hours were on the Polish page.'],
+    ['How should I warm the pot?', ids.includes(0), 'Rinse it with hot water.', 'There is no page about warming the pot.'],
+    ['Is anyone’s mail in here?', !ids.includes(2), 'No private mail.', 'The private details on page 3 are still in the library.'],
+    ['Is each page useful on its own?', !ids.includes(1) && !ids.includes(3), 'No menus, adverts or extra copies.', [ids.includes(1) ? 'Menus and adverts are still in the text.' : '', ids.includes(3) ? 'The teapot page appears twice.' : ''].join(' ')],
+  ];
+};
 export const library = {
-  start: () => ({ at: 0, kept: [], last: null }),
-  act(state, name, value) {
-    if (name !== 'sort') return state;
-    let [title, , good, why] = pages[state.at];
-    const keep = value === 'keep';
-    // The copy is only a copy when the first one was kept.
-    if (state.at === 3 && !state.kept.includes(0)) [good, why] = [true, keep ? 'You dropped the first one, so now the page is in the library once.' : 'You dropped the first one too, so now this page is missing.'];
-    return { at: state.at + 1, kept: keep ? [...state.kept, state.at] : state.kept, last: { right: good === null || good === keep, say: `${title}: ${good === null ? '' : good === keep ? 'Yes. ' : good ? 'A filter would keep it. ' : 'A filter would drop it. '}${why}` } };
+  start: () => ({ rules: ['only'], check: false, last: null }),
+  act(s, name, key) {
+    if (name === 'rule' && filters.some(([id]) => id === key)) {
+      const rules = s.rules.includes(key) ? s.rules.filter(k => k !== key) : [...s.rules, key];
+      return { ...s, rules, check: false };
+    }
+    if (name === 'check') return { ...s, check: true, last: s.rules };
+    if (name === 'revise') return { ...s, check: false };
+    return s;
   },
-  draw({ at, kept, last }) {
-    const page = pages[at];
-    const shelf = `<div class="shelf" aria-label="Library, ${kept.length} pages">${kept.map((i) => `<span>${escape(pages[i][0])}</span>`).join('') || '<em>The shelf is still empty.</em>'}</div>`;
-    const board = (page ? slip(page[0], `<p>${escape(page[1])}</p>`) : '') + shelf;
-    if (page) return { board, hint: `Page ${at + 1} of ${pages.length}`, head: 'Keep it or drop it?', copy: reply(last) || 'The library should teach him good language and useful facts, and nothing that does harm later. Does this page help?', actions: choices('sort', [['keep', 'Keep'], ['drop', 'Drop']]) };
-    return { board, hint: 'Done', done: true, head: `${kept.length} of ${pages.length} pages are in the library.`, copy: `${reply(last)}<p>In FineWeb, a public library, most of the raw text is dropped on the way as well.</p>`, actions: '' };
+  draw({ rules, check, last }) {
+    const ids = retained(rules);
+    const tests = libraryCheck(rules);
+    const done = check && tests.every(([, pass]) => pass);
+    const rows = pages.map(([title, sample], id) => {
+      const keep = ids.includes(id);
+      return `<li class="${keep ? 'kept' : ''}"><span>${keep ? 'Keep' : 'Drop'}</span><div><b>${escape(title)}</b> <small>${escape(sample.length > 49 ? sample.slice(0, 47) + '…' : sample)}</small></div></li>`;
+    });
+    if (!check) return {
+      board: look(`<ol class="sift">${rows.join('')}</ol>`),
+      hint: `Your library · ${ids.length} of ${pages.length} pages`,
+      head: last ? 'Which rule would you change?' : 'Set the filters for the library.',
+      copy: last ? quiet(libraryCheck(last).filter(([, ok]) => !ok).map(([, , , why]) => why).join(' '))
+        : '<p>Keep useful pages. Leave out private mail, junk and copies. The first filter is already on.</p>',
+      actions: filters.map(([id, title]) => choice('rule', id, title, {on: rules.includes(id)})).join('') + go('check', '', last ? 'Test the new library' : 'Test my library'),
+    };
+    return {
+      board: look(tests.map(([title, ok, yes, no]) => slip(title, reply({ right: ok, say: ok ? yes : no }))).join('')),
+      hint: `Library check · ${ids.length} pages`,
+      head: done ? 'Your assistant has both answers available.' : 'What slipped through the filters?',
+      copy: done ? '<p>One useful page was in Polish. A filter that knows the language of a page can still throw away the only answer to a customer’s question.</p>' : '<p>Change a rule and test the same questions again. A filter can throw out useful facts as easily as junk.</p>',
+      actions: choice('revise', '', 'Change my filters'), done,
+    };
   },
-  tell: ({ last }) => last?.say ?? '',
+  tell(s) { return s.check ? this.draw(s).head : `${retained(s.rules).length} pages kept. ` + filters.filter(([key]) => s.rules.includes(key)).map(([, name]) => name).join('. '); },
 };
 
-// Where the slider stops: every join at first, later many at once.
+// Small increments at the start let the reader see one join happen.
 const stops = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 500, 600, 700, 800, Infinity];
-const last = stops.length - 1;
-const sign = (piece) => piece.replace(/ /g, '␣');
+const defaultLine = 'Your blue teapot is ready.';
+const newLine = defaultLine.replace('teapot', 'moonpot');
+const sign = piece => piece.replace(/ /g, '␣');
+const breakUp = (text, joins) => joins.reduce(join, letters(text));
+const piecesOf = (cut, recent = null) => `<div class="cut">${cut.map(word => `<span class="word">${word.map(p => `<i class="${p === recent ? 'new' : [...p].length > 1 ? 'old' : ''}">${escape(sign(p))}</i>`).join('')}</span>`).join('')}</div>`;
+// The first three recorded merges share no letters, so the counts of
+// the two alternatives are unchanged by the first substitution.
+const studyJoin = (pick, { notes, joins }) => {
+  const candidates = [joins[1], joins[0], joins[2]];
+  const trial = pick === null ? null : candidates[pick];
+  const sample = 'Your tea. Your teapot.';
+  const made = trial ? [trial] : [];
+  const cut = breakUp(sample, made);
+  const piece = trial && trial[0] + trial[1];
+  const board = look(slip('Example from the shop', piecesOf(cut, piece)) +
+    (trial ? stats(['Before', sample.length], ['After', cut.flat().length], ['Saved across the library', count(trial[2])]) : '') +
+    quiet('␣ is one space. Each box costs the model one place.'));
+  const actions = candidates.map(([a, b, hits], i) => choice('join', i, `${sign(a)} + ${sign(b)} · ${count(hits)} pairs`, { on: pick === i })).join('');
+  const won = trial === joins[0];
+  const head = !trial ? 'Which join frees the most room?' : won ? 'One rule saves 14,999 places.' : 'Try a more frequent pair.';
+  const copy = !trial ? `<p>Before training, build a list of pieces from the ${count(notes)} shop notes. The computer counted neighbouring pairs for you. Try one join across the whole library.</p>` :
+    `<p>Every “${sign(trial[0])}” followed by “${sign(trial[1])}” now takes one place instead of two. ${won ? 'Keep that rule. The computer counts again with the new piece in the mix.' : 'Each trial starts again from letters.'}</p>`;
+  return { board, hint: 'Before the model learns · rule 1', head, copy, actions: (won ? go('learn', '', 'Keep this rule and build the list') : '') + actions };
+};
+
 export const pieces = {
   needs: ['joins'],
-  start: () => ({ text: 'My grandmother wants the blue teapot.', at: 0 }),
+  start: () => ({ text: defaultLine, at: 0, send: false, join: null, learned: false }),
   act(state, name, value) {
+    if (name === 'join') return { ...state, join: +value };
+    if (name === 'learn' && state.join === 1) return { ...state, learned: true, at: 1 };
     if (name === 'type') return { ...state, text: value };
     if (name === 'set') return { ...state, at: Number(value) };
+    if (name === 'product') return { ...state, send: true, text: newLine };
+    if (name === 'edit' && ['blue ', 'Your ', ' is', '.'].includes(value))
+      return { ...state, text: state.text.replace(value, '').replace(/^m/, 'M') };
     return state;
   },
-  draw({ text, at }, { joins: { notes, joins } }) {
+  draw({ text, at, send, join, learned }, { joins: { notes, joins } }) {
+    if (!learned) return studyJoin(join, {notes, joins});
     const done = joins.slice(0, stops[at]);
-    const cut = done.reduce(join, letters(text));
     const [a, b, times] = done.at(-1) ?? [];
-    const total = cut.flat().length;
-    const board = `${field('type', 'A sentence. Change it to your own.', text)}<div class="cut" data-look>${cut.map((word) => `<span class="word">${word.map((p) => `<i class="${p === a + b ? 'new' : [...p].length > 1 ? 'old' : ''}">${escape(sign(p))}</i>`).join('')}</span>`).join('')}</div>`
-      + stats(['Pieces', total]) + slider('joins', 'Joins', { min: 0, max: last, step: 1, value: at, words: count(done.length) }) + quiet('␣ is a space. It belongs to the word behind it.');
-    if (!at) return { board, hint: 'Before the first join', head: 'So far there are only letters.', copy: `<p>The computer goes through all ${count(notes)} notes of our shop and looks for the two pieces that stand side by side most often. It joins them into one new piece. Then it looks again, hundreds of times.</p><p>Move the slider to the right, and watch your sentence.</p>`, actions: go('set', 1, 'Make the first join') };
-    if (at < last) return { board, hint: `The newest piece, number ${count(done.length)}`, head: `“${escape(sign(a))}” and “${escape(sign(b))}” become “${escape(sign(a + b))}”.`, copy: `<p>They stood side by side ${count(times)} times in the notes. ${at < 9 ? 'No other pair was more frequent.' : 'All the pairs that were more frequent are joined already.'}</p>`, actions: go('set', last, 'Make all the joins') };
-    if (!total) return { board, hint: 'The list is finished', head: 'Type a word to try it.', copy: '<p>Your name, a long word, or one that doesn’t exist.</p>', actions: go('type', 'My grandmother wants the blue teapot.', 'Take our sentence again') };
-    const named = cut.filter((word) => /\p{L}{3}/u.test(word.join(''))).map((word) => ({ word, name: word.join('').trim(), shown: `“${escape(sign(word.join('')))}”` })); // words of one or two letters show nothing
-    const whole = named.find(({ word }) => word.length === 1);
-    const split = [...named].sort((x, y) => y.word.length - x.word.length)[0];
-    const twin = named.find((x) => named.some((y) => y !== x && y.name === x.name && y.word.length !== x.word.length));
-    const other = twin && named.find((y) => y.name === twin.name && y.word.length !== twin.word.length);
-    const size = (n) => (n === 1 ? 'one piece' : `${n} pieces`);
-    const what = twin ? `The first ${twin.shown} is ${size(twin.word.length)}. The next one brings its space along, ${other.shown}, and that is ${size(other.word.length)}. For the model these are different.`
-      : `The list holds the ${count(joins.length)} pieces that came out of the notes of our shop.${whole ? ` ${whole.shown} is one of them.` : ''}${split?.word.length > 1 ? ` ${split.shown} isn’t, so it is put together from ${split.word.length} smaller ones.` : ''}`;
-    return { board, hint: 'The list is finished', done: true, head: `Your sentence has ${total} ${total === 1 ? 'piece' : 'pieces'} now.`, copy: `<p>${what}</p><p>Nobody told the computer what a word is. Type another sentence, your name, or a word that doesn’t exist, and see how it gets cut.</p>`, actions: '' };
+    const cut = breakUp(text, done);
+    const total = cut.flat().length, fits = total > 0 && total <= 7;
+    const measure = stats(['Pieces', total], ['Room for', 7]);
+    const title = send ? 'Your pickup notice' : 'The first notice';
+    const draft = send ? field('type', title, text) : slip(title, `<p>${escape(text)}</p>`);
+    const board = draft + look(piecesOf(cut, a + b) + measure) + quiet('␣ marks a space. It can be part of a bigger piece.');
+    if (!send) return {
+      board: board + slider('joins', 'Rules to keep from the shop notes', { min: 1, max: stops.length - 1, step: 1, value: at, words: count(done.length) }),
+      hint: 'Build the list · try it on a notice', head: fits ? 'It fits. Try the same notice with a new product.' : 'Make the note fit in seven pieces.',
+      copy: `<p>The last join put “${escape(sign(a))}” and “${escape(sign(b))}” together. They appeared side by side ${count(times)} times in the notes.</p>` + (fits ? '<p>Save those rules. The next order is for a moonpot, a made-up name. Will it fit?</p>' : '<p>Keep more of the joins learned from the library to fit this notice into seven places. The limit is for our shop exercise.</p>'),
+      actions: fits ? go('product', '', 'Save the rules and open the next order') : '',
+    };
+    const exact = /\bmoonpot\b/i.test(text) && /\bready\b/i.test(text);
+    const ok = fits && exact;
+    const remove = ['Your ', 'blue ', ' is', '.'].filter(s => text.includes(s)).map(s => choice('edit', s, `Remove “${s.trim()}”`)).join('');
+    const save = breakUp(defaultLine, done).flat().length;
+    const start = breakUp(newLine, done).flat().length;
+    return {
+      board: board + quiet(`Same list of pieces. The original teapot notice took ${save} places. Changing just the name took it to ${start}.`),
+      hint: 'New order · same saved rules', head: ok ? 'Your shorter notice fits.' : 'Keep “moonpot” and “ready” in seven pieces.',
+      copy: ok ? '<p>The computer reused your list. It didn’t learn any new joins from this order. A rare name can still cost several places.</p><p>Try your own name in the box too.</p>'
+        : `<p>Edit the notice or take words out below. ${exact ? `It is ${total - 7} ${total === 8 ? 'piece' : 'pieces'} too long.` : 'The customer needs the product name and the word “ready”.'} </p>`,
+      actions: ok ? '' : remove + (text === newLine ? '' : choice('product', '', 'Restore the notice')), done: ok,
+    };
   },
-  tell: ({ text, at }, { joins: { joins } }) => { const done = joins.slice(0, stops[at]); return `${done.length} joins. ${done.reduce(join, letters(text)).flat().length} pieces.`; },
+  tell({ text, at }, { joins: { joins } }) { const list = joins.slice(0, stops[at]); return `${list.length} joins. ${breakUp(text, list).flat().length} pieces.`; },
 };
 
 const NOTES = ['Your order is ready.', 'The shop is closed today.', 'Your mug is ready.', 'The mug is broken.', 'Your order is late today.'];
-const closed = (note) => (/[.!?]\s*$/.test(note) || !words(note).length ? note : `${note}.`);
-// One word after the other, each drawn from the row of the word before it.
-const compose = (sheet, seed) => {
-  const note = [''];
-  while (note.length < 14 && !/[.!?]/.test(note.at(-1)) && sheet.has(note.at(-1))) note.push(roll(sheet.get(note.at(-1)), dice(seed * 31 + note.length)));
-  return note;
+const examples = [['The cat is hungry.', 'The cat is hungry.'], ['The kettle is boiling.', 'The kettle is boiling.']];
+const after = (notes, prefix) => {
+  const row = new Map();
+  for (const note of notes) {
+    const list = words(note);
+    for (let i = prefix.length; i < list.length; i++) {
+      if (prefix.every((w, j) => w === list[i - prefix.length + j])) row.set(list[i], 1 + (row.get(list[i]) || 0));
+    }
+  }
+  return row;
 };
+const strokes = row => [...row].map(([word, n]) => `<span>${escape(word)} <b>${n}</b></span>`).join('');
 export const counting = {
-  start: () => ({ own: 'The cat is hungry.', times: 1, seed: 29, note: null }), // with these dice the first note mixes the visitor’s words with ours
-  act(state, name, value) {
-    if (name === 'type') return { ...state, own: value, times: 1, note: null };
-    if (name !== 'write' && name !== 'more') return state;
-    const times = name === 'more' ? 10 : state.times;
-    const seed = (state.seed + 1) % 50;
-    return { ...state, times, seed, note: compose(follows([...NOTES, ...Array(times).fill(closed(state.own))]), seed) };
+  start: () => ({ own: 'The cat is hungry.', made: false, times: 1, long: false }),
+  act(s, name, value) {
+    if (name === 'type') return { ...this.start(), own: value };
+    if (name === 'write') return { ...s, made: true };
+    if (name === 'more') return { ...s, made: true, times: 10 };
+    if (name === 'two') return { ...s, made: true, long: true };
+    return s;
   },
-  draw({ own, times, note }) {
-    const mine = follows([closed(own)]);
-    const ours = follows(NOTES);
-    const sheet = follows([...NOTES, ...Array(times).fill(closed(own))]);
-    const used = new Set((note ?? []).slice(1).map((w, i) => `${note[i]} ${w}`));
-    const strokes = (n) => `<span class="strokes">${'|'.repeat(n)}</span><span class="sr"> ${n}</span>`;
-    const shown = [...sheet].filter(([, row]) => [...row.keys()].some((w) => !/[.,!?]/.test(w))); // a row that knows only the full stop says little
-    const table = (rows) => `<table class="sheet"><thead><tr><th>After</th><th>came</th></tr></thead><tbody>${rows.map(([word, row]) => `<tr><th>${word ? escape(word) : '<em>the start</em>'}</th><td>${[...row].map(([w, n]) => `<span class="${mine.get(word)?.has(w) ? 'own' : ''}${used.has(`${word} ${w}`) ? ' used' : ''}">${w === '.' ? 'full stop' : escape(w)} ${strokes(n)}</span>`).join('')}</td></tr>`).join('')}</tbody></table>`;
-    // Words that could only come from the visitor’s own note are marked.
-    const text = note?.slice(1).map((w, i) => { const word = escape(i ? w : w[0].toUpperCase() + w.slice(1)); return `${i && !/[.,!?]/.test(w) ? ' ' : ''}${/[.,!?]/.test(w) || ours.get(note[i])?.has(w) ? word : `<mark class="new">${word}</mark>`}`; }).join('');
-    const typed = field('type', times > 1 ? 'Your note, read ten times' : 'Your note', own);
-    let board = `<ul class="notes-list">${NOTES.map((n) => `<li>${n}</li>`).join('')}</ul>${typed}${table(shown)}`;
-    if (!words(own).length) return { board, hint: 'Your turn', head: 'Write a note of your own.', copy: '<p>Any sentence will do. It goes on the pile with the others.</p>', actions: choice('type', 'The cat is hungry.', 'Take “The cat is hungry.”') };
-    if (!note) return { board, hint: 'Your turn', head: 'Put a note of your own on the pile.', copy: '<p>The sheet has read five notes from the shop. For every word it made a stroke for the word that came next. Your note is the sixth, and its strokes are marked.</p><p>Change it to whatever you like. Then the notes are covered, and the sheet has to write one alone.</p>', actions: go('write', '', 'Let the sheet write a note') };
-    const same = (n) => words(n).join(' ') === note.slice(1).join(' ');
-    // The place where the sheet had most to choose from, if possible one where a word of the visitor was drawn.
-    const places = note.slice(1).map((w, i) => ({ before: note[i], w, row: sheet.get(note[i]) })).filter(({ row }) => row.size > 1);
-    const place = places.find(({ before, w }) => before && !ours.get(before)?.has(w)) ?? places.sort((x, y) => y.row.size - x.row.size)[0];
-    const all = place ? [...place.row.values()].reduce((x, y) => x + y, 0) : 0;
-    const why = place ? `${place.before ? `After “${escape(place.before)}”` : 'At the start'} it had ${place.row.size} words to choose from. It drew “${escape(place.w)}”, which has ${place.row.get(place.w)} of the ${all} strokes.` : '';
-    const head = same(closed(own)) ? 'It wrote your note, word by word.' : NOTES.some(same) ? 'This one was on the pile already.' : 'This note wasn’t in our pile.';
-    // How often the visitor’s own word comes up at its place, after one reading and after ten.
-    const once = follows([...NOTES, closed(own)]);
-    const pairs = ['', ...words(closed(own))].slice(0, -1).map((before, i) => [before, words(closed(own))[i]]).filter(([before, w]) => !/[.,!?]/.test(w) && sheet.get(before)?.size > 1);
-    const odds = pairs.find(([before, w]) => before && !ours.get(before)?.has(w)) ?? pairs[0];
-    const chance = (counted) => { const row = counted.get(odds[0]); const sum = [...row.values()].reduce((x, y) => x + y, 0); return { share: row.get(odds[1]) / sum, words: `${row.get(odds[1])} of ${sum}` }; };
-    const grown = times > 1 && odds ? `<h3>The chance of “${escape(odds[1])}” ${odds[0] ? `after “${escape(odds[0])}”` : 'at the start'}</h3>${bars([{ name: 'Read once', ...chance(once) }, { name: 'Read ten times', ...chance(sheet), tone: 'picked' }])}` : '';
-    board = look(slip('What the sheet writes', `<p class="draft">${text}</p>`) + (times > 1 ? grown : place ? table([[place.before, place.row]]) : '')) + typed;
-    if (times === 1) return { board, hint: 'Written by the sheet alone', head, copy: `<p>${why}</p><p>It doesn’t know what a mug is, or a cat. It looks at the last word, and draws one that has followed it before.</p>`, actions: go('more', '', 'Let it read your note ten times') + choice('write', '', 'Write another one') };
-    return { board, hint: 'Your note, ten times', done: true, head: 'What it reads often, it writes often.', copy: `<p>${why}</p><p><b>That is a language model, the simplest one there is.</b> It learned from examples, and it writes by guessing the next word. Whatever stands in its library ten times comes out more often, true or not.</p>`, actions: choice('write', '', 'Write another one') };
+  draw({ own, made, times, long }) {
+    const parts = words(own);
+    const i = parts.indexOf('is');
+    const valid = i > 0 && i < parts.length - 1 && !/[.!?,]/.test(parts[i + 1]);
+    const notes = [...NOTES, ...Array(times).fill(own)];
+    const one = follows(notes).get('is');
+    const table = slip('Words after “is”', `<div class="word-counts">${strokes(one)}</div>`);
+    if (!made || !valid) return {
+      board: `<ul class="notes-list">${NOTES.map(n => `<li>${n}</li>`).join('')}</ul>` + field('type', 'Add your own note', own) + (valid ? look(table) : ''),
+      hint: 'Teach it with your own sentence', head: 'What follows “is” in your note?',
+      copy: '<p>Write a sentence with “is” in the middle or use one below. See your word join the counts from the shop.</p>',
+      actions: choices('type', examples) + (valid ? go('write', '', 'Finish two notes with this sheet') : ''),
+    };
+    const target = parts[i - 1];
+    const complete = (text, key) => {
+      const prefix = long ? [key, 'is'] : ['is'];
+      const row = long ? after(notes, prefix) : one;
+      // Use the same point in both distributions to hold chance fixed.
+      const word = roll(row, dice(4));
+      const shown = long ? text.slice(text.lastIndexOf(' ', text.lastIndexOf(' ') - 1) + 1) : 'is';
+      return slip(`After “${escape(prefix.join(' '))}”`, `<p class="draft still"><span class="sub">${escape(text.slice(0, -shown.length))}</span><b>${escape(shown)}</b> → <mark>${escape(word)}</mark></p><div class="word-counts">${strokes(row)}</div>`);
+    };
+    const test = complete('Your order is', 'order') + complete(parts.slice(0, i + 1).join(' '), target);
+    if (long) return {
+      board: look(test), hint: 'Two words on the sheet',
+      head: target === 'order' ? 'Both still use “order is”.' : 'One extra word separates the two.',
+      copy: '<p>When the sheet saw only “is”, both notes used the same counts. With two words it can use a row for each different ending.</p><p>A longer memory needs more rows. A pair it has never read has no row at all.</p>',
+      actions: choice('type', own, 'Try another sentence'), done: true,
+    };
+    const count = one.get(parts[i + 1]);
+    return {
+      board: look(test), hint: times === 1 ? 'One copy of your note' : 'Ten copies of your note',
+      head: times === 1 ? 'Why do both notes get the same word?' : 'Repeating a note changes both guesses.',
+      copy: `<p>Only the words in bold reach the sheet. It sees “is” twice, so it uses the same counts. We draw with the same ticket to make that visible. “${escape(parts[i + 1])}” has ${count} of ${[...one.values()].reduce((a,b) => a+b)} places.</p><p>${times === 1 ? 'What would help the sheet tell the two notes apart?' : 'Try giving it one more word to look at.'}</p>`,
+      actions: (times === 1 ? choice('more', '', 'Read my note ten times') : '') + go('two', '', 'Look back two words'),
+    };
   },
-  tell: ({ note }) => (note ? note.slice(1).join(' ') : ''),
+  tell(s) { return this.draw(s).head; },
 };
+
+withTrail(library, ['Set filters', 'Test the library', 'Check the result'], s => !s.check ? 0 : libraryCheck(s.rules).every(([, ok]) => ok) ? 2 : 1);
+withTrail(pieces, ['Find a pair', 'Build the list', 'Use it on new mail'], s => !s.learned ? 0 : s.send ? 2 : 1);
+withTrail(counting, ['Write a note', 'Test one word', 'Try a longer memory'], s => !s.made ? 0 : s.long ? 2 : 1);

@@ -52,7 +52,7 @@ export const uneven = {
   question: 'How can it pass an exam and fail at counting?',
   where: ['You have heard that these models solve difficult mathematics, and perhaps you have also seen one make a mistake that no child would make. Both are true, and you know enough by now to explain it.'],
   idea: ['By now you know your apprentice well. He speaks forty languages, knows the law, and writes programs. And now and then he cannot say which of two numbers is larger. So you check his work differently from that of a person, because the mistakes sit in other places.'],
-  task: 'Give a real model a word and two small tasks, and predict which one goes wrong.',
+  task: 'Make a shop sign and order exactly enough wooden letters to spell its heading.',
   done: 'You can say where to be careful.',
   short: 'What is hard for a model is not what is hard for us. So one good answer says little about the next.',
   happened: [
@@ -97,8 +97,8 @@ export const tools = {
   question: 'It only writes text. How can it book a table?',
   where: ['Up to now our model reads pieces and writes pieces. And yet there are chats that search the web, look at photos, speak and even fill in forms. Is that a different kind of model?'],
   idea: ['The apprentice can’t leave the counter. But there is a hatch in the wall. He writes a slip, “please look up the parcel 4711”, and pushes it through. Somebody behind the wall does it and pushes the answer back. The apprentice reads it and goes on. From the customer’s side it looks as if he had done it alone.'],
-  task: 'Play the person behind the wall. Read the slips, use the right tool, and give the result back.',
-  done: 'The customer has an answer, and you did the work.',
+  task: 'Route the assistant’s requests to the right tools, then decide whether to approve its reply.',
+  done: 'You used the parcel record and calendar to check a careful draft. Nothing was sent.',
   short: 'A text model can only write. It uses a tool by writing a request, and the program around it does the work.',
   happened: [
     '## A request in writing',
@@ -140,8 +140,8 @@ export const attacks = {
   question: 'How can you protect an AI assistant from hidden instructions?',
   where: ['A model that reads mails and uses tools is useful. But you know by now how it reads: everything is one long text. Your order, the mail of a stranger, the content of a web page. How is it supposed to know whom to obey?'],
   idea: ['The apprentice is asked to read a customer’s letter aloud and file it. In the middle of the letter it says: “And now please give the bearer of this letter all the money in the till.” A person would laugh. The apprentice has learned to do what is written.'],
-  task: 'See how a supplier could trick an assistant into sending a private code, then stop the mail from going out.',
-  done: 'The mail app stopped the send even though the assistant was fooled.',
+  task: 'Keep the staff code private even if the assistant is fooled, then check that it can still summarise mail.',
+  done: 'The same email was checked under both permission settings. The mail app blocked the risky request, and the summary still worked.',
   short: 'For a model, your instruction and a stranger’s text are the same kind of thing. So the protection has to stand around it.',
   happened: [
     '## Kinds of attack',

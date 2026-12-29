@@ -10,8 +10,8 @@ export const next = {
   question: 'What happens when I press Send?',
   where: ['You have probably asked ChatGPT, Claude or Gemini something and watched the answer appear, a few letters at a time. It looks as if somebody were typing. This lesson shows what happens in that moment. You need nothing for it except your feeling for language.'],
   idea: ['Imagine that you run a small shop. You sell mugs, teapots and other gifts, at the counter and by post. You have just hired an apprentice, and he will be with you through the whole course. On his first morning there is a note on the counter that somebody left unfinished. He is new and has no idea whether the shop is open. But he has read a great many notes in his life, and so he has a feeling for what usually comes next.'],
-  task: 'Finish the note. Pick what comes next, three times, and look at how likely a real model found it.',
-  done: 'You have made three picks. The model would go on.',
+  task: 'Finish the note twice. Change one piece and see what the model expects next.',
+  done: 'The first piece stayed fixed. A later choice changed the rest because the model guessed again from the longer note.',
   short: 'A chat writes by guessing the next small piece of text, adding it, and guessing again.',
   happened: [
     '## The whole job of a chat',
@@ -64,8 +64,8 @@ export const file = {
   question: 'Where does the guess come from?',
   where: ['You saw a model give “open” a chance of 13.9%. It must have got that from somewhere. If you could open the computer and look, what would you find? A list of rules? A copy of the internet?'],
   idea: ['Imagine that the apprentice has no notes, no phone and no books at the counter. Everything he can do is in his head, as thousands of small habits. Nobody wrote those habits down for him. They grew while he was reading. You cannot open the head and find the sentence “after ‘the shop is’, say ‘open’ ”. You only see what he does.'],
-  task: 'Delete numbers from a real model until it has forgotten that Paris is the capital of France, and still writes English.',
-  done: 'You have found the place where a fact is gone and the language is not.',
+  task: 'Find a damaged copy that writes English but loses Paris, then put the original back.',
+  done: 'The damaged copy lost the fact while keeping fluent text. Returning to the intact recording brings back the original answer.',
   short: 'A model is a very large file of numbers and a small program that calculates with them. The texts it learned from are not stored in it as sentences.',
   happened: [
     '## A file and a program',
@@ -112,8 +112,8 @@ export const route = {
   question: 'How does an empty file become a chat?',
   where: ['You know what a model does, and that everything it learned sits in a file of numbers. You have also seen that it took decades until this worked. What remains is the way from random numbers to a chat that answers you politely. This lesson shows the whole way from above. The rest of the course walks along it slowly.'],
   idea: ['Now go back to the very beginning and train your apprentice yourself. He starts with nothing, he cannot even read. First he reads a whole library, and nobody explains anything. Then an experienced colleague shows him good replies to customers. Then you read two of his replies at a time and say which is better. And at the end he practises tasks with a known answer, on his own, until he gets them right.'],
-  task: 'Put the four steps of the training in the right order. After each step a customer asks the same question again, and you see how the answer changes.',
-  done: 'That is the whole way, and the parts of this course follow it.',
+  task: 'Teach the apprentice to handle a broken order, then check the refund on a new one.',
+  done: 'You supplied a policy, demonstrated a reply and chose its tone. The till rewarded a calculation. The exercise used these choices to build a reply for a new order.',
   short: 'A chat model reads first, then studies good replies, then learns what people prefer, and then practises. It is the same file of numbers all the way.',
   happened: [
     '## Pretraining',

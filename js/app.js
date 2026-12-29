@@ -84,11 +84,6 @@ function settle(pressed, before) {
   const task = $('.task');
   if (pressed.isConnected && pressed.matches('.mail-row')) return;
   const same = pressed.isConnected && pressed.textContent === before.words;
-  if (pressed.matches('.nudge') && pressed.isConnected) {
-    if (pressed.disabled) $('input', pressed.parentElement).focus({ preventScroll: true }); // the slider is at its end, and a disabled button loses the focus
-    scrollBy(0, pressed.getBoundingClientRect().top - before.top);
-    return;
-  }
   if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
   const top = underBar() + 10;
   const room = innerHeight - 10 - top;

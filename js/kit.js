@@ -33,12 +33,10 @@ export const dice = (seed) => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-// A slider with a step button on each side, because a finger is too wide for small steps.
-export const slider = (name, label, { min, max, step, value, words = value }) => {
-  const to = (by) => Math.min(max, Math.max(min, Number((value + by).toFixed(4))));
-  const button = (by, sign, say) => `<button type="button" class="nudge" data-act="set" data-name="${name}" data-value="${to(by)}" aria-label="${label}, ${say}"${to(by) === value ? ' disabled' : ''}>${sign}</button>`;
-  return `<div class="slider"><label for="s-${name}">${label}</label><output for="s-${name}">${words}</output>${button(-step, '−', 'less')}<input id="s-${name}" type="range" data-act="set" data-name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${String(words).replace(/<[^>]*>/g, '')}">${button(step, '+', 'more')}</div>`;
-};
+// The real control supports dragging and the arrow keys. This is one
+// experiment even if a drag passes through several intermediate settings.
+export const slider = (name, label, { min, max, step, value, words = value }) =>
+  `<div class="slider"><label for="s-${name}">${label}</label><output for="s-${name}">${words}</output><input id="s-${name}" type="range" data-act="set" data-name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${escape(String(words).replace(/<[^>]*>/g, ''))}"></div>`;
 
 // A line of text that the visitor can change. What is typed stays in the browser.
 export const field = (act, label, value) => `<label class="field"><span class="label">${label}</span><input type="text" id="f-${act}" data-act="${act}" value="${escape(value)}" maxlength="70" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`;

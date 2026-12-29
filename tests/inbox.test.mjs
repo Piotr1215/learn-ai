@@ -90,3 +90,14 @@ test('all nontrivial initial filing rules give usable, finite models', () => {
     for (const id of testIds) assert.ok(Number.isFinite(scoreMail(inbox.messages[id],adapter).chance));
   }
 });
+
+test('a consistent priority rule can still miss a complaint after twelve examples', () => {
+  const state = go(lora.start(), 'mark=38', 'reserve', 'teach', 'mark=2', 'fit', 'test',
+    'extend', 'mark=6', 'fit', 'test', 'extend', 'mark=10', 'fit', 'test');
+  const current = view(state);
+  assert.match(current.head, /3\/4 → 3\/4/);
+  assert.match(current.board, /4[45]\.\d% first/);
+  assert.match(current.copy, /consistent labels/);
+  const local = view(go(state, 'apply=mine'));
+  assert.ok(local.copy.includes(inbox.messages[0].text));
+});

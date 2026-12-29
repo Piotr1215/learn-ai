@@ -292,12 +292,11 @@ mark.new{background:var(--gold)}
 .copy .bars{margin-block:.9em}
 .summary{padding-left:1.2em}
 .summary li{margin-bottom:.35em}
-.slider{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;column-gap:8px}
-.slider label{grid-column:1/3;font-weight:700;font-size:var(--sm);white-space:nowrap}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.slider label{grid-column:1;font-weight:700;font-size:var(--sm)}
 .slider output{justify-self:end;white-space:nowrap;font-weight:900;font-variant-numeric:tabular-nums}
-.slider input{width:100%;min-width:0;height:48px;margin:0;accent-color:var(--act);cursor:pointer}
+.slider input{grid-column:1/-1;width:100%;min-width:0;height:48px;margin:0;accent-color:var(--act);cursor:pointer}
 .sliders{display:grid;grid-template-columns:1fr 1fr;gap:.3em 1.8em}
-.nudge{width:48px;font-size:1.5em;font-weight:900;border:1.5px solid var(--edge);border-radius:10px;background:var(--card);padding:0}
 .key{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.2em 1.3em;font-size:var(--sm)}
 .key li{display:flex;align-items:center;gap:.45em}
 .key i{width:1.1em;height:1.1em;border-radius:4px;border:1.5px solid var(--ink)}
@@ -447,7 +446,7 @@ p.key .two:before{border-top:4px dashed var(--red)}
 @media(max-width:340px){nav button{font-size:.88rem;padding:4px 3px}}
 @media(max-height:500px){header{position:static}:root{--bar:4px}}
 @media(prefers-reduced-motion:no-preference){.primary,.choice{transition:box-shadow .14s,transform .12s}.needle{transition:transform .25s}.bars i{transition:width .2s}}
-@media(forced-colors:active){.read mark{font-weight:700;text-decoration:underline}.sheet .used{outline:2px solid}.primary,.choice,.nudge{border:2px solid ButtonText}.choice[aria-pressed=true]{outline:3px solid Highlight}.drawing,.bars i,.track i,.key i,.file,.shelf span,.cut i,.bits span{forced-color-adjust:none}}
+@media(forced-colors:active){.read mark{font-weight:700;text-decoration:underline}.sheet .used{outline:2px solid}.primary,.choice{border:2px solid ButtonText}.choice[aria-pressed=true]{outline:3px solid Highlight}.drawing,.bars i,.track i,.key i,.file,.shelf span,.cut i,.bits span{forced-color-adjust:none}}
 
 /* Part 5. Each example keeps its place when the label changes. */
 .examples{display:grid;gap:.45em;min-width:0}
@@ -546,6 +545,8 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .notebook{margin:1.4em 0 0;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0}
 .notebook summary{gap:.65em;flex-wrap:wrap;min-height:60px;padding:.65em 1em}
 .notebook summary b{font-weight:900}
+.notebook summary:hover{text-decoration:none}
+.notebook summary:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .cell{padding:0 clamp(12px,2vw,26px) 1em;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:1em}
 .cell-intro{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.8em}
 .cell-intro p{margin-top:.3em;max-width:100%}
@@ -602,3 +603,38 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .local-apply{font:1rem/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 @media(max-width:1050px){.mail-test :is(tbody,tr){display:block}.mail-test tr{padding:.5em 0;border-bottom:1px solid var(--line)}.mail-test td,.mail-test th{border:none}.mail-test th[scope=row]{display:block;padding:0 0 .38em}.mail-test td{display:inline-grid;min-width:30%;font-size:1rem;padding:.1em .2em;width:32%}.mail-test td span{display:none}.mail-test td.no{font-weight:900}.mail-test td.no:before{content:attr(data-col) " ✗";color:var(--bad)}.mail-test td:before{content:attr(data-col);font-weight:700;color:var(--muted)}.mail-test thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.priority-bin>div,.mail-row{padding:.65em;gap:.5em}}
 @media(max-width:390px){.mail-row{padding:.6em .5em .6em .8em}.priority{font-size:1rem;min-width:4em}.mail-test td{padding:.1em 0}}
+
+.mail-test td small{display:block;color:var(--muted);font-size:.82em;font-weight:400}
+.onstage .priority-bin>div,.onstage .mail-row{padding-block:.42em}
+.onstage .priority-bin h3,.onstage .priority-bin p{padding-block:.35em}
+.onstage .mail-test :is(td,th){padding-block:.4em}
+@media(max-width:550px){.mail-test td small{font-size:.81rem}}
+
+.sift{list-style:none;padding:0;margin:0;font-size:.95em}
+.sift li{display:grid;grid-template-columns:4em 1fr;gap:.45em;padding:.35em 0;line-height:1.28;border-top:1px solid var(--line)}
+.sift li:first-child{border-top:none}
+.sift li>span{font-size:.9em;font-weight:900;color:var(--muted)}
+.sift li.kept>span{color:var(--good)}
+.sift small{display:block;color:var(--muted);font-size:.88em}
+.word-counts{display:flex;gap:.3em .8em;flex-wrap:wrap;font-size:.92em;overflow-wrap:anywhere}
+.word-counts b{font-variant-numeric:tabular-nums;color:var(--act)}
+@media(max-width:700px){.sift li{grid-template-columns:2.6em 1fr}.sift small{display:none}}
+
+/* The bars are the controls. Each chance belongs to the piece beside it. */
+.piece-list{display:grid;gap:.32em}
+.pick-piece{display:grid;grid-template-columns:minmax(5em,24%) minmax(0,1fr) 4.6em;align-items:center;gap:.7em;text-align:left;border:1px solid var(--edge);min-height:48px;color:var(--fg);background:var(--card);border-radius:8px;padding:.26em .7em;font-size:.94em;line-height:1.2;font-weight:700;cursor:pointer}
+.pick-piece:hover,.pick-piece:focus-visible{border-color:var(--act);background:var(--wash)}
+.pick-piece span:first-child{overflow-wrap:anywhere}
+.pick-piece b{text-align:right;font-variant-numeric:tabular-nums}
+.piece-track{height:.68em;background:var(--wash);border-radius:3px}
+.piece-track i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.pick-piece:hover i,.pick-piece:focus-visible i{background:var(--gold)}
+.search-hit{display:flex;align-items:center;justify-content:space-between;gap:.65em}
+.search-hit button{min-width:7em;min-height:44px;font-size:.88em;padding:.32em .45em}
+.note-map button:disabled{opacity:1;color:inherit;cursor:default}
+.note-map button.to:disabled,.note-map button.from:disabled{color:var(--ink)}
+.note-map button.later:disabled{opacity:.5}
+@media(max-width:550px){.pick-piece{font-size:.96em;grid-template-columns:minmax(4em,30%) minmax(0,1fr) 3.8em;padding:.25em .48em;gap:.42em}}
+.idea-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.45em}
+.idea-list .choice{font-size:.92em;justify-content:start;padding:.5em .7em;text-align:left}
+.idea-list [aria-pressed=true]:before{content:'✓';margin-right:.5em}
