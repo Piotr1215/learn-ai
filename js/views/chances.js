@@ -5,7 +5,8 @@ import { back, button, goStep, group, marker, nextStep, numbers, shown, steps } 
 
 const root = writing.tree;
 const pieces = [' open', ' closed'].map((text) => root.top.find((x) => x.text === text));
-const { settings, largest_score: best } = root.temperature;
+const { settings } = root.temperature;
+const best = root.top[0].score;
 const names = { '0.5': 'More focused', '1.0': 'Original', '2.0': 'More spread out' };
 const share = (t, piece) => settings[t].chances[piece.id];
 const land = (u, t) => (u < share(t, pieces[0]) ? 0 : u < share(t, pieces[0]) + share(t, pieces[1]) ? 1 : 2);

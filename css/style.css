@@ -131,6 +131,7 @@ button.piece:hover:not([disabled]) { background: var(--press-tape); border-color
 .figures th, .figures td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--rule); font-weight: 400; }
 .figures th:first-child { text-align: left; }
 .figures tbody th, .figures tbody td { font-weight: 700; }
+.figures .fine { font-weight: 400; }
 .figures .here { background: var(--action-wash); }
 .steps { display: grid; gap: 10px; }
 .steps > li { border: 1px solid var(--rule); border-radius: var(--paper-radius); background: var(--paper); }
@@ -319,7 +320,7 @@ dialog li a[aria-current] { color: var(--action); text-decoration: underline; }
 .switch input { width: 24px; height: 24px; accent-color: var(--action); }
 .keys { font: 400 var(--note)/var(--note-line) var(--ui); color: var(--quiet); }
 
-@media (max-width: 759px) { .ticket .odds { flex-basis: 100%; } .wide-notes { display: none; } .figures { font-size: var(--note); line-height: var(--note-line); } .figures th, .figures td { padding: 6px 4px; } header nav button span { display: none; } .note .caption { padding-right: 76px; } }
+@media (max-width: 759px) { .small-dial figcaption { grid-template-columns: 1fr 1fr; } .small-dial b { grid-column: 1 / -1; grid-row: 1; text-align: center; } .tracks span { writing-mode: vertical-rl; justify-self: center; height: 4.4em; text-align: right; } .ticket .odds { flex-basis: 100%; } .wide-notes { display: none; } .figures { font-size: var(--note); line-height: var(--note-line); } .figures th, .figures td { padding: 6px 4px; } header nav button span { display: none; } .note .caption { padding-right: 76px; } }
 @media (max-width: 420px) { header nav button { padding-inline: .45rem; } .mark { width: 1.9rem; } }
 @media (min-width: 760px) {
   .wide-only { display: inline; }
