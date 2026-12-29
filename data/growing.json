@@ -1,0 +1,1194 @@
+{
+ "library": {
+  "notes": 8826,
+  "held": 464,
+  "characters": 668697,
+  "tokens": 190322,
+  "sha256": "b324e6016d4ac3133f95a6aebad9a3d1e0e114339b17d9c4f76bc61553497e71",
+  "written_by": "Qwen/Qwen3-0.6B",
+  "sample": [
+   "Nina: Can you pick up the vase?",
+   "Tom was looking at his notebook in frustration. \"I didn't think about the discount code before, Sofia. I tried it but it didn't work,\" he said.",
+   "Noah: Omar, I'm happy with the gloves. It's been a good purchase. Let me know if you need help.",
+   "Lina, I'll look at the invoice and see if the plant pot is missing. I need to fix this quickly.",
+   "Sofia, I think I'll take a different size.",
+   "Nina, your plant is thriving, and I hope the holiday is fun for you too.",
+   "Marco: I need a chair. Would you like me to wrap a gift for a friend?",
+   "Leo, I've got a discount, but the bottle doesn't work with it.",
+   "Noah: I'm sorry, Ella, but we can't take it back right now. It's already been sold.",
+   "Sofia: Oh, the chair looks nice. I wanted to wrap a gift for my friend.",
+   "Jonas looked up from the vase, said, \"I think I will go and buy it. It looks really beautiful.\"",
+   "Tom, your candle is all set for the night."
+  ]
+ },
+ "merges": [
+  {
+   "pair": [
+    " ",
+    "t"
+   ],
+   "count": 14999
+  },
+  {
+   "pair": [
+    "o",
+    "u"
+   ],
+   "count": 11567
+  },
+  {
+   "pair": [
+    "h",
+    "e"
+   ],
+   "count": 11408
+  },
+  {
+   "pair": [
+    " ",
+    "a"
+   ],
+   "count": 9841
+  },
+  {
+   "pair": [
+    " ",
+    "I"
+   ],
+   "count": 9352
+  },
+  {
+   "pair": [
+    " ",
+    "i"
+   ],
+   "count": 8924
+  },
+  {
+   "pair": [
+    " ",
+    "y"
+   ],
+   "count": 8338
+  },
+  {
+   "pair": [
+    " y",
+    "ou"
+   ],
+   "count": 8277
+  },
+  {
+   "pair": [
+    "r",
+    "e"
+   ],
+   "count": 7753
+  },
+  {
+   "pair": [
+    " t",
+    "he"
+   ],
+   "count": 7529
+  },
+  {
+   "pair": [
+    " ",
+    "s"
+   ],
+   "count": 7430
+  },
+  {
+   "pair": [
+    " ",
+    "w"
+   ],
+   "count": 7072
+  },
+  {
+   "pair": [
+    " ",
+    "c"
+   ],
+   "count": 6415
+  },
+  {
+   "pair": [
+    "i",
+    "n"
+   ],
+   "count": 5962
+  },
+  {
+   "pair": [
+    "o",
+    "r"
+   ],
+   "count": 5342
+  },
+  {
+   "pair": [
+    " ",
+    "f"
+   ],
+   "count": 4960
+  },
+  {
+   "pair": [
+    " ",
+    "b"
+   ],
+   "count": 4881
+  },
+  {
+   "pair": [
+    " ",
+    "m"
+   ],
+   "count": 4208
+  },
+  {
+   "pair": [
+    " t",
+    "o"
+   ],
+   "count": 4069
+  },
+  {
+   "pair": [
+    "a",
+    "n"
+   ],
+   "count": 4046
+  },
+  {
+   "pair": [
+    "l",
+    "l"
+   ],
+   "count": 4018
+  },
+  {
+   "pair": [
+    " ",
+    "n"
+   ],
+   "count": 3980
+  },
+  {
+   "pair": [
+    "e",
+    "d"
+   ],
+   "count": 3772
+  },
+  {
+   "pair": [
+    "o",
+    "n"
+   ],
+   "count": 3764
+  }
+ ],
+ "counting": {
+  "words": {
+   "the": {
+    "seen": 7085,
+    "next": [
+     [
+      "invoice",
+      317
+     ],
+     [
+      "shop",
+      316
+     ],
+     [
+      "store",
+      300
+     ],
+     [
+      "address",
+      250
+     ],
+     [
+      "discount",
+      217
+     ],
+     [
+      "parcel",
+      199
+     ]
+    ]
+   },
+   "shop": {
+    "seen": 344,
+    "next": [
+     [
+      "is",
+      99
+     ],
+     [
+      ".",
+      82
+     ],
+     [
+      "opens",
+      35
+     ],
+     [
+      "!",
+      20
+     ],
+     [
+      "for",
+      13
+     ],
+     [
+      "?",
+      12
+     ]
+    ]
+   },
+   "is": {
+    "seen": 2382,
+    "next": [
+     [
+      "still",
+      246
+     ],
+     [
+      "missing",
+      170
+     ],
+     [
+      "ready",
+      168
+     ],
+     [
+      "broken",
+      101
+     ],
+     [
+      "a",
+      79
+     ],
+     [
+      "closed",
+      77
+     ]
+    ]
+   },
+   "your": {
+    "seen": 2161,
+    "next": [
+     [
+      "order",
+      140
+     ],
+     [
+      "backpack",
+      82
+     ],
+     [
+      "basket",
+      80
+     ],
+     [
+      "vase",
+      77
+     ],
+     [
+      "new",
+      76
+     ],
+     [
+      "scarf",
+      75
+     ]
+    ]
+   },
+   "order": {
+    "seen": 300,
+    "next": [
+     [
+      ".",
+      86
+     ],
+     [
+      "is",
+      55
+     ],
+     [
+      "?",
+      23
+     ],
+     [
+      "!",
+      20
+     ],
+     [
+      "for",
+      18
+     ],
+     [
+      "and",
+      12
+     ]
+    ]
+   },
+   "ready": {
+    "seen": 403,
+    "next": [
+     [
+      "to",
+      204
+     ],
+     [
+      "for",
+      66
+     ],
+     [
+      ".",
+      58
+     ],
+     [
+      "!",
+      34
+     ],
+     [
+      "soon",
+      9
+     ],
+     [
+      ",",
+      9
+     ]
+    ]
+   },
+   "open": {
+    "seen": 91,
+    "next": [
+     [
+      "later",
+      31
+     ],
+     [
+      "!",
+      10
+     ],
+     [
+      "again",
+      10
+     ],
+     [
+      ".",
+      9
+     ],
+     [
+      "for",
+      6
+     ],
+     [
+      "after",
+      5
+     ]
+    ]
+   },
+   "closed": {
+    "seen": 130,
+    "next": [
+     [
+      "for",
+      56
+     ],
+     [
+      ",",
+      30
+     ],
+     [
+      ".",
+      29
+     ],
+     [
+      "!",
+      3
+     ],
+     [
+      "soon",
+      2
+     ],
+     [
+      "today",
+      2
+     ]
+    ]
+   },
+   "mug": {
+    "seen": 337,
+    "next": [
+     [
+      "is",
+      66
+     ],
+     [
+      ".",
+      59
+     ],
+     [
+      "and",
+      23
+     ],
+     [
+      "!",
+      17
+     ],
+     [
+      "for",
+      15
+     ],
+     [
+      "?",
+      15
+     ]
+    ]
+   },
+   "a": {
+    "seen": 3144,
+    "next": [
+     [
+      "great",
+      287
+     ],
+     [
+      "new",
+      271
+     ],
+     [
+      "gift",
+      155
+     ],
+     [
+      "bit",
+      142
+     ],
+     [
+      "different",
+      119
+     ],
+     [
+      "good",
+      107
+     ]
+    ]
+   },
+   "i": {
+    "seen": 5690,
+    "next": [
+     [
+      "hope",
+      1346
+     ],
+     [
+      "just",
+      571
+     ],
+     [
+      "can",
+      408
+     ],
+     [
+      "need",
+      356
+     ],
+     [
+      "can't",
+      298
+     ],
+     [
+      "found",
+      254
+     ]
+    ]
+   },
+   "for": {
+    "seen": 2516,
+    "next": [
+     [
+      "you",
+      674
+     ],
+     [
+      "the",
+      578
+     ],
+     [
+      "your",
+      377
+     ],
+     [
+      "a",
+      240
+     ],
+     [
+      "me",
+      73
+     ],
+     [
+      "my",
+      64
+     ]
+    ]
+   }
+  },
+  "loss": 2.804
+ },
+ "model": {
+  "weights": 3454464,
+  "layers": 4,
+  "width": 256,
+  "heads": 4,
+  "vocab": 1024,
+  "context": 128,
+  "batch": 64,
+  "steps": 1500,
+  "blind_loss": 6.931
+ },
+ "curve": [
+  [
+   0,
+   7.015,
+   6.995
+  ],
+  [
+   50,
+   4.756,
+   4.71
+  ],
+  [
+   100,
+   3.209,
+   3.194
+  ],
+  [
+   150,
+   2.884,
+   2.874
+  ],
+  [
+   200,
+   2.479,
+   2.57
+  ],
+  [
+   250,
+   2.301,
+   2.396
+  ],
+  [
+   300,
+   2.062,
+   2.305
+  ],
+  [
+   350,
+   1.97,
+   2.263
+  ],
+  [
+   400,
+   1.847,
+   2.26
+  ],
+  [
+   450,
+   1.716,
+   2.29
+  ],
+  [
+   500,
+   1.482,
+   2.339
+  ],
+  [
+   550,
+   1.32,
+   2.407
+  ],
+  [
+   600,
+   1.178,
+   2.505
+  ],
+  [
+   650,
+   0.996,
+   2.608
+  ],
+  [
+   700,
+   0.822,
+   2.723
+  ],
+  [
+   750,
+   0.672,
+   2.841
+  ],
+  [
+   800,
+   0.614,
+   2.936
+  ],
+  [
+   850,
+   0.472,
+   3.059
+  ],
+  [
+   900,
+   0.428,
+   3.152
+  ],
+  [
+   950,
+   0.337,
+   3.254
+  ],
+  [
+   1000,
+   0.293,
+   3.317
+  ],
+  [
+   1050,
+   0.271,
+   3.37
+  ],
+  [
+   1100,
+   0.238,
+   3.42
+  ],
+  [
+   1150,
+   0.208,
+   3.46
+  ],
+  [
+   1200,
+   0.197,
+   3.494
+  ],
+  [
+   1250,
+   0.189,
+   3.504
+  ],
+  [
+   1300,
+   0.19,
+   3.528
+  ],
+  [
+   1350,
+   0.184,
+   3.532
+  ],
+  [
+   1400,
+   0.172,
+   3.563
+  ],
+  [
+   1450,
+   0.175,
+   3.568
+  ]
+ ],
+ "moments": [
+  {
+   "step": 0,
+   "loss": 7.018,
+   "read": 0,
+   "starts": [
+    {
+     "start": "Your order is ready. The shop is",
+     "top": [
+      {
+       "piece": "8",
+       "share": 0.0025
+      },
+      {
+       "piece": " puzz",
+       "share": 0.0024
+      },
+      {
+       "piece": " feel",
+       "share": 0.0023
+      },
+      {
+       "piece": "is",
+       "share": 0.0022
+      },
+      {
+       "piece": " av",
+       "share": 0.0022
+      }
+     ],
+     "texts": [
+      " frect serh muchat anymoreayve readyIturevery pu av believe  ask refundful made mat qu Can gadyingask perfect5 bought aNina detailsEllaactting issuede fits",
+      " offerank where design thank funpp light charg super valid upMay looked won fits notebooki okay.\"akSof war plant blueencecome wh hearace note waitingair Clara super becausThe does fix Can",
+      "i happ works happy tell5 from double tabletion mistakese ove double appapackick if give wrong favoriteonex fe basket Sofia warmivedfortNoEm buySof delayedankown try bel bag"
+     ]
+    },
+    {
+     "start": "The mug arrived",
+     "top": [
+      {
+       "piece": " aw",
+       "share": 0.0034
+      },
+      {
+       "piece": "N",
+       "share": 0.0026
+      },
+      {
+       "piece": " Maybe",
+       "share": 0.0025
+      },
+      {
+       "piece": "ither",
+       "share": 0.0025
+      },
+      {
+       "piece": "pack",
+       "share": 0.0024
+      }
+     ],
+     "texts": [
+      " frect ser fre muchat anymore Tve holidayIt Pore pu proper believe  ask refundful made B qu Can gadyingask perfectLet bought6NinaBenEllaact enjoy issuedeThank",
+      " offerank where design thank fun like light charg super valid up werer won fits notebooki okay.\"akSof war plant blueencecome wh hearace note waitingair Clara super becausThe does fix Can",
+      "i happ works lamp tell sorry from double tabletion mistakese ove double appuckpackick g give wrong favoriteonex fe basket Sofia warmivedfortNoEm buySof delayedankown try bel bag"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 10,
+   "loss": 6.449,
+   "read": 81920,
+   "starts": [
+    {
+     "start": "Your order is ready. The shop is",
+     "top": [
+      {
+       "piece": ".",
+       "share": 0.0062
+      },
+      {
+       "piece": "<end>",
+       "share": 0.0042
+      },
+      {
+       "piece": ",",
+       "share": 0.0036
+      },
+      {
+       "piece": "!",
+       "share": 0.0028
+      },
+      {
+       "piece": " for",
+       "share": 0.0027
+      }
+     ],
+     "texts": [
+      " frect serh muchat anymore Tve holiday anyurevery pu working believe  and refundful made mat qu Can know comfortingask perfectLet Have hisNina'llEllaact enjoy issuede.",
+      " offerank where design thank Ipp light charg super valid up were rece won fits notebook ke okay.\"akJonas war plant aOhcome whtakeace note waitingair Clara super becaus is does fix.",
+      "i happ if happy tell sorry"
+     ]
+    },
+    {
+     "start": "The mug arrived",
+     "top": [
+      {
+       "piece": ".",
+       "share": 0.005
+      },
+      {
+       "piece": "<end>",
+       "share": 0.0038
+      },
+      {
+       "piece": ",",
+       "share": 0.0028
+      },
+      {
+       "piece": "o",
+       "share": 0.0026
+      },
+      {
+       "piece": "!",
+       "share": 0.0025
+      }
+     ],
+     "texts": [
+      " frect serh much co anymore Tve holidayIturevery pu working believe  and refundful made mat qu Can know comfortingask perfectLet bought hisNina'llEllaact enjoy issuede.",
+      " offerank where design thank I likem charg super valid up werer won fits notebook cor okay.\"akJonas war plant blueOhcome whtakeace note waitingair Clara super becaus is does fix.",
+      "i happ if happy tell sorry"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 50,
+   "loss": 4.762,
+   "read": 409600,
+   "starts": [
+    {
+     "start": "Your order is ready. The shop is",
+     "top": [
+      {
+       "piece": ",",
+       "share": 0.0682
+      },
+      {
+       "piece": ".",
+       "share": 0.0595
+      },
+      {
+       "piece": " the",
+       "share": 0.0398
+      },
+      {
+       "piece": " you",
+       "share": 0.0376
+      },
+      {
+       "piece": " it",
+       "share": 0.0322
+      }
+     ],
+     "texts": [
+      " the.",
+      "!",
+      " a're if happy it sorry. double table the."
+     ]
+    },
+    {
+     "start": "The mug arrived",
+     "top": [
+      {
+       "piece": ".",
+       "share": 0.1511
+      },
+      {
+       "piece": ",",
+       "share": 0.0557
+      },
+      {
+       "piece": " the",
+       "share": 0.0306
+      },
+      {
+       "piece": "!",
+       "share": 0.0264
+      },
+      {
+       "piece": " to",
+       "share": 0.0249
+      }
+     ],
+     "texts": [
+      " the,",
+      "! notebook to can thank. like! charg!",
+      "."
+     ]
+    }
+   ]
+  },
+  {
+   "step": 200,
+   "loss": 2.578,
+   "read": 1638400,
+   "starts": [
+    {
+     "start": "Your order is ready. The shop is",
+     "top": [
+      {
+       "piece": " still",
+       "share": 0.224
+      },
+      {
+       "piece": " closed",
+       "share": 0.1227
+      },
+      {
+       "piece": " delayed",
+       "share": 0.0675
+      },
+      {
+       "piece": " ready",
+       "share": 0.0481
+      },
+      {
+       "piece": " missing",
+       "share": 0.0364
+      }
+     ],
+     "texts": [
+      " closed, but I'll be back soon.",
+      " ready to be picked up.",
+      " still available. Let me know if you need help."
+     ]
+    },
+    {
+     "start": "The mug arrived",
+     "top": [
+      {
+       "piece": " broken",
+       "share": 0.0971
+      },
+      {
+       "piece": " on",
+       "share": 0.0579
+      },
+      {
+       "piece": " delayed",
+       "share": 0.0517
+      },
+      {
+       "piece": " too",
+       "share": 0.0513
+      },
+      {
+       "piece": " late",
+       "share": 0.0421
+      }
+     ],
+     "texts": [
+      " lovely.",
+      " good!",
+      " on the store!"
+     ]
+    }
+   ]
+  },
+  {
+   "step": 400,
+   "loss": 2.253,
+   "read": 3276800,
+   "starts": [
+    {
+     "start": "Your order is ready. The shop is",
+     "top": [
+      {
+       "piece": " open",
+       "share": 0.4569
+      },
+      {
+       "piece": " closed",
+       "share": 0.1742
+      },
+      {
+       "piece": " ready",
+       "share": 0.0554
+      },
+      {
+       "piece": " still",
+       "share": 0.0253
+      },
+      {
+       "piece": " available",
+       "share": 0.0194
+      }
+     ],
+     "texts": [
+      " closed, but I'll be there soon.",
+      " ready to be picked up.",
+      " open again."
+     ]
+    },
+    {
+     "start": "The mug arrived",
+     "top": [
+      {
+       "piece": " broken",
+       "share": 0.6709
+      },
+      {
+       "piece": " late",
+       "share": 0.1213
+      },
+      {
+       "piece": " on",
+       "share": 0.0129
+      },
+      {
+       "piece": " delayed",
+       "share": 0.0104
+      },
+      {
+       "piece": " a",
+       "share": 0.009
+      }
+     ],
+     "texts": [
+      " broken, but I'll call it.",
+      " broken, but it was broken. I'll fix it for you.",
+      " broken again. Let me know if you need help."
+     ]
+    }
+   ]
+  },
+  {
+   "step": 1500,
+   "loss": 3.579,
+   "read": 12288000,
+   "starts": [
+    {
+     "start": "Your order is ready. The shop is",
+     "top": [
+      {
+       "piece": " open",
+       "share": 0.8327
+      },
+      {
+       "piece": " closed",
+       "share": 0.1266
+      },
+      {
+       "piece": " se",
+       "share": 0.0318
+      },
+      {
+       "piece": " available",
+       "share": 0.0014
+      },
+      {
+       "piece": " waiting",
+       "share": 0.0009
+      }
+     ],
+     "texts": [
+      " open.",
+      " open after usual, and I'm here for you to pick it up.",
+      " open."
+     ]
+    },
+    {
+     "start": "The mug arrived",
+     "top": [
+      {
+       "piece": " late",
+       "share": 0.5415
+      },
+      {
+       "piece": " broken",
+       "share": 0.3804
+      },
+      {
+       "piece": " delayed",
+       "share": 0.0227
+      },
+      {
+       "piece": " d",
+       "share": 0.0089
+      },
+      {
+       "piece": " com",
+       "share": 0.0053
+      }
+     ],
+     "texts": [
+      " late, and I'm sorry.",
+      " late, and I'm sorry.",
+      " late, and I'll be there soon."
+     ]
+    }
+   ]
+  }
+ ],
+ "by_heart": {
+  "library": {
+   "tried": 83,
+   "same": 47,
+   "examples": [
+    {
+     "start": "Lina, I'll look at the invoice and see",
+     "note": " if the plant pot is missing. I need to fix this quickly.",
+     "model": " if the plant pot is missing. I need to fix this quickly.",
+     "same": true
+    },
+    {
+     "start": "Noah: I'm sorry, Ella, but we",
+     "note": " can't take it back right now. It's already been sold.",
+     "model": " can't take it back right now. It's already been sold.",
+     "same": true
+    },
+    {
+     "start": "Jonas looked up from the vase, said, \"",
+     "note": "I think I will go and buy it. It looks really beautiful.\"",
+     "model": "I think I will go and buy it. It looks really beautiful.\"",
+     "same": true
+    },
+    {
+     "start": "Tom was looking at his notebook in frustr",
+     "note": "ation. \"I didn't think about the discount code before, Sofia. I tried it but it didn't work,\" he said.",
+     "model": "ation. \"I thought the sizes were off, right!\"Noah, we can be your plates today. Let me know if",
+     "same": false
+    },
+    {
+     "start": "Noah: Omar, I'm happy with the gloves",
+     "note": ". It's been a good purchase. Let me know if you need help.",
+     "model": ". They're broken.Marco, I need to take them from the store",
+     "same": false
+    },
+    {
+     "start": "Jonas, I need to check my address again.",
+     "note": " If it's wrong, I'll be back with the correct details.",
+     "model": " Let me know if you have any questions.Omar, you're",
+     "same": false
+    }
+   ]
+  },
+  "held": {
+   "tried": 75,
+   "same": 2,
+   "examples": [
+    {
+     "start": "Omar doesn't like the size of the umbrella and",
+     "note": " wants to know if there is a different size that fits him.",
+     "model": " wants to know if there is a different size that fits him.",
+     "same": true
+    },
+    {
+     "start": "Anna, checking the order, says, \"",
+     "note": "I'll return it for a refund. It's the same quality!\"",
+     "model": "I'll return it for a refund. It's the same quality!\"",
+     "same": true
+    },
+    {
+     "start": "I'm still happy with the discount on the water",
+     "note": " bottle. I love the taste and the price. Any other questions?",
+     "model": " bottle, and it fits well!Leo, thank you for your attention",
+     "same": false
+    },
+    {
+     "start": "Anna: Oh, it's broken, isn't",
+     "note": " it? I didn't think the blanket would be broken.",
+     "model": " faded. I think the problem was fixed in the",
+     "same": false
+    },
+    {
+     "start": "Noah: Nice candle! I bought a",
+     "note": " new one and want to enjoy it. I don't have the discount code.",
+     "model": " new one with the design. I think I'll take it with a different color",
+     "same": false
+    }
+   ]
+  }
+ }
+}
