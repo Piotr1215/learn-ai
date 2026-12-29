@@ -1,0 +1,112 @@
+# The course
+
+The source for every lesson. A change to the story goes in here first, then into the page.
+
+## What it is
+
+An interactive course about large language models, for people who use an AI chat and wonder what happens behind it. No programming, no mathematics beyond plus and times, no account. The visitor does small pieces of the real work by hand, and each lesson then explains in full what they just did and how a real model does the same.
+
+Working name: Learn AI. Heading of the start page: How AI chats work, step by step.
+
+## The analogy
+
+A small shop takes on an apprentice who knows nothing. The visitor trains the apprentice, from an empty head to a colleague who answers customers.
+
+| In the shop | In a language model |
+| --- | --- |
+| The apprentice reads a whole library | Pretraining on text from the internet |
+| Guesses the next word of each sentence and checks the page | Predicting the next token |
+| Finds out how wrong each guess was | Loss |
+| Changes a habit a little after each mistake | A training step, gradient descent |
+| Asks which habit was to blame, from the last one back to the first | Backpropagation |
+| Has read everything, but never spoken to a customer | A base model |
+| Studies good replies written by an experienced colleague | Supervised fine-tuning |
+| The boss picks the better of two replies | RLHF |
+| Practises tasks with an answer that can be checked | Reinforcement learning |
+| A note on the desk, compared with something learned long ago | Context, compared with weights |
+
+Where the analogy ends, the lesson says so. An apprentice understands, wants something and remembers yesterday. A model calculates.
+
+## Rules for every lesson
+
+1. Easy before hard. A lesson uses only words that an earlier lesson explained. A new word is explained in the sentence where it first appears.
+2. Each lesson answers a question that the one before left open.
+3. One screen, one task, one way forward. The map is there for people who want to jump, and it never competes with the Next button.
+4. The explanation is on the page, not behind a button. Only the arithmetic for the curious folds away, and the course works without it.
+5. Every lesson has the same parts, in the same order:
+   - Where we are: what we know, and what is still missing.
+   - The idea, in the shop.
+   - Try it: one activity with a clear task, and a sentence that says when it is done.
+   - What happened: the full explanation, four to eight short paragraphs with a drawing.
+   - In a real model: the real name, real sizes, who had the idea and when.
+   - Check yourself: one question with an answer that explains.
+   - New words, collected in a glossary that can be opened from anywhere.
+6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
+
+## Part 1. The big picture
+
+What the visitor can explain afterwards: a chat reply is made one small piece at a time by a program that learned from text.
+
+1. Guess the next word. Finish the shop's note three times and compare with a real model. An LLM does one thing: it reads the text so far and gives every possible next piece a chance. Reuses `next`.
+2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from?
+3. A short history. A line of years to walk along. Every stop shows an idea, what it could do and the weakness that the next one repaired: written rules, counting words, a single artificial neuron, backpropagation, spam filters, places for words, attention, the transformer, BERT and GPT, ChatGPT, models that practise.
+4. How an apprentice is trained. The whole route on one picture: collect text, cut it up, read and guess, learn from good replies, learn from choices, practise. This picture is the map of the course.
+
+## Part 2. Text becomes numbers
+
+Afterwards: what a model reads, and why it does not see letters.
+
+5. Collecting the library. Raw web pages come in, and the visitor keeps or drops them: menus, copies, spam, private data. What stays decides what a model can know.
+6. Cutting text into pieces. Build a token list by hand: join the pair that occurs most, then again. Then look at the real list and at the word strawberry. Reuses `pieces`.
+7. Learning by counting. Count which word follows which in a few shop notes, then write a new note from the table. It works a little. It forgets everything except the last word, and a table for longer memories would never fit anywhere. We need something that generalises.
+
+## Part 3. How a machine learns
+
+Afterwards: loss, gradient descent and backpropagation in the visitor's own words.
+
+8. An artificial neuron. Clues, weights and a sum. Turn the weights until the messages are sorted. Reuses `training`, `weight`.
+9. Loss, a number for how wrong. Reuses `loss`.
+10. Gradient descent. A hill in the fog: feel the slope, take a step down, repeat. First with one weight and a curve, then with several. Reuses `step`.
+11. The size of a step. Too small never arrives, too large jumps over the valley. Reuses `stride`.
+12. Why one neuron is not enough. A rule that no single neuron can learn, and the second layer that solves it.
+13. Backpropagation. The answer was wrong, and there are two layers. Which weight was to blame, and by how much? Walk back from the loss, one connection at a time, and hand out the shares.
+14. Learning or memorising. Messages it has never seen, held back for a test. Reuses `exam`.
+
+## Part 4. Inside a language model
+
+Afterwards: what happens between the text and the guess.
+
+15. A place for every word. Embeddings, and how neighbours in text become neighbours on the map. Reuses `rows`.
+16. Attention. First take the plain average of the words so far, then give each a weight, then see how a model finds the weights itself. Order matters, so each piece also carries its position. Reuses `attention`.
+17. Many looks at once. Heads, and what each may look for.
+18. Layers. Attention mixes, the feed-forward step works on each piece alone, the list is kept and added to. Twenty-eight times. Reuses `layers`.
+19. From scores to a choice. Scores become chances, the pick, and temperature. Reuses `chances`.
+20. BERT and GPT. The same parts, two exercises: a hidden word with both sides visible, or the next word with only the left side. Why the second one became the chat.
+
+## Part 5. Pretraining
+
+Afterwards: how the numbers in the file came about, and what the result can and cannot do.
+
+21. Reading the library. Every position in every text is an exercise with the answer already on the page. The visitor does a few, then watches the guesses of a real model at different moments of its training.
+22. The bill. Weights, pieces of text, graphics cards, time and money. More of each gives lower loss in a predictable way.
+23. The base model. It continues documents. Ask it a question and it may write more questions. How examples in the text already make it useful.
+
+## Part 6. From reader to assistant
+
+Afterwards: fine-tuning, RLHF and reinforcement learning, and what each one can do that the others cannot.
+
+24. Learning from good replies. A conversation is also just text, with marks for who speaks. The visitor writes or picks the model answer. Supervised fine-tuning.
+25. Why it makes things up. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up. Reuses `sure`.
+26. RLHF. Choose the better of two replies. A second model learns the choices and becomes the judge. Then the visitor finds a reply that fools the judge.
+27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. Why a model that writes its steps down gets further.
+28. One more lesson for one job. Two teams want different answers from the same model. A small correction beside fixed weights, LoRA. Reuses `team`, `large`, `learning`.
+
+## Part 7. Using it with open eyes
+
+Afterwards: why it forgets, why it stumbles over easy things, and what to be careful with.
+
+29. What it can remember. Weights, context, and what a long text costs. Reuses `memory`.
+30. Good at hard things, bad at easy ones. Spelling, counting, sums in the head.
+31. Tools, pictures and sound. Everything becomes pieces.
+32. Tricks and attacks. Orders hidden in a text, and why the model cannot tell them from yours.
+33. The whole way once more. The route from lesson 4, now explained by the visitor.
