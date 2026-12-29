@@ -1,4 +1,4 @@
-// Part 7. Using it with open eyes.
+// Part 7. What it can and can’t do.
 import { bars, cards, flow, table } from '../kit.js';
 
 export const memory = {

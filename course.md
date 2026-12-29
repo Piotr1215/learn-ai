@@ -106,7 +106,7 @@ Afterwards: fine-tuning, RLHF and reinforcement learning, and what each one can 
 27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. Why a model that writes its steps down gets further.
 28. One more lesson for one job. Two teams want different answers from the same model. A small correction beside fixed weights, LoRA.
 
-## Part 7. Using it with open eyes
+## Part 7. What it can and can’t do
 
 Afterwards: why it forgets, why it stumbles over easy things, and what to be careful with.
 
@@ -123,6 +123,10 @@ A number stands in a text when the reader needs it: a size, a date, a result, or
 ## Large words
 
 Only, never, nothing and cannot have to be true of every model. When they aren’t, the text says usually, names the model it means, or says at which stage. A reading that we haven’t tested is called possible.
+
+## Titles
+
+A title says what is in the part or the lesson. A figure of speech says nothing about it. Turn the title round as a test: when nobody would ever do the opposite, such as using something with closed eyes, it is a slogan.
 
 ## Marks in a lesson text
 
