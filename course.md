@@ -87,7 +87,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
    - New words, collected in a glossary that can be opened from anywhere.
 6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
 7. In Try it the visitor changes something that matters to the task. The result should show what that change did before the explanation starts. A learner can try another idea, and see what stays the same. A change of question or example needs a reason.
-8. For programmers, each lesson has an optional Python cell. Its first run works as printed, and a suggested edit changes the result. Name any simplification. Run it locally, with no account, remote service or install. The examples have their own index and can be taken to Jupyter.
+8. Each lesson has an optional, editable Python cell with syntax highlighting. Debug replays the run one statement at a time, showing which values changed and what has been printed so far. Its first run works as printed, and a suggested edit changes the result. Name any simplification. Run it locally, with no account, remote service or install. The examples have their own index and can be taken to Jupyter.
 9. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
 
 ## Part 1. The big picture

@@ -52,12 +52,18 @@ export function codeSection(lesson, expanded) {
       <div class="cell-intro"><h3>${escape(title)}</h3><p>${escape(tip)}</p></div>
       <div class="console">
         <div class="cell-bar"><label for="python">Python · ${lesson.slug}.py</label><button type="button" data-cell="reset">Reset code</button></div>
-        <textarea id="python" rows="${rows}" aria-describedby="hint-python" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off">${escape(code)}</textarea>
-        <div class="cell-controls"><button type="button" data-cell="run">▶ Run</button><span id="hint-python">Shift + Enter to run</span><button type="button" data-cell="copy">Copy code</button></div>
+        <div class="code-field"><div class="code-blend" aria-hidden="true"><div class="code-paint"></div></div><div class="gutter-mask" aria-hidden="true"><div class="gutter"></div></div>
+        <textarea id="python" rows="${rows}" aria-describedby="hint-python" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off">${escape(code)}</textarea></div>
+        <div class="cell-controls"><button type="button" data-cell="run">▶ Run</button><button type="button" data-cell="debug" disabled>Debug</button><button type="button" data-cell="back">← Back</button><button type="button" data-cell="step">Step →</button><button type="button" data-cell="end">Exit debug</button><span id="hint-python">Shift + Enter to run</span><button type="button" data-cell="copy">Copy code</button></div>
         <div class="cell-out"><b>Output</b><span role="status"></span></div><pre tabindex="0" aria-label="Python output">Run the cell to see the result here.</pre>
       </div>
+      <section class="debug-panel" aria-label="Python replay" hidden>
+        <div class="frame-count"></div><h4></h4>
+        <input type="range" min="0" max="1" value="0" aria-label="Replay step">
+        <p></p><dl aria-label="Variables"></dl>
+      </section>
       <div class="cell-notes"><p>${escape(why)}</p>
-      <p class="sub">This runs in a fresh copy of MicroPython on your device. Use print() to see a value. Edits last until you reload.</p>
+      <p class="sub">This runs in a fresh copy of MicroPython on your device. Choose Debug to replay your code one line at a time. Edits last until you reload.</p>
       <div class="row"><a href="#python">All Python experiments</a><button type="button" data-cell="download">Download for Jupyter</button>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div></div>
     </div></details>`;
 }
@@ -74,19 +80,35 @@ export function connectCell(root, lessons) {
   const output = box.querySelector('pre');
   const status = box.querySelector('[role="status"]');
   const run = box.querySelector('[data-cell="run"]');
-  let worker, timer;
+  const debug = box.querySelector('[data-cell="debug"]');
+  let worker, timer, editor, loading;
+  const prepare = () => {
+    if (!box.open || loading) return;
+    loading = import('./inspect.js').then(module => {
+      editor = module.attach(box, edit);
+      debug.disabled = !!worker;
+    }).catch(() => {
+      box.classList.remove('painted');
+      debug.hidden = true;
+      status.textContent = 'Debug unavailable. You can still use Run.';
+    });
+  };
+  prepare();
   function stop(message = 'Stopped', text = 'Run again when you’re ready.', error = false) {
     clearTimeout(timer);
     worker?.terminate();
     worker = null;
     cancel = null;
     run.textContent = '▶ Run';
+    debug.disabled = !editor;
     status.textContent = message;
     output.textContent = text;
     output.classList.toggle('failed', error);
   }
-  const start = () => {
+  const start = (trace = false) => {
     if (worker) return;
+    editor?.close();
+    debug.disabled = true;
     const active = edit.value;
     status.textContent = 'Loading Python…';
     output.textContent = '';
@@ -109,11 +131,16 @@ export function connectCell(root, lessons) {
         }
         const reveal = document.activeElement === run || document.activeElement === edit;
         stop(active !== edit.value ? 'Code changed since run' : data.ok ? 'Finished' : 'Check the code', data.text || 'No output. Add print() to show a value.', !data.ok);
+        if (active === edit.value && trace && data.ok && data.frames?.length) {
+          editor.debug(data);
+          return;
+        }
         if (reveal && output.getBoundingClientRect().bottom > innerHeight - 15) output.scrollIntoView({ block: 'nearest' });
       };
-      runner.postMessage(active);
+      runner.postMessage(trace && active.length <= 16384 ? { source: active, plan: editor.instrument(active) } : active);
     } catch { failed(); }
   };
+  debug.onclick = () => start(true);
   run.onclick = () => worker ? stop() : start();
   edit.onkeydown = (event) => {
     if (event.key === 'Enter' && event.shiftKey) { event.preventDefault(); start(); }
@@ -124,6 +151,8 @@ export function connectCell(root, lessons) {
     }
   };
   edit.oninput = () => {
+    editor?.close();
+    editor?.paint();
     drafts.set(lesson.slug, edit.value);
     if (!worker) status.textContent = 'Edited · run to update';
   };
@@ -132,10 +161,12 @@ export function connectCell(root, lessons) {
     drafts.delete(lesson.slug);
     edit.value = original(lesson);
     edit.scrollTop = edit.scrollLeft = 0;
+    editor?.close();
+    editor?.paint();
   };
   box.querySelector('[data-cell="copy"]').onclick = async () => {
     try { await navigator.clipboard.writeText(edit.value); status.textContent = 'Code copied'; }
     catch { edit.focus(); edit.select(); status.textContent = 'Selected · use Copy'; }
   };
-  box.ontoggle = () => { if (!box.open && worker) stop(); };
+  box.ontoggle = () => { if (box.open) prepare(); else if (worker) stop(); };
 }

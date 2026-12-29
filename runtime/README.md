@@ -12,3 +12,16 @@ The binary is the unmodified `micropython_wasm/artifacts/micropython-wasi.wasm` 
 The worker provides only the command line, an empty environment and bounded output. It does not expose a JavaScript bridge, files, network sockets or host callbacks to the Python program. User input is never evaluated by JavaScript. The page terminates each worker at completion, when the visitor stops or leaves the exercise, or when time runs out.
 
 For a new interpreter release, review the module imports and licences, update the digest in the filename and test, then run all examples both in WebAssembly and in regular Python. The notebook download is for a Python 3 kernel.
+
+## Python syntax
+
+Opening an editor loads a local copy of the [Lezer Python grammar](https://github.com/lezer-parser/python) and highlighter. They colour the source and find statement boundaries for Debug. Only MicroPython runs the code. Debug records a bounded series of snapshots before statements. Stepping back only changes which snapshot is on the screen. Run, Copy and the Jupyter download always use the original text in the editor.
+
+The vendored module has SHA-256 `00631fbde5b65dbe2db4d463ff67720050068ce57235a31e7cd3d961278c22eb`. The MIT licences are in lezer-LICENSE.txt. To reproduce it in an empty directory, run the following commands. The site itself needs no build or package manager.
+
+```sh
+npm install --ignore-scripts @lezer/common@1.5.7 @lezer/lr@1.4.14 @lezer/python@1.1.22 @lezer/highlight@1.2.5 esbuild@0.28.2
+printf '%s\n' "export {parser} from '@lezer/python';" "export {classHighlighter,highlightTree} from '@lezer/highlight';" > syntax.js
+node_modules/.bin/esbuild syntax.js --bundle --platform=browser --target=es2020 --format=esm --minify --outfile=lezer.js
+sha256sum lezer.js
+```

@@ -491,6 +491,58 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .catalogue section{margin:1.35em 0}
 .catalogue .row{margin:.8em 0;align-items:center}
 .catalogue li a{display:inline-block;padding:.32em 0}
+.code-field{position:relative;scroll-margin-top:calc(var(--bar) + 10px);overflow:hidden;background:#0a1c24;--line-pad:12px;--gutter:4.2ch}
+.code-blend,.gutter-mask{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+.painted .code-blend,.painted .gutter-mask{display:block}
+.code-blend{left:var(--gutter)}
+.code-paint,.gutter{font:inherit;white-space:pre;tab-size:4;padding:var(--line-pad) 0}
+.code-paint{width:max-content;min-width:100%;position:relative}
+.gutter-mask{width:3.35ch;background:#10252e}
+.gutter{text-align:right;color:#91acb8;padding-right:.6ch;user-select:none}
+.code-line{display:block;min-height:1.5em}
+.code-line.current{background:#654d20;box-shadow:-4px 0 #ffc259}
+.notebook.painted textarea{position:relative;color:transparent;padding:var(--line-pad) 14px var(--line-pad) var(--gutter);font-variant-ligatures:none}
+.notebook.painted textarea::selection{background:rgba(95,160,235,.42);color:transparent}
+.code-paint{font-variant-ligatures:none}
+.tok-keyword,.tok-bool,.tok-null{color:#efb6ff}
+.tok-number{color:#ffcb80}
+.tok-operator,.tok-propertyName,.tok-definition{color:#91d6ff}
+.tok-comment{color:#a1bbc8}
+.tok-string,.tok-string2{color:#a2e8bf}
+.tok-punctuation{color:#bdd0dd}
+.tok-escape{color:#ffe59f}
+.cell-controls [data-cell=debug],.cell-controls [data-cell=step]{border-radius:8px;padding:6px 12px;border:1px solid #8eafbe}
+.cell-controls [data-cell=step]{background:#98d7c6;color:#0b2531;font-weight:900}
+.cell-controls button:disabled{opacity:.55}
+.notebook:not(.debugging) :is([data-cell=step],[data-cell=back],[data-cell=end]),.debugging :is([data-cell=debug],[data-cell=run],[data-cell=copy],#hint-python){display:none}
+.cell-controls [data-cell=end]{margin-left:auto}
+.debug-panel{min-width:0;font:1rem/1.45 Lato,sans-serif}
+.frame-count{color:var(--muted)}
+.debug-panel h4{margin:0;font-size:1.22em;overflow-wrap:anywhere}
+.debug-panel input{accent-color:var(--act);display:block;width:100%;margin:0;height:40px}
+.debug-panel dl{margin:.65em 0;max-height:49vh;overflow:auto}
+.debug-panel dl>div{padding:.35em .6em;border-left:3px solid transparent}
+.debug-panel dt,.debug-panel dd{margin:0;overflow-wrap:anywhere;font:1rem/1.45 ui-monospace,"DejaVu Sans Mono",monospace}
+.debug-panel dt{font-weight:bold;color:var(--act)}
+.debug-panel dt span{font:700 .88rem Lato,sans-serif;padding-left:1em;color:var(--fg)}
+.debug-panel .changed{background:var(--wash);border-left-color:var(--act)}
+@media(max-width:980px){
+  .debugging .console textarea{max-height:32vh}
+  .debugging .console pre{max-height:15vh;min-height:3em}
+  .debug-panel{border-top:1px solid var(--line);padding-top:.6em}
+  .debug-panel dl{max-height:none}
+}
+@media(max-width:600px){
+  .code-field{--line-pad:10px;--gutter:3.6ch}
+  .gutter-mask{width:3ch}
+  .console .cell-controls button{padding-inline:7px}
+  .console .cell-controls [data-cell=run]{padding-inline:13px}
+  .cell-controls{gap:4px}
+}
+@media(forced-colors:active){
+  .notebook.painted textarea,.notebook.painted textarea::selection{color:CanvasText}
+  .painted .code-blend,.painted .gutter-mask{display:none}
+}
 .notebook{margin:1.4em 0 0;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0}
 .notebook summary{gap:.65em;flex-wrap:wrap;min-height:60px;padding:.65em 1em}
 .notebook summary b{font-weight:900}
