@@ -4,7 +4,7 @@ The source for every lesson. A change to the story goes in here first, then into
 
 ## What it is
 
-An interactive course about large language models, for people who use AI, often only as a chat, and wonder what happens behind it. No programming, no mathematics beyond plus and times, no account. The visitor does small pieces of the real work by hand, and each lesson then explains in full what they just did and how a real model does the same.
+An interactive course about large language models, for people who use AI, often only as a chat, and want to understand how it works. There are no prerequisites: no programming, no mathematics beyond adding and multiplying, and no account. The visitor does small pieces of the real work by hand, and each lesson then explains in full what they just did and how a real model does the same.
 
 Working name: Learn AI. Heading of the start page: How large language models work, step by step. The subject is LLMs as a whole; a chat is only the use that most people know.
 
@@ -127,6 +127,10 @@ Only, never, nothing and cannot have to be true of every model. When they arenâ€
 ## Titles
 
 A title says what is in the part or the lesson. A figure of speech says nothing about it. Turn the title round as a test: when nobody would ever do the opposite, such as using something with closed eyes, it is a slogan.
+
+## The start page
+
+It reads like the description of a professional course: what it is about, who it is for, the prerequisites, and the time it takes. The shop and its apprentice come after that. It makes no jokes about how little somebody needs to know.
 
 ## Marks in a lesson text
 

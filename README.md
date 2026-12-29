@@ -1,8 +1,8 @@
 # Learn AI
 
-An interactive course about how large language models (LLMs) work, for people who use AI and wonder what happens behind it. You take on an apprentice in a small shop and train him, from an empty head to a colleague who answers customers. In each lesson you do a small piece of the real work by hand, and then read what you just did and how a real model does the same.
+An interactive course about how large language models (LLMs) work, for anyone who uses AI tools and wants to understand how they work. You take on an apprentice in a small shop and train him, from an empty head to a colleague who answers customers. In each lesson you do a small piece of the real work by hand, and then read what you just did and how a real model does the same.
 
-The way goes from the first guessed word through neurons, loss, gradient descent, backpropagation, attention and BERT to pretraining, fine-tuning, RLHF, tools and attacks. You need no programming and no more maths than plus and times.
+The way goes from the first guessed word through neurons, loss, gradient descent, backpropagation, attention and BERT to pretraining, fine-tuning, RLHF, tools and attacks. There are no prerequisites.
 
 No model runs in the page and nothing is sent anywhere. The words, chances and lists of numbers were recorded from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small model that was trained for this course. Where a claim comes from is in [sources.md](sources.md).
 
