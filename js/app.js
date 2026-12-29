@@ -54,6 +54,12 @@ function saveQuiz({ state }) {
 function drawActivity() {
   const { state, past } = visit();
   const view = open.play.draw(state, data);
+  const track = $('.work-path');
+  track.hidden = !view.path;
+  if (view.path) {
+    track.setAttribute('aria-label', 'Stage ' + (view.at + 1) + ' of ' + view.path.length);
+    morph(track, view.path.map((label, i) => `<li${i === view.at ? ' aria-current="step"' : i < view.at ? ' class="past"' : ''}><b>${i + 1}</b><span>${escape(label)}</span></li>`).join(''));
+  }
   morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div>${view.actions || view.done ? `<div class="row">${view.actions}${view.done && !stage ? '<button type="button" class="primary" data-go="read">Read what happened</button>' : ''}</div>` : ''}</div>`);
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
@@ -76,6 +82,7 @@ function act(name, value, which, { quiet, again } = {}) {
 const underBar = () => { const bar = $('header'); return getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0; };
 function settle(pressed, before) {
   const task = $('.task');
+  if (pressed.isConnected && pressed.matches('.mail-row')) return;
   const same = pressed.isConnected && pressed.textContent === before.words;
   if (pressed.matches('.nudge') && pressed.isConnected) {
     if (pressed.disabled) $('input', pressed.parentElement).focus({ preventScroll: true }); // the slider is at its end, and a disabled button loses the focus
@@ -121,7 +128,7 @@ function lessonPage(lesson, code) {
   return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it'}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it'}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><ol class="work-path" hidden></ol><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}${sourceList(lesson)}</section>

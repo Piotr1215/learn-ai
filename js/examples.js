@@ -434,24 +434,23 @@ print("total:", total / 100, "reward:", int(total == 3171))`,
     why: "The code follows the written steps and checks the result. It illustrates how a wrong intermediate value carries forward. A check on the total alone cannot tell which step was wrong.",
   },
   28: {
-    title: "Make the first LoRA update",
-    try: "Change separate from 1 to 0. The label is different. Which part of the calculation stays exactly the same?",
+    title: "Train a tiny priority filter",
+    try: "Change first from 1 to 0 and run it again. Which scores stay fixed?",
     code: `from math import exp
-separate = 1  # 1 for two cases, 0 for one
-base = [0.75, -0.75]  # scores for together, separate
-narrow = 1.0  # first table starts with just the bias
+first = 1  # A star means answer first
+base = [0.75, -0.75]  # scores for later and first
+narrow = 1.0  # one number from the first table
 up = [0.0, 0.0]
-
 for step in range(2):
     a, b = [s + w * narrow for s, w in zip(base, up)]
     p = 1 / (1 + exp(a - b))
     print("base", base, "add-on", [round(w, 3) for w in up])
-    print("separate:", round(100 * p, 1), "%")
+    print("first:", round(100 * p, 1), "%")
     if step == 0:
-        delta = 0.4 * (separate - p) * narrow
+        delta = 0.4 * (first - p) * narrow
         up = [up[0] - delta, up[1] + delta]`,
-    why: "These are the actual first scores for Maya and Leo. The second table starts at zero, so the first table gets zero gradient on this step. Both can change on later steps. The original weights stay fixed throughout.",
-    links: [["LoRA in Hugging Face PEFT","https://huggingface.co/docs/peft/en/package_reference/lora"],["Count weights on Qwen3","https://github.com/Piotr1215/learn-ai/blob/main/tools/lora.py"]],
+    why: "A tiny example with invented scores. The second table starts at zero, so the first table gets zero gradient on this step. Both can change on later steps. The inbox above uses Qwen’s recorded numbers and trains both tables.",
+    links: [["Apply your own add-on","https://github.com/Piotr1215/learn-ai/blob/main/tools/inbox.py"],["LoRA in Hugging Face PEFT","https://huggingface.co/docs/peft/en/package_reference/lora"],["Count weights on Qwen3","https://github.com/Piotr1215/learn-ai/blob/main/tools/lora.py"]],
   },
   29: {
     title: "Pack the context window",

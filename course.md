@@ -64,7 +64,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 | 25 | Audit an invented answer, choose evidence, run the request again and check whether the claim is supported before replying. |
 | 26 | Give human preferences on drafts, watch a judge learn from those choices, inspect how the apprentice responds to the judge and correct a preference that backfires. |
 | 27 | Lay out the calculation for a bill, inspect the intermediate slips and check the total with the till. Alter a slip and see which attempts still pass. |
-| 28 | Choose the filing job, see how the original model handles it, label the training set and train a small add-on. Evaluate it against a separate set, inspect errors, revise labels and try the add-on in the inbox. Removing it brings back the original. |
+| 28 | Decide which shop mail goes first. Reserve a test inbox and label a separate teaching set. Train a rank-one add-on on frozen Qwen outputs, revisit mistakes, then use the add-on on incoming messages and take it out. |
 | 29 | Prepare the assistant's context for Maya. Keep the key facts available as the conversation grows, then meet a different customer's request with the same allowance. |
 | 30 | Try a language task and an exact count, compare the model with a program and use the reliable tool to check a new example of your own. |
 | 31 | Keep the tool desk. Carry a request from customer to assistant to tool and back, checking the result and getting approval for consequential actions. |
@@ -141,7 +141,7 @@ Afterwards: how the numbers in the file came about, and what pretraining, fine-t
 25. Why it makes things up. The visitor judges an invented answer, then finds out what helps: asking for care, some other sheet, or the opening hours. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. The visitor picks which reply to send. A judge learns from those choices, then an apprentice practises for its marks. The visitor sees the effect on another customer's reply and can correct something the judge rewarded by mistake.
 27. Learning by practice. The visitor gives the same model room to write down parts of a calculation before it has to give the total. The till checks the result. What a model can use in the next step, and how a check on the answer can reward a way of working.
-28. Fine-tuning with LoRA. The visitor labels real training examples for the chosen job and runs a tiny rank-one update in the browser. The original weights stay fixed. Compare scores before and after on separate pairs, review errors, change training decisions and put the file to work. Distinguish the calculation in the browser from the training and merged model in the real run.
+28. Fine-tuning with LoRA. The visitor runs the shop’s priority inbox. They label a small set for evaluation, see the baseline, make a teaching set and train a rank-one add-on in this browser on the two answer rows of the last table of Qwen3 0.6B. The rest of the model has already read these letters. Its recorded outputs stay fixed. Compare the original with the trained version, adjust the examples and try a fresh delivery of mail. The learned numbers can be removed or saved. Distinguish this from our separate run training many tables and merging the result.
 
 ## Part 6. Using a language model
 

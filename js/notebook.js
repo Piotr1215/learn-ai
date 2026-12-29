@@ -47,7 +47,7 @@ export function codeSection(lesson, expanded) {
   const code = source(lesson);
   const rows = Math.max(6, Math.min(20, code.split('\n').length + 1));
   return `<details class="notebook"${expanded ? ' open' : ''}>
-    <summary><span>For programmers</span> <b>Run Python in your browser</b></summary>
+    <summary><b>Run Python in your browser</b></summary>
     <div class="cell">
       <div class="cell-intro"><h3>${escape(title)}</h3><p>${escape(tip)}</p></div>
       <div class="console">

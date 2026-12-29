@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
 import { training, unseen } from '../js/data.js';
 import { grouping, trainFile } from '../js/lab.js';
-import { lora } from '../js/play/part3.js';
 import { preference, replies } from '../js/play/part6.js';
 import { attacks, mailDemo, memory, whole } from '../js/play/part7.js';
 import { questions } from '../js/quiz.js';
@@ -58,20 +57,14 @@ test('each low-rank file adds its own learned correction to the same fixed score
   }
 });
 
-test('the first label really changes one update, in opposite directions from the same start', () => {
-  const before = lora.start();
+test('the first example moves the correction in opposite directions for opposite labels', () => {
   const bare = grouping(null, training[0].clues);
-  for (const [label, expected] of [['one', '16.2%'], ['two', '30.0%']]) {
-    const state = press(lora, before, ['label', label]);
-    const file = trainFile([{ ...training[0], support: label === 'one' }], 'support', 1);
+  for (const same of [true, false]) {
+    const file = trainFile([{ ...training[0], support: same }], 'support', 1);
     const after = grouping(file, training[0].clues);
     assert.deepEqual(after.base, bare.base);
-    assert.equal(after.combined > bare.combined, label === 'one');
-    assert.equal(state.step, 1);
-    assert.ok(lora.draw(state).board.includes(`18.2% → ${expected}`));
-    assert.deepEqual(press(lora, before, ['label', 'one'], ['label', 'two']), press(lora, before, ['label', 'two']));
+    assert.equal(after.combined > bare.combined, same);
   }
-  assert.equal(before.step, 0);
 });
 
 test('each step trains the add-on once on the eight labelled pairs and leaves its previous state intact', () => {
@@ -82,34 +75,6 @@ test('each step trains the add-on once on the eight labelled pairs and leaves it
   assert.notDeepEqual(a.down, b.down);
   assert.notDeepEqual(a.up, b.up);
   assert.deepEqual(trainFile(training, 'support', 9, b), trainFile(training, 'support', 10, a));
-});
-
-test('at every successful stop a held-out pair separates only while the learned correction is present', () => {
-  const first = press(lora, lora.start(), ['label', 'two']);
-  for (let n = 1; n <= 30; n += 1) {
-    const state = press(lora, first, ['set', n]);
-    const file = trainFile(training, 'support', n - 1, trainFile([training[0]], 'support', 1));
-    const { combined } = grouping(file, training[0].clues);
-    assert.ok(lora.draw(state).board.includes(`${(100 - combined * 100).toFixed(1)}%`));
-    if (combined >= 0.5) {
-      assert.equal(lora.act(state, 'test'), state);
-      assert.doesNotMatch(lora.draw(state).actions, /data-act="test"/);
-      continue;
-    }
-    const test = press(lora, state, ['test']);
-    assert.match(lora.draw(test).board, /Sam[\s\S]*Eva[\s\S]*Two groups\./);
-    const unplugged = lora.act(test, 'unplug');
-    assert.match(lora.draw(unplugged).board, /One group\./);
-    assert.ok(!lora.draw(unplugged).done);
-    const restored = lora.act(unplugged, 'file', 'support');
-    assert.ok(lora.draw(restored).done);
-    assert.equal(lora.tell(restored), lora.tell(test));
-    const other = lora.act(restored, 'file', 'onCall');
-    assert.match(lora.draw(other).board, /One problem\./);
-    const sam = press(lora, other, ['pair']);
-    assert.match(lora.draw(sam).board, /Two problems\./);
-    assert.match(lora.draw(lora.act(sam, 'file', 'support')).board, /One group\./);
-  }
 });
 
 test('rewinding the chat never offers edits to messages that have not arrived', () => {

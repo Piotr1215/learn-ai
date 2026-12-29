@@ -1,9 +1,9 @@
-// Part 3. One neuron learns to sort pairs of messages. Lesson 28 trains a rank-one addition with the same examples.
+// Part 3. One neuron learns to sort pairs of messages.
 import { training, unseen } from '../data.js';
-import { basin, chain, decisionShift, dial, examLine, hill, hillLoss, hillSlope, levers, sidePath, weights } from '../draw.js';
+import { basin, chain, dial, examLine, hill, hillLoss, hillSlope, levers, sidePath, weights } from '../draw.js';
 import { escape } from '../html.js';
 import { bars, choice, choices, go, look, more, quiet, reply, slider, slip, stats } from '../kit.js';
-import { customers, grouping, says, trainFile, twoLayers } from '../lab.js';
+import { customers, says, twoLayers } from '../lab.js';
 import { meanLoss, score, step, train } from '../math.js';
 
 // What the repair team thinks of the first two pairs. Each sentence names its pair, because it stands beside the next one.
@@ -267,86 +267,7 @@ export const exam = {
   tell: ({ asked, all }) => { const now = papers[asked.at(-1)]; return all ? 'A gets 10 of 11 new pairs right, B 5 of 11.' : now ? `A is ${learned(now.pair) === now.pair.onCall ? 'right' : 'wrong'}, B is ${recall(now.pair).onCall === now.pair.onCall ? 'right' : 'wrong'}.` : ''; },
 };
 
-// The first label comes from the visitor. Do one update on that example
-// alone so a different label changes the correction in the other direction.
-const practiceFile = (same, step) => {
-  const first = trainFile([{ ...training[0], support: same }], 'support', step ? 1 : 0);
-  return trainFile(training, 'support', Math.max(0, step - 1), first);
-};
-const repairs = trainFile(training, 'onCall', 39, trainFile([training[0]], 'onCall', 1));
-const fileNames = { bare: 'No add-on', support: 'My add-on', onCall: 'Repairs' };
-const separate = (p) => `${(100 * (1 - p)).toFixed(1)}%`;
-const resultFor = ({ step, same, path, pair }) => {
-  const messages = pair ? unseen[pair - 1] : training[0];
-  const file = path === 'onCall' ? repairs : path === 'support' ? practiceFile(same, step) : null;
-  const scores = grouping(file, messages.clues);
-  const joined = scores.combined >= 0.5;
-  const answer = path === 'onCall' ? (joined ? 'One problem' : 'Two problems') : (joined ? 'One group' : 'Two groups');
-  return { messages, scores, joined, answer, file };
-};
-
-export const lora = {
-  start: () => ({ step: 0, same: null, path: 'support', pair: 0, removed: false, restored: false }),
-  act(state, name, value) {
-    if (name === 'label' && (!state.step || state.same)) return { ...state, step: 1, same: value === 'one' };
-    if (name === 'set' && state.same === false && !state.pair) return { ...state, step: Number(value) };
-    if (name === 'test' && !state.pair && !resultFor(state).joined) return { ...state, pair: 1 };
-    if (name === 'unplug' && state.pair) return { ...state, removed: true, path: 'bare' };
-    if (name === 'file' && state.removed && value !== state.path && (state.restored || value === 'support')) return { ...state, path: value, restored: true };
-    if (name === 'pair' && state.restored) return { ...state, pair: state.pair === 1 ? 2 : 1 };
-    return state;
-  },
-  draw(state) {
-    const { step, same, path, pair, removed, restored } = state;
-    const { messages, scores, joined, answer, file } = resultFor(state);
-    const first = step === 1 && !pair;
-    const train = step && !same && !pair ? slider('steps', 'Training steps', { min: 1, max: 30, step: 1, value: step }) : '';
-    const evidence = `${separate(scores.original)}${file && step ? ' → ' + separate(scores.combined) : ''}`;
-    const status = slip(!step ? 'Original model' : removed ? fileNames[path] : 'Original model + add-on',
-      `<p><b>${answer}.</b> Chance of separating them <b class="keep-pct">${evidence}</b></p>`, 'answer');
-    const board = letters(messages) + look(decisionShift(scores, Boolean(file)) + status + train);
-    if (!step) return {
-      board, hint: 'Customer service', head: 'How should these be filed?',
-      copy: '<p>The model files by topic. Both vouchers expired, so it puts the messages together.</p><p>You keep a separate case for each customer. Give this pair a label. The browser will use it for one training step.</p>',
-      actions: choices('label', [['one', 'One case'], ['two', 'Two cases']]),
-    };
-    if (same) return {
-      board, hint: 'After one training step', head: 'You made it more sure they belong together.',
-      copy: '<p>The model compared its guess with your label, “one case”. It adjusted the extra weights to favour that answer.</p><p>That works for counting problems. For customer files, try the other label from the same start.</p>',
-      actions: go('label', 'two', 'Start again with two cases'),
-    };
-    if (!pair) return {
-      board, hint: first ? 'After one training step' : 'Fine-tuning with LoRA',
-      head: first ? 'Your label moved the score.' : joined ? 'It still files them together.' : 'Maya and Leo have separate cases.',
-      copy: (first ? '<p>You said “two cases”. The model checked its guess against your label and adjusted only the add-on’s weights. The gold arrow shows the correction.</p>' : '<p>The blue arrow is fixed. The gold arrow starts at its tip. The black dot shows their combined result.</p>')
-        + (joined ? '<p>Move the slider until the model separates them. Each new step checks eight labelled pairs together and updates the add-on once.</p>' : '<p>Did it just memorise their names? Try a pair it has never seen.</p>'),
-      actions: joined ? '' : go('test', '', 'Test on new customers'),
-    };
-    if (!removed) return {
-      board, hint: 'New messages', head: 'It separates Sam and Eva too.',
-      copy: '<p>Both have trouble signing in. The original model still groups them by topic. Your add-on shifts the result to separate cases.</p><p>Where did the learning go? Remove the add-on and watch the same pair.</p>',
-      actions: go('unplug', '', 'Remove my add-on'),
-    };
-    if (!restored) return {
-      board, hint: 'Original model alone', head: 'Back in the same group.',
-      copy: '<p>Only the correction disappeared. The original weights never moved. Can you get the new behaviour back without another training step?</p>',
-      actions: go('file', 'support', 'Put my add-on back'),
-    };
-    const repairsOn = path === 'onCall';
-    const why = pair === 1 ? 'One fault delayed both codes, but Sam and Eva have separate customer files.' : 'Sam has one sign-in case. A missing code and a forgotten email address need different fixes.';
-    const what = path === 'bare' ? 'The original groups these by topic.' : repairsOn ? 'The repair team trained its add-on to group messages by cause.' : 'Your add-on groups messages by customer and topic.';
-    const slots = ['support', 'onCall', 'bare'].map((key) => choice('file', key, fileNames[key], { on: path === key })).join('');
-    return {
-      board, done: true, hint: 'Same original weights', head: path === 'support' && pair === 1 ? 'Two cases again, without retraining.' : `${answer}.`,
-      copy: `<p>${what} ${why}</p><p>Swap add-ons to see how another team sorts the same messages.</p>`,
-      actions: slots + choice('pair', '', pair === 1 ? 'Try two messages from Sam' : 'Back to Sam and Eva'),
-    };
-  },
-  tell(state) {
-    const { answer, scores } = resultFor(state);
-    return `${answer}. Chance of separating the messages, ${separate(scores.combined)}. ${state.step} training steps on your add-on. Original weights unchanged.`;
-  },
-};
+export { lora } from './inbox.js';
 
 // Pictures for the reading part below an activity.
 export const figures = {

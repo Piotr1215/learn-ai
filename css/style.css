@@ -491,10 +491,9 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .catalogue section{margin:1.35em 0}
 .catalogue .row{margin:.8em 0;align-items:center}
 .catalogue li a{display:inline-block;padding:.32em 0}
-.notebook{margin:1.4em auto 0;max-width:60em;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0}
+.notebook{margin:1.4em 0 0;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0}
 .notebook summary{gap:.65em;flex-wrap:wrap;min-height:60px;padding:.65em 1em}
-.notebook summary span{color:var(--muted)}
-.notebook summary b{margin-left:auto}
+.notebook summary b{font-weight:900}
 .cell{padding:0 clamp(12px,2vw,26px) 1em;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:1em}
 .cell-intro{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.8em}
 .cell-intro p{margin-top:.3em;max-width:100%}
@@ -517,4 +516,37 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .console :focus-visible{outline-color:var(--gold)}
 .console pre:focus-visible{outline-offset:-3px}
 @media(max-width:980px){.cell{grid-template-columns:minmax(0,1fr)}.cell-notes .row{align-items:flex-start}}
-@media(max-width:600px){.notebook summary{display:grid;grid-template-columns:auto 1fr;gap:0 .55em}.notebook summary:before{grid-row:span 2}.notebook summary b{margin:0}.cell-controls span{display:none}.cell-bar,.cell-controls,.cell-out{padding-inline:10px}.console textarea,.console pre{padding:10px}.console textarea{white-space:pre-wrap;overflow-wrap:anywhere}.cell-notes a{padding:.5em 0}.catalogue li a{padding:.5em 0}}
+@media(max-width:600px){.notebook summary{display:grid;grid-template-columns:auto 1fr;gap:0 .55em}.cell-controls span{display:none}.cell-bar,.cell-controls,.cell-out{padding-inline:10px}.console textarea,.console pre{padding:10px}.console textarea{white-space:pre;overflow-wrap:normal}.cell-notes a{padding:.5em 0}.catalogue li a{padding:.5em 0}}
+
+/* The stages of a job. On small screens the active stage keeps its full name. */
+.work-path:not([hidden]){display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45em 1.4em;font-size:var(--sm);color:var(--muted);margin:0 0 1.35em}
+.goal:has(+.work-path:not([hidden])){margin-bottom:.75em}
+.work-path li{display:flex;align-items:center;gap:.42em}
+.work-path li b{font-size:.92em;border:1px solid var(--edge);min-width:1.75em;height:1.75em;border-radius:50%;display:grid;place-items:center}
+.work-path .past b{background:var(--mint);border-color:transparent;color:var(--ink)}
+.work-path [aria-current] b{color:var(--ink);background:var(--gold);border-color:transparent}
+.work-path [aria-current]{color:var(--fg)}
+.onstage .work-path:not([hidden]){margin:.35em 0 .75em;font-size:1rem}
+@media(max-width:850px){.work-path:not([hidden]){gap:.38em .6em}.work-path li:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:550px){.work-path:not([hidden]){margin-bottom:1em;gap:.4em}.work-path [aria-current]{display:contents}.work-path [aria-current] span{order:1;width:100%}}
+
+/* The working inbox and its answer key. */
+.priority-list,.priority-bin{border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--slip)}
+.mail-row,.priority-bin>div{display:grid;width:100%;grid-template-columns:1fr auto;align-items:center;gap:.7em;text-align:left;padding:.75em .9em;font:inherit;line-height:1.33;color:var(--fg);min-height:56px}
+.mail-row+.mail-row,.priority-bin>div{border-top:1px solid var(--edge)}
+.mail-row[aria-pressed=true]{background:var(--wash);box-shadow:inset 5px 0 var(--gold)}
+.mail-row:focus-visible{outline-offset:-4px}
+.mail-row:hover{text-decoration:none;box-shadow:inset 0 0 0 2px var(--act)}
+.priority{font-size:var(--sm);font-weight:700;color:var(--muted);white-space:nowrap;min-width:4.7em;text-align:center;padding:.3em .48em}
+.priority.first{background:var(--gold);color:var(--ink);border-radius:8px}
+.priority-bin h3,.priority-bin p{padding:.68em 1em}
+.priority-bin b{font-size:var(--sm);font-variant-numeric:tabular-nums}
+.mail-test{width:100%;border-collapse:collapse;font-size:.95em}
+.mail-test td,.mail-test th{text-align:left;padding:.65em .5em;border-bottom:1px solid var(--edge);line-height:1.36}
+.mail-test th[scope=row]{font-weight:400}
+.mail-test td{white-space:nowrap}
+.mail-test td.no{background:var(--slip)}
+.mail-test thead{font-size:var(--sm);color:var(--muted)}
+.local-apply{font:1rem/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+@media(max-width:1050px){.mail-test :is(tbody,tr){display:block}.mail-test tr{padding:.5em 0;border-bottom:1px solid var(--line)}.mail-test td,.mail-test th{border:none}.mail-test th[scope=row]{display:block;padding:0 0 .38em}.mail-test td{display:inline-grid;min-width:30%;font-size:1rem;padding:.1em .2em;width:32%}.mail-test td span{display:none}.mail-test td.no{font-weight:900}.mail-test td.no:before{content:attr(data-col) " ✗";color:var(--bad)}.mail-test td:before{content:attr(data-col);font-weight:700;color:var(--muted)}.mail-test thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.priority-bin>div,.mail-row{padding:.65em;gap:.5em}}
+@media(max-width:390px){.mail-row{padding:.6em .5em .6em .8em}.priority{font-size:1rem;min-width:4em}.mail-test td{padding:.1em 0}}

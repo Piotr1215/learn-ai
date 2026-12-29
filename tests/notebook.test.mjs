@@ -46,7 +46,7 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
 test('the learner decides what the code does and a new run gets a clean interpreter', () => {
   const run = (source) => execute(mod, source);
   assert.match(run(examples[28].code).text, /30\.0|30 %/);
-  assert.match(run(examples[28].code.replace('separate = 1','separate = 0')).text, /16\.2/);
+  assert.match(run(examples[28].code.replace('first = 1','first = 0')).text, /16\.2/);
   assert.deepEqual(run('name = "Maya"\nprint(name)'), { ok: true, text: 'Maya' });
   assert.match(run('print(name)').text, /NameError/);
   assert.match(run('print(').text, /SyntaxError/);
