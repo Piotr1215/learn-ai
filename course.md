@@ -44,9 +44,9 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 | 5 | Run a web crawl. Sort a sample into two trays to train a word filter. Choose which accepted pages to keep, then trace a missing fact or a repeated story back to your decisions. |
 | 6 | Choose the first join from the counts in the old notes. Save a list of rules and reuse it on a new product. Fit a clear pickup notice in seven pieces. |
 | 7 | Build a next-word helper for two shop notices. Choose an example, file a word pair, test the suggestions and repair a mix-up. Check a new wording the helper has never seen. |
-| 8 | Set a filing rule from the messages. Choose the clues, tune the starting lean and run new messages through the resulting sorter. |
-| 9 | Give chances on real filing decisions and pay for mistakes. Revisit the costliest guess and see how a new confidence changes the bill. |
-| 10 | Keep the walk in fog. Use the slope to reach the valley, then put the same method to work on the filing task and check the change. |
+| 8 | Label two repairs. Choose which clue can change the decision, fit a neuron on those labels and inspect where the pattern fails on new repairs. |
+| 9 | Commit chances on three repair decisions. Open the loss receipt, change the confidence of one decision and compare the total with the same answers at a different confidence. |
+| 10 | Test a weight in fog, choose a rule for moving it and compare paths from the same point. Use the local slopes to train four weights and test on a new repair. |
 | 11 | Choose a step size, run a fixed training budget and inspect the path. Try the setting that worked from another start or compare it with a run that fails. |
 | 12 | Try the shop's discount policy with a single neuron, find a counterexample and assemble two helpers. Check the resulting discounts against every customer. |
 | 13 | Trace a wrong guess through the network, test the effect of changes, allocate a limited correction and run another forward pass to see its effect on the error. |
@@ -111,7 +111,7 @@ Afterwards: what a model reads, and why it does not see letters.
 
 Afterwards: loss, gradient descent and backpropagation in the visitor's own words.
 
-8. An artificial neuron. Clues, weights and a sum. Turn the weights until the messages are sorted.
+8. An artificial neuron. Clues, weights and a sum. Label two pairs and choose one clue. Train the neuron and see if its rule holds up on new mail.
 9. Loss, a number for how wrong. The loss function is the rule used to calculate it. A glossary note distinguishes a fitness function used to compare candidate solutions.
 10. Gradient descent. A hill in the fog: feel the slope, take a step down, repeat. First with one weight and a curve, then with several.
 11. The size of a step. Too small never arrives, too large jumps over the valley.

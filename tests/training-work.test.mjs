@@ -10,47 +10,71 @@ const path = (play, state) => {
   return result;
 };
 
-test('8: clues and starting lean drive the new-message sorter', () => {
-  let s = neuron.start();
-  s = neuron.act(s, 'say', 'same'); s = neuron.act(s, 'say', 'different');
-  s = neuron.act(s, 'clue', 2); s = neuron.act(s, 'set', -4);
-  assert.equal(path(neuron, s).at, 2);
-  assert.match(path(neuron, s).actions, /data-act="test"/);
-  s = neuron.act(s, 'test', '');
-  assert.equal(view(neuron, s).done, false);
-  s = neuron.act(s, 'set', -3.5);
-  assert.equal(view(neuron, s).done, true);
-  assert.ok(s.tested);
-  assert.equal(view(neuron, neuron.act(s, 'set', -3)).done, false);
-});
+const playSteps = (play, s, ...moves) => moves.reduce((x, [name, value]) => {
+  const snapshot = structuredClone(x);
+  const out = play.act(x, name, value);
+  assert.deepEqual(x, snapshot);
+  return out;
+}, s);
 
-test('9: revise the costliest stored confidence and recalculate', () => {
-  let s = loss.start();
-  for (let i = 0; i < 3; i += 1) {
-    s = loss.act(s, 'set', [90, 90, 90][i]);
-    s = loss.act(s, 'send', '');
-    s = loss.act(s, 'on', '');
+test('8: changing just the learner labels reverses the weight and both test predictions', async () => {
+  const { trainClue } = await import('../js/play/predictions.js');
+  const { training } = await import('../js/data.js');
+  const { train } = await import('../js/math.js');
+  const w = trainClue([true,false], 2, 60);
+  assert.deepEqual(w,train([0,0,0,0], training.slice(0,2).map(p=>({...p,clues:[0,0,p.clues[2]]})),'onCall',1,60));
+  assert.ok(w[2] > 4 && w[3] < 0);
+  assert.ok(Math.abs(w[2] + trainClue([false,true],2,60)[2]) < 1e-10);
+  const run = (a,b,k) => playSteps(neuron, neuron.start(), ['file',a], ['file',b], ['signal',k], ['teach'], ['finish'], ['test']);
+  const normal = run('same','different',2);
+  assert.match(path(neuron,normal).head,/2 of 2/);
+  assert.match(path(neuron,run('different','same',2)).head,/0 of 2/);
+  assert.match(path(neuron,run('same','different',0)).head,/1 of 2/);
+  assert.equal(path(neuron,normal).done,true);
+  for (const a of ['same','different']) for (const b of ['same','different']) for (const k of [0,1,2]) {
+    const s = run(a,b,k);
+    assert.ok(path(neuron,s).done);
+    assert.deepEqual(s.labels,[a==='same',b==='same']);
   }
-  assert.equal(path(loss, s).path[2], 'Revise the costliest guess');
-  assert.equal(path(loss, s).actions, '');
-  const before = s.bills;
-  const oldAverage = Number(loss.tell(s).match(/[0-9]+\.[0-9]+/)[0]);
-  s = loss.act(s, 'set', 10);
-  assert.match(path(loss, s).actions, /data-act="replace"/);
-  s = loss.act(s, 'replace', '');
-  assert.notDeepEqual(s.bills, before);
-  assert.ok(Number(loss.tell(s).match(/[0-9]+\.[0-9]+/)[0]) < oldAverage, 'a careful replacement lowers the average bill');
-  assert.equal(view(loss, s).done, true);
 });
 
-test('10: the hill walk ends in a live filing result', () => {
-  let s = descent.start();
-  s = descent.act(s, 'walk', '1');
-  s = descent.act(s, 'walk', '5');
-  s = descent.act(s, 'four', 0); s = descent.act(s, 'four', 1); s = descent.act(s, 'four', 2);
-  const result = path(descent, s);
-  assert.equal(result.done, true);
-  assert.match(result.hint, /New filing cases/);
+test('9: a costly mistake shows its real price and reducing confidence changes loss without flipping the verdict', () => {
+  let s = loss.start();
+  for (const p of [90,90,90]) s=playSteps(loss,s,['set',p],['send']);
+  assert.match(path(loss,s).board,/2\.30/);
+  s=playSteps(loss,s,['inspect',1]);
+  assert.match(path(loss,s).head,/58 confident/);
+  assert.equal(path(loss,s).actions,'');
+  const before = s.bills;
+  s=playSteps(loss,s,['set',60]);
+  assert.match(path(loss,s).board,/0\.92/);
+  assert.match(path(loss,s).copy,/Still one mistake/);
+  assert.deepEqual(s.bills,before);
+  s=playSteps(loss,s,['revise'],['set',10],['replace']);
+  assert.equal(path(loss,s).done,true);
+  assert.match(path(loss,s).board,/0\.84 → 0\.11/);
+  assert.deepEqual(s.bills,before,'the original decisions remain available');
+});
+
+test('10: the first probe changes both walks, then each local gradient controls the next step', async () => {
+  const { walkHill } = await import('../js/play/gradient.js');
+  const { hillSlope, hillLoss } = await import('../js/draw.js');
+  for(const [side,x] of [['left',.5],['right',1.5]]) {
+    const fixed=walkHill(x,'fixed',10), live=walkHill(x,'slope',10);
+    assert.equal(fixed[1],live[1]);
+    assert.ok(hillLoss(fixed.at(-1)) > .2 && hillLoss(live.at(-1)) < .001);
+    for(let i=1;i<live.length;i++) assert.equal(live[i],live[i-1]-.2*hillSlope(live[i-1]));
+    let s=playSteps(descent,descent.start(),['direction',side],['route','fixed'],['finish'],['route','slope']);
+    assert.equal(s.probe,x);
+    assert.ok(path(descent,s).pulse);
+    while(s.running) s=descent.act(s,'tick');
+    assert.equal(s.n,10);
+    assert.ok(!path(descent,s).pulse);
+    s=playSteps(descent,s,['apply'],['train'],['finish'],['test',0]);
+    assert.ok(path(descent,s).done);
+    assert.match(path(descent,s).board,/Matches the team/);
+    assert.match(path(descent,descent.act(s,'test',1)).board,/Matches the team/);
+  }
 });
 
 test('11: success needs both a delivery and an overshoot at the same starting point', () => {

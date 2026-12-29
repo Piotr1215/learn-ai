@@ -38,7 +38,7 @@ export const hill = (walk, { clear = false, hops = false } = {}) => {
   const flag = `<g transform="translate(${a} ${b})">${path('M0 0V-61', 'none', 5)}${path('M0-63L55-49 0-33Z', red)}${dot(0, 0, 10, stock, 4)}${dot(0, 0, 4, ink, 1)}</g>`;
   const jumps = hops ? walk.slice(1).map((k, i) => { const [p, q, r, s] = [x(walk[i]), y(walk[i]), x(k), y(k)]; return path(`M${p} ${q}Q${(p + r) / 2} ${Math.min(q, s) - 24 - Math.abs(p - r) / 5} ${r} ${s}`, 'none', 4, red, '9 7'); }).join('') : '';
   return picture(668, 336, sky + ground + fog + jumps + walk.slice(0, -1).map((k) => dot(x(k), y(k), 8, stock)).join('') + path(`M${a - dx} ${b - dx * tilt}L${a + dx} ${b + dx * tilt}`, 'none', 9, blue) + flag
-    + text(23, 36, 'Lower weight', 22, { at: 'start' }) + text(644, 36, 'Higher weight', 22, { at: 'end' }) + text(334, 321, 'Lower down means less loss', 23), `Weight ${short(w, 3)}, loss ${hillLoss(w).toFixed(2)}. ${clear ? 'The valley bottom is at weight 4.' : 'The ground falls to the right.'}`);
+    + text(23, 36, 'Lower weight', 22, { at: 'start' }) + text(644, 36, 'Higher weight', 22, { at: 'end' }) + text(334, 321, 'Lower down means less loss', 23), `Weight ${short(w, 3)}, loss ${hillLoss(w).toFixed(2)}. ${clear ? 'The valley bottom is at weight 4.' : w === 4 ? 'The ground is flat here.' : w > 4 ? 'The ground falls to the left.' : 'The ground falls to the right.'}`);
 };
 
 // Two weights, seen from above.

@@ -54,14 +54,6 @@ for (const file of files) {
   });
 }
 
-test('only the cause and a lean to the left make the apprentice decide like the team', async () => {
-  const { neuron } = await import('../js/play/part3.js');
-  const asked = ['same', 'different'].reduce((state, value) => neuron.act(state, 'say', value), neuron.start());
-  const solved = (clue) => Array.from({ length: 33 }, (_, i) => (i - 16) / 2).filter((lean) => neuron.draw(neuron.act(neuron.act(asked, 'clue', clue), 'set', lean), data).actions.includes('data-act="test"'));
-  assert.deepEqual([solved('0'), solved('1')], [[], []]);
-  assert.deepEqual(solved('2'), [-4.5, -4, -3.5, -3]);
-});
-
 test('the sheet learns the words of the visitor, and any text can be typed', async () => {
   const { counting, pieces } = await import('../js/play/part2.js');
   for (const text of ['', ' ', 'The cat is hungry', '<b>&"', 'Żółw is  slow!!', '…', '12 mugs?', 'a'.repeat(70)]) {

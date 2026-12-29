@@ -705,3 +705,23 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .tallies{display:flex;flex-wrap:wrap;gap:.45em 1em;color:var(--muted)}
 .tallies b{color:var(--act)}
 .draft .faint{color:var(--muted);font:400 .82em Lato,Arial,sans-serif}
+
+/* Training inputs, costs and updates. */
+.clue-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:11px;overflow:hidden;background:var(--slip);border:1px solid var(--edge);font-size:var(--sm)}
+.clue-grid>*{padding:.75em .55em;border-bottom:1px solid var(--line);align-content:center}
+.clue-grid>:nth-child(-n+3){background:var(--wash);font-weight:700}
+.clue-grid b{text-align:center}.clue-grid>:nth-last-child(-n+3){border:0}
+.loss-paper{background:#fff8df;border:2px solid var(--ink);border-radius:10px;padding:1em 1.15em;color:var(--ink);box-shadow:0 6px var(--marker);font-variant-numeric:tabular-nums}
+.loss-paper>h3{font-size:1.15em;letter-spacing:.02em}
+.audit-line,.bill-total{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 3.15em;align-items:center;gap:.45em;font-size:var(--sm);padding:.63em 0;position:relative}
+.audit-line b:last-of-type{text-align:right}
+.audit-line i{position:absolute;height:.3em;left:0;bottom:0;background:#c4542a;border-radius:4px}
+.bill-total{display:flex;justify-content:space-between;font-size:1.14em;border-top:2px dashed #7c806d;margin-top:.78em;padding-bottom:0}
+.cost-run{display:grid;gap:.42em}
+.cost-dots{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:.3em;padding:.1em 0;max-width:22em}
+.cost-dots i{aspect-ratio:1;border:1px solid var(--edge);border-radius:3px}
+.cost-dots .spent{background:#e87837;border-color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.cost-dots i{transition:background .16s}.audit-line i{animation:charge .58s ease-in-out;transform-origin:left}@keyframes charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+@media(max-width:550px){.loss-paper{padding:.65em}.audit-line{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 2.5em}.clue-grid>*{padding:.55em .28em}}
+.onstage .artboard>.look>.dial{max-width:11em;margin-inline:auto}
+.onstage .artboard>.look>.drawing:has(+.stats){max-height:34vh}
