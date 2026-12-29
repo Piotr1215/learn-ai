@@ -425,6 +425,7 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .stage{margin-top:.5em}
 .onstage .artboard>.slider+.slider{margin-top:-.7em}
 .onstage .lesson{padding-bottom:1em}
+.onstage .look>.drawing:has(+.slip){max-height:21vh}
 @media(min-width:1500px) and (min-height:900px){.onstage main{zoom:1.14;--max:86rem}.onstage .opening{margin:.6em 0 .5em}.onstage .paper{padding-block:.9em}.onstage :is(td,th){padding-block:.12em}}
 .onstage .turn{display:flex;justify-content:space-between;margin-top:1.2em}
 
