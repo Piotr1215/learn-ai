@@ -8,9 +8,9 @@ export const library = {
   question: 'What does it read?',
   where: ['The first stop on the way is reading. But reading what? Somebody has to decide which texts go into the library. This decision comes before everything else, and no later lesson can repair it completely.'],
   idea: ['A van stops in front of the shop, and somebody unloads the whole internet on the pavement. There are good books in the heap, and also advertising leaflets, the same newspaper forty times, somebody’s bank statement, and pages with nothing but menus on them. You stand at the door and decide what the apprentice gets to read.'],
-  task: 'Keep or drop. Go through the pages, and then compare with what a real filter does.',
+  task: 'Fill a library that teaches good language and useful facts. Keep or drop each page, and compare with what a real filter does.',
   done: 'The library is sorted.',
-  short: 'Before anything is learned, somebody decides what the model gets to read. What isn’t in the library, it cannot know.',
+  short: 'Before anything is learned, somebody decides what the model gets to read. The library shapes everything it can learn at this stage.',
   happened: [
     '## From web pages to a long text',
     flow('Collect whole web pages', 'Keep only the text', 'Filter bad pages', 'Remove copies and private data', 'One very long text'),
@@ -22,7 +22,7 @@ export const library = {
     '## Who decides',
     'Nobody reads the pages one by one. There are billions of them. The decisions are made by rules and by small models, which are trained on examples of good and bad pages. Yes, ==programs that learned from examples decide what the next program learns from==.',
     '## The end of its knowledge',
-    'In the end you have one very long text. No table, no questions and answers, only page after page. Everything the model will know about the world, it has to find in there. What isn’t in the library, or was written after the library was closed, it cannot know. That is why ==every model has a date on which its knowledge ends==.',
+    'In the end you have one very long text. No table, no questions and answers, only page after page. What the model will know about the world at this stage, it picks up in there. It can also put clues together and work out something that no page says. But it has read nothing that was written after the library was closed. That is why ==every model has a date on which its knowledge ends==.',
   ],
   real: [
     facts(['15 trillion', 'pieces of text in FineWeb'], ['44 TB', 'on two or three hard disks'], ['6 to 36 trillion', 'pieces read by models of 2025 and 2026']),
@@ -34,9 +34,9 @@ export const library = {
   check: {
     ask: 'A model knows nothing about a film that came out last week. Why?',
     options: [
-      { say: 'It is too small to remember films.', why: 'The size isn’t the reason. Even the largest model has only read what was in its library.' },
+      { say: 'It is too small to remember every single film.', why: 'The size isn’t the reason. Even the largest model has only read what was in its library.' },
       { say: 'The library was closed before the film came out.', right: true, why: 'Yes. After that date nothing new gets in by itself. A chat can still talk about the film if it searches the web, because then the text is put in front of it. That is a different thing, and lesson 25 shows it.' },
-      { say: 'The film page was dropped as spam.', why: 'That could happen to one page. But if the film is new, no page about it was there when the library was made.' },
+      { say: 'The pages about the film were dropped as spam.', why: 'That could happen to one page. But if the film is new, no page about it was there when the library was made.' },
     ],
   },
   words: [
@@ -68,7 +68,7 @@ export const pieces = {
     '## Why it miscounts letters',
     'Now look at the word “strawberry”.',
     cards(['At the beginning of a line', bits(['str', 'aw', 'berry'])], ['In the middle of a sentence', bits([' strawberry'])]),
-    '==It doesn’t see a letter r in there, only numbers.== That is why chats were known for miscounting the letters in this word. To count the r’s, they have to know how these pieces are spelled, the way you may know how many windows your school had without standing in front of it.',
+    '==It doesn’t see a letter r in there, only numbers.== That is why chats were known for miscounting the letters in this word. To count the r’s, they have to know how these pieces are spelled, the way you may know how many windows your school had without standing in front of it. Models [can learn this](letters). In experiments it came late in the training.',
     'From now on we say “piece” or “token” and mean the same.',
   ],
   real: [
@@ -76,14 +76,14 @@ export const pieces = {
     'The method is called byte pair encoding. Philip Gage thought of it in 1994 to make files smaller, and in 2015 [Rico Sennrich and his colleagues](subwords) used it for language.',
     '==Tokens are also what you pay for.== If a company charges for its model by the token, a hundred English words cost about 130 of them. Other languages often need more, because the list was made from a library that is mostly English.',
   ],
-  sources: ['subwords', 'gemma', 'qwen3'],
+  sources: ['subwords', 'letters', 'gemma', 'qwen3'],
   watch: ['deep', 467, 'cutting text into tokens'],
   check: {
     ask: 'Why does a chat sometimes get the number of letters in a word wrong?',
     options: [
-      { say: 'It cannot count to ten.', why: 'It can count things it sees one by one. The letters aren’t among them.' },
-      { say: 'It gets the word as one or a few pieces, not as letters.', right: true, why: 'Yes. If you ask it to spell the word first, letter by letter, each letter becomes a piece of its own, and then it can count them.' },
-      { say: 'The word was missing in the library.', why: 'It has read the word many times. It just never saw it as separate letters.' },
+      { say: 'It has never learned to count to ten.', why: 'It can count things it sees one by one. The letters aren’t among them.' },
+      { say: 'The word was missing in the library it read.', why: 'It has read the word many times, and nearly always as the same few pieces. How they are spelled, it has to learn from other texts.' },
+      { say: 'It gets the word in pieces, not as letters.', right: true, why: 'Yes. If you ask it to spell the word first, letter by letter, each letter becomes a piece of its own, and then it can count them.' },
     ],
   },
   words: [
@@ -128,8 +128,8 @@ export const counting = {
     ask: 'The sheet has often seen “the mug is broken”. What does it know about “the teacup is broken” if it has never seen the word “teacup”?',
     options: [
       { say: 'Nothing about what follows “teacup”.', right: true, why: 'Yes. There is no row for this word, so it has no idea. A person would think of a mug at once.' },
-      { say: 'It treats it like a mug.', why: 'For this it would have to know that the two are alike. A sheet of counts has no way to express that.' },
-      { say: 'It asks what a teacup is.', why: 'It only has counts. It doesn’t notice that something is missing.' },
+      { say: 'It treats a teacup like a mug.', why: 'For this it would have to know that the two are alike. A sheet of counts has no way to express that.' },
+      { say: 'It notices that a word is missing.', why: 'It only has counts. It doesn’t notice that something is missing.' },
     ],
   },
   words: [['Bigram model', 'A language model that only looks at one piece to guess the next. It learns by counting pairs.']],

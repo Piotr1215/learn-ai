@@ -25,7 +25,7 @@ export const library = {
     const page = pages[at];
     const shelf = `<div class="shelf" aria-label="Library, ${kept.length} pages">${kept.map((i) => `<span>${escape(pages[i][0])}</span>`).join('') || '<em>The shelf is still empty.</em>'}</div>`;
     const board = (page ? slip(page[0], `<p>${escape(page[1])}</p>`) : '') + shelf;
-    if (page) return { board, hint: `Page ${at + 1} of ${pages.length}`, head: 'Keep it or drop it?', copy: reply(last) || 'Would the apprentice learn something good from this page?', actions: choices('sort', [['keep', 'Keep'], ['drop', 'Drop']]) };
+    if (page) return { board, hint: `Page ${at + 1} of ${pages.length}`, head: 'Keep it or drop it?', copy: reply(last) || 'The library should teach him good language and useful facts, and nothing that does harm later. Does this page help?', actions: choices('sort', [['keep', 'Keep'], ['drop', 'Drop']]) };
     return { board, hint: 'Done', done: true, head: `${kept.length} of ${pages.length} pages are in the library.`, copy: `${reply(last)}<p>In FineWeb, a public library, most of the raw text is dropped on the way as well.</p>`, actions: '' };
   },
   tell: ({ last }) => last?.say ?? '',
@@ -58,7 +58,7 @@ export const pieces = {
     const list = pairs(text);
     // The most frequent pair and two others, always in the order in which they stand in the text.
     const offer = [list[0], ...list.filter((p) => p.count < list[0].count).slice(0, 2)].sort((a, b) => text.flat().join('\n').indexOf(a.pair.join('\n')) - text.flat().join('\n').indexOf(b.pair.join('\n')));
-    return { board, hint: `Round ${done.length + 1} of ${rounds}`, head: 'Which pair is the most frequent?', copy: reply(last) || 'Look for two neighbours that appear together again and again. A pair may contain the space.', actions: choices('join', offer.map((p) => [p.pair.join('|'), p.pair.map((x) => `“${escape(name(x))}”`).join(' + ')])) };
+    return { board, hint: `Round ${done.length + 1} of ${rounds}`, head: 'Which pair is the most frequent?', copy: reply(last) || 'Look for two neighbours that appear together again and again. In “open”, the “o” and the “p” are such neighbours. The sign ␣ is a space, and it can be part of a pair.', actions: choices('join', offer.map((p) => [p.pair.join('|'), p.pair.map((x) => `“${escape(name(x))}”`).join(' + ')])) };
   },
   tell: ({ last }) => last?.say ?? '',
 };

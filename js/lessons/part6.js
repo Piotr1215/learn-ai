@@ -21,7 +21,7 @@ export const replies = {
     'The replies in the folder set the tone. Somebody wrote long instructions for the people who wrote them: be helpful, be honest, refuse dangerous things. So when a chat answers you, you meet ==something like an average of all these careful writers==. It isn’t a person, and it doesn’t look anything up. It writes what somebody with these instructions would probably have written.',
     '## A small folder',
     facts(['hundreds of billions', 'pieces in the library'], ['about 13,000', 'examples in the folder']),
-    'These are the sizes in [an early published case](instruct). The knowledge was there before. ==The folder only shows how to use it.== A [later study](lima) got good replies with 1,000 carefully chosen examples.',
+    'These are the sizes in [an early published case](instruct). The knowledge was there before. ==The folder mainly shows how to use it.== New facts can be taught in this way too, but [they are learned slowly, and the model then makes more things up](newfacts). A [later study](lima) got good replies with 1,000 carefully chosen examples.',
     '## What it knows about itself',
     'This also answers a funny question: what does a model know about itself? ==Ask it who made it, and it guesses, like with everything else.== If the folder has a few conversations in which the answer is “I am Qwen, made by Alibaba”, it will say that. If not, it may tell you that it is ChatGPT, because this name appears so often on the internet. Many chats therefore get a hidden note at the beginning of each conversation, with the name, the date and some rules. This note is called the system prompt.',
   ],
@@ -29,7 +29,7 @@ export const replies = {
     'OpenAI described this way in March 2022 in [a paper about InstructGPT](instruct), and [ChatGPT followed in November](chatgpt). The folder of today is much larger, often with millions of conversations, and ==most of them are written with the help of other models== and then checked and sorted.',
     'Between the library and the folder, many teams now put another stage, which they call [mid-training](olmo). The model reads a smaller library of especially good texts, such as mathematics, program code and long documents.',
   ],
-  sources: ['instruct', 'lima', 'chatgpt', 'olmo'],
+  sources: ['instruct', 'lima', 'newfacts', 'chatgpt', 'olmo'],
   watch: ['deep', 3666, 'conversations as training text'],
   check: {
     ask: 'After fine-tuning, a model answers politely. Where did it get its knowledge of the world?',
@@ -83,9 +83,9 @@ export const sure = {
   check: {
     ask: 'You need the price of a train ticket for tomorrow. What makes a correct answer most likely?',
     options: [
-      { say: 'Asking the model to be very careful.', why: 'It will sound more careful. The price still isn’t in its weights.' },
-      { say: 'Using a chat that looks at the website of the railway, and checking the link.', right: true, why: 'Yes. Then the price stands in the text in front of it, and you can check where it came from.' },
+      { say: 'Asking the model to be very careful with the price.', why: 'It will sound more careful. The price still isn’t in its weights.' },
       { say: 'Asking three times and taking the most frequent answer.', why: 'If the answers differ, this tells you that it is guessing. If they agree, they can still all be out of date.' },
+      { say: 'A chat that looks it up at the railway, and a check of the link.', right: true, why: 'Yes. Then the price stands in the text in front of it, and you can check where it came from.' },
     ],
   },
   words: [['Hallucination', 'A sentence that sounds right and is false. The model has no separate way of making those.']],
@@ -126,8 +126,8 @@ export const preference = {
     ask: 'A model is praised for long answers. What will happen after a lot of RLHF?',
     options: [
       { say: 'It becomes more truthful.', why: 'Only if truth is what gets the marks. Here length does.' },
-      { say: 'Its answers get longer, whether that helps or not.', right: true, why: 'Yes. It becomes good at what is rewarded, and that is not always what you meant.' },
       { say: 'Nothing, because it cannot want anything.', why: 'It doesn’t need to want anything. Replies with high marks simply become more likely.' },
+      { say: 'Its answers get longer, whether that helps or not.', right: true, why: 'Yes. It becomes good at what is rewarded, and that is not always what you meant.' },
     ],
   },
   words: [
@@ -151,7 +151,7 @@ export const practice = {
     '## Attempts that can be checked',
     'Three mugs at 7.50 euros, two candles at 4.20 euros, 10% off, and 3.90 euros for shipping. Because the model draws its words, every attempt is a bit different.',
     table(['Attempts', 'Result', 'In training they become'], ['7 of 8', '31.71 euros', 'more likely'], ['1 of 8', '3.90 euros', 'less likely']),
-    'The wrong one took the whole price off instead of the discount, 30.90 minus 30.90. ==A small program can compare the last line with the known result.==',
+    'The wrong one took the whole price off instead of the discount, 30.90 minus 30.90. ==A small program can compare the last line with the known result.== A right total doesn’t prove that every step was right, though. Some teams also [check each step](eachstep), which is much more work.',
     '## Its own way',
     'This is reinforcement learning in its pure form. The people who wrote the task don’t need to know which way is best for the model. What is easy for a person can be hard for a model, and the other way round. By practising, ==it finds the way that works for itself==.',
     '## Thinking in steps',
@@ -170,7 +170,7 @@ export const practice = {
     'The notes that a thinking model shows you are ==not a window into its head==. [In studies](notes), models often used a hint and did not mention it in their notes.',
     'Many models of 2026 are made in pieces. Several copies practise different things, one mathematics, one programming, one working with tools, and at the end one model learns from all of them. This is called [distillation](distill).',
   ],
-  sources: ['steps', 'o1', 'r1', 'notes', 'distill', 'breakout', 'alphago'],
+  sources: ['steps', 'eachstep', 'o1', 'r1', 'notes', 'distill', 'breakout', 'alphago'],
   watch: ['deep', 8082, 'learning by practice'],
   check: {
     ask: 'For which task is this kind of practice hardest to set up?',

@@ -44,13 +44,13 @@ export const model = {
   draw({ part, seen, asked }, { file }) {
     const parts = {
       table: ['The word table', file.table, 'One line of 1,024 numbers for each of 151,936 pieces of text.'],
-      attention: ['Layers, first half', file.attention * file.layers, 'In each of the 28 layers, these numbers let the words of a text look at each other. Part 4 shows how.'],
-      feed_forward: ['Layers, second half', file.feed_forward * file.layers, 'In each layer, these numbers work on every word alone.'],
+      attention: ['How words share information', file.attention * file.layers, 'The model goes through a text in 28 rounds, called layers. In each round, these numbers let the words look at each other. Part 4 shows how.'],
+      feed_forward: ['How each word is processed', file.feed_forward * file.layers, 'In each of the 28 rounds, called layers, these numbers work on every word alone.'],
     };
     const tone = { table: 'gold', attention: 'blue', feed_forward: 'mint' };
     const board = `<div class="file" role="img" aria-label="The model file, drawn to scale">${Object.entries(parts).map(([key, [name, n]]) => `<div class="${tone[key]}${part === key ? ' lit' : ''}" style="flex-grow:${n}"><b>${name}</b><span>${count(n)}</span></div>`).join('')}</div>`
-      + (part && !asked ? slip(`${parts[part][0]}, the first of its numbers`, `<p class="digits">${file.numbers[part].map((x) => String(x).replace('-', '−')).join('  ')}  …</p>`) : part ? '' : quiet('The whole file, drawn to scale. Its size is 1.2 gigabytes.'))
-      + (asked ? slip('Search in the file', `<p>“${escape(asked)}”</p><p><b>Not found.</b></p>`) : '');
+      + (part && !asked ? slip('The first numbers of this part', `<p class="digits">${file.numbers[part].map((x) => String(x).replace('-', '−')).join('  ')}  …</p>`) : part ? '' : quiet('The whole file, drawn to scale. Its size is 1.2 gigabytes.'))
+      + (asked ? slip('Search in the file', `<p>“${escape(asked)}”</p><p><b>Not found as text.</b></p>`) : '');
     const open = Object.keys(parts).filter((key) => !seen.includes(key));
     if (open.length) {
       return { board, hint: `${seen.length} of 3 parts opened`, head: part ? parts[part][0] : 'What is in there?', copy: part ? parts[part][2] : 'Open one part after the other and look at what it holds.', actions: open.map((key) => choice('part', key, parts[key][0])).join('') };
@@ -58,7 +58,7 @@ export const model = {
     if (!asked) {
       return { board, hint: 'One more try', head: 'Is a sentence hidden in it?', copy: `${parts[part][2]} So far there were only numbers. Let the computer search all ${count(file.bytes)} bytes for a sentence.`, actions: choices('find', Object.keys(file.found).map((s) => [s, `“${s}”`])) };
     }
-    return { board, hint: 'Done', done: true, head: 'Numbers, and nothing else.', copy: 'We searched the real file for all three sentences. None of them is in there, although the model can write every one of them.', actions: choices('find', Object.keys(file.found).filter((s) => s !== asked).map((s) => [s, `“${s}”`])) };
+    return { board, hint: 'Done', done: true, head: 'None of them is written in there.', copy: 'We searched the real file for all three sentences and didn’t find them as text. The model can still write every one of them, and a text that it has read very often it may even repeat from memory.', actions: choices('find', Object.keys(file.found).filter((s) => s !== asked).map((s) => [s, `“${s}”`])) };
   },
   tell: ({ part, asked }) => (asked ? 'Not found.' : part ? 'Part opened.' : ''),
 };
@@ -123,7 +123,7 @@ export const route = {
       + (put === 2 || put === 3 ? quiet('From this moment we have no recording. The makers of this model publish the file after the library and the finished one.') : put === 0 ? quiet('The words come from our own small model, before its first step.') : '');
     return put === 4
       ? { board, hint: 'Done', done: true, head: 'From noise to a reply.', copy: 'The same kind of file wrote all of this. Only its numbers changed on the way.', actions: '' }
-      : { board, hint: `Station ${put + 1} of 4`, head: put ? 'What comes next?' : 'What comes first?', copy: reply(last) || 'The apprentice knows nothing. Which station does he need now?', actions: choices('put', order.map((id) => [id, stations.find((s) => s[0] === id)[1]])) };
+      : { board, hint: `Station ${put + 1} of 4`, head: put ? 'What comes next?' : 'What comes first?', copy: reply(last) || 'The apprentice knows nothing. Try any station, and watch what changes in the reply. This is the usual order. Some models are made in another one.', actions: choices('put', order.map((id) => [id, stations.find((s) => s[0] === id)[1]])) };
   },
   tell: ({ last }) => last?.say ?? '',
 };

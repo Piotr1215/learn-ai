@@ -114,11 +114,15 @@ Afterwards: why it forgets, why it stumbles over easy things, and what to be car
 30. Good at hard things, bad at easy ones. Spelling, counting, sums in the head.
 31. Tools, pictures and sound. Everything becomes pieces.
 32. Tricks and attacks. Orders hidden in a text, and why the model cannot tell them from yours.
-33. The whole way again. The route from lesson 4, now explained by the visitor.
+33. The whole way again. The route from lesson 4, now explained by the visitor. The last question has no choices: the visitor answers it in their own words and then compares.
 
 ## Numbers in the texts
 
 A number stands in a text when the reader needs it: a size, a date, a result, or how often to press. It never sets a rhythm and never announces itself: not “one story”, “three threads” or “two things”. Say what the things are instead. A heading names its subject, and `tests/text.test.mjs` refuses a heading that counts.
+
+## Large words
+
+Only, never, nothing and cannot have to be true of every model. When they aren’t, the text says usually, names the model it means, or says at which stage. A reading that we haven’t tested is called possible.
 
 ## Marks in a lesson text
 
@@ -136,6 +140,10 @@ A number stands in a text when the reader needs it: a size, a date, a result, or
 - It starts with one control. The others appear when the first one has shown its effect.
 - It names the row or the place to look at. Nobody should have to guess what the goal is, or press at random.
 - When a goal can’t be reached, it says so as soon as the visitor has seen it.
+- When a goal has a limit, such as more than half, the screen states it and ticks off what has been found.
+- An answer that also makes sense is called possible, and the screen says what made the other one likelier.
+- The right answer can’t be found by its look. It isn’t much longer than the others, and it stands in every place about equally often. `tests/lab.test.mjs` checks both.
+- A line of code or a technical name stands below the same thing in everyday words.
 - A score shows the sum behind it, with the numbers as they stand on the screen, so that a reader can check it.
 - When a result looks odd and that is the point, the screen says so and says why.
 - When a direction matters, an arrow shows it, with a label that says who looks at what. The arrow comes when the answer is known, so that it does not give the question away.

@@ -23,7 +23,7 @@ export const home = ({ last, done, lost }) => {
   return `<p class="thanks">This course was hugely inspired by Andrej Karpathy. If you want to go further and build one in code, watch his <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ">Neural Networks: Zero to Hero</a>, or his <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs</a> for the same ground in a long talk.</p>
     <div class="hero"><div><h1 tabindex="-1">How large language models work, step by step</h1>
       <p>This is an interactive course about large language models, LLMs for short. They are the technology behind ChatGPT, Claude and Gemini, and behind most of what people call AI today. You learn it by doing small pieces of the work yourself, and after each one you read what you have just done and how a real model does it.</p>
-      <p>It is made for people who use AI and wonder what happens behind it. You don’t need to program, and you don’t need more maths than plus and times.</p>
+      <p>It is made for people who use AI and wonder what happens behind it. You don’t need to program, and you don’t need more maths than plus and times. When a number is below zero, the lesson says what the minus means. Longer calculations are folded away, and you can skip them.</p>
       ${start}<p class="sub">Each lesson takes about five to ten minutes. No account. Nothing you do here is sent anywhere.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
       <div class="scene"><img src="drawings/shop.svg" alt="" width="460" height="358"><img src="drawings/apprentice-1.svg" alt="" width="240" height="240"></div></div>
 

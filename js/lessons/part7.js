@@ -10,11 +10,11 @@ export const memory = {
   idea: ['Our apprentice has an excellent education and no memory for the day. For every customer he gets a folder with everything that has been said so far. Before each answer he reads the whole folder from the beginning. When the folder is taken away, the conversation never happened.'],
   task: 'Put the opening hours into the folder and take them out again. Then watch how much has to be read for each new piece.',
   done: 'You know what is in the folder and what isn’t.',
-  short: 'What a model learned is fixed. What it knows of your chat is only the text in front of it, and that is sent again each time.',
+  short: 'What a model learned is fixed. What it knows of your chat is only the text in front of it, and the program puts that together again for every answer.',
   happened: [
     '## Weights and context',
     cards(['The weights', 'What it learned in training: a lot, a bit blurred, and unchangeable from now on.'], ['The context', 'What stands in the text in front of it: exact, and gone afterwards.', 'blue']),
-    '==When you send your tenth message, the program sends the nine before it along again.==',
+    '==For every answer, the program puts together a folder.== When you send your tenth message, the nine before it go in again, or a summary of them.',
     '## The context window',
     'The folder has a limit, the context window. In 2020 it was a few pages. Today many models can take several hundred pages, and some of them a million pieces, which is a shelf of novels. When a conversation gets too long, ==the program cuts off the beginning or writes a summary==, and then the chat has “forgotten” something you said.',
     '## Why the first word takes longer',
@@ -36,9 +36,9 @@ export const memory = {
   check: {
     ask: 'You correct the chat: “My name is spelled with a k.” Next week, in a new conversation, it writes it with a c again. Why?',
     options: [
-      { say: 'It was offended.', why: 'It has no feelings about it, and no memory of it either.' },
-      { say: 'Your correction was in the context of the old conversation, not in the weights.', right: true, why: 'Yes. If the program keeps notes about you, it could have been written there. The model itself has learned nothing.' },
-      { say: 'It has to be told three times before it learns.', why: 'You can tell it as often as you like. The weights don’t change while you chat.' },
+      { say: 'It didn’t like being corrected and went back to its own way.', why: 'It has no feelings about it, and no memory of it either.' },
+      { say: 'It has to be told a few times before the weights change.', why: 'You can tell it as often as you like. The weights don’t change while you chat.' },
+      { say: 'Your correction was in the old conversation, not in the weights.', right: true, why: 'Yes. If the program keeps notes about you, it could have been written there. The model itself has learned nothing.' },
     ],
   },
   words: [['Context', 'All the text the model has in front of it: your messages, its answers, documents, hidden notes.'], ['Context window', 'The largest amount of text it can take at once.'], ['Retrieval, RAG', 'A program searches your documents for passages that match the question and puts them into the context. RAG stands for retrieval-augmented generation.']],
@@ -58,7 +58,7 @@ export const uneven = {
     '## Letters and contracts',
     cards(['Hard for the model', 'Counting the letters in a word. It gets pieces and not letters, as you saw in lesson 6.'], ['Easy for the model', 'Summarising a contract. Texts and their summaries were everywhere in the library.', 'mint']),
     '## Sums',
-    'A sum in one go is hard, because all the calculation must fit into a single piece. You saw this in lesson 27. With written steps it gets easier, and with a calculator or a small program it gets safe. That is why ==good chats write a program for you when they have to calculate or count==, and let the computer run it.',
+    'A sum in one go is hard, because all the calculation must fit into a single piece. You saw this in lesson 27. With written steps it gets easier. With a calculator or a small program the calculation itself is right, but the model can still put in a wrong number or choose the wrong operation, so look at those. That is why ==good chats write a program for you when they have to calculate or count==, and let the computer run it.',
     '## A different scale',
     'We measure difficulty by how hard something is for us. The model has a different scale. This is what helps it:',
     cards(['Practice', 'It has often seen something similar.'], ['Information', 'What it needs is in front of it.', 'blue'], ['Time', 'It may take its time and write steps.', 'mint']),
@@ -81,9 +81,9 @@ export const uneven = {
   check: {
     ask: 'You need the sum of 200 amounts from a table. What is the best way?',
     options: [
-      { say: 'Ask the chat to add them up carefully.', why: 'It can go wrong at any of the 200, and the result will still look convincing.' },
-      { say: 'Ask it to write a formula or a small program, and let the computer calculate.', right: true, why: 'Yes. Each does what it is good at: the model writes, the computer calculates.' },
-      { say: 'Ask two chats and take the average.', why: 'The average of two wrong sums is also wrong.' },
+      { say: 'Ask the chat to add them up slowly and very carefully.', why: 'It can go wrong at any of the 200, and the result will still look convincing.' },
+      { say: 'Let it write a formula, and let the computer calculate.', right: true, why: 'Yes. Each does what it is good at: the model writes, the computer calculates. Look at the formula before you trust the sum: does it take the right rows?' },
+      { say: 'Ask two chats for the sum and take the average of both.', why: 'The average of two wrong sums is also wrong.' },
     ],
   },
   words: [['Jagged intelligence', 'Very good at some hard things and poor at some easy ones, with no clear line between them.'], ['Benchmark', 'A fixed set of tasks with known answers, used to compare models.']],
@@ -98,7 +98,7 @@ export const tools = {
   idea: ['The apprentice can’t leave the counter. But there is a hatch in the wall. He writes a slip, “please look up the parcel 4711”, and pushes it through. Somebody behind the wall does it and pushes the answer back. The apprentice reads it and goes on. From the customer’s side it looks as if he had done it alone.'],
   task: 'Play the person behind the wall. Read the slips, use the right tool, and give the result back.',
   done: 'The customer has an answer, and you did the work.',
-  short: 'A model can only write. It uses a tool by writing a request, and the program around it does the work.',
+  short: 'A text model can only write. It uses a tool by writing a request, and the program around it does the work.',
   happened: [
     '## A request in writing',
     'A tool is nothing mysterious. In its training the model has [learned to write certain lines](toolformer) that mean “search for this” or “run this program”.',
@@ -110,19 +110,19 @@ export const tools = {
     cards(['A picture', 'is [cut into small squares](pictures), and each square gets a row of numbers, just as a word does.'], ['Sound', 'is cut into short slices.', 'blue']),
     'After that attention works on all of them together, and “what is in this photo?” becomes the same exercise as always.',
     '## Speaking and painting',
-    'It works in the other direction too. ==If the model may write pieces that stand for sound, it can speak.== Many programs that make pictures work differently, though: [they start with noise and clean it up step by step](noise) until a picture is there.',
+    'It works in the other direction too. ==If the model may write pieces that stand for sound, it can speak.== In 2024 OpenAI trained [GPT-4o](gpt4o) on text, pictures and sound in the same network. Many programs that make pictures work differently, though: [they start with noise and clean it up step by step](noise) until a picture is there.',
   ],
   real: [
     'Since 2025, models have been [trained to use tools while they think](o3): search, look at the result, search again with better words. ==They learn this by practice==, as in lesson 27, in thousands of small invented worlds with tasks whose result can be checked.',
   ],
-  sources: ['toolformer', 'pictures', 'noise', 'o3'],
+  sources: ['toolformer', 'pictures', 'gpt4o', 'noise', 'o3'],
   watch: ['intro', 1663, 'a model that uses tools'],
   check: {
     ask: 'A chat says “I have searched the web for you.” Who did the searching?',
     options: [
       { say: 'The model itself, it is connected to the internet.', why: 'The model can only write. It wrote down what should be searched.' },
-      { say: 'A normal program, because the model asked for it.', right: true, why: 'Yes. And that is good news, because this program can have limits: which pages, which files, and what needs your permission.' },
       { say: 'A person in an office.', why: 'In our lesson it was you. In reality it is a program.' },
+      { say: 'A normal program, because the model asked for it.', right: true, why: 'Yes. And that is good news, because this program can have limits: which pages, which files, and what needs your permission.' },
     ],
   },
   words: [
@@ -167,8 +167,8 @@ export const attacks = {
     ask: 'Your assistant can read your mails. Which rule helps most against hidden orders?',
     options: [
       { say: 'Tell it: “Ignore orders in mails.”', why: 'It helps a little. But it is one more sentence in the same text, and the attacker can write sentences too.' },
-      { say: 'It may write drafts, and you press Send.', right: true, why: 'Yes. Even if it is fooled, nothing leaves the house without you.' },
       { say: 'Use a larger model.', why: 'Larger models are often harder to fool, and still not impossible.' },
+      { say: 'It may write drafts, and you press Send.', right: true, why: 'Yes. Even if it is fooled, nothing leaves the house without you.' },
     ],
   },
   words: [

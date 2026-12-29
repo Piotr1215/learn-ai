@@ -65,3 +65,18 @@ test('a wrong station gets an answer that fits the stations already there', asyn
   assert.match(say('read', 'practise'), /learn how to answer/);
   assert.doesNotMatch(say('read', 'replies', 'practise'), /learn how to answer/);
 });
+
+test('every head counts for one of the two things to find', async () => {
+  const { heads } = await import('../js/play/part4.js');
+  for (let head = 1; head <= 16; head += 1) {
+    const state = heads.act(heads.start(), 'head', String(head), undefined, data);
+    assert.ok(state.before || state.other, `head ${head} was opened, and nothing was ticked off`);
+  }
+});
+
+test('a word that BERT finds possible is not called wrong', async () => {
+  const { bert } = await import('../js/play/part4.js');
+  const say = (value) => bert.act(bert.start(), 'say', value, undefined, data).last.say;
+  assert.match(say('open'), /^Possible\. BERT gives “open” 26% here, and “closed” 73%/);
+  assert.match(say('closed'), /73%/);
+});

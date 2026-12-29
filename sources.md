@@ -44,12 +44,14 @@ Each abstract was compared with the sentence that links to it.
 - Small hollows are rarer than people feared, and flat places are the harder problem: https://arxiv.org/abs/1406.2572
 - A careful start before the long steps: https://arxiv.org/abs/1706.02677
 - The notes of a team that watched its loss for months: https://arxiv.org/abs/2205.01068
+- A model file begins with a short text, the names and sizes of its tables, and then holds only numbers: https://github.com/safetensors/safetensors#format
 - Exam questions that were already in the training text: https://arxiv.org/abs/2405.00332
 - The position of a piece, as in Qwen3: https://arxiv.org/abs/2104.09864
 - Heads that repeat a pattern. The paper calls its evidence indirect for large models, so the page says “probably”: https://arxiv.org/abs/2209.11895
 - Heads that put their attention on the first piece: https://arxiv.org/abs/2309.17453
 - Heads that share keys and values: https://arxiv.org/abs/2305.13245
 - Adding the result instead of replacing the list: https://arxiv.org/abs/1512.03385
+- Reading a guess out of an unfinished list is only a rough preview, and the simple way to do it often breaks: https://arxiv.org/abs/2303.08112
 - What the feed-forward step stores: https://arxiv.org/abs/2012.14913
 - Mixture of experts: https://arxiv.org/abs/1701.06538
 - Drawing instead of taking the best piece: https://arxiv.org/abs/1904.09751
@@ -70,9 +72,13 @@ Each abstract was compared with the sentence that links to it.
 - “im” in the marks of a chat stands for instant message, said by the author of the format on 1 March 2023: https://news.ycombinator.com/item?id=34988748
 - The middle of a long text is overlooked: https://arxiv.org/abs/2307.03172
 - Learning to call a tool: https://arxiv.org/abs/2302.04761
+- One network trained on text, pictures and sound: https://openai.com/index/hello-gpt-4o/
 - Pictures cut into squares: https://arxiv.org/abs/2010.11929. Pictures out of noise: https://arxiv.org/abs/2006.11239
 - Why models guess: https://arxiv.org/abs/2509.04664 and https://doi.org/10.1038/s41586-026-10549-w
+- New facts in fine-tuning are learned slowly, and the model then invents more: https://arxiv.org/abs/2405.05904
 - Notes of a thinking model leave out hints it used: https://arxiv.org/abs/2505.05410
+- Checking each step, compared with checking only the result: https://arxiv.org/abs/2305.20050
+- Models learn late how their pieces are spelled: https://arxiv.org/abs/2505.14172
 - Several specialists merged into one model: https://arxiv.org/abs/2606.19348 and https://arxiv.org/abs/2607.24653
 - Tools while thinking: https://openai.com/index/introducing-o3-and-o4-mini/
 - The people who build a model can't read it (lesson 2): https://www.anthropic.com/research/tracing-thoughts-language-model

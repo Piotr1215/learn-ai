@@ -54,7 +54,7 @@ export const scale = {
   idea: ['You could give the apprentice ten times as many books. But then he also needs a larger head to keep it all, and much more time. If you only do one of them, something is wasted: a big head with few books learns them by heart, and a small head with many books forgets most of them.'],
   task: 'Move the three sliders, for weights, pieces of text and graphics cards. Then find the settings of real models.',
   done: 'You have seen what real models cost.',
-  short: 'With more weights and more text, a model gets better along a curve you can calculate in advance. That is why so much money goes into it.',
+  short: 'With more weights and more text, a model gets better along a curve that you can estimate in advance. That is why so much money goes into it.',
   happened: [
     '## The work',
     'For every piece of text, the model calculates once forwards and once backwards, and all its weights take part. So the work grows with the number of pieces times the number of weights. ==Double both, and you have four times the work.==',
@@ -63,7 +63,7 @@ export const scale = {
     cards(['A normal processor', 'A few very fast workers.'], ['A graphics card', 'Thousands of slower ones, and they all multiply at the same moment.', 'blue']),
     'A large run connects thousands of such cards for weeks.',
     '## Scaling laws',
-    'Something surprising [came out in 2020](scaling). When you make the model, the library and the time larger together, ==the loss falls along a smooth curve that you can predict==. These are called scaling laws. They say how low the loss will be before anybody has spent the money. They do not say what the model will then be able to do.',
+    'Something surprising [came out in 2020](scaling). When you make the model, the library and the time larger together, ==the loss falls along a smooth curve that you can predict==. These are called scaling laws. Small runs help to estimate the loss of a larger run of the same kind, before anybody has spent the money. They do not say what the model will then be able to do.',
     'In 2022 [a second study](chinchilla) found that many models had been too large for their libraries, and that weights and text should grow together.',
     '## A curve worth the money',
     'That is why companies dared to spend so much. It wasn’t a bet on an idea, ==it was a curve that they could continue==. It still seems to hold: [a team that published its results in November 2026](beam) followed it over a range of ten thousand to one.',
@@ -71,7 +71,7 @@ export const scale = {
     'But the bill is only one side. With better recipes and cleaner libraries, ==the same quality costs less each year==. And more and more of the effort goes into the stages that come after pretraining, where the model practises.',
   ],
   real: [
-    'A few teams have published what a training run took.',
+    'A few teams have published what a training run took. A card hour is one graphics card at work for one hour. A thousand cards get through a thousand card hours while you wait for one.',
     cards(['[DeepSeek-V3](deepseek)', stats(['Date', 'Dec 2024'], ['Weights', '671 billion'], ['Pieces', '14.8 trillion'], ['Work', '2.8 million card hours'], ['Price', '$5.6 million'])], ['[Olmo 3](olmo)', stats(['Date', 'Dec 2025'], ['Weights', '32 billion'], ['Cards', '1,024'], ['Work', 'about 56 days'], ['Price', '$2.75 million']), 'mint'], ['[Beam](beam)', stats(['Date', 'Nov 2026'], ['Weights', '501 billion'], ['Pieces', '23.8 trillion'], ['Cards', '6,144'], ['Work', 'almost four weeks']), 'blue']),
     'The price of DeepSeek-V3 is for this one run, without the experiments before it. Olmo 3 has a public library as well. The four weeks of Beam are for pretraining alone.',
     '==The makers of ChatGPT, Claude and Gemini do not publish such numbers.==',
@@ -82,8 +82,8 @@ export const scale = {
     ask: 'What can scaling laws predict?',
     options: [
       { say: 'How low the loss will get with more weights, text and time.', right: true, why: 'Yes. And only that. Which new abilities come with it, you see afterwards.' },
-      { say: 'When a model will be as clever as a person.', why: 'They are about one number, the loss of guessing the next piece.' },
-      { say: 'Which company will win.', why: 'They say nothing about that, although many investors have acted as if they did.' },
+      { say: 'In which year a model will be as clever as a person.', why: 'They are about one number, the loss of guessing the next piece.' },
+      { say: 'Which company will earn the most money with its model.', why: 'They say nothing about that, although many investors have acted as if they did.' },
     ],
   },
   words: [
@@ -129,9 +129,9 @@ export const base = {
   check: {
     ask: 'You ask a base model “What is the capital of France?”, and it writes “What is the capital of Germany?” What happened?',
     options: [
-      { say: 'It doesn’t know the answer.', why: 'It very likely does. Write “The capital of France is”, and it goes on with “Paris”.' },
+      { say: 'It doesn’t know the capital of France.', why: 'It very likely does. Write “The capital of France is”, and it goes on with “Paris”.' },
+      { say: 'Something went wrong in its training.', why: 'It does exactly what it was trained for.' },
       { say: 'It thinks this is a list of quiz questions.', right: true, why: 'Yes. After a quiz question, another quiz question is a good guess.' },
-      { say: 'The training went wrong.', why: 'It does exactly what it was trained for.' },
     ],
   },
   words: [

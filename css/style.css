@@ -23,6 +23,7 @@ p+p{margin-top:1.05em}
 .sub,figcaption{color:var(--muted);font-weight:400}
 .yes{color:var(--good);font-weight:700}
 .no{color:var(--bad);font-weight:700}
+.possible{color:var(--fg);font-weight:700}
 .sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip:focus{position:fixed;z-index:10;top:7px;left:8px;background:var(--card)}
 svg,img{display:block;max-width:100%;height:auto}

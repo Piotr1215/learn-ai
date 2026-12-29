@@ -82,8 +82,8 @@ export const loss = {
     ask: 'Two models give the wrong answer. The first gave the right one a chance of 40%, the second 1%. Which has the larger loss?',
     options: [
       { say: 'They are the same, both are wrong.', why: 'The loss looks at the chance of the right answer, so it sees a difference between nearly right and completely wrong.' },
-      { say: 'The second.', right: true, why: 'Yes. It was very sure of something wrong. Its loss is 4.6, the loss of the first is 0.92.' },
       { say: 'The first.', why: 'The first gave the right answer much more chance, so it pays less.' },
+      { say: 'The second.', right: true, why: 'Yes. It was very sure of something wrong. Its loss is 4.6, the loss of the first is 0.92.' },
     ],
   },
   words: [['Loss', 'One number for how wrong the guesses are. Zero would be perfect.'], ['Cross-entropy', 'The usual way to measure that loss: how little chance did the right answer get?']],
@@ -142,7 +142,7 @@ export const stride = {
   name: 'Step size',
   title: 'How big should a step be?',
   question: 'Why not take bigger steps and be done sooner?',
-  where: ['The slope tells you the direction. It also says that steep ground needs a longer step than flat ground. But how long is long? Somebody has to choose the size of the boots.'],
+  where: ['The slope tells you the direction. And on steep ground, our rule takes a longer step than on flat ground, sometimes one that is too long. But how long is right? Somebody has to choose the size of the boots.'],
   idea: ['The next evening there is another parcel for the valley, and the fog is still there. With tiny steps the apprentice will arrive, but the customer waits all night. With giant steps he jumps across the valley and lands on the opposite side, perhaps higher than before. It is the same with his weights. After each bill he has to know how far to turn them.'],
   task: 'Take five steps with each size, and watch the loss.',
   done: 'You have seen all the walks.',
@@ -182,10 +182,10 @@ export const layer = {
   idea: ['The shop has a rule at the till. A customer with a voucher gets a discount. A customer with a loyalty card gets a discount too. But the two cannot be combined, so somebody who shows both gets none. Every apprentice understands this in ten seconds.'],
   task: 'Teach the discount rule to one neuron. It will not get every customer right. Find out why, and then give it helpers.',
   done: 'Every customer is right, with a layer in between.',
-  short: 'A single neuron can only add. Neurons in between turn the clues into better clues, and that is why networks have layers.',
+  short: 'A single neuron adds up its clues, and for some rules that isn’t enough. Neurons in between turn the clues into better clues, and that is why networks have layers.',
   happened: [
     '## What adding cannot do',
-    'You could get three customers right, never four. This isn’t because you did not try long enough. The voucher alone has to lift the sum above the line, and so does the card alone. If a customer has both, ==the neuron can only add==, so the sum is even higher. It has no way to say “each of them, but not together”.',
+    'You could get three customers right, never four. This isn’t because you did not try long enough. The voucher alone has to lift the sum above the line, and so does the card alone. If a customer has both, both weights are added, and ==the sum ends up above the line again==. With these two clues and one line, a neuron has no way to say “each of them, but not together”.',
     '## Neurons in between',
     flow(['Voucher, card', 'the clues'], ['At least one? Both?', 'two new neurons'], ['Yes to the first, no to the second', 'the last neuron'], ['Discount', 'all four are right']),
     '==Neither of them knows the rule.== The last neuron takes their answers as its clues: yes for the first, minus a lot for the second. Now the rule is easy.',
@@ -206,9 +206,9 @@ export const layer = {
   check: {
     ask: 'Why do two layers solve the rule at the till?',
     options: [
-      { say: 'Because two layers have more numbers.', why: 'More weights on a single neuron would not help. What matters is that the last neuron gets new clues, made by the ones before.' },
-      { say: 'Because the first layer makes new clues, such as “has both”, that the last neuron can use.', right: true, why: 'Yes. With the clue “has both”, the rule is only a sum again.' },
-      { say: 'Because the rule was typed into the network.', why: 'You set the weights by hand here so that you could see it. In real training they are found by gradient descent.' },
+      { say: 'Because two layers have more weights than a single neuron.', why: 'More weights on a single neuron would not help. What matters is that the last neuron gets new clues, made by the ones before.' },
+      { say: 'Because somebody typed the rule of the shop into the network.', why: 'You set the weights by hand here so that you could see it. In real training they are found by gradient descent.' },
+      { say: 'Because the first layer makes new clues, such as “has both”.', right: true, why: 'Yes. With the clue “has both”, the rule is only a sum again.' },
     ],
   },
   words: [
@@ -232,10 +232,10 @@ export const blame = {
   short: 'Backpropagation walks from the mistake back to the beginning and finds out how much every weight had to do with it.',
   happened: [
     '## Forwards',
-    'Forwards first. The clue was 2. Times the first weight, 3, makes 6. Times the second weight, 0.5, makes the guess, 3. The right answer was 5. The loss is the distance times itself, so 2 times 2, which is 4.',
+    'Forwards first. The clue was 2. Times the first weight, 3, makes 6. Times the second weight, 0.5, makes the guess, 3. The right answer was 5. The loss is the distance times itself, so 2 times 2, which is 4. This is another way to measure a mistake than the bill in lesson 9, and it is easier to work out by hand.',
     '{1}',
     '## The question at each place',
-    'Then you went backwards, and at each place you asked the same question as on the hill: ==if this number were a tiny bit larger, what would the loss do?== For the guess the answer was −4. The minus says that a larger guess would lower the loss.',
+    'Then you went backwards, and at each place you asked the same question as on the hill: ==if this number were a tiny bit larger, what would the loss do?== Try it with the guess. With 3.01 instead of 3, the loss is 3.9601 instead of 4. It fell by about four times as much as the guess rose, so the answer is −4. The minus says that a larger guess lowers the loss.',
     '## The shares',
     table(['Place', 'What passes through', 'Its share'], ['Guess', 'the loss itself', '−4'], ['Second weight', 'the 6 that came in', '−4 × 6 = −24'], ['Middle number', 'the weight 0.5', '−4 × 0.5 = −2'], ['First weight', 'the clue 2', '−2 × 2 = −4']),
     '## A small multiplication at each stop',

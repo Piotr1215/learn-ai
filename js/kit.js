@@ -16,7 +16,7 @@ export const quiet = (text) => `<p class="sub">${text}</p>`;
 export const said = (text) => ({ ' ': 'a space', '.': 'a full stop', ',': 'a comma' }[text] ?? `“${escape(text.trim())}”`);
 
 // What the last press meant. Green and red are never the only sign, so the word says it too.
-export const reply = (last) => (last ? `<p class="${last.right ? 'yes' : 'no'}">${last.say}</p>` : '');
+export const reply = (last) => (last ? `<p class="${last.right ? 'yes' : last.possible ? 'possible' : 'no'}">${last.say}</p>` : '');
 
 export const count = (n) => n.toLocaleString('en-US');
 

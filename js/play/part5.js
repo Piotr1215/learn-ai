@@ -42,7 +42,7 @@ export const reading = {
     if (at < covered.length) {
       const [i, offer] = covered[at];
       const order = [offer[1], offer[0], offer[2]];
-      return { board: slip('A page from the library', `<p class="draft">${upto(i, covered[at - 1]?.[0])} <span class="gap">…</span> <span class="cover" aria-hidden="true">${'▒'.repeat(10)}</span></p>`), hint: `Exercise ${at + 1} of ${covered.length}`, head: 'What is under the strip?', copy: reply(last) || 'Guess, then move the strip. The page will tell you whether you were right.', actions: choices('guess', (at % 2 ? order : offer).map((w) => [w, escape(w)])) };
+      return { board: slip('A page from the library', `<p class="draft">${upto(i, covered[at - 1]?.[0])} <span class="gap">…</span> <span class="cover" aria-hidden="true">${'▒'.repeat(10)}</span></p>`), hint: `Exercise ${at + 1} of ${covered.length}`, head: 'What is under the strip?', copy: reply(last) || 'Choose a word. The strip then moves on and shows what the page says.', actions: choices('guess', (at % 2 ? order : offer).map((w) => [w, escape(w)])) };
     }
     if (look < 0) return { board: slip('The whole page', `<p class="draft">${upto(page.length, 9)}</p>`), hint: 'Now the machine', head: 'The page had all the answers.', copy: `${reply(last)}<p>A model does the same exercise at every place in the text, and it gives each piece a chance. The smaller the chance it gave the piece on the page, the larger its loss. We let one do it with our library of ${count(growing.library.notes)} notes.</p>`, actions: go('look', 0, 'Watch it learn') };
     const m = growing.moments[look];
@@ -51,7 +51,7 @@ export const reading = {
     const best = m.starts[0].top[0];
     const facts = stats(['Most likely next piece', `${said(best.piece)}, ${percent(best.share)}`], ['Loss on new notes', m.loss.toFixed(2)], ['Pieces read', count(m.read)]);
     const board = `<h3>${readings[look]}</h3>${m.starts[0].texts.slice(0, look === growing.moments.length - 1 ? 1 : 2).map((t, k) => slip(`Your order is ready. The shop is … (sample ${k + 1})`, `<p>${escape(t.trim().slice(0, 100) || '…')}</p>`)).join('')}${look ? lines(growing, m.step) : ''}`;
-    if (look < growing.moments.length - 1) return { board: board + facts, hint: `Moment ${look + 1} of ${growing.moments.length}`, head: remarks[look].split('. ')[0].replace(/\.$/, '') + '.', copy: remarks[look].split('. ').slice(1).join('. '), actions: go('look', look + 1, readings[look + 1]) };
+    if (look < growing.moments.length - 1) return { board: board + facts, hint: `Moment ${look + 1} of ${growing.moments.length}`, head: remarks[look].split('. ')[0].replace(/\.$/, '') + '.', copy: remarks[look].split('. ').slice(1).join('. ') + (look ? '' : ' Go on, and look out for the first words that could come from our shop.'), actions: go('look', look + 1, readings[look + 1]) };
     return { board: board + facts + slip('It gets the first words of a note from the library', `<p>${escape(example.start)}<mark>${escape(example.model)}</mark></p>${quiet('This is exactly how the note goes on.')}`), hint: 'Done', done: true, head: 'Now it recites.', copy: `Of ${heart.library.tried} notes from the library, it finished ${heart.library.same} word for word. Of ${heart.held.tried} notes it had never read, ${heart.held.same}.`, actions: '' };
   },
   tell: ({ look, last }) => (look >= 0 ? `${readings[look]}. ${remarks[look]}` : last?.say ?? ''),
@@ -60,7 +60,7 @@ export const reading = {
 const runs = [
   { name: 'Our shop model', weights: 3454464, tokens: 1500 * 64 * 128, words: 'a laptop, under a minute' },
   { name: 'Olmo 3', weights: 32e9, tokens: 5.9e12, words: 'about 56 days on 1,024 graphics cards, around 2.75 million dollars' },
-  { name: 'DeepSeek-V3', weights: 37e9, tokens: 14.8e12, all: 671e9, words: '2.8 million hours of graphics cards, 5.6 million dollars for this one run' },
+  { name: 'DeepSeek-V3', weights: 37e9, tokens: 14.8e12, all: 671e9, words: '2.8 million hours of work, added up over all the cards, and 5.6 million dollars for this one run' },
 ];
 const big = (n) => (n >= 1e12 ? `${+(n / 1e12).toPrecision(3)} trillion` : n >= 1e9 ? `${+(n / 1e9).toPrecision(3)} billion` : n >= 1e6 ? `${+(n / 1e6).toPrecision(3)} million` : count(Math.round(n)));
 const CARD = 3e14; // calculations a second that one card really gets done in training, about 300 trillion
@@ -80,7 +80,7 @@ export const scale = {
       + stats(["Calculations", power(work(w, t))], ["Time", time(work(w, t) / (CARD * c))]) + quiet('A rough estimate: six calculations for each weight and piece, and 300 trillion a second on each card.')
       + (run ? slip(run.name, `<p>${big(run.all ?? run.weights)} weights${run.all ? `, of which ${big(run.weights)} work on each piece` : ''}, ${big(run.tokens)} pieces of text.</p><p>${shown ? 'Published: ' : 'It took '}${run.words}.</p>`) : '');
     const left = runs.map((r, i) => [i, r.name]).filter(([i]) => !seen.includes(i));
-    return { board, hint: seen.length === runs.length ? 'Done' : `${seen.length} of ${runs.length} real models`, done: seen.length === runs.length, head: seen.length === runs.length ? 'Weights times text, shared by the cards.' : run ? `${run.name}.` : 'What makes the time longer?', copy: seen.length === runs.length ? 'Ten times the weights and ten times the text are a hundred times the work. That is why a large model needs a hall full of cards.' : run ? 'Look at the time. Then take the next model, or move one slider and see what it changes.' : 'Push one slider at a time. Ten times the weights, or ten times the text, and it takes ten times as long. With ten times the cards it is quicker again. Then set the sliders to a real model.', actions: choices('run', left.length ? left : runs.map((r, i) => [i, r.name])) };
+    return { board, hint: seen.length === runs.length ? 'Done' : `${seen.length} of ${runs.length} real models`, done: seen.length === runs.length, head: seen.length === runs.length ? 'Weights times text, shared by the cards.' : run ? `${run.name}.` : 'What makes the time longer?', copy: seen.length === runs.length ? 'Ten times the weights and ten times the text are a hundred times the work. That is why a large model needs a hall full of cards.' : run ? 'Look at the time. Then take the next model, or move one slider and see what it changes.' : '<p>Weights at work are the numbers that take part in the calculation for each piece of text. The cards are calculators that share the work.</p><p>Push one slider at a time. Ten times the weights, or ten times the text, and it takes ten times as long. With ten times the cards it is quicker again. Then press the name of a model to load its settings.</p>', actions: choices('run', left.length ? left : runs.map((r, i) => [i, r.name])) };
   },
   tell: ({ shown }) => (shown === null ? '' : `${runs[shown].name}: ${runs[shown].words}.`),
 };

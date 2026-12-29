@@ -42,8 +42,8 @@ export const next = {
   check: {
     ask: 'A chat tells you “Your parcel arrives on Tuesday”. Nobody gave it any delivery information. What do you know now?',
     options: [
-      { say: 'The parcel arrives on Tuesday.', why: 'The sentence is only likely. Many messages about parcels name a weekday, so a weekday is a good guess for the next word. It says nothing about your parcel.' },
-      { say: 'It picked “Tuesday”. I still don’t know when the parcel comes.', right: true, why: 'Yes. Without the delivery information, the model can only write what such messages usually say. From the reply alone you can’t even see how likely that word was.' },
+      { say: 'The parcel arrives on Tuesday, because it says so clearly.', why: 'The sentence is only likely. Many messages about parcels name a weekday, so a weekday is a good guess for the next word. It says nothing about your parcel.' },
+      { say: 'Only that it picked “Tuesday”. The parcel may come any day.', right: true, why: 'Yes. Without the delivery information, the model can only write what such messages usually say. From the reply alone you can’t even see how likely that word was.' },
       { say: 'It looked in the system of the delivery company.', why: 'A language model by itself has no connection to anything. Some chats can look things up with a tool, and then you can usually see that they did. That is lesson 31.' },
     ],
   },
@@ -63,14 +63,14 @@ export const file = {
   idea: ['Imagine that the apprentice has no notes, no phone and no books at the counter. Everything he can do is in his head, as thousands of small habits. Nobody wrote those habits down for him. They grew while he was reading. You cannot open the head and find the sentence “after ‘the shop is’, say ‘open’ ”. You only see what he does.'],
   task: 'Open the model file. Look at its parts, then search it for a sentence.',
   done: 'You have seen what is in the file, and what is not.',
-  short: 'A model is a very large file of numbers and a small program that calculates with them. There is no text inside.',
+  short: 'A model is a very large file of numbers and a small program that calculates with them. The texts it learned from are not stored in it as sentences.',
   happened: [
     '## A file and a program',
-    cards(['The file', 'Only numbers. Everything the model learned is in here.', 'blue'], ['The program', 'A few pages of code. It knows which numbers to multiply and what to add up.']),
+    cards(['The file', 'Numbers. Everything the model learned is in here.', 'blue'], ['The program', 'A few pages of code. It knows which numbers to multiply and what to add up.']),
     '## The weights',
     '==The numbers are called weights==, and sometimes parameters, which means the same. This file has 596,049,920 of them. That is the 0.6 in the name Qwen3 0.6B, where B stands for billion. If you read one number per second, day and night, you would need almost nineteen years.',
     '## No page to turn to',
-    'You searched for a sentence and found none. ==The file holds no text to look things up in==, only numbers between texts and guesses. A model that has read about Paris has slightly different numbers from one that has not, and those numbers together make “Paris” likely after “The capital of France is”. Sentences that appeared again and again can come out word for word, a little like a song you know by heart. But there is no page to turn to.',
+    'You searched for a sentence and didn’t find it as text. ==The file has no pages to look things up in.== Apart from [a short list of its tables](safetensors) at the beginning, it holds only numbers. A model that has read about Paris has slightly different numbers from one that has not, and those numbers together make “Paris” likely after “The capital of France is”. Sentences that appeared again and again [can come out word for word](byheart), a little like a song you know by heart. But there is no page to turn to.',
     '## Hard to correct',
     'This also explains why a model is hard to correct. If a price in a list is wrong, you change the price. Here no single number means “the shop opens at nine”. ==A fact is spread over very many numbers==, and each number takes part in very many facts.',
     '## Hard to read',
@@ -83,14 +83,14 @@ export const file = {
     'That is about as much as a film. If the maker of a model lets everybody download this file, people speak of an ==open-weight model==. The files of ChatGPT, Claude and Gemini are not public. You send your text to the company’s computers, and the answer comes back.',
     'With an open-weight model ==you can keep everything at home==. If your computer has enough memory for the file, a program such as [LM Studio](lmstudio) or [Ollama](ollama) runs it for you, even without the internet. A model like the one in this lesson fits on nearly every laptop. It is also much weaker than the ones behind the well-known chats.',
   ],
-  sources: ['qwen', 'tracing', 'lmstudio', 'ollama'],
+  sources: ['qwen', 'safetensors', 'byheart', 'tracing', 'lmstudio', 'ollama'],
   watch: ['intro', 20, 'a model is two files'],
   check: {
     ask: 'A friend says: “The model has the whole internet stored inside and looks up the answer.” What would you say?',
     options: [
-      { say: 'That is right.', why: 'The file is far too small for that, and there is no text in it. It holds numbers that were shaped by reading.' },
-      { say: 'It holds numbers that were shaped by reading, and it calculates a guess from them.', right: true, why: 'Yes. That is why it can write a sentence that nobody ever wrote before, and also why it can be wrong about something it has read.' },
-      { say: 'It holds rules that programmers wrote.', why: 'The small program around it was written by people. What the model learned was not. Nobody can point at a number and say what it is for.' },
+      { say: 'Yes, it finds the page that fits and copies the answer from there.', why: 'The file is far too small for that, and it has no pages to look things up in. It holds numbers that were shaped by reading.' },
+      { say: 'No, it holds rules that programmers wrote for all kinds of questions.', why: 'The small program around it was written by people. What the model learned was not. Nobody can point at a number and say what it is for.' },
+      { say: 'No, it holds numbers that were shaped by reading, and it calculates.', right: true, why: 'Yes. That is why it can write a sentence that nobody ever wrote before, and also why it can be wrong about something it has read.' },
     ],
   },
   words: [
@@ -108,7 +108,7 @@ export const route = {
   question: 'How does an empty file become a chat?',
   where: ['You know what a model does, and that everything it learned sits in a file of numbers. You have also seen that it took decades until this worked. What remains is the way from random numbers to a chat that answers you politely. This lesson shows the whole way from above. The rest of the course walks along it slowly.'],
   idea: ['You will train an apprentice for the shop. He starts with nothing, he cannot even read. First he reads a whole library, and nobody explains anything. Then an experienced colleague shows him good replies to customers. Then the boss reads two of his replies at a time and says which is better. And at the end he practises tasks with a known answer, on his own, until he gets them right.'],
-  task: 'Put the stations in order. After each one, ask the apprentice the same question and see how the answer changes.',
+  task: 'Choose a station, ask the apprentice the same question again, and see how the answer changes. If a station comes too early, you learn why.',
   done: 'That is the whole way, and it is also the map of this course.',
   short: 'A chat model reads first, then studies good replies, then learns what people prefer, and then practises. It is the same file of numbers all the way.',
   happened: [

@@ -77,9 +77,10 @@ test('the lessons on reading and answering say what was recorded', () => {
   near(bert['The shop is [MASK] for the holidays.'][0].share, 0.73); near(bert['The shop is [MASK] to the public.'][0].share, 0.84);
 });
 
+const files = ['part1', 'history', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'];
+const lessons = (await Promise.all(files.map((f) => import(`../js/lessons/${f}.js`)))).flatMap((m) => Object.values(m));
+
 test('every lesson has all its parts and one right answer', async () => {
-  const files = ['part1', 'history', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'];
-  const lessons = (await Promise.all(files.map((f) => import(`../js/lessons/${f}.js`)))).flatMap((m) => Object.values(m));
   assert.equal(lessons.length, 33);
   assert.equal(new Set(lessons.map((l) => l.slug)).size, 33);
   for (const l of lessons) {
@@ -90,4 +91,30 @@ test('every lesson has all its parts and one right answer', async () => {
     for (const o of l.check?.options ?? []) assert[o.right ? 'match' : 'doesNotMatch'](o.why, /^(Yes|No|Not quite)[.,]/, `${l.slug}: ${o.why.slice(0, 40)}`);
   }
   assert.deepEqual(lessons.filter((l) => !l.check).map((l) => l.slug), ['whole']);
+});
+
+test('nobody can find the right answer by its place or its length', async () => {
+  const { whole } = await import('../js/play/part7.js');
+  const quiz = lessons.filter((l) => l.check).map((l) => [l.slug, l.check.options.map((o) => [o.say.length, Boolean(o.right)])]);
+  const last = [];
+  for (let state = whole.start(); !whole.draw(state).done;) {
+    const buttons = [...whole.draw(state).actions.matchAll(/data-value="([^"]*)">([^<]*)</g)];
+    const next = (value) => whole.act(state, 'say', value);
+    if (buttons.length > 1) last.push([`whole ${state.at + 1}`, buttons.map(([, value, words]) => [words.length, next(value).right > state.right])]);
+    state = next(buttons[0][1]);
+  }
+  assert.equal(last.length, 7);
+  for (const list of [quiz, last]) {
+    const places = [0, 0, 0];
+    let longest = 0;
+    for (const [name, options] of list) {
+      const right = options.findIndex(([, yes]) => yes);
+      const rest = Math.max(...options.filter((_, i) => i !== right).map(([n]) => n));
+      places[right] += 1;
+      longest += options[right][0] > rest;
+      assert.ok(options[right][0] <= 1.25 * rest, `${name}: the right answer stands out, ${options[right][0]} letters against ${rest}`);
+    }
+    assert.ok(Math.min(...places) >= Math.floor(list.length / 4), `places of the right answer: ${places}`);
+    assert.ok(longest <= list.length / 2, `the right answer is the longest one in ${longest} of ${list.length}`);
+  }
 });
