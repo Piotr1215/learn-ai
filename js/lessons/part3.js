@@ -229,7 +229,7 @@ export const blame = {
     'To see the method we take the plainest network there is: one clue, two weights, one after the other, and no curve in between. It is simpler than the rule at the till, so that you can follow every number.',
   ],
   idea: ['A parcel arrived late, and you want to know why. You don’t question everybody at once. You start at the end. The driver says: I was late because I left late. So you go to the warehouse, and they say: we packed late because the list came late. At each desk you ask one question: how much of the delay came through you? Then you go on to the desk before.'],
-  task: 'The guess is too low. Find out which of the two weights has more to do with it, and repair them.',
+  task: 'The guess is too low. Find out which of the two weights has more to do with it, and share the correction out between them.',
   done: 'Both weights have moved by their share.',
   short: 'Backpropagation walks from the mistake back to the beginning and finds out how much every weight had to do with it.',
   happened: [

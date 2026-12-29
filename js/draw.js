@@ -79,8 +79,10 @@ export const lines = (runs, { steps, max, aria }) => {
 
 // Lesson 13. The chain of two weights. `shown` slopes have been worked out, `at` is the place in question.
 export const slopes = [['guess', 3, -4], ['second weight', 0.5, -24], ['middle number', 6, -2], ['first weight', 3, -4]];
-export const chain = ({ shown = 0, at = -1, forward = 2, after = false }) => {
-  const values = after ? [2, 3.04, 6.08, 0.74, 4.4992] : [2, 3, 6, 0.5, 3];
+// `after` is the two weights as they are now.
+export const chain = ({ shown = 0, at = -1, forward = 2, after = null }) => {
+  const [one, two] = after ?? [3, 0.5];
+  const values = [2, one, 2 * one, two, 2 * one * two];
   const node = (x, i) => {
     const weight = i % 2;
     const k = [-1, 3, 2, 1, 0][i];
@@ -91,7 +93,7 @@ export const chain = ({ shown = 0, at = -1, forward = 2, after = false }) => {
       + rect(x - 46, y - 25, 92, 50, lit ? gold : weight ? mint : '#fff', 10) + text(x, y - 38, ['Clue', 'Weight 1', 'Middle', 'Weight 2', 'Guess'][i], 22) + text(x, y + 10, hidden ? '?' : short(values[i]), 30)
       + (!after && k >= 0 && shown > k ? path(`M${x} ${y + 29}V233`, 'none', 2, ink, '4 7') + rect(x - 42, 228, 84, 46, k === at ? gold : '#d5e9ff', 12) + text(x, 260, short(slopes[k][2]), 28) : '');
   };
-  const foot = after ? text(324, 250, 'Right answer 5', 27) + text(324, 296, 'The loss fell from 4 to 0.25', 28) : forward < 2 ? text(324, 282, 'Right answer 5', 27) : shown ? text(324, 309, '← The slopes travel back', 25) : text(324, 300, 'Right answer 5.  Loss 4.', 25);
+  const foot = after ? text(324, 250, 'Right answer 5', 27) + text(324, 296, `The loss fell from 4 to ${short((5 - values[4]) ** 2)}`, 28) : forward < 2 ? text(324, 282, 'Right answer 5', 27) : shown ? text(324, 309, '← The slopes travel back', 25) : text(324, 300, 'Right answer 5.  Loss 4.', 25);
   return picture(648, 351, rect(2, 2, 644, 347, stock, 15, 4) + text(18, 32, 'The guess goes forward →', 22, { at: 'start' }) + '<g transform="translate(0 22)">' + path('M88 151H564M232 142L244 151 232 160M469 142L481 151 469 160') + [85, 204, 324, 444, 563].map(node).join('') + foot + '</g>',
     `Clue 2, first weight ${short(values[1])}, middle ${forward ? short(values[2]) : 'unknown'}, second weight ${short(values[3])}, guess ${forward < 2 ? 'unknown' : short(values[4])}, right answer 5. ${slopes.slice(0, after ? 0 : shown).map(([name, , s]) => `Slope of the ${name}: ${short(s)}`).join('. ')}`);
 };

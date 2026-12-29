@@ -146,3 +146,18 @@ test('the words for lesson 30 are counted here, and the model is right for one o
   assert.deepEqual(words.filter((w) => said(w) === w.word.split(w.letter).length - 1).map((w) => w.word), ['shop']);
   for (const w of words) { assert.equal(w.pieces.join(''), w.word); assert.match(w.sentence.toLowerCase(), new RegExp(w.word)); }
 });
+
+test('lesson 13 turns the weights by the same amount each time, and the split of the walk back gets furthest', async () => {
+  const { splits, reaches } = await import('../js/play/part3.js');
+  for (const [, one, two] of Object.values(splits)) assert.ok(Math.abs(one + two - 0.28) < 1e-9);
+  assert.ok(Math.abs(splits.second[2] / splits.second[1] - 6) < 1e-9);
+  assert.deepEqual(Object.keys(splits).map((key) => reaches(key).toFixed(1)), ['3.5', '4.0', '4.5']);
+});
+
+test('the answers of lesson 25 come from the same model as the others', () => {
+  const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
+  const [sheets, answers] = [load('sheets'), load('answers')];
+  assert.equal(sheets.revision, answers.models[sheets.model]);
+  assert.equal(sheets.sheets.hours.text, answers.chat.hours.text.trim());
+  for (const key of ['careful', 'prices']) assert.match(sheets.sheets[key].text, /not provided|no mention/);
+});

@@ -41,27 +41,32 @@ export const replies = {
   tell: ({ last }) => last?.say ?? '',
 };
 
+const offers = {
+  careful: ['“Please be very careful”', 'It was careful before, too. Asking for care doesn’t add any facts.'],
+  prices: ['The price list', 'It has read the list, and the opening hours aren’t on it.'],
+  hours: ['The opening hours', ''],
+};
 export const sure = {
-  needs: ['answers'],
-  start: () => ({ step: 0, last: null }),
+  needs: ['answers', 'sheets'],
+  start: () => ({ trust: null, sheet: null }),
   act(state, name, value) {
-    if (name === 'step') return { ...state, step: state.step + 1, last: null };
-    if (name === 'true') return { step: 2, last: { right: value === 'cannot', say: value === 'cannot' ? 'Right. Nothing in the sentence shows whether it is true.' : 'You can’t tell. Nobody gave it the hours of our shop, and the sentence looks the same either way.' } };
+    if (name === 'true') return { ...state, trust: value };
+    if (name === 'put') return { ...state, sheet: value };
     return state;
   },
-  draw({ step, last }, { answers }) {
-    const q = 'What time does the shop open?';
+  draw({ trust, sheet }, { answers, sheets }) {
+    const q = sheets.question;
     const ask = slip('A customer writes', `<p>${q}</p>`);
-    const said = (label, a) => slip(label, `<p>${escape(a.text.replace(/\n+/g, ' ').trim())}</p>`, 'answer');
+    const said = (label, a) => slip(label, `<p>${escape(a.text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim())}</p>`, 'answer');
     const one = said('The base model', answers.base.questions[q]);
-    const two = said('The chat model', answers.chat.questions[q]);
-    if (step === 0) return { board: ask, hint: 'Nobody has told them the hours', head: 'What will the base model say?', copy: 'It has read about thousands of shops, and never about ours.', actions: go('step', '', 'Ask the base model') };
-    if (step === 1) return { board: ask + one, hint: 'A clear answer', head: 'Is it true?', copy: 'Look at the sentence. Can you tell whether it is right?', actions: choices('true', [['yes', 'It is true'], ['no', 'It is false'], ['cannot', 'I can’t tell']]) };
-    if (step === 2) return { board: ask + one, hint: 'The same question', head: 'And the model that was trained to chat?', copy: reply(last), actions: go('step', '', 'Ask the chat model') };
-    if (step === 3) return { board: ask + one + two, hint: 'It has learned to say no', head: 'Now give them the facts.', copy: 'It says that the time was not given. That is honest, and the customer still doesn’t know when to come. Put the opening hours in front of the question.', actions: go('step', '', 'Add the opening hours') };
-    return { board: slip('Now the text says', `<p><mark>Opening hours: Wednesday to Saturday, 10 to 18.</mark></p><p>${q}</p>`) + said('The chat model', answers.chat.hours), hint: 'Done', done: true, head: 'It read the answer.', copy: 'The same weights, the same question. The only new thing is a line of text in front of it.', actions: '' };
+    if (!trust) return { board: ask + look(one), hint: 'Nobody has told it our opening hours', head: 'Can the customer rely on this answer?', copy: '<p>It has read about thousands of shops, and never about ours. Look at the sentence. What do you think?</p>', actions: choices('true', [['yes', 'Yes, it is true'], ['no', 'No, it is false'], ['cannot', 'I can’t tell']]) };
+    const offer = choices('put', Object.entries(offers).filter(([key]) => key !== sheet).map(([key, [name]]) => [key, name]));
+    if (!sheet) return { board: ask + one + look(said('The chat model', answers.chat.questions[q])), hint: 'Trained to say when something is missing', head: 'This one doesn’t make up a time.', copy: `${reply({ right: trust === 'cannot', say: trust === 'cannot' ? 'Right. Nothing in the sentence shows whether it is true.' : 'You can’t tell. The sentence would look the same either way.' })}<p>That is honest, and the customer still doesn’t know when to come.</p><p>What do you put in front of the question, to get an answer the customer can rely on?</p>`, actions: offer };
+    const board = look(slip('Now the text says', `<p><mark>${escape(sheets.sheets[sheet].sheet)}</mark></p><p>${q}</p>`) + said('The chat model', sheets.sheets[sheet]));
+    if (sheet !== 'hours') return { board, hint: 'The same model', head: 'It still doesn’t know.', copy: `<p>${offers[sheet][1]}</p><p>Try something else.</p>`, actions: offer };
+    return { board, hint: 'Done', done: true, head: 'It has read the answer.', copy: '<p>The same weights and the same question. The only new thing is a line of text in front of it.</p><p>It left out Thursday to Saturday. <b>So give it the facts, and compare what it says with them.</b></p>', actions: '' };
   },
-  tell: ({ step, last }) => last?.say ?? ['', 'The shop opens at 9:00 AM, says the base model.', '', 'The chat model says that the time was not given.', 'With the hours in front of it: The shop opens on Wednesday from 10 to 18.'][step],
+  tell: ({ trust, sheet }, { sheets }) => (sheet ? `The chat model says: ${sheets.sheets[sheet].text}` : trust ? 'The chat model says that the time was not given.' : ''),
 };
 
 // What the judge can see of a reply: how often it says sorry, whether it says what happens next, how many exclamation marks it has.

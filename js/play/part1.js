@@ -1,7 +1,7 @@
 // Part 1. Finish a note, open the model file, walk through the years, put the stations in order.
 import { plain as unmarked, rich } from '../text.js';
 import { escape, percent } from '../html.js';
-import { bars, bits, choice, choices, count, go, label, quiet, reply, said, slip } from '../kit.js';
+import { bars, bits, choice, choices, count, go, label, look, more, quiet, reply, said, slider, slip } from '../kit.js';
 import { history as lesson } from '../lessons/history.js';
 
 export const next = {
@@ -32,40 +32,39 @@ export const next = {
   tell: ({ picks }) => (picks.length ? `Pick ${picks.length} of 3 made.` : ''),
 };
 
-// Numbers are deleted from a real model, more each time. `next` is the button that leads to the next stage.
+// Numbers are deleted from a real model, at random places. The slider goes through the recorded states in both directions.
 const stages = [
-  { deleted: 0, next: '' },
-  { deleted: 1, hint: 'One number deleted', head: 'Nothing has changed.', next: 'Delete a million',
-    copy: (guess) => `<p>${guess === 'one' ? 'One was not enough. ' : ''}The model writes the same text as before. So “Paris” was not in this number.</p>` },
-  { deleted: 1e6, hint: 'A million deleted', head: 'It still knows Paris.', next: 'Delete 6 million',
-    copy: (guess, now, whole) => `<p>${guess === 'thousand' ? 'A thousand were not enough either. ' : ''}One number in 600 is gone. The chance of “Paris” fell from ${percent(whole)} to ${percent(now)}, and it is still the best guess.</p>` },
-  { deleted: 6e6, hint: '6 million deleted, one in a hundred', head: 'Now Paris is gone.', next: 'Delete 60 million',
-    copy: (guess) => `<p>${guess === 'million' ? 'You were right, it took millions. ' : ''}The model still writes English, but the sentence says nothing. Nobody deleted the word Paris. A little of it was in very many numbers, and now too many of them are missing.</p>${quiet('We did this with three random draws. In one of them Paris survived this step.')}` },
-  { deleted: 6e7, hint: '60 million deleted, one in ten', head: 'Now the language is gone too.', next: 'Make all the numbers random',
-    copy: () => '<p>Its grammar was in these numbers as well. No programmer ever wrote a rule of English into the model.</p>' },
-  { random: true, hint: 'Done', head: 'This is how every model begins.',
-    copy: () => '<p>All the numbers are random now. The file is as large as before, and the program that calculates with it is the same. What is missing is everything the model had learned.</p><p>The rest of the course shows how random numbers turn into good ones.</p>' },
+  { deleted: 0, name: '0', head: 'How many can go?', copy: () => '<p>The numbers are deleted at random places. Move the slider, and stop where “Paris” is gone and the text is still English.</p>' },
+  { deleted: 1, name: '1', head: 'Nothing has changed.', copy: () => '<p>The model writes the same text as before. So “Paris” wasn’t in this number.</p>' },
+  { deleted: 1000, name: '1,000', head: 'Still the same text.', copy: () => '<p>A thousand numbers are gone, and you can’t see it in the answer.</p>' },
+  { deleted: 100000, name: '100,000', head: 'It still knows Paris.', copy: (now, whole) => `<p>The chance went from ${percent(whole)} to ${percent(now)}. So many small changes can also push it up.</p>` },
+  { deleted: 1e6, name: '1 million', head: 'It still knows Paris.', copy: (now, whole) => `<p>One number in 600 is gone. The chance of “Paris” fell from ${percent(whole)} to ${percent(now)}, and it is still the best guess.</p>` },
+  { deleted: 6e6, name: '6 million', head: 'Paris is gone, and the English is still there.', copy: () => `<p>This is one number in a hundred. Nobody deleted the word Paris. A little of it was in very many numbers, and now too many of them are missing.</p><p>Go on to the end, and see what goes next.</p>${quiet('We did this with three random draws. In one of them Paris survived this step.')}` },
+  { deleted: 6e7, name: '60 million', head: 'Now the language is gone too.', copy: () => '<p>One number in ten is missing. The grammar was in these numbers as well. No programmer ever wrote a rule of English into the model.</p>' },
+  { random: true, name: 'all, now random', head: 'This is how every model begins.', copy: () => '<p>The file is as large as before, and the program that calculates with it is the same. What is missing is everything the model had learned.</p><p>The rest of the course shows how random numbers turn into good ones.</p>' },
 ];
+const goal = 5; // Paris is gone and the text is still English
 export const model = {
   needs: ['damage'],
-  start: () => ({ at: 0, guess: null }),
+  start: () => ({ at: 0, guess: null, found: false }),
   act(state, name, value) {
-    if (name === 'guess') return { at: 1, guess: value };
-    if (name === 'on') return { ...state, at: Math.min(state.at + 1, stages.length - 1) };
+    if (name === 'guess') return { ...state, guess: value };
+    if (name === 'set') return { ...state, at: Number(value), found: state.found || Number(value) === goal };
     return state;
   },
-  draw({ at, guess }, { damage }) {
-    const found = ({ deleted, random }) => damage.steps.find((s) => (random ? s.random : s.deleted === deleted));
-    const [whole, now] = [found(stages[0]), found(stages[at])];
+  draw({ at, guess, found }, { damage }) {
+    const pick = ({ deleted, random }) => damage.steps.find((s) => (random ? s.random : s.deleted === deleted));
+    const [whole, now] = [pick(stages[0]), pick(stages[at])];
     const numbers = now.numbers.slice(0, 40);
-    const board = `<div class="numbers" aria-hidden="true">${numbers.map((x, i) => `<i${x === whole.numbers[i] ? '' : ' class="new"'}>${String(x).replace('-', '−')}</i>`).join('')}</div>${quiet(`${numbers.length} of the ${count(damage.weights)} numbers in the file`)}`
-      + slip('What the model writes', `<p class="draft">${escape(damage.text)}${now.text.startsWith(' ') ? ' ' : ''}<mark class="new">${escape(now.text.trim())}</mark></p>`)
-      + bars([{ name: 'Chance of “Paris”', share: now.chance, words: percent(now.chance), tone: 'picked' }]);
-    if (!at) return { board, hint: 'A file of 1.2 gigabytes', head: 'Where in this file is “Paris”?', copy: '<p>The file holds nothing but numbers like these. We searched it for the sentence “The capital of France is Paris”, and it isn’t in there. And yet the model writes it.</p><p>Let us delete some numbers, at random places. How many can go before it forgets Paris?</p>', actions: choices('guess', [['one', 'One is enough'], ['thousand', 'About a thousand'], ['million', 'Millions']]) };
-    const stage = stages[at];
-    return { board, hint: stage.hint, done: Boolean(stage.random), head: stage.head, copy: stage.copy(guess, now.chance, whole.chance), actions: stage.next ? go('on', '', stage.next) : '' };
+    const grid = `<div class="numbers" aria-hidden="true">${numbers.map((x, i) => `<i${x === whole.numbers[i] ? '' : ' class="new"'}>${String(x).replace('-', '−')}</i>`).join('')}</div>${quiet(`${numbers.length} of the ${count(damage.weights)} numbers in the file`)}`;
+    const writes = slip('What the model writes', `<p class="draft">${escape(damage.text)}${now.text.startsWith(' ') ? ' ' : ''}<mark class="new">${escape(now.text.trim())}</mark></p>`);
+    if (!guess) return { board: grid + writes, hint: 'A file of 1.2 gigabytes', head: 'Where in this file is “Paris”?', copy: '<p>The file holds nothing but numbers like these. We searched it for the sentence “The capital of France is Paris”, and it isn’t in there. And yet the model writes it.</p><p>Let us delete some numbers. How many can go before it forgets Paris?</p>', actions: choices('guess', [['one', 'One is enough'], ['thousand', 'About a thousand'], ['million', 'Millions']]) };
+    const board = look(writes + bars([{ name: 'Chance of “Paris”', share: now.chance, words: percent(now.chance), tone: 'picked' }]) + slider('gone', 'Numbers deleted', { min: 0, max: stages.length - 1, step: 1, value: at, words: stages[at].name })) + more('Some of the numbers', grid);
+    const said = at === goal ? reply({ right: guess === 'million', say: guess === 'million' ? 'You were right, it took millions.' : `You said ${guess === 'one' ? 'one' : 'about a thousand'}. It took millions.` }) : '';
+    const back = at > goal && !found ? '<p>You went past the place. Go back to where “Paris” is gone and the text is still English.</p>' : '';
+    return { board, hint: found ? 'Found' : 'Goal: Paris gone, English still there', done: found, head: stages[at].head, copy: said + stages[at].copy(now.chance, whole.chance) + back, actions: '' };
   },
-  tell: ({ at }, { damage }) => (at ? `${stages[at].hint}. The model writes: ${damage.text}${damage.steps.find((s) => (stages[at].random ? s.random : s.deleted === stages[at].deleted)).text}` : ''),
+  tell: ({ at, guess }, { damage }) => (guess ? `${stages[at].name} deleted. The model writes: ${damage.text}${damage.steps.find((s) => (stages[at].random ? s.random : s.deleted === stages[at].deleted)).text}` : ''),
 };
 
 const signs = ['→', '←', '+', 'or', 'and', '?', 'BERT:', 'GPT:'];

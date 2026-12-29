@@ -53,7 +53,7 @@ Where the analogy ends, the lesson says so. An apprentice understands, wants som
 What the visitor can explain afterwards: a chat reply is made one small piece at a time by a program that learned from text.
 
 1. Guess the next word. Finish the shop's note three times and compare with a real model. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
-2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from?
+2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from? The visitor deletes numbers until Paris is gone and the English is still there.
 3. A short history. A line of years to walk along. Every stop shows an idea, what it could do and the weakness that the next one repaired: written rules, counting words, a single artificial neuron, backpropagation, spam filters, places for words, attention, the transformer, BERT and GPT, ChatGPT, models that practise.
 4. How an apprentice is trained. The whole route on one picture: collect text, cut it up, read and guess, learn from good replies, learn from choices, practise. This picture is the map of the course.
 
@@ -74,7 +74,7 @@ Afterwards: loss, gradient descent and backpropagation in the visitor's own word
 10. Gradient descent. A hill in the fog: feel the slope, take a step down, repeat. First with one weight and a curve, then with several.
 11. The size of a step. Too small never arrives, too large jumps over the valley.
 12. Why one neuron is not enough. A rule that no single neuron can learn, and the second layer that solves it.
-13. Backpropagation. The answer was wrong, and there are two layers. Which weight was to blame, and by how much? Walk back from the loss, one connection at a time, and hand out the shares.
+13. Backpropagation. The answer was wrong, and there are two layers. Which weight was to blame, and by how much? Walk back from the loss, one connection at a time, and hand out the shares. The visitor pushes both weights, walks back once, and then shares out a fixed amount of turning: only the split of the walk back gets the guess to 4.5.
 14. Learning or memorising. Messages it has never seen, held back for a test.
 
 ## Part 4. How the transformer works
@@ -96,7 +96,7 @@ Afterwards: how the numbers in the file came about, and what pretraining, fine-t
 22. The bill. Weights, pieces of text, graphics cards, time and money. One slider shares a fixed job out over more cards, until it is done in time: the wait shrinks and the bill stays. The even split is an illustration, and the box says so.
 23. The base model. It continues documents. Two of three examples name a department and one names a problem, and a double charge lands in the wrong department. The visitor repairs the examples, and the same model writes a department that no example names. All eight combinations are recorded.
 24. Learning from good replies. A conversation is also just text, with marks for who speaks. The box begins with what the base model really writes to a customer. The visitor chooses the replies it should learn from, sees them land in the marked text, and compares the real answers before and after. Supervised fine-tuning.
-25. Why it makes things up. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
+25. Why it makes things up. The visitor judges an invented answer, then finds out what helps: asking for care, some other sheet, or the opening hours. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. Choose the better of two replies. A second model learns the choices and becomes the judge. Then the visitor finds a reply that fools the judge.
 27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. The visitor repairs the one wrong receipt, then decides which attempts the model may learn from. Why a model that writes its steps down gets further.
 28. One more lesson for one job. Two teams want different answers from the same model. The visitor swaps a small path beside the large table and gets the other answer. LoRA.

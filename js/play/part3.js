@@ -187,27 +187,40 @@ export const layer = {
 };
 
 const pushes = { first: ['Weight 1', 0.1], second: ['Weight 2', 0.6] };
+// The same amount of turning, 0.28, shared out in three ways. Only the last one follows the walk back.
+export const splits = { first: ['Most to weight 1', 0.24, 0.04], half: ['Half each', 0.14, 0.14], second: ['Most to weight 2', 0.04, 0.24] };
+const turned = (key) => [3 + splits[key][1], 0.5 + splits[key][2]];
+export const reaches = (key) => 2 * turned(key)[0] * turned(key)[1];
 export const blame = {
-  start: () => ({ tried: [], said: null, back: false, after: false }),
+  start: () => ({ tried: [], said: null, back: false, shared: [] }),
   act(state, name, value) {
     if (name === 'push') return { ...state, tried: [value] };
     if (name === 'say') return { ...state, said: value, tried: [...state.tried, state.tried[0] === 'first' ? 'second' : 'first'] };
     if (name === 'back') return { ...state, back: true };
-    if (name === 'step') return { ...state, after: true };
+    if (name === 'share') return { ...state, shared: [...state.shared.filter((x) => x !== value), value] };
     return state;
   },
-  draw({ tried, said, back, after }) {
+  draw({ tried, said, back, shared }) {
     const now = tried.at(-1);
-    const moved = tried.length ? `<h3>How far the guess moves when a weight goes up by 0.1</h3>${bars(Object.entries(pushes).filter(([key]) => tried.includes(key)).map(([key, [name, by]]) => ({ name, share: by, words: `${by}`, tone: key === now && !back ? 'picked' : '' })), { max: 0.6 })}` : '';
-    const board = look(after ? chain({ after: true }) : levers({ push: back ? null : now, back })) + moved;
-    if (after) return { board, hint: 'Done', done: true, head: 'From 3 to 4.5 in a single step.', copy: '<p>Weight 2 went up by 0.24, and weight 1 by a sixth of that, 0.04. The guess was too low by 2, and now it is too low by 0.5.</p><p><b>The mistake walks back through the network once, and each weight learns how much it has to change. That is backpropagation.</b></p>', actions: '' };
-    if (back) return { board, hint: 'One walk back', head: 'The same answer, without trying.', copy: '<p>The walk starts at the guess with a 1. At each stop it is multiplied by the number that had come through there on the way forwards: a 6 at weight 2, the 0.5 and then the 2 on the way to weight 1.</p><p>Out come 6 and 1. They say what a push does: 0.1 at weight 2 moves the guess by 0.6, and 0.1 at weight 1 by 0.1. That is what you found by trying. But this took one walk, however many weights there are.</p>', actions: go('step', '', 'Turn both weights by their share') };
-    if (tried.length === 2) return { board, hint: 'The same push for both', head: 'Weight 2 has six times as much to do with it.', copy: `${reply({ right: said === (now === 'second' ? 'further' : 'less'), say: said === (now === 'second' ? 'further' : 'less') ? 'Yes, that is what you expected.' : `No. It moved by ${pushes[now][1]} this time.` })}<p>A 6 arrives at weight 2, so whatever you change there counts six times. Weight 1 only gets the 2, and half of its effect is lost on the way.</p><p>So the mistake isn’t shared equally, and weight 2 should change more. But a real model has billions of weights. Does it have to try them all?</p>`, actions: go('back', '', 'Walk back from the guess') };
+    const tries = tried.length ? `<h3>${back ? 'What you found by trying, 0.1 at a time' : 'How far the guess moves when a weight goes up by 0.1'}</h3>${bars(Object.entries(pushes).filter(([key]) => tried.includes(key)).map(([key, [name, by]]) => ({ name, share: by, words: `${by}`, tone: key === now && !back ? 'picked' : '' })), { max: 0.6 })}` : '';
+    const last = shared.at(-1);
+    const offer = (list) => choices('share', Object.entries(splits).filter(([key]) => list(key)).map(([key, [name]]) => [key, name]));
+    if (last) {
+      const done = last === 'second';
+      const [, one, two] = splits[last];
+      const guess = reaches(last);
+      const board = look(chain({ after: turned(last) }) + `<h3>Where the guess gets to, with the same amount of turning</h3>${bars(Object.entries(splits).filter(([key]) => done || shared.includes(key)).map(([key, [name]]) => ({ name, share: reaches(key), words: reaches(key).toFixed(1), tone: key === last ? 'picked' : '' })), { max: 5 })}`);
+      if (!done) return { board, hint: `Weight 1 up by ${one}, weight 2 up by ${two}`, head: `The guess only gets to ${guess.toFixed(1)}.`, copy: `<p>${last === 'first' ? 'Most of the turning went to weight 1, where it does little.' : 'Half of the turning went to weight 1, where it does little.'} The walk back had said 1 there, and 6 at weight 2.</p><p>We start at 3 again. Share it out in another way.</p>`, actions: offer((key) => key !== last) };
+      return { board, hint: 'Done', done: true, head: 'From 3 to 4.5 in a single step.', copy: '<p>Weight 2 went up by 0.24, and weight 1 by a sixth of that, 0.04. This is the split that the walk back had found, 6 to 1. The others turn the weights just as much and don’t get as far.</p><p><b>The mistake walks back through the network once, and each weight learns how much it has to change. That is backpropagation.</b></p>', actions: '' };
+    }
+    const board = look(levers({ push: back ? null : now, back })) + tries;
+    if (back) return { board, hint: 'One walk back', head: 'Which weight should get more of the correction?', copy: '<p>Begin under the guess and follow the lower row to the left. A change of 1 in the guess counts as 1. Weight 2 multiplies a 6, so a change there counts six times. On the way to weight 1 the effect is halved by the 0.5 and doubled by the clue, which makes 1.</p><p>So one walk shows what both weights do. Now you may turn them up by 0.28 altogether. How do you share it out?</p>', actions: offer(() => true) };
+    if (tried.length === 2) return { board, hint: 'The same push for both', head: 'Weight 2 has six times as much to do with it.', copy: `${reply({ right: said === (now === 'second' ? 'further' : 'less'), say: said === (now === 'second' ? 'further' : 'less') ? 'Yes, that is what you expected.' : `No. It moved by ${pushes[now][1]} this time.` })}<p>A 6 arrives at weight 2, so whatever you change there counts six times. Weight 1 only gets the 2, and half of its effect is lost on the way.</p><p>You had to try each weight to find this out. A real model has millions or billions of them. Is there a shorter way?</p>`, actions: go('back', '', 'Walk back from the guess') };
     const buttons = Object.entries(pushes).map(([key, [name]]) => choice('push', key, `Turn ${name.toLowerCase()} up by 0.1`)).join('');
-    if (now) return { board, hint: `${pushes[now][0]} went up by 0.1`, head: `The guess moved by ${pushes[now][1]}.`, copy: `<p>We put the weight back, so the guess is 3 again. Now ${now === 'first' ? 'weight 2' : 'weight 1'} gets exactly the same push. How far will the guess move this time?</p>`, actions: choices('say', [['further', 'Further'], ['same', 'Just as far'], ['less', 'Less far']]) };
+    if (now) return { board, hint: `${pushes[now][0]} went up by 0.1`, head: `The guess moved by ${pushes[now][1]}.`, copy: `<p>For the next try we start at 3 again. If ${now === 'first' ? 'weight 2' : 'weight 1'} gets the same push, how far will the guess move?</p>`, actions: choices('say', [['further', 'Further'], ['same', 'Just as far'], ['less', 'Less far']]) };
     return { board, hint: 'The guess is 3, and 5 was right', head: 'Which weight has more to do with the mistake?', copy: '<p>This is a very small network. A clue comes in on the left, and each weight multiplies what arrives: 2 × 3 is 6, and 6 × 0.5 is 3. That guess is too low.</p><p>So the weights should go up. But which one matters more? Turn one of them up a little, and watch the guess.</p>', actions: buttons };
   },
-  tell: ({ tried, back, after }) => (after ? 'The guess is 4.5 now.' : back ? 'The walk back gives 6 for weight 2 and 1 for weight 1.' : tried.length ? `The guess moved by ${pushes[tried.at(-1)][1]}.` : ''),
+  tell: ({ tried, back, shared }) => (shared.length ? `The guess is ${reaches(shared.at(-1)).toFixed(1)} now.` : back ? 'The walk back gives 6 for weight 2 and 1 for weight 1.' : tried.length ? `The guess moved by ${pushes[tried.at(-1)][1]}.` : ''),
 };
 
 const trained = train(start, training, 'onCall', 1, 100);
@@ -285,5 +298,5 @@ export const lora = {
 export const figures = {
   descent: { 3: [basin, 'Two weights, seen from above. Each ring joins places with the same loss. One step changes both weights together.'] },
   exam: { 6: [() => examLine(unseen.map((pair) => { const s = score(trained, pair.clues); return { score: s, same: pair.onCall, wrong: (s >= 0.58) !== pair.onCall }; }), 0.58, 'Eleven new pairs on a line from Different to Same. Two of them are on the wrong side of the line at 0.58.'), 'The eleven new pairs with the scores of the neuron. Circles belong together, diamonds don’t. The two with a white ring are on the wrong side of this line, and wherever you move it, at least one stays wrong.'] },
-  backpropagation: { 1: [() => chain({ shown: 4 }), 'Read the top from left to right. Then start under the guess and follow the slopes back. The two green boxes are the weights.'], 5: [() => chain({ after: true }), 'After the step, once more forwards. Both new weights are in place.'] },
+  backpropagation: { 1: [() => chain({ shown: 4 }), 'Read the top from left to right. Then start under the guess and follow the slopes back. The two green boxes are the weights.'], 5: [() => chain({ after: [3.04, 0.74] }), 'After the step, once more forwards. Both new weights are in place.'] },
 };

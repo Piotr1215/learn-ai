@@ -54,7 +54,7 @@ export const sure = {
   question: 'Why can it sound sure and be wrong?',
   where: ['The model answers now, in a friendly voice and without hesitation. That is exactly the problem. In the folder, every question has a confident answer. What does the model do with a question that it has no answer to?'],
   idea: ['A customer calls: “When are you open on Saturday?” The apprentice has read ten thousand notes from other shops, and in most of them the shop opens at nine. In the folder, a good colleague always answers at once and in a friendly way. So the apprentice says: “We open at nine!” He isn’t lying. He has simply never seen anyone say “I don’t know, let me check”.'],
-  task: 'Ask both models when the shop opens. Then put the opening hours in front of the question and ask the chat model again.',
+  task: 'A customer asks when the shop opens. Get an answer from the model that the customer can rely on.',
   done: 'You have seen an invented answer, and what helps against it.',
   short: 'For the model there are only likely sentences. A likely one that is false sounds exactly like a true one.',
   happened: [
