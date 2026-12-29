@@ -1,10 +1,12 @@
-// Loads the page. When a file does not arrive, the visitor gets a sentence and a way on instead of an empty screen.
-const main = document.getElementById('main');
-const wait = setTimeout(() => { main.innerHTML = '<p class="wide loading">Getting the recorded example…</p>'; }, 250);
-
-import('./app.js').then(() => clearTimeout(wait), (error) => {
-  clearTimeout(wait);
-  console.error(error);
-  main.innerHTML = '<div class="wide loading"><h1>We couldn’t load this example</h1><p>Check your connection and try again.</p><p><button type="button" class="main">Try again</button></p></div>';
-  main.querySelector('button').addEventListener('click', () => location.reload());
-});
+// Runs before anything is painted: the theme first, then the course. If a file is missing, say so and offer a way on.
+(() => {
+  let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  try { dark = JSON.parse(localStorage.getItem('learn-ai'))?.dark ?? dark; } catch { /* private window */ }
+  document.documentElement.classList.toggle('dark', dark);
+  import('./app.js').catch((error) => {
+    console.error(error);
+    const main = document.querySelector('main');
+    main.innerHTML = '<div class="plain"><h1>The course didn’t load</h1><p>Check your connection and try again.</p><p><button type="button" class="primary">Try again</button></p></div>';
+    main.querySelector('button').addEventListener('click', () => location.reload());
+  });
+})();

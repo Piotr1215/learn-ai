@@ -1,8 +1,12 @@
-# AI by hand
+# Learn AI
 
-An interactive page about how a language model writes its answers and how it learns. You pick the next word of a chat reply, open the model along the same sentence, and train a tiny model yourself.
+An interactive course about how AI chats work, for people who use one and wonder what happens behind it. You take on an apprentice in a small shop and train it, from an empty head to a colleague who answers customers. In each of the 33 lessons you do a small piece of the real work by hand, and then read what you just did and how a real model does the same.
 
-No model runs in the page. The words, chances and lists of numbers were recorded once from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) with `tools/record.py`. The small model of the training chapter has four weights and is calculated in the browser.
+The way goes from the first guessed word through neurons, loss, gradient descent, backpropagation, attention and BERT to pretraining, fine-tuning, RLHF, tools and attacks. You need no programming and no more maths than plus and times.
+
+No model runs in the page and nothing is sent anywhere. The words, chances and lists of numbers were recorded from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small model that was trained for this course. Where a claim comes from is in [sources.md](sources.md).
+
+The course was hugely inspired by Andrej Karpathy and his series [Neural Networks: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ).
 
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000

@@ -52,6 +52,7 @@ export const file = {
   ],
   real: [
     'The file of this model is 1.2 gigabytes, about as much as a film. Each number takes two bytes. If the maker of a model lets everybody download this file, people speak of an open-weight model. The files of ChatGPT, Claude and Gemini are not public. You send your text to the company’s computers, and the answer comes back.',
+    'With an open-weight model you can keep everything at home. If your computer has enough memory for the file, a program such as LM Studio or Ollama runs it for you, even without the internet. A model like the one in this lesson fits on nearly every laptop. It is also much weaker than the ones behind the well-known chats.',
   ],
   check: {
     ask: 'A friend says: “The model has the whole internet stored inside and looks up the answer.” What would you say?',

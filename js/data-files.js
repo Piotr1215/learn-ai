@@ -1,8 +1,11 @@
-// The recordings, loaded once. See tools/record.py for how they were made.
+// The recordings. A lesson loads only what it needs, so that one missing file never blocks the others.
 const load = async (name) => {
   const answer = await fetch(new URL(`../data/${name}.json`, import.meta.url));
-  if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
+  if (!answer.ok) throw new Error(`The recording “${name}” could not be loaded (${answer.status}).`);
   return answer.json();
 };
-
-export const [writing, inside] = await Promise.all(['writing', 'inside'].map(load));
+const loaded = new Map();
+export const recording = (name) => {
+  if (!loaded.has(name)) loaded.set(name, load(name).catch((error) => { loaded.delete(name); throw error; }));
+  return loaded.get(name);
+};

@@ -9,9 +9,9 @@ export const reading = {
   done: 'You have seen it learn, and you have seen it learn by heart.',
   happened: [
     'This is pretraining. Every position in a text is an exercise with the solution already printed. A page of 500 pieces has 499 of them. Nobody has to write labels, so any text will do, and that is why the library can be so large. It is often called self-supervised learning.',
-    'For this lesson we trained a model ourselves, a transformer with 3.5 million weights, on the 8,826 notes of our library. At the start it writes “frect serh muchat anymore”. All 1,024 pieces are equally likely for it, and the loss is 7.0.',
+    'For this lesson we trained a model ourselves, a transformer with 3.5 million weights, on the 8,826 notes of our library. At the start it writes “frect serh muchat anymore”. Its guesses are scattered. None of the 1,024 pieces gets even half a percent, and the loss is 7.0.',
     'After 50 steps it has noticed that some pieces are much more frequent than others. It mostly writes commas and “the”. After 200 steps it says “closed, but I’ll be back soon”. The loss on notes it has never seen is 2.58. Our counting sheet from lesson 7 had 2.80, so the network has beaten it, after about ten seconds of work.',
-    'Then we let it go on reading the same notes. After 400 steps it is at its best, with 2.25. After that something happens that you know from lesson 14. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. The model has begun to learn the library by heart. In the end we gave it the beginnings of 83 notes from the library, and it recited 47 of them word for word. Of 75 notes that it had never read, it got 2.',
+    'Then we let it go on reading the same notes. Of the six moments you saw, step 400 is the best, with 2.25. After that something happens that you know from lesson 14. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. The model has begun to learn the library by heart. In the end we gave it the beginnings of 83 notes from the library, and it recited 47 of them word for word. Of 75 notes that it had never read, it got 2.',
     'What helps is a larger library. A real model usually reads each text only once or a few times, and there is so much of it that learning everything by heart isn’t possible. It has to find what the texts have in common: spelling, grammar, facts that appear again and again, the way an argument is built. In that sense the weights are a very strong summary of the library, with losses.',
   ],
   real: [
@@ -27,7 +27,7 @@ export const reading = {
     ],
   },
   words: [
-    ['Pretraining', 'Guessing the next piece, again and again, through the whole library.'],
+    ['Pretraining', 'The long first stage: guessing the next piece, again and again, through the whole library.'],
     ['Self-supervised learning', 'The text is exercise and solution at the same time. Nobody writes labels.'],
   ],
 };
@@ -76,6 +76,7 @@ export const base = {
   happened: [
     '“My order arrived broken. What should I do?” The base model goes on: “How can I tell if my order is broken? What should I do if I receive a broken order? Can I return a broken order?” Ask “Who are you?”, and it goes on with “What is your name? What is your age? What is your nationality?” It isn’t making fun of you. It has recognised a list of questions, and it continues the list.',
     'So a base model isn’t an assistant that is still a bit clumsy. It is something else: a program that dreams up documents of the kind it has read. Every question is for it the beginning of some web page.',
+    'In lesson 21 we called the weights a very strong summary of the library. That explains a lot of what a base model does. It has read trillions of pieces of text, and its file has room for only a tiny part of them. What stood there in thousands of places is kept well, such as the capital of France. What stood there once is blurred or gone. So it remembers the library like you remember a book you read a year ago. If you need the exact words, put the page in front of it.',
     'But look what happens if you use that. You wrote three messages with a topic behind each, and then a fourth without one: “I was charged twice. Topic:” The base model goes on with “overcharge”. Without the examples it writes “Customer service” and then starts an apology. It has understood the pattern from three examples, and none of its weights has changed.',
     'This is called few-shot prompting, and it works because continuing a pattern is exactly what the model has practised billions of times. It is also useful with today’s chats. If you want an answer in a certain form, show two or three examples. This often helps more than a long explanation.',
     'You can even make an assistant like this. Write a long conversation between a helpful person and somebody with questions, put your own question at the end, and the base model will play the helpful person. It works a little, and it is tiring. In the next part the model learns to do it by itself.',
@@ -90,7 +91,7 @@ export const base = {
     ],
   },
   words: [
-    ['Base model', 'The result of pretraining. It continues texts.'],
+    ['Base model', 'The result of pretraining. It continues texts, and it is not yet an assistant.'],
     ['Prompt', 'The text that you give to a model.'],
     ['Few-shot prompting', 'Showing a few examples in the prompt so that the model continues the pattern.'],
   ],

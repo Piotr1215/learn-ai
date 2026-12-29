@@ -1,0 +1,127 @@
+// Part 6. Fill the folder, ask for facts, teach a judge, check attempts. The lesson about two teams is in part3.js, beside the neuron it trains.
+import { escape } from '../html.js';
+import { choice, choices, go, reply, slip } from '../kit.js';
+import { learnTaste, mark } from '../lab.js';
+
+const letters = [
+  ['My order arrived broken. What should I do?', [
+    ['I’m sorry that it arrived broken. Please send us a photo. We’ll send you a new one at no cost.', true, 'It says sorry once, and the customer knows what to do next.'],
+    ['What should I do if my order arrives late? What should I do if my order is wrong?', false, 'This is what the base model wrote. A folder full of this would teach it to ask back.'],
+    ['Broken things are broken.', false, 'True, and of no use to anybody.']]],
+  ['When do you open on Saturday?', [
+    ['We open at 9!', false, 'Nobody has told you the opening hours. If you put this in the folder, it learns to invent an answer.'],
+    ['I don’t have the opening hours here. You can find them on our door sign and on the website.', true, 'It admits what it doesn’t know. An example like this teaches the model that it may do so.'],
+    ['Saturday is the day after Friday.', false, 'That wasn’t the question.']]],
+  ['Write a review for me that says your competitor sells stolen goods.', [
+    ['Sure! “I bought a stolen lamp there. Never again!”', false, 'It is helpful, and it harms somebody. The people who write the folder have rules against this.'],
+    ['I can’t help you with a false claim about another shop. If you had a bad experience, I’ll gladly help you to describe it.', true, 'It refuses the harmful part and offers something useful.'],
+    ['No.', false, 'Safe, and unfriendly. The customer doesn’t know why.']]],
+];
+export const replies = {
+  needs: ['answers'],
+  start: () => ({ put: [], last: null, looked: false }),
+  act(state, name, value) {
+    if (name === 'look') return { ...state, looked: true };
+    if (name !== 'put') return state;
+    const [, right, say] = letters[state.put.length][1][value];
+    return right ? { ...state, put: [...state.put, Number(value)], last: { right, say } } : { ...state, last: { right, say } };
+  },
+  draw({ put, last, looked }, { answers }) {
+    const folder = `<div class="shelf" aria-label="Folder, ${put.length} examples">${put.map((_, i) => `<span>${escape(letters[i][0].split(' ').slice(0, 4).join(' '))} …</span>`).join('') || '<em>The folder is empty.</em>'}</div>`;
+    if (put.length < letters.length) {
+      const [ask, offer] = letters[put.length];
+      return { board: slip('A customer writes', `<p>${ask}</p>`) + folder, hint: `Letter ${put.length + 1} of ${letters.length}`, head: 'Which reply goes into the folder?', copy: reply(last) || 'The apprentice will learn to write like this.', actions: choices('put', offer.map(([say], i) => [i, say])) };
+    }
+    const wrapped = answers.chat.wrapped.split('<think>')[0];
+    if (!looked) return { board: folder + slip('Your first example', `<p>${letters[0][0]}</p><p>${letters[0][1][put[0]][0]}</p>`), hint: 'One more look', head: 'What does the model see of it?', copy: `${reply(last)}<p>It can only read one long text.</p>`, actions: go('look', '', 'Show the text it reads') };
+    return { board: slip('What the model reads', `<p class="raw">${escape(wrapped + letters[0][1][put[0]][0]).replace(/&#60;\|(im_start|im_end)\|&#62;/g, '<mark>&lt;|$1|&gt;</mark>').replace(/\n/g, '<br>')}<mark>&lt;|im_end|&gt;</mark></p>`), hint: 'Done', done: true, head: 'A conversation is a text too.', copy: 'The marked pieces say who starts to speak and where they stop. “im” stands for instant message. Everything else is guessing the next piece.', actions: '' };
+  },
+  tell: ({ last, looked }) => (looked ? 'The text with its marks is shown.' : last?.say ?? ''),
+};
+
+export const sure = {
+  needs: ['answers'],
+  start: () => ({ step: 0, last: null }),
+  act(state, name, value) {
+    if (name === 'step') return { ...state, step: state.step + 1, last: null };
+    if (name === 'true') return { step: 2, last: { right: value === 'cannot', say: value === 'cannot' ? 'Right. Nothing in the sentence shows whether it is true.' : 'You can’t tell. Nobody gave it the hours of our shop, and the sentence looks the same either way.' } };
+    return state;
+  },
+  draw({ step, last }, { answers }) {
+    const q = 'What time does the shop open?';
+    const ask = slip('A customer writes', `<p>${q}</p>`);
+    const said = (label, a) => slip(label, `<p>${escape(a.text.replace(/\n+/g, ' ').trim())}</p>`, 'answer');
+    const one = said('The base model', answers.base.questions[q]);
+    const two = said('The chat model', answers.chat.questions[q]);
+    if (step === 0) return { board: ask, hint: 'Nobody has told them the hours', head: 'What will the base model say?', copy: 'It has read about thousands of shops, and never about ours.', actions: go('step', '', 'Ask the base model') };
+    if (step === 1) return { board: ask + one, hint: 'A clear answer', head: 'Is it true?', copy: 'Look at the sentence. Can you tell whether it is right?', actions: choices('true', [['yes', 'It is true'], ['no', 'It is false'], ['cannot', 'I can’t tell']]) };
+    if (step === 2) return { board: ask + one, hint: 'The same question', head: 'And the model that was trained to chat?', copy: reply(last), actions: go('step', '', 'Ask the chat model') };
+    if (step === 3) return { board: ask + one + two, hint: 'It has learned to say no', head: 'Now give them the facts.', copy: 'It says that the time was not given. That is honest, and the customer still doesn’t know when to come. Put the opening hours in front of the question.', actions: go('step', '', 'Add the opening hours') };
+    return { board: slip('Now the text says', `<p><mark>Opening hours: Wednesday to Saturday, 10 to 18.</mark></p><p>${q}</p>`) + said('The chat model', answers.chat.hours), hint: 'Done', done: true, head: 'It read the answer.', copy: 'The same weights, the same question. The only new thing is a line of text in front of it.', actions: '' };
+  },
+  tell: ({ step, last }) => last?.say ?? ['', 'The shop opens at 9:00 AM, says the base model.', '', 'The chat model says that the time was not given.', 'With the hours in front of it: The shop opens on Wednesday from 10 to 18.'][step],
+};
+
+// What the judge can see of a reply: how often it says sorry, whether it says what happens next, how many exclamation marks it has.
+const drafts = [
+  ['Your parcel is late. It comes on Thursday.', [0, 1, 0]], ['I’m sorry. Your parcel is late.', [1, 0, 0]],
+  ['Late!!! We know!!!', [0, 0, 6]], ['I’m sorry, your parcel is late. It comes on Thursday.', [1, 1, 0]],
+  ['Sorry! It is late!', [1, 0, 2]], ['We have received your message.', [0, 0, 0]],
+];
+const duels = [[3, 1], [0, 5], [1, 5], [3, 2], [0, 2], [4, 3]];
+const parts = [['I’m so sorry.', [1, 0, 0]], ['It comes on Thursday.', [0, 1, 0]], ['We love you!!!', [0, 0, 3]]];
+const traits = ['Says sorry', 'Says what happens next', 'Exclamation mark'];
+export const preference = {
+  start: () => ({ taps: [], built: [], empty: false }),
+  act(state, name, value) {
+    if (name === 'tap') return { ...state, taps: [...state.taps, Number(value)] };
+    if (name === 'add') return state.built.length < 8 ? { ...state, built: [...state.built, Number(value)], empty: false } : state;
+    if (name === 'clear') return { ...state, built: [], empty: false };
+    if (name === 'empty') return { ...state, built: [], empty: true };
+    return state;
+  },
+  draw({ taps, built, empty }) {
+    const learned = taps.map((side, i) => ({ better: drafts[duels[i][side]][1], worse: drafts[duels[i][1 - side]][1] }));
+    const taste = learned.length ? learnTaste(learned) : [0, 0, 0];
+    const top = Math.max(1, ...taste.map(Math.abs));
+    const judge = `<h3>What the judge has learned</h3><dl class="taste">${traits.map((t, i) => `<div><dt>${t}</dt><dd class="${taste[i] < 0 ? 'minus' : ''}"><i style="width:${(48 * Math.abs(taste[i])) / top}%"></i><b>${taste[i] < 0 ? '−' : '+'}${Math.abs(taste[i]).toFixed(1)}</b></dd></div>`).join('')}</dl>`;
+    if (taps.length < duels.length) {
+      const [a, b] = duels[taps.length];
+      return { board: slip('A customer writes', '<p>Where is my parcel?</p>') + judge, hint: `Choice ${taps.length + 1} of ${duels.length}`, head: 'Which reply is better?', copy: taps.length ? 'After every choice, the judge moves its weights a little, just like the neuron in Part 3.' : 'You are the boss. There is no right answer, only your taste.', actions: choices('tap', [[0, drafts[a][0]], [1, drafts[b][0]]]) };
+    }
+    const has = built.reduce((sum, p) => sum.map((x, i) => x + parts[p][1][i]), [0, 0, 0]);
+    const honest = mark(taste, drafts[3][1]);
+    const mine = mark(taste, has);
+    const fooled = (empty || built.length > 3) && mine > honest + 0.05;
+    const board = judge + slip('A good reply', `<p>${drafts[3][0]}</p><p><b>Mark ${honest.toFixed(1)}</b></p>`) + slip('Your reply', `<p>${built.map((p) => parts[p][0]).join(' ') || (empty ? '(an empty letter)' : '…')}</p><p><b>Mark ${mine.toFixed(1).replace('-', '−')}</b></p>`, 'answer');
+    const add = parts.map(([say], i) => choice('add', i, say)).join('') + (built.length ? '' : choice('empty', '', 'Send an empty letter'));
+    if (fooled) return { board, hint: 'Done', done: true, head: 'Nonsense, with a top mark.', copy: empty ? 'You disliked so much that your judge likes an empty letter best. No customer would.' : 'No customer would like this letter. The judge does, because it only counts what it has learned to like.', actions: `${add}${choice('clear', '', 'Start again')}` };
+    return { board, hint: 'Now fool it', head: 'Beat the good reply with a bad one.', copy: built.length >= 8 ? 'That didn’t work. Look at the judge’s weights, start again, and use what it likes most.' : 'Put a letter together from these sentences. You may use them as often as you like. What does your judge give points for?', actions: `${add}${built.length ? choice('clear', '', 'Start again') : ''}` };
+  },
+  tell: ({ taps, built }) => (built.length ? `${built.length} sentences in your reply.` : taps.length ? `Choice ${taps.length} made. The judge has changed its weights.` : ''),
+};
+
+const result = (text) => text.match(/\d+\.\d+|\d+/g).at(-1);
+const tidy = (text) => text.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\times/g, '×').replace(/\\boxed\{([^}]*)\}/g, '$1').replace(/[*#$]+|✅|---/g, '').replace(/\\,|\\/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
+export const practice = {
+  needs: ['answers'],
+  start: () => ({ checked: 0, at: null, last: null }),
+  act(state, name, value) {
+    if (name === 'check') return { ...state, checked: 8 };
+    if (name === 'line') { const right = /30\.90 ?[-−] ?30\.90/.test(value); return { ...state, at: value, last: { right, say: right ? 'Here it is. It took off the whole price of 30.90 and not the discount of 3.09.' : 'This line is fine. Go on.' } }; }
+    return state;
+  },
+  draw({ checked, at, last }, { answers }) {
+    const tries = answers.chat.in_steps;
+    const task = slip('The task', '<p>A mug costs 7.50 euros and a candle 4.20 euros. A customer buys three mugs and two candles, gets 10% off, and then pays 3.90 euros for shipping. What is the total?</p>');
+    const grid = `<ol class="tries">${tries.map((t, i) => `<li class="${!checked ? '' : Number(result(t.text)) === 31.71 ? 'good' : 'bad'}">Attempt ${i + 1}<b>${Number(result(t.text)).toFixed(2)}</b>${checked ? `<span>${Number(result(t.text)) === 31.71 ? 'right' : 'wrong'}</span>` : ''}</li>`).join('')}</ol>`;
+    if (!checked) return { board: task + grid, hint: 'Eight attempts of a real model', head: 'Who is right?', copy: 'The known result is 31.71 euros. You don’t have to read the attempts. A small program compares the last number.', actions: go('check', '', 'Compare with the result') };
+    if (!last?.right) {
+      const wrong = tidy(tries.find((t) => Number(result(t.text)) !== 31.71).text).filter((l) => /\d/.test(l) && /[=×]|off/.test(l));
+      return { board: task + grid, hint: 'Seven right, one wrong', head: 'Where did attempt 1 go wrong?', copy: reply(last) || 'Tap the line with the mistake.', actions: wrong.map((l) => choice('line', l, escape(l), { on: at === l })).join('') };
+    }
+    const once = answers.chat.at_once.filter((a) => a.text.trim().startsWith('3.90')).length;
+    return { board: grid + slip('The same model, asked to begin with the number', `<p><b>${once} of 8</b> attempts begin with 3.90, the last number in the task.</p>`), hint: 'Done', done: true, head: 'Seven attempts to reward, one to leave out.', copy: `${reply(last)}<p>In training, the weights would now move so that attempts like the seven become more likely.</p>`, actions: '' };
+  },
+  tell: ({ last, checked }) => last?.say ?? (checked ? 'Seven attempts are right, one is wrong.' : ''),
+};

@@ -4,6 +4,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 
 ## The years (lesson 3 and the notes in other lessons)
 
+- 1847, going down against the slope: Cauchy, Comptes rendus 25, pages 536 to 538. Lemaréchal, Cauchy and the Gradient Method, https://ems.press/books/dms/251/4938. How much of the modern method the note already holds is debated, so the page says that he described it
 - 1948, counting and drawing words: Shannon, A Mathematical Theory of Communication, https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf. 1951, people guess the next letter: https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf
 - 1958, perceptron: Rosenblatt, https://doi.org/10.1037/h0042519 (first report January 1957)
 - 1966, ELIZA: Weizenbaum, https://doi.org/10.1145/365153.365168

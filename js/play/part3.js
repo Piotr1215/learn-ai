@@ -1,0 +1,213 @@
+// Part 3. One neuron learns to sort pairs of messages. Lesson 28 trains it once more, for two teams.
+import { training, unseen } from '../data.js';
+import { basin, chain, dial, examLine, hill, hillLoss, hillSlope, lines, sidePath, slopes, weights } from '../draw.js';
+import { escape } from '../html.js';
+import { choice, choices, go, quiet, reply, slider, slip, stats } from '../kit.js';
+import { customers, says, twoLayers } from '../lab.js';
+import { exam as grade, loss as cost, meanLoss, score, step, train } from '../math.js';
+
+const names = ['Same person', 'Same topic', 'Same cause', 'Starting lean'];
+const start = [0, 0, 0, 0];
+const short = (x, digits = 2) => String(Number(x.toFixed(digits))).replace('-', '−');
+const letters = (pair) => `<div class="pair">${[pair.a, pair.b].map(([who, text]) => slip(who, `<p>${escape(text)}</p>`)).join('')}</div>`;
+const word = (same) => (same ? 'Same' : 'Different');
+const set = (w, name, value) => w.map((x, i) => (i === Number(name) ? Number(value) : x));
+const sliders = (w, max, labels = names) => `<div class="sliders">${w.map((value, i) => slider(i, labels[i], { min: -max, max, step: 0.5, value, words: short(value) })).join('')}</div>`;
+
+export const neuron = {
+  start: () => ({ at: 0, last: null, w: start, shown: false }),
+  act(state, name, value, which) {
+    if (name === 'say') {
+      const pair = training[state.at];
+      return { ...state, at: state.at + 1, last: { right: (value === 'same') === pair.onCall, say: `The repair team says ${word(pair.onCall).toLowerCase()}. ${pair.why}` } };
+    }
+    if (name === 'set') return { ...state, w: set(state.w, which, value), shown: false };
+    if (name === 'show') return { ...state, w: [0, 0, 6, -3], shown: true };
+    return state;
+  },
+  draw({ at, last, w, shown }) {
+    if (at < 2) return { board: letters(training[at]), hint: `Pair ${at + 1} of 2`, head: 'Would one repair solve both?', copy: reply(last) || 'You are the repair team for a moment. Read both messages.', actions: choices('say', [['same', 'Same problem'], ['different', 'Different problems']]) };
+    const [one, two] = [score(w, training[0].clues), score(w, training[1].clues)];
+    const done = one >= 0.8 && two <= 0.2;
+    const board = `<div class="dials"><div><h3>Maya and Leo</h3><p class="sub">Team: Same</p>${dial(one, 'Maya and Leo')}</div><div><h3>Maya, twice</h3><p class="sub">Team: Different</p>${dial(two, 'Maya, twice')}</div></div>${sliders(w, 8)}`;
+    const clues = '<table class="figures"><thead><tr><th>Clue</th><th>Maya and Leo</th><th>Maya, twice</th></tr></thead><tbody><tr><th>Same person</th><td>0</td><td>1</td></tr><tr><th>Same topic</th><td>1</td><td>0.9</td></tr><tr><th>Same cause</th><td>1</td><td>0.2</td></tr></tbody></table>';
+    if (done) return { board, hint: 'Done', done, head: 'It decides like the team.', copy: shown ? 'This setting looks at the cause and nothing else, and starts with a lean towards “different”. Other settings work too.' : 'You found weights that put both needles on the right side. There are many settings that do.', actions: '' };
+    return { board, hint: 'Now the apprentice', head: 'Turn the weights.', copy: `${reply(last)}<p>Bring the first needle above 0.80 and the second below 0.20. These are the clues that it gets:</p>${clues}`, actions: choice('show', '', 'Show me a setting that works') };
+  },
+  tell: ({ at, last, w }) => (at < 2 ? last?.say ?? '' : `Maya and Leo ${score(w, training[0].clues).toFixed(2)}. Maya, twice ${score(w, training[1].clues).toFixed(2)}.`),
+};
+
+const nicknames = ['Two expired codes', 'Expired, already used', 'The shop update', 'Parcel and invoice', 'Charged twice', 'Late and broken', 'Bank and slow shop', 'Two missed deliveries'];
+export const loss = {
+  start: () => ({ picked: false, last: null, w: start, shown: false }),
+  act(state, name, value, which) {
+    if (name === 'pick') return { ...state, picked: true, last: { right: value === 'sure', say: value === 'sure' ? 'Yes. Being wrong and very sure is expensive.' : 'The other one. It was just as wrong, and much more sure of it.' } };
+    if (name === 'set') return { ...state, w: set(state.w, which, value), shown: false };
+    if (name === 'show') return { ...state, w: [-1, 0, 6.5, -3.5], shown: true };
+    return state;
+  },
+  draw({ picked, last, w, shown }) {
+    if (!picked) return { board: letters(training[1]) + `<div class="dials"><div><h3>Guess A</h3>${dial(0.6, 'Guess A')}</div><div><h3>Guess B</h3>${dial(0.95, 'Guess B')}</div></div>`, hint: 'The team says: different', head: 'Which guess costs more?', copy: 'One code expired, the other was already used. Both guesses lean towards “same”, so both are wrong.', actions: choices('pick', [['unsure', 'Guess A, 0.60'], ['sure', 'Guess B, 0.95']]) };
+    const average = meanLoss(w, training, 'onCall');
+    const done = average < 0.1;
+    const board = `<table class="figures"><thead><tr><th>Pair</th><th>Team</th><th>Score</th><th>Loss</th></tr></thead><tbody>${training.map((pair, i) => `<tr><th>${nicknames[i]}</th><td>${word(pair.onCall)}</td><td>${score(w, pair.clues).toFixed(2)}</td><td>${cost(w, pair.clues, pair.onCall).toFixed(2)}</td></tr>`).join('')}</tbody></table>${stats(['Average loss of the eight', average.toFixed(2)])}${sliders(w, 10)}`;
+    if (done) return { board, hint: 'Done', done, head: `The average is ${average.toFixed(2)}.`, copy: shown ? 'A large weight for the cause does most of the work here.' : 'You did by hand what training does. You looked at one number and turned the weights until it was small.', actions: '' };
+    return { board, hint: 'Goal: below 0.10', head: 'Make the average small.', copy: `${reply(last)}<p>Guess A has a loss of 0.92 and guess B one of 3.00. Now turn the four weights. Which clue helps the most?</p>`, actions: choice('show', '', 'Show me a setting that works') };
+  },
+  tell: ({ picked, last, w }) => (picked && w.some(Boolean) ? `Average loss ${meanLoss(w, training, 'onCall').toFixed(2)}.` : last?.say ?? ''),
+};
+
+const down = (walk) => [...walk, walk.at(-1) - 0.25 * hillSlope(walk.at(-1))];
+const regular = [start, step(start, training, 'onCall', 1), train(start, training, 'onCall', 1, 100)];
+export const descent = {
+  start: () => ({ walk: [1], wrong: false, four: null }),
+  act(state, name, value) {
+    if (name === 'walk' && value === 'left') return { ...state, wrong: true };
+    if (name === 'walk') return { ...state, wrong: false, walk: Array.from({ length: Number(value) }).reduce(down, state.walk) };
+    if (name === 'four') return { ...state, four: Number(value) };
+    return state;
+  },
+  draw({ walk, wrong, four }) {
+    const w = walk.at(-1);
+    const flat = walk.length > 5;
+    if (four !== null) {
+      const now = regular[four];
+      const board = weights([{ values: now }], names) + stats(['Steps', [0, 1, 100][four]], ['Average loss', meanLoss(now, training, 'onCall').toFixed(2)]);
+      if (four === 0) return { board, hint: 'Back in the shop', head: 'Four weights at once.', copy: 'These are the four weights from the last lesson, all at zero. Each has its own slope, worked out from the eight pairs.', actions: go('four', 1, 'Take one step') };
+      if (four === 1) return { board, hint: 'One step', head: 'All four have moved.', copy: 'The weight of the cause went up, the others went down. The average loss fell from 0.69 to 0.64.', actions: go('four', 2, 'Go on to step 100') };
+      return { board, hint: 'Done', done: true, head: 'The average fell to 0.07.', copy: 'Now the cause counts most. Nobody told the program that. It only followed the slopes.', actions: '' };
+    }
+    const board = hill(walk, { clear: flat }) + stats(['Weight', short(w, 3)], ['Loss', hillLoss(w) < 0.005 ? 'under 0.01' : hillLoss(w).toFixed(2)], ['Slope', short(hillSlope(w))]);
+    if (walk.length === 1) return { board, hint: 'Feel the slope', head: 'Which way goes down?', copy: wrong ? reply({ right: false, say: 'That way goes up, and the loss would grow. Try the other one.' }) : 'The flag stands at your weight. Fog hides the valley, but the blue line shows how the ground tilts here.', actions: choices('walk', [['left', '← Lower weight'], ['1', 'Higher weight →']]) };
+    if (walk.length < 4) return { board, hint: `Step ${walk.length - 1}`, head: `The loss fell to ${hillLoss(w).toFixed(2)}.`, copy: `Before it was ${hillLoss(walk.at(-2)).toFixed(2)}. The ground is flatter here, so the same rule now takes a shorter step.`, actions: go('walk', 1, 'Take another step') };
+    if (!flat) return { board, hint: `Step ${walk.length - 1}`, head: 'You are getting close.', copy: 'It is almost flat. Take five more steps with the same rule.', actions: go('walk', 5, 'Take five more steps') };
+    return { board, hint: 'At the bottom', head: 'The slope is almost zero.', copy: 'The fog is gone, and there is the valley. This hill had one weight. Our neuron has four.', actions: go('four', 0, 'Try it with four weights') };
+  },
+  tell: ({ walk, wrong, four }) => (four !== null ? `Average loss ${meanLoss(regular[four], training, 'onCall').toFixed(2)}.` : wrong ? 'That way goes up.' : `Weight ${short(walk.at(-1), 3)}, loss ${hillLoss(walk.at(-1)).toFixed(2)}.`),
+};
+
+const boots = { small: ['Small, 0.05', 0.05, '#356ACA', ''], regular: ['Regular, 1', 1, '#11634F', '14 9'], large: ['Large, 10', 10, '#EE6A3F', '3 9'] };
+const walks = Object.fromEntries(Object.entries(boots).map(([key, [, size]]) => [key, Array.from({ length: 100 }).reduce((all) => [...all, step(all.at(-1), training, 'onCall', size)], [start]).map((w) => meanLoss(w, training, 'onCall'))]));
+const said = {
+  small: 'After five steps the loss is 0.67. It goes down, and very slowly.',
+  regular: 'After five steps it is 0.50. Every step helps.',
+  large: 'It goes down, then up to 1.19, then down to 0.14. These steps jump across the valley.',
+};
+export const stride = {
+  start: () => ({ seen: [], long: false }),
+  act(state, name, value) {
+    if (name === 'walk') return { ...state, seen: [...state.seen.filter((x) => x !== value), value] };
+    if (name === 'long') return { ...state, long: true };
+    return state;
+  },
+  draw({ seen, long }) {
+    const steps = long ? 100 : 5;
+    const run = seen.map((key) => ({ name: boots[key][0], values: walks[key], fill: boots[key][2], dash: boots[key][3] }));
+    const board = lines(run, { steps, max: 1.6, aria: run.map((r) => `${r.name}: loss ${r.values[steps].toFixed(2)} after ${steps} steps`).join('. ') || 'No walk yet. Every walk starts at a loss of 0.69.' }) + (seen.length ? stats(...seen.map((key) => [boots[key][0], walks[key][steps].toFixed(2)])) : quiet('All three walks start at the same place, with a loss of 0.69.'));
+    const left = Object.keys(boots).filter((key) => !seen.includes(key));
+    if (left.length) return { board, hint: `${seen.length} of 3 walks`, head: seen.length ? boots[seen.at(-1)][0] : 'Choose your boots.', copy: seen.length ? said[seen.at(-1)] : 'The number says how much of the slope goes into each step. Take five steps with each size.', actions: choices('walk', left.map((key) => [key, boots[key][0]])) };
+    if (!long) return { board, hint: 'Three walks', head: 'Who will be ahead after a hundred steps?', copy: `${said[seen.at(-1)]} Take a guess before you look.`, actions: go('long', '', 'Go on to step 100') };
+    return { board, hint: 'Done', done: true, head: 'Here the large steps were lucky.', copy: 'The small ones are still on their way. The large ones fell into the valley after some wild jumps. With a larger network such a jump can ruin everything it has learned.', actions: '' };
+  },
+  tell: ({ seen, long }) => (long ? 'All three walks to step 100.' : seen.length ? said[seen.at(-1)] : ''),
+};
+
+const pairings = { plus: [[1, 1, -0.5], 'Yes counts for it, and yes counts for it'], minus: [[1, -2, -0.5], 'The first counts for it, the second strongly against it'], turn: [[-1, 1, -0.5], 'The first counts against it, the second for it'] };
+const inner = [[1, 1, -0.5], [1, 1, -1.5]];
+const till = ['no voucher, no card', 'a voucher', 'a loyalty card', 'both'];
+export const layer = {
+  start: () => ({ w: [0, 0, 0], two: false, last: null, best: 0 }),
+  act(state, name, value, which) {
+    if (name === 'set') { const w = set(state.w, which, value); return { ...state, w, best: Math.max(state.best, customers.filter((c) => says(w, [c.voucher, c.card]) === c.discount).length) }; }
+    if (name === 'two') return { ...state, two: true };
+    if (name === 'last') return { ...state, last: value };
+    return state;
+  },
+  draw({ w, two, last, best }) {
+    const answer = (c) => (two ? last && twoLayers(...inner, pairings[last][0], [c.voucher, c.card]) : says(w, [c.voucher, c.card]));
+    const right = customers.filter((c) => answer(c) === c.discount).length;
+    const yes = (x) => (x ? 'yes' : 'no');
+    const table = `<table class="figures"><thead><tr><th>Customer with</th>${two ? '<th>At least one?</th><th>Both?</th>' : ''}<th>Rule</th><th>Answer</th></tr></thead><tbody>${customers.map((c, i) => `<tr class="${two && !last ? '' : answer(c) === c.discount ? 'good' : 'bad'}"><th>${till[i]}</th>${two ? inner.map((n) => `<td>${yes(says(n, [c.voucher, c.card]))}</td>`).join('') : ''}<td>${yes(c.discount)}</td><td>${two && !last ? '?' : `${yes(answer(c))} ${answer(c) === c.discount ? '✓' : '✗'}`}</td></tr>`).join('')}</tbody></table>`;
+    if (!two) return { board: table + sliders(w, 3, ['Voucher', 'Loyalty card', 'Starting lean']), hint: `${right} of 4 right${best > right ? `, your best was ${best}` : ''}`, head: 'Teach it the rule.', copy: 'One of the two gives a discount. Both together don’t. The neuron says yes when its sum is above zero.', actions: choice('two', '', 'I give up. Add a second layer') };
+    if (right < 4 || !last) return { board: table, hint: 'Two new neurons in between', head: 'What should the last neuron make of them?', copy: last ? reply({ right: false, say: `${right} of 4. Look at the row where both answers are yes. There the result has to be no.` }) : 'The first new neuron asks whether there is at least one. The second asks whether there are both. The last one only sees these two answers.', actions: choices('last', Object.entries(pairings).map(([key, [, words]]) => [key, words])) };
+    return { board: table, hint: 'Done', done: true, head: 'All four are right.', copy: '“At least one, but not both.” The last neuron can say this, because the two in the middle prepared it.', actions: '' };
+  },
+  tell({ w, two, last }) { const n = customers.filter((c) => (two ? last && twoLayers(...inner, pairings[last][0], [c.voucher, c.card]) : says(w, [c.voucher, c.card])) === c.discount).length; return two && !last ? 'Two new neurons.' : `${n} of 4 right.`; },
+};
+
+const why = [
+  ['The guess was 3, and 5 was right. What would a slightly larger guess do to the loss?', 'A larger guess closes the gap. The loss falls four times as fast as the guess rises. We write this as −4.'],
+  ['The middle sends a 6 through this weight. How much does that amplify a small change?', 'Every small change reaches the guess six times as large. Take the −4 back through the 6, and you get −24.'],
+  ['The middle number reaches the guess through the second weight, 0.5. How much of a change arrives?', 'Only half of it arrives. Take the −4 back through 0.5, and you get −2.'],
+  ['This weight gets the clue, 2. Follow its effect through the middle number.', 'The middle number changes twice as fast as this weight. Take the −2 back through the 2, and you get −4.'],
+];
+const tests = [[3.01, 3.01], [0.51, 3.06], [6.01, 3.005], [3.01, 3.01]]; // the number a little larger, and the guess that comes out
+export const blame = {
+  start: () => ({ forward: 0, wrong: false, at: 0, test: false }),
+  act(state, name, value) {
+    if (name === 'forward') return ['6', '3'][state.forward] === value ? { ...state, forward: state.forward + 1, wrong: false } : { ...state, wrong: true };
+    if (name === 'test') return { ...state, test: true };
+    if (name === 'on') return { ...state, at: state.at + 1, test: false };
+    return state;
+  },
+  draw({ forward, wrong, at, test }) {
+    const after = at === 5;
+    const board = chain({ forward, at: forward < 2 ? -1 : at, shown: forward < 2 ? 0 : at + (test ? 1 : 0), after }) + stats(['Guess', after ? '4.50' : forward < 2 ? '?' : '3'], ['Right answer', '5'], ['Loss', after ? '0.25' : forward < 2 ? '?' : '4']);
+    if (forward < 2) return { board, hint: 'First go forwards', head: forward ? 'What is 6 times 0.5?' : 'What is 2 times 3?', copy: wrong ? reply({ right: false, say: forward ? 'Half of 6 is less than 6. Try again.' : 'Five is the sum. Here you multiply.' }) : forward ? 'The middle number goes through the second weight. The result is the guess.' : 'The clue goes through the first weight. The result is the middle number.', actions: choices('forward', forward ? [['3', '3'], ['12', '12']] : [['5', '5'], ['6', '6']]) };
+    if (at < 4) {
+      const [name, base, slope] = slopes[at];
+      const [to, guess] = tests[at];
+      return test
+        ? { board, hint: `Place ${at + 1} of 4`, head: `The slope is ${short(slope)}.`, copy: `<p>${why[at][1]}</p>${quiet(`With ${short(to)} instead of ${short(base)} the guess would be ${short(guess, 3)} and the loss ${((5 - guess) ** 2).toFixed(3)}. We put the old number back.`)}`, actions: go('on', '', at === 3 ? 'Look at both weights' : `On to the ${slopes[at + 1][0]}`) }
+        : { board, hint: `Place ${at + 1} of 4`, head: `How much is the ${name} to blame?`, copy: why[at][0], actions: go('test', '', `Try ${short(to)} instead of ${short(base)}`) };
+    }
+    if (at === 4) return { board, hint: 'All slopes are known', head: 'Now both weights move.', copy: 'Both slopes are below zero, so both weights should go up. Each moves by a hundredth of its slope: the first by 0.04, the second by 0.24.', actions: go('on', '', 'Take the step') };
+    return { board, hint: 'Done', done: true, head: 'The guess is much better.', copy: 'The weights went from 3 and 0.5 to 3.04 and 0.74. The guess is now 4.50 instead of 3, and the loss fell from 4 to 0.25.', actions: '' };
+  },
+  tell: ({ forward, wrong, at, test }) => (wrong ? 'Not quite.' : at === 5 ? 'The loss fell to 0.25.' : test ? `The slope is ${short(slopes[at][2])}.` : forward === 2 && at === 0 ? 'The guess is 3, the loss is 4.' : ''),
+};
+
+const trained = train(start, training, 'onCall', 1, 100);
+const drawer = ['Two late codes', 'Code and email', 'The shop won’t open', 'Two refunds', 'Customs, twice', 'Customs and a cup', 'The app closes', 'App and cancelling', 'Two refused cards', 'Address and invoice', 'The frozen page'];
+export const exam = {
+  start: () => ({ cutoff: null, seen: [] }),
+  act: (state, name, value) => (name === 'line' ? { cutoff: Number(value), seen: [...new Set([...state.seen, Number(value)])] } : state),
+  draw({ cutoff, seen }) {
+    const marks = unseen.map((pair, i) => { const s = score(trained, pair.clues); return { name: drawer[i], score: s, same: pair.onCall, why: pair.why, wrong: cutoff !== null && (s >= cutoff) !== pair.onCall }; });
+    if (cutoff === null) return { board: slip('In the drawer', `<ul class="summary">${drawer.map((n) => `<li>${n}</li>`).join('')}</ul>`), hint: 'Eleven new pairs', head: 'Open the drawer.', copy: 'The neuron has never seen these messages, and its weights stay as they are. Every pair with a score of 0.50 or more counts as “same”.', actions: go('line', 0.5, 'Let it sort them') };
+    const { missed, wrong } = grade(trained, unseen, 'onCall', cutoff);
+    const kinds = [seen.some((c) => grade(trained, unseen, 'onCall', c).missed), seen.some((c) => grade(trained, unseen, 'onCall', c).wrong)];
+    const errors = marks.filter((m) => m.wrong);
+    const board = examLine(marks, cutoff, `${11 - errors.length} of 11 right with the line at ${cutoff.toFixed(2)}`) + '<ul class="key"><li><i class="round"></i>Team says same</li><li><i class="tilted"></i>Team says different</li><li>White ring: on the wrong side</li></ul>' + stats(['Right', `${11 - errors.length} of 11`], ['Wrongly joined', wrong], ['Missed', missed]);
+    const list = errors.map((m) => `<p><b>${m.name}, ${m.score.toFixed(2)}.</b> ${m.why}</p>`).join('');
+    const options = choices('line', [0.5, 0.58, 0.6, 0.8].filter((c) => c !== cutoff).map((c) => [c, `Line at ${c.toFixed(2)}`]));
+    if (kinds.every(Boolean) && seen.length > 1) return { board, hint: 'Done', done: true, head: 'No line gets them all.', copy: `${list}<p>The two refused cards score 0.59 and the frozen page 0.57. Wherever you put the line, one of them is on the wrong side. Better clues would help here, and no line can.</p>`, actions: options };
+    return { board, hint: `Line at ${cutoff.toFixed(2)}`, head: `${11 - errors.length} of 11 are right.`, copy: `${list}<p>Now move the line. Can you find a place without any mistake?</p>`, actions: options };
+  },
+  tell({ cutoff }) { if (cutoff === null) return ''; const { missed, wrong } = grade(trained, unseen, 'onCall', cutoff); return `Line at ${cutoff.toFixed(2)}. ${wrong} wrongly joined, ${missed} missed.`; },
+};
+
+const teams = { onCall: train(start, training, 'onCall', 1, 300), support: train(start, training, 'support', 1, 300) };
+export const lora = {
+  start: () => ({ step: 0, last: null }),
+  act(state, name, value) {
+    if (name === 'say') return { step: 1, last: { right: value === 'different', say: value === 'different' ? 'Yes. Maya and Leo each want a reply.' : 'For the repair, yes. But Maya and Leo are two people, and each wants a reply.' } };
+    if (name === 'step') return { step: state.step + 1, last: null };
+    return state;
+  },
+  draw({ step: at, last }) {
+    if (at === 0) return { board: letters(training[0]), hint: 'Two expired codes', head: 'What does the customer team say?', copy: 'For the repair team this is the same problem. The customer team counts how many people need a reply.', actions: choices('say', [['same', 'Same'], ['different', 'Different']]) };
+    const table = `<table class="figures"><thead><tr><th>Pair</th><th>Repairs</th><th>Customers</th></tr></thead><tbody>${training.map((p, i) => `<tr class="${p.onCall === p.support ? '' : 'lit'}"><th>${nicknames[i]}</th><td>${word(p.onCall)}</td><td>${word(p.support)}</td></tr>`).join('')}</tbody></table>`;
+    if (at === 1) return { board: table, hint: 'The same messages', head: 'Two columns of answers.', copy: `${reply(last)}<p>Now the same neuron learns twice from zero, once from each column.</p>`, actions: go('step', '', 'Train for both teams') };
+    const both = weights([{ name: 'Repairs', values: teams.onCall, fill: '#96D7C2' }, { name: 'Customers', values: teams.support, fill: '#FFBE48' }], names) + '<ul class="key"><li><i style="background:#96D7C2"></i>Repair team</li><li><i style="background:#FFBE48"></i>Customer team</li></ul>';
+    if (at === 2) return { board: both, hint: 'After 300 steps each', head: 'The same start, two results.', copy: 'For the repair team the cause has the large weight. For the customer team it is the person and the topic. A model with billions of weights is too large to be copied for each team, so it is done differently.', actions: go('step', '', 'Show me the large model') };
+    return { board: sidePath(), hint: 'Done', done: true, head: 'The large table stays as it is.', copy: 'Only the narrow path learns. In our run it had 1.7% of all the weights. You can keep one small path for each team and swap them.', actions: '' };
+  },
+  tell: ({ step: at, last }) => last?.say ?? ['', '', 'Both teams are trained.', 'A narrow path beside the large table.'][at],
+};
+
+// Pictures for the reading part below an activity.
+export const figures = {
+  descent: { 3: [basin, 'Two weights, seen from above. Each ring joins places with the same loss. One step changes both weights together.'] },
+  backpropagation: { 1: [() => chain({ shown: 4 }), 'Read the top from left to right. Then start under the guess and follow the slopes back. The two green boxes are the weights.'], 5: [() => chain({ after: true }), 'After the step, once more forwards. Both new weights are in place.'] },
+};

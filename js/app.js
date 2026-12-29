@@ -1,181 +1,182 @@
-import { entries, find } from './entries.js';
-import { mark } from './art.js';
+// The frame: which page is open, the activity on it, the map, the glossary and what this browser remembers.
+import { course, glossary, parts } from './course.js';
+import { recording } from './data-files.js';
+import { home } from './home.js';
 import { escape } from './html.js';
 import { morph } from './morph.js';
-import * as store from './store.js';
-import home from './views/home.js';
 
-const main = document.getElementById('main');
-const announce = document.getElementById('announce');
-const restart = document.getElementById('restart');
-const sheet = document.getElementById('questions');
-const root = document.documentElement;
+const $ = (selector, from = document) => from.querySelector(selector);
+const main = $('main');
+const panel = $('dialog');
+const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('');
+const say = (text) => { $('#status').textContent = ''; requestAnimationFrame(() => { $('#status').textContent = text; }); };
 
-let entry; // the open stop, or undefined on the start page
-let history = []; // every state of this visit, the last one is on the screen
-let carried; // a state that a link takes along instead of a fresh start
-let restarted = false; // the last action was Restart, so Undo says what it brings back
-const visits = new Map(); // what each entry of the browser history looked like, for Back and Forward
-let used; // the button of the current action
-let sliding = false; // one drag of a slider is one step for Undo
-const latest = {}; // the last state of each stop in this visit
+// What this browser remembers: the last lesson, which ones are done, and the theme. Everything works without it.
+const KEY = 'learn-ai';
+const kept = { last: null, done: [], dark: null };
+try { Object.assign(kept, JSON.parse(localStorage.getItem(KEY))); } catch { /* private window */ }
+if (!Array.isArray(kept.done)) kept.done = [];
+const keep = (change) => { Object.assign(kept, change); try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* stays for this visit */ } };
 
-const state = () => history.at(-1);
-const keysOn = () => store.get('keys') !== false;
+// One entry for each lesson opened in this visit: where the activity stands, and every step before that.
+const visits = new Map();
+let open = null; // the lesson on the page
+let data = null; // its recordings, once they are here
+let stage = false; // shown in a talk: starts fresh and changes nothing that the browser remembers
 
-function draw({ focus } = {}) {
-  if (!entry) {
-    morph(main, home(entries, store.get('last'), Boolean(location.hash.slice(1)) && location.hash !== '#home'));
-  } else {
-    const { lead, work, say, foot } = entry.view.draw(state(), latest);
-    const undo = `<button type="button" data-act="undo"${history.length > 1 ? '' : ' disabled'}>${restarted ? 'Undo restart' : 'Undo'}</button>`;
-    const page = `<article class="wide activity" data-key="${entry.slug}" id="activity">
-      <div class="ask"><h1 tabindex="-1">${escape(entry.question)}</h1><p class="lead">${lead}</p></div>
-      <div class="work">${work}</div>
-      ${say ? `<p class="say">${say}</p>` : ''}
-      <div class="foot">${undo}${foot ?? ''}</div>
-    </article>`;
-    morph(main, page.replace(/data-hotkey="(.)"/g, (hotkey, key) => (keysOn() ? `${hotkey} aria-keyshortcuts="${key.toUpperCase()}"` : hotkey)));
-  }
-  if (focus) main.querySelector('h1')?.focus({ preventScroll: true });
+const visit = () => {
+  const key = stage ? 'stage' : open.slug;
+  if (!visits.has(key)) visits.set(key, { state: open.play.start(), past: [], answer: null });
+  return visits.get(key);
+};
+
+function drawActivity() {
+  const { state, past } = visit();
+  const view = open.play.draw(state, data);
+  morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div>${view.actions || view.done ? `<div class="row">${view.actions}${view.done && !stage ? '<button type="button" class="primary" data-go="read">Read what happened</button>' : ''}</div>` : ''}</div>`);
+  $('[data-go=undo]').disabled = !past.length;
+  $('[data-go=restart]').disabled = !past.length;
+  if (view.done && !stage && !kept.done.includes(open.slug)) keep({ done: [...kept.done, open.slug] });
 }
 
-function tell(text) {
-  announce.textContent = '';
-  if (text) requestAnimationFrame(() => { announce.textContent = text; });
+function act(name, value, which, { quiet, again } = {}) {
+  const now = visit();
+  const next = open.play.act(now.state, name, value, which, data);
+  if (next === now.state) return;
+  if (!again) now.past.push(now.state);
+  now.state = next;
+  drawActivity();
+  if (!quiet) say(open.play.tell(next, data));
 }
 
-function change(next, { replace } = {}) {
-  if (!next || next === state()) return;
-  if (replace) history[history.length - 1] = next; else history.push(next);
-  latest[entry.slug] = next;
-  store.set('last', { slug: entry.slug, state: next });
-  const inMain = main.contains(document.activeElement);
-  const before = used?.dataset.act;
-  restarted = false;
-  draw();
-  // The control that was just used can be gone. Then the focus goes where the story goes on.
-  const gone = used && (!used.isConnected || used.dataset.act !== before);
-  if (inMain && (gone || document.activeElement === document.body)) (main.querySelector(entry.view.focus) ?? main.querySelector('h1')).focus({ preventScroll: true });
-  // While a slider moves it reports its own value. The result follows when it is let go.
-  if (!sliding) tell(entry.view.tell?.(next));
+// After a press: stay on a button that is still the same one, otherwise go to the new task. Then make sure that it can be seen.
+function settle(pressed, before) {
+  const task = $('.task');
+  const same = pressed.isConnected && pressed.textContent === before.words;
+  if (!same && $('h3', task).textContent !== before.head) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
+  const stage = $('.stage').getBoundingClientRect();
+  const top = $('header').offsetHeight + 12;
+  const box = task.getBoundingClientRect();
+  if (stage.height < innerHeight - top) { if (stage.top < top || stage.bottom > innerHeight) $('.paper').scrollIntoView({ block: 'start' }); } else if (box.top < top || box.bottom > innerHeight) task.scrollIntoView({ block: box.height < innerHeight - top ? 'nearest' : 'start' });
 }
 
-function act(name, value, options) {
-  if (!entry) return;
-  if (name === 'undo') {
-    if (history.length < 2) return;
-    history.pop();
-    latest[entry.slug] = state();
-    store.set('last', { slug: entry.slug, state: state() });
-    restarted = false;
-    draw();
-    tell(entry.view.tell?.(state()));
-    return;
-  }
-  // Restart can be undone like any other change.
-  change(name === 'restart' ? entry.view.start({}) : entry.view.act(state(), name, value), options);
-  if (name === 'restart') { restarted = true; draw(); }
+const check = ({ ask, options }) => `<section class="paper check"><h2>Check yourself</h2><p>${ask}</p><div class="row">${options.map((o, i) => `<button type="button" class="choice" data-check="${i}">${o.say}</button>`).join('')}</div><div class="answer" role="status"></div></section>`;
+
+function drawAnswer() {
+  if (!open.check) return;
+  const { answer } = visit();
+  const option = open.check.options[answer];
+  for (const button of main.querySelectorAll('[data-check]')) button.setAttribute('aria-pressed', String(Number(button.dataset.check) === answer));
+  const box = $('.check .answer');
+  box.className = `answer ${option ? (option.right ? 'yes' : 'no') : ''}`;
+  box.innerHTML = option ? `<p>${option.why}</p>` : '';
 }
 
-function route({ first } = {}) {
-  const slug = location.hash.slice(1);
-  entry = find(slug);
-  if (entry) {
-    const seen = visits.get(window.history.state?.visit);
-    history = seen ?? [carried ?? entry.view.start(latest)];
-    latest[slug] = state();
-    const visit = window.history.state?.visit ?? visits.size + 1;
-    visits.set(visit, history);
-    try { window.history.replaceState({ visit }, ''); } catch { /* inside a frame that forbids it, Back starts the stop fresh */ }
-  }
-  carried = undefined;
-  restarted = false;
-  restart.hidden = !entry;
-  document.title = entry ? `${entry.question} AI by hand` : 'AI by hand';
-  if (sheet.open) sheet.close();
+function lessonPage(lesson) {
+  const part = parts[lesson.part];
+  const next = course[lesson.number];
+  const figure = (i) => (lesson.figures[i] ? `<figure>${lesson.figures[i][0]()}<figcaption>${lesson.figures[i][1]}</figcaption></figure>` : '');
+  const end = lesson.last ? `<p class="gain"><b>That was part ${lesson.part + 1}.</b> You can now explain ${part.gain}.</p>` : '';
+  return `<article class="lesson"><section class="opening"><p class="kicker"><span class="count">Lesson ${lesson.number} of ${course.length}. </span>Part ${lesson.part + 1}. ${part.title}</p><h1 tabindex="-1">${lesson.question}</h1>
+      ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>` : ''}${paragraphs(lesson.where)}
+      <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">Try it</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2>${lesson.happened.map((p, i) => `<p>${p}</p>${figure(i)}`).join('')}</section>
+      <section><h2>In a real model</h2>${paragraphs(lesson.real)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}</section>
+      ${lesson.check ? check(lesson.check) : ''}
+      ${lesson.words.length ? `<section><h2>New words</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${w}</dt><dd>${m}</dd>`).join('')}</dl></section>` : ''}
+      <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${next.question}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;
+}
+
+const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">The whole lesson</a>${course[number] ? `<a href="#${course[number].slug}-stage">Lesson ${number + 1}</a>` : ''}</div>`;
+
+async function startActivity(lesson) {
+  data = null;
   try {
-    draw({ focus: !first });
+    const needs = lesson.play.needs ?? [];
+    const files = Object.fromEntries(await Promise.all(needs.map(async (name) => [name, await recording(name)])));
+    if (open !== lesson) return;
+    data = files;
+    drawActivity();
   } catch (error) {
-    // A place saved by an older version of the page, or changed by hand. Start this stop fresh.
-    if (!entry) throw error;
-    console.warn(error);
-    history.splice(0, history.length, entry.view.start({}));
-    latest[slug] = state();
-    draw({ focus: !first });
+    if (open !== lesson) return;
+    console.error(error);
+    $('.stage').innerHTML = '<div class="task"><h3>The recording for this task didn’t arrive.</h3><p>Check your connection and try again. You can read the explanation below without it.</p><div class="row"><button type="button" class="primary" data-go="again">Try again</button></div></div>';
   }
-  if (!first) scrollTo(0, 0);
 }
 
-// Links and buttons
+function route() {
+  // #descent opens the lesson, #descent-try opens it at the task, and #descent-stage shows only the question and the task, for a talk.
+  const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage))?$/) ?? [null, ''];
+  if (slug === 'content') return;
+  if (panel.open) panel.close();
+  open = course.find((x) => x.slug === slug) ?? null;
+  stage = Boolean(open) && view === 'stage';
+  visits.delete('stage');
+  document.documentElement.classList.toggle('onstage', stage);
+  $('.place').textContent = open ? `Lesson ${open.number} of ${course.length}` : '';
+  document.title = open ? `${open.title} | Learn AI` : 'Learn AI';
+  if (open) {
+    if (!stage) keep({ last: open.slug });
+    main.innerHTML = lessonPage(open);
+    if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
+    startActivity(open);
+    drawAnswer();
+  } else main.innerHTML = home(kept);
+  scrollTo(0, 0);
+  if (view === 'try' && open) $('.paper').scrollIntoView();
+  else if (location.hash) $('h1').focus({ preventScroll: true });
+}
+
+const mapPanel = () => `<ol class="map">${parts.map((part, p) => `<li><h3>Part ${p + 1}. ${part.title}</h3><ol start="${course.find((x) => x.part === p).number}">${course.filter((x) => x.part === p).map((x) => `<li><a href="#${x.slug}"${x === open ? ' aria-current="page"' : ''}>${x.title}${x === open ? ' <span class="sub">you are here</span>' : kept.done.includes(x.slug) ? ' <span class="sub">done</span>' : ''}</a></li>`).join('')}</ol></li>`).join('')}</ol><p><a href="#home">Start page</a></p>`;
+const wordList = (find) => {
+  const found = glossary.filter(({ word, meaning }) => `${word} ${meaning}`.toLowerCase().includes(find));
+  return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${word}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
+};
+function show(what) {
+  $('h2', panel).textContent = what === 'map' ? 'Map of the course' : 'Glossary';
+  $('.panelBody').innerHTML = what === 'map' ? mapPanel() : `<label class="sr" for="find">Find a word</label><input id="find" type="search" placeholder="Find a word" autocomplete="off"><div class="found">${wordList('')}</div>`;
+  panel.showModal();
+  $('.panelBody').scrollTop = 0;
+  if (what === 'map') $('[aria-current]', panel)?.scrollIntoView({ block: 'center' });
+}
+
+const dark = (on) => {
+  document.documentElement.classList.toggle('dark', on);
+  $('[data-go=theme]').setAttribute('aria-label', on ? 'Switch to the light theme' : 'Switch to the dark theme');
+};
 
 document.addEventListener('click', (event) => {
-  const skip = event.target.closest('[data-skip]');
-  if (skip) { event.preventDefault(); main.focus(); return; }
-  const keep = event.target.closest('a[data-keep]');
-  if (keep) {
-    const last = store.get('last');
-    const slug = keep.hash.slice(1);
-    carried = keep.dataset.keep === 'last' && last?.slug === slug ? last.state : latest[slug];
-    if (location.hash === keep.hash) { event.preventDefault(); route(); }
-    return;
-  }
-  const again = event.target.closest('a[href^="#"]');
-  if (again && again.hash === location.hash) { event.preventDefault(); route(); return; }
-  const button = event.target.closest('button[data-act]');
-  if (button) { used = button; act(button.dataset.act, button.dataset.value); used = undefined; }
+  const button = event.target.closest('button');
+  if (event.target === panel) panel.close();
+  if (event.target.closest('dialog a')) panel.close();
+  if (!button) return;
+  const { act: name, value, name: which, check: picked, go } = button.dataset;
+  if (name && data) {
+    const before = { words: button.textContent, head: $('.task h3').textContent };
+    act(name, value, which);
+    settle(button, before);
+  } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { $('#read').focus({ preventScroll: true }); $('#read').scrollIntoView(); } else if (go === 'again') startActivity(open);
+  else if (go === 'undo' || go === 'restart') {
+    const now = visit();
+    if (go === 'undo') now.state = now.past.pop(); else { now.past.push(now.state); now.state = open.play.start(); }
+    drawActivity();
+    say(go === 'undo' ? 'Taken back.' : 'Started again. Undo brings your work back.');
+    if (button.disabled) $('.task h3').focus({ preventScroll: true });
+  } else if (go === 'map' || go === 'words') show(go);
+  else if (go === 'close') panel.close();
+  else if (go === 'theme') { keep({ dark: !document.documentElement.classList.contains('dark') }); dark(kept.dark); }
 });
 
-main.addEventListener('input', (event) => {
-  const input = event.target.closest('input[data-act]');
-  if (!input) return;
-  act(input.dataset.act, input.type === 'checkbox' ? input.checked : input.value, { replace: sliding });
-  sliding = input.type === 'range';
-});
-main.addEventListener('change', () => { if (sliding) tell(entry?.view.tell?.(state())); sliding = false; });
+// A slider under the finger redraws all the time, and counts as one step to take back.
+let sliding = false;
+main.addEventListener('input', ({ target }) => { if (target.dataset.act && data) { act(target.dataset.act, target.value, target.dataset.name, { quiet: true, again: sliding }); sliding = true; } });
+main.addEventListener('change', ({ target }) => { if (target.dataset.act && data) { sliding = false; say(open.play.tell(visit().state, data)); } });
+// In a search field, Esc only clears the text. Here it closes the panel, as everywhere else.
+panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); panel.close(); } });
+panel.addEventListener('input', ({ target }) => { $('.found').innerHTML = wordList(target.value.trim().toLowerCase()); });
+$('.skip').addEventListener('click', (event) => { event.preventDefault(); main.focus(); });
+addEventListener('hashchange', route);
 
-restart.addEventListener('click', () => act('restart'));
-
-// Keys, only while the activity has the focus
-
-const keys = { z: 'undo', r: 'restart' };
-document.addEventListener('keydown', (event) => {
-  if (!entry || sheet.open || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || !keysOn()) return;
-  if (event.target !== document.body && !main.contains(event.target)) return;
-  if (event.target.closest('input, select, textarea')) return;
-  const key = event.key.toLowerCase();
-  const target = main.querySelector(`[data-hotkey="${CSS.escape(key)}"]:not([disabled])`);
-  if (target) { event.preventDefault(); target.click(); } else if (keys[key]) act(keys[key]);
-});
-
-// The Questions sheet
-
-const chapters = [['Writing a reply', (x) => x.chapter === 'writing'], ['Inside the reply', (x) => x.inside], ['Training', (x) => x.chapter === 'training'], ['Good to know', (x) => x.chapter === 'more']];
-function drawSheet() {
-  sheet.innerHTML = `<form method="dialog"><h2 id="questions-title">Questions</h2><button aria-label="Close questions">Close</button></form>
-    ${chapters.map(([title, has]) => `<h3>${title}</h3><ol>${entries.filter(has).map((x) => `<li><a href="#${x.slug}"${x === entry ? ' aria-current="page"' : ''}>${escape(x.question)}${x === entry ? ' <span>Here</span>' : ''}</a></li>`).join('')}</ol>`).join('')}
-    <label class="switch"><input type="checkbox" id="keys" ${keysOn() ? 'checked' : ''}> Use single keys</label>
-    <p class="keys">1 and 2 choose, Z undoes, R restarts, I looks inside, N goes to the next question.</p>`;
-}
-document.getElementById('open-questions').addEventListener('click', () => { drawSheet(); sheet.showModal(); sheet.querySelector('button').focus(); });
-sheet.addEventListener('click', (event) => { if (event.target === sheet) sheet.close(); });
-sheet.addEventListener('change', (event) => { if (event.target.id === 'keys') { store.set('keys', event.target.checked); showKeys(); draw(); } });
-const showKeys = () => root.toggleAttribute('data-keys-off', !keysOn());
-showKeys();
-
-// Light and dark
-
-const appearance = document.getElementById('appearance');
-const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-const label = () => appearance.setAttribute('aria-label', `Switch to ${isDark() ? 'light' : 'dark'}`);
-if (store.get('theme')) root.dataset.theme = store.get('theme');
-appearance.addEventListener('click', () => {
-  root.dataset.theme = isDark() ? 'light' : 'dark';
-  store.set('theme', root.dataset.theme);
-  label();
-});
-label();
-
-document.getElementById('mark').innerHTML = mark();
-addEventListener('hashchange', () => route());
-route({ first: true });
+dark(document.documentElement.classList.contains('dark'));
+route();

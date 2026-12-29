@@ -8,6 +8,8 @@ An interactive course about large language models, for people who use an AI chat
 
 Working name: Learn AI. Heading of the start page: How AI chats work, step by step.
 
+The course was inspired by Andrej Karpathy, and the first line of the start page says so and links his series Neural Networks: Zero to Hero and his talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
+
 ## The analogy
 
 A small shop takes on an apprentice who knows nothing. The visitor trains the apprentice, from an empty head to a colleague who answers customers.
@@ -42,12 +44,13 @@ Where the analogy ends, the lesson says so. An apprentice understands, wants som
    - Check yourself: one question with an answer that explains.
    - New words, collected in a glossary that can be opened from anywhere.
 6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
+7. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
 
 ## Part 1. The big picture
 
 What the visitor can explain afterwards: a chat reply is made one small piece at a time by a program that learned from text.
 
-1. Guess the next word. Finish the shop's note three times and compare with a real model. An LLM does one thing: it reads the text so far and gives every possible next piece a chance. Reuses `next`.
+1. Guess the next word. Finish the shop's note three times and compare with a real model. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
 2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from?
 3. A short history. A line of years to walk along. Every stop shows an idea, what it could do and the weakness that the next one repaired: written rules, counting words, a single artificial neuron, backpropagation, spam filters, places for words, attention, the transformer, BERT and GPT, ChatGPT, models that practise.
 4. How an apprentice is trained. The whole route on one picture: collect text, cut it up, read and guess, learn from good replies, learn from choices, practise. This picture is the map of the course.
@@ -57,30 +60,30 @@ What the visitor can explain afterwards: a chat reply is made one small piece at
 Afterwards: what a model reads, and why it does not see letters.
 
 5. Collecting the library. Raw web pages come in, and the visitor keeps or drops them: menus, copies, spam, private data. What stays decides what a model can know.
-6. Cutting text into pieces. Build a token list by hand: join the pair that occurs most, then again. Then look at the real list and at the word strawberry. Reuses `pieces`.
+6. Cutting text into pieces. Build a token list by hand: join the pair that occurs most, then again. Then look at the real list and at the word strawberry.
 7. Learning by counting. Count which word follows which in a few shop notes, then write a new note from the table. It works a little. It forgets everything except the last word, and a table for longer memories would never fit anywhere. We need something that generalises.
 
 ## Part 3. How a machine learns
 
 Afterwards: loss, gradient descent and backpropagation in the visitor's own words.
 
-8. An artificial neuron. Clues, weights and a sum. Turn the weights until the messages are sorted. Reuses `training`, `weight`.
-9. Loss, a number for how wrong. Reuses `loss`.
-10. Gradient descent. A hill in the fog: feel the slope, take a step down, repeat. First with one weight and a curve, then with several. Reuses `step`.
-11. The size of a step. Too small never arrives, too large jumps over the valley. Reuses `stride`.
+8. An artificial neuron. Clues, weights and a sum. Turn the weights until the messages are sorted.
+9. Loss, a number for how wrong.
+10. Gradient descent. A hill in the fog: feel the slope, take a step down, repeat. First with one weight and a curve, then with several.
+11. The size of a step. Too small never arrives, too large jumps over the valley.
 12. Why one neuron is not enough. A rule that no single neuron can learn, and the second layer that solves it.
 13. Backpropagation. The answer was wrong, and there are two layers. Which weight was to blame, and by how much? Walk back from the loss, one connection at a time, and hand out the shares.
-14. Learning or memorising. Messages it has never seen, held back for a test. Reuses `exam`.
+14. Learning or memorising. Messages it has never seen, held back for a test.
 
 ## Part 4. Inside a language model
 
 Afterwards: what happens between the text and the guess.
 
-15. A place for every word. Embeddings, and how neighbours in text become neighbours on the map. Reuses `rows`.
-16. Attention. First take the plain average of the words so far, then give each a weight, then see how a model finds the weights itself. Order matters, so each piece also carries its position. Reuses `attention`.
+15. A place for every word. Embeddings, and how neighbours in text become neighbours on the map.
+16. Attention. First take the plain average of the words so far, then give each a weight, then see how a model finds the weights itself. Order matters, so each piece also carries its position.
 17. Many looks at once. Heads, and what each may look for.
-18. Layers. Attention mixes, the feed-forward step works on each piece alone, the list is kept and added to. Twenty-eight times. Reuses `layers`.
-19. From scores to a choice. Scores become chances, the pick, and temperature. Reuses `chances`.
+18. Layers. Attention mixes, the feed-forward step works on each piece alone, the list is kept and added to. Twenty-eight times.
+19. From scores to a choice. Scores become chances, the pick, and temperature.
 20. BERT and GPT. The same parts, two exercises: a hidden word with both sides visible, or the next word with only the left side. Why the second one became the chat.
 
 ## Part 5. Pretraining
@@ -96,16 +99,16 @@ Afterwards: how the numbers in the file came about, and what the result can and 
 Afterwards: fine-tuning, RLHF and reinforcement learning, and what each one can do that the others cannot.
 
 24. Learning from good replies. A conversation is also just text, with marks for who speaks. The visitor writes or picks the model answer. Supervised fine-tuning.
-25. Why it makes things up. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up. Reuses `sure`.
+25. Why it makes things up. Confident examples teach a confident tone. Teaching it to say that it does not know, and letting it look things up.
 26. RLHF. Choose the better of two replies. A second model learns the choices and becomes the judge. Then the visitor finds a reply that fools the judge.
 27. Learning by practice. Many attempts at a task with an answer that can be checked, and what worked is made more likely. Why a model that writes its steps down gets further.
-28. One more lesson for one job. Two teams want different answers from the same model. A small correction beside fixed weights, LoRA. Reuses `team`, `large`, `learning`.
+28. One more lesson for one job. Two teams want different answers from the same model. A small correction beside fixed weights, LoRA.
 
 ## Part 7. Using it with open eyes
 
 Afterwards: why it forgets, why it stumbles over easy things, and what to be careful with.
 
-29. What it can remember. Weights, context, and what a long text costs. Reuses `memory`.
+29. What it can remember. Weights, context, and what a long text costs.
 30. Good at hard things, bad at easy ones. Spelling, counting, sums in the head.
 31. Tools, pictures and sound. Everything becomes pieces.
 32. Tricks and attacks. Orders hidden in a text, and why the model cannot tell them from yours.

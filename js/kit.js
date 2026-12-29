@@ -1,0 +1,36 @@
+// The few building blocks that every activity is made of. An activity returns a board (what you see) and a task (what to do now).
+import { escape } from './html.js';
+
+export const choice = (act, value, words, { on } = {}) => `<button type="button" class="choice" data-act="${act}" data-value="${escape(value)}"${on === undefined ? '' : ` aria-pressed="${on}"`}>${words}</button>`;
+export const go = (act, value, words) => `<button type="button" class="primary" data-act="${act}" data-value="${escape(value)}">${words}</button>`;
+export const choices = (act, list) => list.map(([value, words]) => choice(act, value, words)).join('');
+
+// A slip of paper with a small label. The body may hold markup, so whoever calls it escapes what came from a recording.
+export const slip = (label, body, tone = '') => `<div class="slip ${tone}"><span class="label">${label}</span><div class="body">${body}</div></div>`;
+export const bits = (list) => `<div class="bits">${list.map((x) => (typeof x === 'string' ? `<span>${escape(x)}</span>` : `<span class="${x.tone ?? ''}">${escape(x.text)}</span>`)).join('')}</div>`;
+export const bars = (list, { digits = 1, max = 1 } = {}) => `<dl class="bars">${list.map(({ name, share, tone = '', words }) => `<div class="${tone}"><dt>${escape(name)}</dt><dd><i style="width:${Math.min(100, (100 * share) / max)}%"></i><b>${words ?? `${(100 * share).toFixed(digits)}%`}</b></dd></div>`).join('')}</dl>`;
+export const stats = (...list) => `<dl class="stats">${list.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+export const quiet = (text) => `<p class="sub">${text}</p>`;
+
+// How a piece of text is named in a sentence.
+export const said = (text) => ({ ' ': 'a space', '.': 'a full stop', ',': 'a comma' }[text] ?? `“${escape(text.trim())}”`);
+
+// What the last press meant. Green and red are never the only sign, so the word says it too.
+export const reply = (last) => (last ? `<p class="${last.right ? 'yes' : 'no'}">${last.say}</p>` : '');
+
+export const count = (n) => n.toLocaleString('en-US');
+
+// Dice that fall the same way when somebody goes one step back and forward again.
+export const dice = (seed) => {
+  let t = (seed * 0x6D2B79F5 + 0x9E3779B9) | 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+// A slider with a step button on each side, because a finger is too wide for small steps.
+export const slider = (name, label, { min, max, step, value, words = value }) => {
+  const to = (by) => Math.min(max, Math.max(min, Number((value + by).toFixed(4))));
+  const button = (by, sign, say) => `<button type="button" class="nudge" data-act="set" data-name="${name}" data-value="${to(by)}" aria-label="${label}, ${say}"${to(by) === value ? ' disabled' : ''}>${sign}</button>`;
+  return `<div class="slider"><label for="s-${name}">${label}</label><output for="s-${name}">${words}</output>${button(-step, '−', 'less')}<input id="s-${name}" type="range" data-act="set" data-name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" aria-valuetext="${words}">${button(step, '+', 'more')}</div>`;
+};

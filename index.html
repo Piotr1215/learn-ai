@@ -2,32 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>AI by hand</title>
-<meta name="description" content="Do the work of a language model yourself: pick the next word of a chat reply, see what the model reads, and train a small one by hand.">
-<meta name="claude:search" content="An interactive page that explains how a chat with AI writes its answer and how it learns. The visitor picks the next word of a shop's reply, sees the real chances a small language model gave each word, opens up what happens inside, and trains a tiny model by hand. Drawn like a print shop with paper slips, blue awning and a dial. An explorable explanation of large language models.">
+<title>Learn AI</title>
+<meta name="description" content="An interactive course about how AI chats work, step by step. For people who use one and wonder what happens behind it.">
+<meta name="claude:search" content="Learn AI, an interactive course that explains how large language models such as ChatGPT, Claude and Gemini work, for people without a technical background. 33 lessons from easy to difficult: next word prediction, tokens, neurons, loss, gradient descent, backpropagation, embeddings, attention, transformers, BERT and GPT, pretraining, fine-tuning, RLHF, reasoning models, LoRA, context, tools and prompt injection. The visitor trains an apprentice in a small shop and does each step by hand.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="drawings/mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/charis-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/style.css">
-<script type="module" src="js/boot.js"></script>
+<script src="js/boot.js"></script>
 </head>
 <body>
-<a class="skip" href="#main" data-skip>Skip to the activity</a>
-<header>
-  <div class="wide">
-    <a class="brand" href="#home"><span id="mark" aria-hidden="true"></span>AI by hand</a>
-    <nav aria-label="Page">
-      <button type="button" id="open-questions">Questions</button>
-      <button type="button" id="restart" aria-label="Restart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v7h7"/></svg><span>Restart</span></button>
-      <button type="button" id="appearance" aria-label="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg></button>
-    </nav>
-  </div>
-</header>
-<main id="main" tabindex="-1">
-  <noscript><div class="wide"><h1>This page needs JavaScript</h1><p>Everything here happens in your browser: you pick, turn and test things yourself. Nothing is sent anywhere.</p></div></noscript>
+<a class="skip" href="#content">Skip to the content</a>
+<header><nav class="wrap" aria-label="Course">
+  <a class="brand" href="#home"><img src="drawings/mark.svg" alt="" width="48" height="48">Learn AI</a><span class="place"></span>
+  <button type="button" data-go="map">Map</button><button type="button" data-go="words">Glossary</button>
+  <button type="button" class="icon" data-go="theme" aria-label="Switch the theme"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg></button>
+</nav></header>
+<main id="content" class="wrap" tabindex="-1">
+  <noscript><div class="plain"><h1>This course needs JavaScript</h1><p>Everything here happens in your browser, and nothing is sent anywhere.</p></div></noscript>
 </main>
-<p id="announce" class="unseen" role="status" aria-live="polite"></p>
-<dialog id="questions" aria-labelledby="questions-title"></dialog>
+<div id="status" class="sr" role="status"></div>
+<dialog aria-labelledby="panel-title"><div class="panelTitle"><h2 id="panel-title"></h2><button type="button" data-go="close">Close</button></div><div class="panelBody"></div></dialog>
 </body>
 </html>
