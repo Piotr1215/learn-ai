@@ -2,10 +2,21 @@
 // A stop that is not here does not exist for the reader, so nothing links into the void.
 import attention from './views/attention.js';
 import chances from './views/chances.js';
+import exam from './views/exam.js';
+import large from './views/large.js';
 import layers from './views/layers.js';
+import learning from './views/learning.js';
+import loss from './views/loss.js';
+import memory from './views/memory.js';
 import next from './views/next.js';
 import pieces from './views/pieces.js';
 import rows from './views/rows.js';
+import step from './views/step.js';
+import stride from './views/stride.js';
+import sure from './views/sure.js';
+import team from './views/team.js';
+import training from './views/training.js';
+import weight from './views/weight.js';
 
 export const entries = [
   { slug: 'next', question: 'What happens when I press Send?', drawing: 'slip', view: next },
@@ -14,6 +25,17 @@ export const entries = [
   { slug: 'attention', question: 'How does it use the words around it?', drawing: 'look', view: attention, inside: true },
   { slug: 'layers', question: 'When does the guess change?', drawing: 'layers', view: layers, inside: true },
   { slug: 'chances', question: 'Why do I get a different answer?', drawing: 'ticket', view: chances, inside: true },
+  { slug: 'training', question: 'How did it learn that?', drawing: 'dial', view: training },
+  { slug: 'weight', question: 'Which clue would you trust?', drawing: 'dial', view: weight },
+  { slug: 'loss', question: 'What did a bad guess cost?', drawing: 'dial', view: loss },
+  { slug: 'step', question: 'Can it improve its own guesses?', drawing: 'dial', view: step },
+  { slug: 'stride', question: 'Does a bigger step help?', drawing: 'dial', view: stride },
+  { slug: 'exam', question: 'What happens with new messages?', drawing: 'dial', view: exam },
+  { slug: 'team', question: 'Would you send one reply or two?', drawing: 'dial', view: team },
+  { slug: 'large', question: 'Does this work with real text?', drawing: 'layers', view: large },
+  { slug: 'learning', question: 'What was it taught before this job?', drawing: 'layers', view: learning },
+  { slug: 'sure', question: 'Why can it sound sure and be wrong?', drawing: 'sign', view: sure },
+  { slug: 'memory', question: 'What can it remember?', drawing: 'strip', view: memory },
 ];
 
 export const find = (slug) => entries.find((entry) => entry.slug === slug);

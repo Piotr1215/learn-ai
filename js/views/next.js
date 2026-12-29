@@ -30,7 +30,7 @@ const ticket = (x, i, odds) => {
   const mark = punctuation(x.text);
   return `<button type="button" class="ticket" data-act="pick" data-value="${x.id}" data-hotkey="${i + 1}">
     <kbd aria-hidden="true">${i + 1}</kbd>
-    ${odds ? marker(i) : ''}<span class="word">${mark ? `<span aria-hidden="true">${escape(x.text)}</span> ${mark}` : escape(x.text.trim())}</span>
+    <span class="word">${odds ? marker(i) : ''}${mark ? `<span aria-hidden="true">${escape(x.text)}</span> ${mark}` : escape(x.text.trim())}</span>
     ${odds ? `<span class="odds">${percent(x.chance)}</span>` : ''}</button>`;
 };
 

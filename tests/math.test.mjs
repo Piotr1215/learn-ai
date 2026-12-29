@@ -67,3 +67,15 @@ test('every pair is complete, and no unseen pair was in the training', () => {
   }
   assert.ok(unseen.every((pair) => !seen.has(key(pair))));
 });
+
+test('the numbers written on the page are the ones the model gives', () => {
+  const round = (list) => list.map((x) => Number(x.toFixed(2)));
+  const repairs = train([0, 0, 0, 0], training, 'onCall', 1, 300);
+  const care = train([0, 0, 0, 0], training, 'support', 1, 300);
+  assert.deepEqual(round(repairs), [-1.22, -0.48, 8.45, -3.8]);
+  assert.deepEqual(round(care), [5.4, 4.95, 0.09, -7.49]);
+  assert.deepEqual(round(training.slice(0, 2).flatMap((pair) => [score(repairs, pair.clues), score(care, pair.clues)])), [0.98, 0.08, 0.02, 0.92]);
+  const w = train([0, 0, 0, 0], training, 'onCall', 1, 100);
+  const outcome = (cutoff) => Object.values(exam(w, unseen, 'onCall', cutoff)).join();
+  assert.deepEqual([0.2, 0.5, 0.58, 0.6, 0.8].map(outcome), ['0,2', '0,1', '1,1', '1,0', '2,0']);
+});

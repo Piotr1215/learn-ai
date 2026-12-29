@@ -68,7 +68,7 @@ function route({ first } = {}) {
   const slug = location.hash.slice(1);
   entry = find(slug);
   if (entry) {
-    history = [carried ?? entry.view.start()];
+    history = [carried ?? entry.view.start(latest)];
     latest[slug] = state();
   }
   carried = undefined;
