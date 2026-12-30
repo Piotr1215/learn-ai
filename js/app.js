@@ -1,5 +1,5 @@
 // The frame: which page is open, the activity on it, the panels (about, curriculum, glossary) and what this browser remembers.
-import { pathBar, push, travel } from './journey.js';
+import { pathBar, push, travel, readingArea } from './journey.js';
 import { enableSorting } from './sorting.js';
 import { step } from './diagram.js';
 import { course, glossary, parts } from './course.js';
@@ -57,11 +57,24 @@ function saveQuiz({ state }) {
 
 // A running simulation owns one timer. Pause, navigation, Undo and Restart
 // cancel the pending frame. A whole run is one action in the undo history.
-let frame;
+let frame, visibleStep;
+const stacked = matchMedia('(max-width:980px)');
+// Keep a lone continuation below the explanation in reading order on phones.
+// The action belongs to the stage in both layouts, so keyboard controls still work.
+function placeContinuation() {
+  const button = $('.stage .artboard > button.primary[data-act="step"]:last-child, .stage .task > button.primary[data-act="step"]');
+  if (!button) return;
+  const hadFocus = document.activeElement === button;
+  if (stacked.matches) $('.after-work').before(button);
+  else if (button.parentElement.matches('.task')) $('.artboard').append(button);
+  if (hadFocus) button.focus({ preventScroll: true });
+}
+stacked.addEventListener('change', placeContinuation);
 function drawActivity() {
   clearTimeout(frame);
   const { state, past } = visit();
   const view = open.play.draw(state, data);
+  visibleStep = view.at;
   if (!stage && open.slug === 'library') visit().pages = view.pages;
   if (view.pulse) {
     const activity = open, session = visit();
@@ -83,6 +96,7 @@ function drawActivity() {
   const after = !stage && (next || view.done)
     ? `${view.done ? '<b class="yes">✓ Exercise complete</b>' : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" href="#read" data-go="read">Read what happened ↓</a>${onward}` : '';
   morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);
+  placeContinuation();
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
   if (view.done && !stage && !kept.done.includes(open.slug)) keep({ done: [...kept.done, open.slug] });
@@ -105,13 +119,15 @@ function settle(pressed, before) {
   const task = $('.task');
   if (pressed.isConnected && pressed.matches('.mail-row, [data-stay]')) return;
   const same = pressed.isConnected && pressed.textContent === before.words;
-  if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
+  const stepChanged = before.at !== visibleStep;
+  const goal = $('.goal');
+  if (stacked.matches && stepChanged && goal.offsetHeight) goal.focus({ preventScroll: true });
+  else if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
   const top = underBar() + 10;
   const room = innerHeight - 10 - top;
-  const stage = $('.stage').getBoundingClientRect();
-  const [work, part] = [task.getBoundingClientRect(), $('.artboard [data-look]')?.getBoundingClientRect()];
-  // On a phone the task stands below the board. Then the part that has just changed stays above it.
-  const box = stage.height <= room ? stage : part && work.top >= part.bottom ? { top: part.top, bottom: work.bottom, height: work.bottom - part.top } : work;
+  const box = readingArea({ stepChanged, stacked: stacked.matches, room,
+    board: $('.stage').getBoundingClientRect(), goal: goal.getBoundingClientRect(),
+    result: $('.artboard [data-look]')?.getBoundingClientRect(), task: task.getBoundingClientRect() });
   if (box.top < top || box.height > room) scrollBy(0, box.top - top); else if (box.bottom > top + room) scrollBy(0, box.bottom - top - room);
 }
 
@@ -154,7 +170,7 @@ function lessonPage(lesson, code) {
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : '<span class="concept">' + escape(lesson.name) + '</span>Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : '<span class="concept">' + escape(lesson.name) + '</span>Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal" tabindex="-1">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
@@ -268,7 +284,7 @@ document.addEventListener('click', (event) => {
   if (button.type === 'submit') event.preventDefault();
   const { act: name, value, name: which, check: picked, go } = button.dataset;
   if (name && data) {
-    const before = { words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
+    const before = { at: visibleStep, words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
     act(name, value, which);
     if (name === 'stage') {
       const current = $('.work-path [aria-current="step"]');

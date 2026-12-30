@@ -973,6 +973,7 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .after-work:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:.5em 1em;border-top:1px solid var(--line);margin-top:1em;padding-top:.75em;font-size:var(--sm)}
 .after-work b{flex-basis:100%}
 .after-work a{display:inline-flex;align-items:center;min-height:44px}
+.task>button.primary{width:100%;margin-top:1em}
 @media(max-width:550px){.after-work:not(:empty){display:grid;text-align:center}.after-work b{margin:0}.after-work a{justify-content:center}}
 
 /* The desk is drawn against a fixed scale so the edge tracks the slider. */

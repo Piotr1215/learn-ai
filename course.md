@@ -211,11 +211,13 @@ It distinguishes training from use with a worked example. The curriculum names t
 - A question that only leads to “Show the answer” is not an activity.
 - The goal stands in the box in one sentence, and the visitor can check it: change one cause, see one effect, change it back, see it go away.
 - What stays the same is held still on the screen: the same sentence, the same ticket, the same scale. Only the effect moves.
-- On a phone the part that changes stays in view together with the sentence that explains it.
+- On a phone a new step opens on its purpose and evidence. Keep the changed part beside its explanation when there’s room. Put the way forward after the explanation.
 - Below an activity, a drawing fits the thing it shows: a sequence of who sends what to whom, boxes with arrows for a flow, a tree for a choice, nested boxes for parts of a whole. They all come from one component, `js/diagram.js`.
 
 ## An activity explains itself
 
+- Give people grounds for a choice. If two explanations fit, ask them to design a test or offer “We can’t tell yet” with a way to find out. A blank field that must be filled with a guess starts no investigation by itself.
+- Explain what a choice changes before asking for it. Afterwards show what the comparison settles, including when two phrasings mean the same thing. Close with a picture or explanation the reader could use away from the screen.
 - It invites a decision that makes sense in the example. The customer’s words, the result and the reason belong together.
 - It starts with one control. The others appear when the first one has shown its effect.
 - It names the row or the place to look at. Nobody should have to guess what the goal is, or press at random.

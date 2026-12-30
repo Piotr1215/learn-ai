@@ -13,6 +13,16 @@ export function push(session, next, replace = false, restart = false) {
   session.state = next;
 }
 
+// Choose the first thing a reader needs to see after an action. A tall phone
+// view must never be scrolled straight to the explanation below the evidence.
+export function readingArea({ stepChanged, stacked, goal, board, result, task, room }) {
+  if (stacked && stepChanged && goal.height) return { top: goal.top, bottom: board.bottom, height: board.bottom - goal.top };
+  if (board.height <= room) return board;
+  if (!stacked) return task;
+  const top = result?.top ?? board.top;
+  return { top, bottom: task.bottom, height: task.bottom - top };
+}
+
 // The latest completed view in each previous step and the saved view
 // in each following step. A retraining loop can visit a step twice.
 function destinations(session) {

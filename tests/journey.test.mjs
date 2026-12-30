@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pathBar, push, travel } from '../js/journey.js';
+import { pathBar, push, travel, readingArea } from '../js/journey.js';
 
 const path = ['Collect', 'Label data', 'Test', 'Use'];
 const newSession = () => ({ state: { at: 0 }, past: [], future: [] });
@@ -99,4 +99,15 @@ test('a dependent experiment keeps its place while its inputs are missing', () =
   assert.doesNotMatch(bar, /data-value="2"/);
   assert.match(bar, /aria-disabled="true"><i>3<\/i> Test/);
   assert.equal(pathBar(newSession(), { path: ['One view'], at: 0 }), '');
+});
+
+test('a phone starts a new step at the question and keeps the evidence above the buttons', () => {
+  const rect = (top, bottom) => ({ top, bottom, height: bottom - top });
+  const page = { room: 644, stacked: true, goal: rect(-512,-412), board: rect(-301,715), task: rect(326,715) };
+  assert.equal(readingArea({ ...page, stepChanged: true }).top, -512);
+  assert.equal(readingArea(page).top, -301);
+  assert.equal(readingArea({ ...page, result: rect(-45,240) }).top, -45);
+  assert.equal(readingArea({ ...page, stacked: false }).top, 326);
+  assert.equal(readingArea({ ...page, room: 1200 }).top, -301);
+  assert.equal(readingArea({ ...page, stepChanged: true, goal: rect(0,0) }).top, -301);
 });
