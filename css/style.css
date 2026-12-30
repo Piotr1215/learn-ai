@@ -762,6 +762,14 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .plan-bars div{grid-template-columns:8em 1fr}
 .plan-bars .on i{background:var(--gold);outline:1px solid var(--edge)}
 .plan-bars .forecast i{background:transparent;border:2px dashed var(--act)}
+.own-label{display:grid;grid-template-columns:minmax(9em,1fr) minmax(0,1.6fr);align-items:center;gap:.3em .8em}
+.own-label .row{gap:.4em;margin:0}
+.own-label .choice{font-size:.92em;padding:.35em .7em;min-height:44px}
+.own-tests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:.45em}
+.own-tests .choice{text-align:left;justify-content:start}
+@media(max-width:560px){.own-label{grid-template-columns:1fr}}
+.onstage .artboard:has(.own-tests,.own-label){gap:.5em}
+.onstage .artboard:has(.own-tests) .choice{font-size:.88em}
 .notices{margin:0;padding-left:1.5em;display:grid;gap:.3em}
 .notices li::marker{color:var(--muted);font-size:var(--sm)}
 

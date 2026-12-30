@@ -53,7 +53,7 @@ export const chapters = [
       ["bert", "Test which side of a gap a model can use"],
       ["reading", "Turn a sentence into training examples"],
       ["scale", "Estimate a training bill and predict what the model will learn"],
-      ["base", "Route unfamiliar mail by example"],
+      ["base", "Steer a base model with examples in the prompt"],
     ],
   },
   {
