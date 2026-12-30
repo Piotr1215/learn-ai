@@ -18,6 +18,8 @@ test('identical claims can hide a refused call, a stale reply and a reply that f
     const open = click(tools,start,'infer',infer);
     assert.equal(tools.draw(open).board.match(/Carrier returned/g).length,2);
     assert.match(tools.draw(open).board,/App refused/);
+    assert.equal(tools.draw(open).board.match(/lookup-tube tube-back/g).length,2);
+    assert.equal(tools.draw(open).board.match(/lookup-tube tube-blocked/g).length,1);
     for (const day of ['Monday','Thursday']) {
       const moved = click(tools,open,'move',day);
       const screen = tools.draw(moved);
@@ -29,10 +31,12 @@ test('identical claims can hide a refused call, a stale reply and a reply that f
       assert.match(tools.draw(s).copy,/did return/);
       assert.equal(click(tools,s,'station','check'),s);
       s = click(tools,click(tools,s,'judge','changed'),'station','check');
+      assert.match(tools.draw(s).board,/Train 71 · North gate.*Train 17 · <b>North gate/s);
       s = click(tools,s,'fetch','17');
+      assert.match(tools.draw(s).head,/wrong train again/);
       assert.equal(click(tools,s,'announce','evidence'),s);
       s = click(tools,s,'fetch','71');
-      assert.match(tools.draw(s).board,/South.*North/s);
+      assert.match(tools.draw(s).board,/Train 71 · North gate.*Train 71 · <b>South gate/s);
       for (const bet of ['guess','claim']) assert.equal(tools.draw(click(tools,s,'announce',bet)).done,false);
       const finished = tools.draw(click(tools,s,'announce','evidence'));
       assert.ok(finished.done);
