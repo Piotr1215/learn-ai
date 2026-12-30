@@ -4,17 +4,19 @@ import { bars, cards, stats, table } from '../kit.js';
 
 export const reading = {
   slug: 'reading',
-  job: 'choose which version of a model to keep',
-  name: 'Pretraining',
-  title: 'Pretraining: reading the library',
-  question: 'Where do the weights come from?',
-  where: ['For new replies, Pip needs to practise predicting what comes next. Each shop note already contains the answer. Watch him practise and decide when to stop.'],
-  idea: ['Pip sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. The book itself has the answers.'],
-  task: 'Slide the cover to reveal the next word. Let Pip practise on the notes, then compare his drafts on new messages.',
-  done: 'You chose the version that guesses best on notes it has never read.',
+  job: 'make an answer key from a sentence',
+  name: 'Self-supervised pretraining',
+  title: 'Pretraining on ordinary text',
+  question: 'Who writes the answers for a whole library?',
+  where: ['You caught “The cat is barking” because you could check a training page. Who could mark every guess a model makes as it reads billions of pages?'],
+  idea: ['Imagine cutting a page into strips for a class. Each pupil needs a question and you need an answer key. All you have is the original page.'],
+  picture: [['A page', 'The cat is purring.'], ['A pupil guesses', 'The cat is *barking*.'], ['Your job', 'Make as many different questions from that page as you can.']],
+  task: 'Make practice questions from an ordinary sentence, then see what a model learns from a library of them.',
+  done: 'You made your own next-word examples and tested what more training changed on fresh text.',
   short: 'During pretraining each piece after the first gives the answer to a prediction. Step by step, scattered guesses turn into language.',
   happened: [
     '## Exercises without labels',
+    'Pip sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. ==The book itself has the answers.==',
     'This is pretraining. Each piece after the first can be an exercise with the solution already printed. A page of 500 pieces has 499 of them. ==Nobody has to write labels==, so the library can be large. This is often called self-supervised learning. The small exercise reads words. The recorded model reads tokens and can lose characters whose bytes were absent from its training notes.',
     '## A model of our own',
     'For this lesson we trained a model ourselves, a transformer with 3.5 million weights, on the 8,826 notes of our library.',
@@ -22,13 +24,14 @@ export const reading = {
     `Our counting sheet from lesson ${numberOf('counting')} had 2.80. ==By step 200 the network has beaten it.== Each row pairs a saved version’s writing with its loss on new notes, measured before its next update.`,
     '## Learning by heart',
     `Then we let it go on reading the same notes, and something happens that you know from lesson ${numberOf('exam')}. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. ==The model has begun to learn the library by heart.==`,
+    'We compared saved copies at steps 400 and 1,500 on new notes. For practice notes we used the last measurement available for each copy, at 400 and 1,450 steps.',
     'In the end we gave it the beginnings of 83 notes from the library and of 75 notes that it had never read. This is how many it recited word for word:',
     bars([{ name: 'From the library', share: 47 / 83, words: '47 of 83', tone: 'picked' }, { name: 'New notes', share: 2 / 75, words: '2 of 75' }]),
     '## A larger library',
     'What helps is a larger library. A real model usually reads each text only once or a few times, and there is so much of it that learning everything by heart isn’t possible. ==It has to find what the texts have in common==: spelling, grammar, facts that appear again and again, the way an argument is built. In that sense the weights are a very strong summary of the library, with losses.',
   ],
   real: [
-    'With a large model the curve looks the same at the beginning. ==The loss falls fast, then more and more slowly, for weeks.== The people who watch it see one number and a few sample texts, just as you did.',
+    'With a large model the curve looks the same at the beginning. ==The loss falls fast, then more and more slowly, for weeks.== Samples can sound convincing even while the loss on new pages is rising.',
     '[Some texts are still learned by heart](byheart), ==mainly those that appear in thousands of copies==, like famous poems, licence texts or the first lines of well-known books. This is one of the reasons for the legal disputes about training data.',
   ],
   sources: ['byheart', 'gpt1'],
@@ -43,7 +46,7 @@ export const reading = {
   },
   words: [
     ['Pretraining', 'The long first stage: guessing the next piece, again and again, through the whole library.'],
-    ['Self-supervised learning', 'The text is exercise and solution at the same time. Nobody writes labels.'],
+    ['Self-supervised learning', 'A way to train on ordinary text without a separate answer sheet.'],
   ],
 };
 

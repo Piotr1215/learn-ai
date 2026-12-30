@@ -12,7 +12,7 @@ export const bars = (list, { digits = 1, max = 1 } = {}) => `<dl class="bars">${
 export const stats = (...list) => `<dl class="stats">${list.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
 // What a press or a slider changes. On a phone the page keeps this part and the task below it in view.
 export const look = (body) => `<div class="look" data-look>${body}</div>`;
-export const more = (title, body) => `<details><summary><b>${title}</b></summary>${body}</details>`;
+export const more = (title, body, { keepOpen = false } = {}) => `<details${keepOpen ? ' data-keep-open' : ''}><summary><b>${title}</b></summary>${body}</details>`;
 export const quiet = (text) => `<p class="sub">${text}</p>`;
 
 // How a piece of text is named, on its own and in a sentence. Some pieces can’t be seen, so they have a name.

@@ -51,7 +51,7 @@ export const chapters = [
       ["layers", "Test a stopping rule"],
       ["chances", "Separate a new draw from a change in temperature"],
       ["bert", "Test which side of a gap a model can use"],
-      ["reading", "Train Pip on the shop’s notes"],
+      ["reading", "Turn a sentence into training examples"],
       ["scale", "Plan the next training run"],
       ["base", "Route unfamiliar mail by example"],
     ],
