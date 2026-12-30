@@ -1,4 +1,4 @@
-// Plays every activity to its end by pressing its buttons, and looks at every screen on the way.
+// Plays every activity to its end through its controls, and looks at every screen on the way.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -47,9 +47,19 @@ for (const file of files) {
       }
       assert.equal(typeof play.tell(state, data), 'string');
       if (view.done) { ends += 1; continue; }
-      const next = [...presses(view.actions), ...presses(view.board)];
-      assert.ok(next.length, `nothing to press and not done at ${key}`);
-      queue = [...next.map(([act, value, which]) => play.act(state, act, value, which, data)), ...queue];
+      // A learner sees the job before the optional inspectors. Explore
+      // their controls too, after the visible paths through a run.
+      const hidden = [];
+      const visible = html => html.replace(/<details[^>]*>[\s\S]*?<\/details>/g, panel => {
+        hidden.push(...presses(panel));
+        return '';
+      });
+      const next = [...presses(visible(view.actions)), ...presses(visible(view.board))];
+      if (view.pulse) next.unshift(['tick', '']);
+      const move = ([act, value, which]) => play.act(state, act, value, which, data);
+      queue.push(...hidden.map(move));
+      assert.ok(next.length || hidden.length, `nothing to press and not done at ${key}`);
+      queue = [...next.map(move), ...queue];
     }
     assert.ok(ends > 0, `no end within ${screens} screens`);
   });

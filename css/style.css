@@ -697,15 +697,42 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .paper-sheet.menu p,.paper-sheet.bank p{font:1.04em/1.5 Lato}
 .sort-trays{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
 .sort-tray{display:flex;flex-direction:column;justify-content:start;padding:.68em;text-align:left;gap:.25em;min-height:6.1em;background:var(--slip);border:2px dashed var(--edge);border-radius:12px;color:var(--fg);font-weight:400}
-.sort-tray b{font-size:1.15em;color:var(--good)}.sort-tray.out b{color:var(--muted)}
+.sort-tray b{font-size:1.15em;color:var(--good)}.sort-tray.discard b{color:var(--muted)}
 .sort-tray:hover,.sort-tray.landing{border:2px solid var(--act);background:var(--wash);text-decoration:none}
 .carried{opacity:.26}.carrying{pointer-events:none;position:fixed;inset:0 auto auto 0;z-index:101;opacity:.95}
 .page-labels>div{display:flex;align-items:center;justify-content:space-between;gap:.5em;border-bottom:1px solid var(--line);padding:.25em 0}
 .page-labels .choice{font-size:var(--sm);padding:.3em .65em;min-height:44px}
-.evidence-lines{display:grid;gap:.55em}
-.evidence-lines .choice{display:block;text-align:left;background:var(--slip);color:var(--fg);font-weight:400;line-height:1.35}
-.evidence-lines .choice span{display:block;font-size:var(--sm);font-weight:700;color:var(--act)}
-.evidence-lines .choice:last-child{background:var(--card);color:var(--act);font-weight:700}
+.cleanup-options{display:grid;gap:.22em;padding-top:.45em}
+.cleanup-options button{display:flex;justify-content:space-between;text-align:left;gap:.8em;padding:.35em .6em;border:1px solid var(--edge);border-radius:.5em;min-height:44px;background:var(--card);font-size:var(--sm)}
+.cleanup-options button[aria-checked=true] b{color:var(--good)}
+.text-checks{font-size:var(--sm);margin:.42em 0 .7em}
+.text-checks p+p{margin-top:.34em}
+.look:has(.cleanup-options) details{margin:0;border-bottom:0}
+.look:has(.cleanup-options) details:last-child{border-bottom:1px solid var(--line)}
+.look:has(.cleanup-options) details[open] .page-labels{max-height:12em;overflow:auto}
+.look:has(.cleanup-options)>.text-roll{display:grid;gap:.4em}
+.artboard:has(.collect-run){gap:.6em}
+.onstage .artboard:has(.collect-run,.cleanup-options){gap:.42em}
+.onstage .artboard:has(.cleanup-options) .look{gap:.22em}
+.onstage .artboard:has(.cleanup-options) .slip{padding-block:.35em}
+.onstage .look:has(.cleanup-options) details[open] .page-labels{max-height:6em}
+.onstage .look:has(.cleanup-options) details[open] .text-roll{max-height:6em}
+.onstage .look:has(.cleanup-options) .training-file{max-height:10em}
+.onstage .look:has(.cleanup-options):has(details[open]) .training-file{max-height:3.1em}
+.onstage .look:has(.cleanup-options):has(details[open])>.sub{font-size:.68em}
+.onstage .look:has(.cleanup-options):has(details[open])>.text-roll{max-height:4em}
+.onstage .look:has(.cleanup-options) details{padding-block:0}
+.onstage .look:has(.cleanup-options)>p{margin:0}
+.onstage .look:has(.cleanup-options) details summary{padding-block:0;min-height:44px}
+.onstage .look:has(.cleanup-options) details[open]{font-size:.86em}
+.onstage .look:has(.cleanup-options)>.text-roll{max-height:7em}
+.onstage .artboard:has(.read-meter) .look details[open] .text-roll{max-height:6em}
+.onstage .artboard:has(.read-meter) .look:has(details[open])>.slip{padding-block:.3em}
+@media(max-width:620px){
+ .collect-run button{min-height:44px}
+ .stage:has(.sort-trays) .task p{font-size:1rem}
+ .look:has(.cleanup-options){gap:.3em}
+}
 .look:has(.text-roll){gap:.5em}
 .look .text-roll{max-height:12.5em}
 .look .text-roll .sub{margin-top:.18em;border:0;padding:0}
