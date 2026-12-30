@@ -81,6 +81,9 @@ export const sources = {
   lora: ['LoRA: Low-Rank Adaptation of Large Language Models', 'Edward Hu and others, Microsoft, 2021', arxiv('2106.09685')],
   // Using it
   middle: ['Lost in the Middle', 'Nelson Liu and others, 2023', arxiv('2307.03172')],
+  conversation: ['Conversation state', 'OpenAI API guide', 'https://developers.openai.com/api/docs/guides/conversation-state'],
+  kvcache: ['Caching', 'Hugging Face Transformers', 'https://huggingface.co/docs/transformers/cache_explanation'],
+  promptcache: ['Prompt caching', 'OpenAI API guide', 'https://developers.openai.com/api/docs/guides/prompt-caching'],
   rag: ['Retrieval-Augmented Generation', 'Patrick Lewis and others, 2020', arxiv('2005.11401')],
   reversal: ['The Reversal Curse', 'Lukas Berglund and others, 2023', arxiv('2309.12288')],
   arena: ['Chatbot Arena', 'Wei-Lin Chiang and others, 2024', arxiv('2403.04132')],
@@ -125,6 +128,6 @@ export const words = {
   Prompt: wiki('Prompt_engineering'), 'Few-shot prompting': sources.gpt3[2], 'Supervised fine-tuning, SFT': sources.instruct[2], 'System prompt': wiki('Prompt_engineering'), 'Mid-training': sources.olmo[2],
   Hallucination: wiki('Hallucination_(artificial_intelligence)'), 'Reward model': wiki('Reinforcement_learning_from_human_feedback'), DPO: sources.dpo[2],
   'Reinforcement learning, RL': wiki('Reinforcement_learning'), 'Reasoning model': wiki('Reasoning_model'), 'Chain of thought': sources.steps[2], Distillation: wiki('Knowledge_distillation'), LoRA: sources.lora[2],
-  Context: wiki('Context_window'), 'Context window': wiki('Context_window'), 'Retrieval, RAG': wiki('Retrieval-augmented_generation'), 'Jagged intelligence': 'https://www.youtube.com/watch?v=7xTGNNLPyMI&t=7493s', Benchmark: wiki('Language_model_benchmark'),
+  'KV cache': sources.kvcache[2], Context: wiki('Context_window'), 'Context window': wiki('Context_window'), 'Retrieval, RAG': wiki('Retrieval-augmented_generation'), 'Jagged intelligence': 'https://www.youtube.com/watch?v=7xTGNNLPyMI&t=7493s', Benchmark: wiki('Language_model_benchmark'),
   'Tool use': sources.toolformer[2], Agent: wiki('AI_agent'), Multimodal: wiki('Multimodal_learning'), 'Prompt injection': wiki('Prompt_injection'), Jailbreak: wiki('Prompt_injection'), 'Data poisoning': wiki('Adversarial_machine_learning'),
 };

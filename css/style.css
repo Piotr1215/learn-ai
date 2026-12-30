@@ -849,3 +849,23 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .chapters [aria-current] i{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .after-work:not(:empty){border-top:1px solid var(--line);margin-top:1em;padding-top:.7em;font-size:var(--sm)}
 .after-work a{display:inline-flex;align-items:center;min-height:44px}
+
+/* The desk is drawn against a fixed scale so the edge tracks the slider. */
+.replay,.comparison,.order-check{display:grid;min-width:0;gap:.45em}
+.replay .chat{margin:0}
+.replay .chat li:not(.gone)>b{color:var(--good)}
+.replay .chat li>p,.replay .chat li>details{min-width:0}
+.replay .window{height:2.25em}
+.replay .beyond{background:var(--wash);border-radius:0 6px 6px 0}
+.comparison .slip,.order-check .slip{padding-block:.45em}
+.context-reply{border-left:4px solid var(--edge);padding-left:.7em}
+.context-reply h4,.context-reply p{margin:0}
+.context-reply h4,.context-reply p:last-child{font-size:var(--sm)}
+.order-check .list-run p{flex-wrap:wrap}
+.onstage :is(.replay,.comparison,.order-check){gap:.25em}
+.onstage .comparison .look{gap:.25em}
+.onstage .context-reply{line-height:1.26}
+.replay .window .frame span:not(.free){min-width:.95em}
+.replay .window .frame .reserved{min-width:1.6em}
+.replay .window span.free{border-right:0}
+@media(max-width:600px){.replay .chat li{gap:.3em}.comparison .sliders{grid-template-columns:1fr}}

@@ -90,6 +90,10 @@ Each abstract was compared with the sentence that links to it.
 - Twelve protections broken: https://arxiv.org/abs/2510.09023
 - Prompt injection will probably not be solved completely: https://openai.com/index/hardening-atlas-against-prompt-injection/
 
+- [Conversation state, OpenAI API guide](https://developers.openai.com/api/docs/guides/conversation-state)
+- [Caching, Hugging Face Transformers](https://huggingface.co/docs/transformers/cache_explanation)
+- [Prompt caching, OpenAI API guide](https://developers.openai.com/api/docs/guides/prompt-caching)
+
 ## New words
 
 `js/sources.js` gives every new word one place to read more: its article in the English Wikipedia, or the paper that brought the word into use. All articles existed on 29 December 2026.
@@ -105,3 +109,5 @@ For lesson 1, `tools/reply.py` records the customer’s whole message and Pip’
 In lesson 2, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 0.6B. It takes the largest positive and negative contributions to the score of “ Paris” after “The Eiffel Tower is in”. In separate runs it sets each corresponding weight to zero, tries all four prompts and restores the original. The prompts contain no “ Paris”, so the shared input row is never used while reading them.
 
 In lesson 28, `tools/inbox.py` records the final input to Qwen3 0.6B’s output projection and the two logits for Yes and No on each invented message in `data/inbox.json`. The add-on learns from the visitor’s labels in `js/adapter.js`. It changes only those two rows at inference time. The saved factors multiply the original hidden state directly. The larger training run used for comparison is separate.
+
+In lesson 29, `tools/window.py` records `data/window.json` from the same chat and pinned model as `tools/packs.py`. It measures the full formatted input for each continuous slice of history with either the original story or the shorter version. The browser keeps whole messages and reserves 40 tokens for the answer. This is a limit imposed by the exercise. The separate `tools/positions.py` experiment uses the model’s full window.

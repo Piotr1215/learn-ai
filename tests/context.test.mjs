@@ -1,38 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { enough, inWindow, memory } from '../js/play/context.js';
+import { fit, memory } from '../js/play/context.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const context = load('context');
 const packs = load('packs');
 const positions = load('positions');
-const data = { packs, positions };
+const window = load('window');
+const data = { window, positions };
 const press = (state, ...steps) => steps.reduce((s, [name, value = '', which]) => memory.act(Object.freeze(s), name, value, which, data), state);
 const go = (...steps) => press(memory.start(), ...steps);
 const view = (s) => memory.draw(s, data);
-const packsOf = (room, size) => {
-  const all = ['hours', 'maya', 'story', 'cat', 'candles'], list = [];
-  for (let i = 0; i < 32; i += 1) for (const short of [false, true]) {
-    const keys = all.filter((_, k) => i & (1 << k)).map((k) => (k === 'story' && short ? 'short' : k));
-    list.push([keys, inWindow(keys, { room, size })]);
-  }
-  return list;
-};
-const maya = [['pack', 'story'], ['ask'], ['send'], ['next']];
-const website = [['pack', 'story'], ['pack', 'hours'], ['pack', 'maya'], ['ask'], ['send'], ['next']];
-const visitor = [['reuse', 'candles'], ['next']];
-const moved = (at) => [['try'], ['move', String(at)], ['next']];
-
-test('the window takes the newest messages first and never holds more than it can', () => {
-  const windows = [[context.room, context.size, context.answers, true], ...Object.values(packs.tasks).map((t) => [packs.room, { ...packs.size, ask: t.size }, t.answers, false])];
-  for (const [room, size, answers, always] of windows) for (const [keys, { kept, free }] of packsOf(room, size)) {
-    assert.ok(free >= 0);
-    assert.deepEqual(kept, keys.slice(keys.length - kept.length), 'only the oldest drop out');
-    if (kept.length < keys.length) assert.ok(size[keys[keys.length - kept.length - 1]] > free, 'the next one really has no room');
-    if (!always || keys.includes('hours')) assert.ok(answers[kept.join('+')], kept.join('+'));
-  }
-});
+const enough = (job, kept) => job === 'maya' ? kept.includes('hours') && kept.includes('maya') : kept.includes('story');
 
 test('every answer in the first recording has what it was given, and it was not luck', () => {
   assert.equal(context.revision, load('answers').models[context.model]);
@@ -60,68 +40,6 @@ test('a reply is right exactly when the evidence is in the pack', () => {
   assert.ok(!Object.keys(packs.tasks.maya.answers).some((key) => enough('maya', key.split('+')) && enough('candles', key.split('+'))), 'no pack serves both jobs');
 });
 
-test('the program’s own pack fails Maya, and different choices can repair it', () => {
-  assert.match(view(go()).board, /small candle/);
-  assert.match(view(go()).board, /No room/);
-  const sent = go(['send']);
-  assert.match(view(sent).copy, /teapot/);
-  assert.equal(press(sent, ['next']), sent, 'a bad reply does not open the next job');
-  for (const edit of [[['pack', 'story']], [['short']], [['pack', 'story'], ['pack', 'cat'], ['pack', 'candles']]]) {
-    const s = go(...edit, ['ask'], ['send']);
-    assert.match(view(s).board, /blue teapot.*Saturday/);
-    assert.equal(press(s, ['next']).at, 1);
-  }
-  for (const edit of [[['pack', 'cat']], [['pack', 'story'], ['pack', 'maya']], [['pack', 'story'], ['pack', 'hours']]]) {
-    const s = go(...edit, ['ask'], ['send']);
-    assert.equal(press(s, ['next']), s);
-    assert.equal(view(s).actions, '');
-  }
-});
-
-test('a changed pack has no reply until the model is asked again', () => {
-  const s = go(['pack', 'story']);
-  assert.doesNotMatch(view(s).board, /pick it up on/);
-  assert.equal(press(s, ['send']), s);
-  assert.notEqual(press(s, ['ask']), s);
-});
-
-test('the pack for Maya fails the website, and so does the short story', () => {
-  const second = go(...maya);
-  assert.deepEqual(second.saved.maya, ['hours', 'maya', 'cat', 'candles']);
-  const carried = press(second, ['ask'], ['send']);
-  assert.match(view(carried).copy, /never got the story/);
-  assert.equal(press(carried, ['next']), carried);
-  const short = go(['short'], ['ask'], ['send'], ['next'], ['ask'], ['send']);
-  assert.match(view(short).copy, /short version left that out/);
-  assert.equal(press(second, ...website).at, 2);
-});
-
-test('a new question needs the pack that holds its evidence', () => {
-  const s = go(...maya, ...website);
-  const wrong = press(s, ['reuse', 'maya']);
-  assert.doesNotMatch(view(wrong).board, /\boven\b/);
-  assert.equal(press(wrong, ['next']), wrong);
-  assert.match(view(press(wrong, ['reuse', 'candles'])).board, /is the oven|by using the oven/);
-  assert.equal(press(wrong, ['reuse', 'candles'], ['next']).at, 3);
-});
-
-test('moving one line changes the answer, and nothing is shown before it is asked', () => {
-  const s = go(...maya, ...website, ...visitor);
-  assert.doesNotMatch(view(s).board, /968/);
-  assert.equal(press(s, ['move', '0']), s, 'the wrong answer comes first');
-  const first = press(s, ['try']);
-  assert.match(view(first).board, /Shelf 968/);
-  assert.equal(press(first, ['next']), first);
-  const { records, shelf } = positions.trials.find((t) => t.order === 4898);
-  for (const [i, r] of records.entries()) {
-    const asked = press(first, ['move', String(i)]);
-    assert.match(view(asked).board, new RegExp(`Shelf ${r.number}<`));
-    assert.equal(press(asked, ['next']).at, i === 5 ? 3 : 4, 'test even an unsuccessful move');
-    assert.match(memory.tell(asked, data), new RegExp(`list says ${shelf}.*model says shelf ${r.number}`));
-    assert.doesNotMatch(view(asked).board, /type="range"/);
-  }
-});
-
 test('the comparison reports all twelve lists for every place and for the lookup', () => {
   const { trials, orders } = positions;
   assert.equal(orders, 501);
@@ -139,26 +57,61 @@ test('the comparison reports all twelve lists for every place and for the lookup
   }
   const counts = [12, 9, 5, 5, 2, 3, 0, 0, 3, 3, 8];
   counts.forEach((n, i) => assert.equal(trials.filter((t) => t.records[i].number === t.shelf).length, n));
-  const s = go(...maya, ...website, ...visitor);
-  for (const i of [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]) {
-    const all = press(s, ...moved(i));
-    assert.ok(view(all).head.includes(`${counts[i]} of 12`));
-    assert.ok(view(all).board.includes('3 of 12 right'));
-    const repair = press(all, ['next']);
-    assert.ok(!view(repair).done);
-    for (const other of ['0', '10']) assert.ok(!view(press(repair, ['run', other])).done);
-    const end = press(repair, ['run', 'match']);
-    assert.ok(view(end).done);
-    assert.match(view(end).board, /12 of 12 right/);
+  for (const [spot, n] of counts.entries()) {
+    const s = go(['stage', 2], ['set', spot, 'spot']);
+    assert.match(view(s).head, new RegExp(`worked on ${n} of 12`));
+    assert.match(view(s).board, /12 of 12 right · 63 tokens/);
   }
 });
 
-test('the full story is readable and the lookup compares the first line even if it was never tried', () => {
-  const opening = view(go());
-  assert.match(opening.board, /Read the full shop story.*warm their hands.*neighbour/);
-  const s = go(...maya, ...website, ...visitor, ...moved(9), ['next'], ['run','match']);
-  assert.ok(view(s).done);
-  assert.match(view(s).board, /Line 451.*3 of 12 right.*Looked up first.*63 pieces, 12 of 12 right.*Line 1.*6,563 pieces, 12 of 12 right/);
-  assert.match(view(s).copy, /first line worked just as often/);
-  assert.doesNotMatch(view(s).actions, /Put the order on the first line/);
+test('the window keeps the newest whole messages for each measured input and its reply', () => {
+  assert.equal(window.revision, packs.revision);
+  assert.deepEqual(window.texts, packs.texts);
+  for (const [name, task] of Object.entries(window.tasks)) {
+    assert.equal(task.ask, packs.tasks[name].ask);
+    for (const [key, row] of Object.entries(task.rows)) {
+      assert.ok(row.output <= window.answer && row.output > 0);
+      assert.ok(row.input > 0 && row.reply);
+      if (packs.tasks[name].answers[key]) assert.equal(row.reply, packs.tasks[name].answers[key]);
+    }
+    for (let time = 2; time <= 5; time++) for (const short of [0, 1]) for (let room = 71; room <= 240; room++) {
+      const { kept, keys, row, next, free } = fit(window, name, room, time, short);
+      assert.deepEqual(kept, keys.slice(keys.length - kept.length));
+      assert.equal(row.input + window.answer + free, room);
+      assert.ok(free >= 0);
+      assert.ok(next > room || kept.length === keys.length);
+      assert.equal(row, task.rows[kept.join('+')]);
+    }
+  }
+});
+
+test('one more token restores a whole message. The summary trades details for space', () => {
+  const size = n => ['set', n, 'room'];
+  const start = go();
+  assert.match(view(start).board, /in the winter/);
+  assert.match(view(go(size(221))).board, /in the winter/);
+  assert.match(view(go(size(222))).board, /on Saturday/);
+  assert.match(view(go(['set', 2, 'time'])).board, /on Saturday/);
+  const website = go(['stage', 1]);
+  assert.match(view(website).board, /a neighbor made them/);
+  assert.match(view(website).board, /is the oven/);
+  const small = press(website, ['set', 1, 'short']);
+  assert.match(view(small).board, /on Saturday/);
+  assert.doesNotMatch(view(small).board, /a neighbor made them|is the oven/);
+  assert.equal(view(small).board.match(/Missing evidence/g).length, 2);
+});
+
+test('the learner can revisit the three experiments, and the shelf can be wrong even when it fits', () => {
+  const s = go(['set', 222, 'room'], ['stage', 1], ['set', 1, 'short'], ['stage', 2]);
+  assert.equal(view(s).done, false);
+  assert.match(view(s).board, /shelf 996/);
+  assert.match(view(s).board, /shelf 968/);
+  const moved = press(s, ['set', 9, 'spot']);
+  assert.match(view(moved).head, /Line 451 worked on 3 of 12/);
+  assert.match(view(moved).board, /shelf 996<\/strong> ✓/);
+  assert.equal(view(moved).done, true);
+  assert.equal(press(moved, ['stage', 1]).short, 1);
+  assert.equal(press(moved, ['stage', 0]).room, 222);
+  assert.equal(press(s, ['set', 12, 'list']), s);
+  assert.equal(press(s, ['set', -1, 'spot']), s);
 });

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['crawl', 'pickup', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'packs', 'positions', 'folders', 'desk', 'attempts', 'muted', 'gap', 'gifts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'pickup', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'window', 'positions', 'folders', 'desk', 'attempts', 'muted', 'gap', 'gifts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
@@ -27,6 +27,8 @@ const presses = (html) => {
   }
   for (const [, action] of html.matchAll(/<input [^>]*type="text"[^>]*data-act="([^"]*)"/g)) moves.push([action, typed[action] ?? 'The cat is hungry.']);
   for (const [, action, name, first, last] of html.matchAll(/<input type="number"[^>]*data-act="([^"]*)" data-name="([^"]*)" min="([^"]+)" max="([^"]+)"/g)) moves.push([action, last, name], [action, first, name], [action, '', name]);
+  // Numbers that an estimate asks for.
+  for (const [, action, name] of html.matchAll(/<input type="number"[^>]*step="any"[^>]*data-act="([^"]*)" data-name="([^"]*)"/g)) for (const n of ['6', '0.5', '2', '8', '12']) moves.push([action, n, name]);
   return moves;
 };
 
@@ -37,8 +39,12 @@ for (const file of files) {
     let queue = [play.start({})];
     let ends = 0;
     let screens = 0;
+    let turn = 7;
+    let free = false;
     while (queue.length && screens < 1500) {
-      const state = queue.shift();
+      // With every step open from the start, going deep only would stay with one slider. Every fourth screen comes from a fixed shuffled order.
+      turn = (turn * 48271) % 2147483647;
+      const [state] = queue.splice(free && screens % 4 === 0 ? turn % queue.length : 0, 1);
       const key = JSON.stringify(state);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -60,6 +66,7 @@ for (const file of files) {
         return '';
       });
       const next = [...presses(visible(view.actions)), ...presses(visible(view.board)), ...buttons(pathBar({ state, past: [], future: [] }, view))];
+      free = Boolean(view.freeSteps) && !view.pulse;
       if (view.pulse) next.unshift(['tick', '']);
       const move = ([act, value, which]) => play.act(state, act, value, which, data);
       queue.push(...hidden.map(move));
