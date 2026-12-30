@@ -4,7 +4,7 @@ import { hill, hillLoss, hillSlope, lines } from '../draw.js';
 import { choice, go, look, quiet, slider, stats, table } from '../kit.js';
 import { meanLoss, step } from '../math.js';
 
-const path = ['Five corrections', 'Train the repair sorter', 'Train the care sorter'];
+const path = ['Five corrections', 'Train the cause sorter', 'Train the care sorter'];
 const from = 1;
 const steps = 5;
 const practice = 100;
@@ -63,8 +63,8 @@ function onHill(size) {
 function repair(index) {
   const size = rates[index], { low, calm } = fits(size), seen = practiseAt(size), ok = low && calm, moved = index !== careful;
   return { hint: need, head: ok ? 'He gets there without a jump.' : low ? 'It ends low, but look at the start.' : size < rates[careful] ? 'Even slower.' : 'Too slow for 100 steps.',
-    board: look(curve([[`Rate ${rates[careful]}`, rates[careful], '#356ACA'], ...(moved ? [[`Rate ${size}`, size, '#EE6A3F', '3 11']] : [])]) + stats(['Loss at the end', cost(seen.at(-1))], ['Highest loss', Math.max(...seen).toFixed(2)])) + slider('sorter', 'Learning rate for the repair sorter', { min: 0, max: rates.length - 1, step: 1, value: index, words: size }),
-    copy: `<p>This is the sorter from lesson 5, with four weights and eight practice pairs. On the hill, 0.3 was a good rate. Here it leaves a loss of ${cost(practiseAt(0.3).at(-1))}.</p><p>${ok ? 'The slopes of this loss are much smaller, so the same rate makes shorter steps. A rate that threw him out of the valley can be fine here.' : low ? `The loss climbs to ${Math.max(...seen).toFixed(2)} before it falls. This small sorter recovers. A large model may not, and days of work are gone.` : 'Move the rate and watch the whole run change.'}</p>` };
+    board: look(curve([[`Rate ${rates[careful]}`, rates[careful], '#356ACA'], ...(moved ? [[`Rate ${size}`, size, '#EE6A3F', '3 11']] : [])]) + stats(['Loss at the end', cost(seen.at(-1))], ['Highest loss', Math.max(...seen).toFixed(2)])) + slider('sorter', 'Learning rate for the cause sorter', { min: 0, max: rates.length - 1, step: 1, value: index, words: size }),
+    copy: `<p>In lesson 5 you trained Pip on two pairs. Here he uses all three clues and eight pairs to group complaints by cause. On the hill, 0.3 was a good rate. Here it leaves a loss of ${cost(practiseAt(0.3).at(-1))}.</p><p>${ok ? 'The slopes of this loss are much smaller, so the same rate makes shorter steps. A rate that threw him out of the valley can be fine here.' : low ? `The loss climbs to ${Math.max(...seen).toFixed(2)} before it falls. This small sorter recovers. A large model may not, and days of work are gone.` : 'Move the rate and watch the whole run change.'}</p>` };
 }
 
 function care({ desk, n, running, tried }) {
@@ -76,7 +76,7 @@ function care({ desk, n, running, tried }) {
     board: slider('desk', 'Learning rate for the care sorter', { min: 0, max: rates.length - 1, step: 1, value: desk, words: size }) + look(started ? curve([[`Rate ${size}`, size, '#EE6A3F']], 'support', n) : `<p>No replay at this rate yet.</p>`) + (buttons ? `<div class="row">${buttons}</div>` : '') + log,
     copy: !started ? '<p>Customer care sorts the same eight pairs by other labels: same person and same topic. That’s another loss.</p><p>The browser calculates all 100 steps and plays them back. Set a rate, then start the replay.</p>'
       : !end ? '<p>You can pause the replay, or change the rate and start again.</p>'
-        : ok ? `<p>A loss of ${cost(seen.at(-1))} after 100 steps. ${good(size) ? '' : 'The repair sorter would not have liked this rate. '}${good(1) && !good(1, 'support') ? 'A rate of 1 was enough for the repair sorter, but not here.' : ''}</p><p><b>A rate is good or bad only for the loss it’s used on.</b> So people try a few and watch the curve.</p>`
+        : ok ? `<p>A loss of ${cost(seen.at(-1))} after 100 steps. ${good(size) ? '' : 'This rate gave a worse result on the first task. '}${good(1) && !good(1, 'support') ? 'A rate of 1 was enough for the cause sorter, but not here.' : ''}</p><p><b>A rate is good or bad only for the loss it’s used on.</b> So people try a few and watch the curve.</p>`
           : `<p>${fits(size, 'support').low ? `The loss went up to ${Math.max(...seen).toFixed(2)}. Its steps were too long.` : `The loss went down all the way, but it’s still ${cost(seen.at(-1))}. Its steps were too short.`} Set another rate and train again.</p>` };
 }
 

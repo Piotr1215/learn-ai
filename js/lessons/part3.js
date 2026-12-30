@@ -4,13 +4,13 @@ import { bars, cards, table } from '../kit.js';
 
 export const neuron = {
   slug: 'neuron',
-  job: 'teach a model to spot duplicate repair requests',
+  job: 'teach Pip to group complaints by cause',
   name: 'Neuron',
   title: 'An artificial neuron',
-  question: 'How can Pip learn to spot a duplicate request?',
-  where: ['A customer sends a follow-up. If Pip opens a new repair every time, the shop may do the work twice. Give him examples of messages that belong together.'],
-  idea: ['The shop has a pile of messages. Two of them may be about the same problem, and then one repair is enough. Pip should learn to say “same” or “different”. He gets three clues for each pair: is it the same person, the same topic, the same cause? What he doesn’t know is how much each clue should count.'],
-  task: 'Decide whether each pair of messages needs one repair or two. Train Pip on your labels and check his decisions on new mail.',
+  question: 'How can Pip learn to group complaints?',
+  where: ['Two customers report expired codes. They need separate replies, but the team wants to track the problem once. Give Pip examples of messages that belong together.'],
+  idea: ['The shop has a pile of messages. Two messages about expired codes belong together. An expired code and a code that was already used belong in different groups. Pip should learn to say “same” or “different”. He gets three clues for each pair: is it the same person, the same topic, the same cause? What he doesn’t know is how much each clue should count.'],
+  task: 'Group messages about the same problem. Keep different causes separate. Train Pip on your labels and check his decisions on new mail.',
   done: 'You saw how your labels and choice of clue affected the model on new mail.',
   short: 'An artificial neuron multiplies each clue with a weight and adds everything up. Learning means changing the weights.',
   happened: [
@@ -22,7 +22,7 @@ export const neuron = {
     '## The curve',
     'The sum can be any number, and we want a score between 0 and 1. So the sum goes through a curve. Large sums end up close to 1, very negative ones close to 0, and a sum of zero becomes 0.5, which means that the neuron has no opinion. The same change in the sum moves the score a lot around the middle and hardly at all near the ends. ==A neuron that is already sure is hard to impress.==',
     '## The label',
-    'Then you compared the score with the label, which is the answer the team wants. This is the important part. The neuron doesn’t know what a repair is. ==The labels tell it what is wanted, and the weights are what it can change== to get there.',
+    'Then you compared the score with the label, which is the answer the team wants. This is the important part. The neuron doesn’t know what an expired code is. ==The labels tell it what is wanted, and the weights are what it can change== to get there.',
     '## What is missing',
     'You chose a clue and gave the program two labels. It changed a weight and the starting lean. How did it find those numbers? It needed two things.',
     cards(['A number', 'that says how wrong the neuron is.'], ['A method', 'that says which way to turn each weight.', 'blue']),
@@ -56,7 +56,7 @@ export const loss = {
   question: 'What does a confident mistake cost?',
   where: ['Pip has grouped two unrelated requests together. A confident mistake is hard to spot. Give it a cost that the training program can use.'],
   idea: ['Pip gets no lecture after a mistake, only a bill. A wrong guess made carefully costs a little. A wrong guess made with great confidence costs a lot. After a while he learns to be confident only when there is a reason for it.'],
-  task: 'Pip is 90% sure one repair will do. Lower his confidence to 60% and see what the mistake costs.',
+  task: 'Pip is 90% sure both deliveries went wrong for the same reason. Lower his confidence to 60% and see what the mistake costs.',
   done: 'You changed a guess and watched its loss and the average change.',
   short: 'The loss is one number that says how wrong a guess was. Training means making it smaller.',
   happened: [
@@ -97,7 +97,7 @@ export const descent = {
   question: 'Should this weight go up or down?',
   where: ['The cost tells us how badly Pip did. Now we need to know which numbers to change so he makes fewer mistakes.'],
   idea: ['It is evening, and Pip still has a parcel to deliver. The customer lives down in the valley behind the shop, and there is thick fog on the hill. He cannot see the valley. But he can feel with his feet how the ground tilts, right where he stands. So he takes a step in the direction that goes down, stops, and feels again. He needs no map. He can find his weights in the same way: the height of the hill is the bill from the last lesson, and down in the valley the bill is small.'],
-  task: 'Move the steps slider to compare two ways down the hill. Then try the same idea on Pip’s repair requests.',
+  task: 'Move the steps slider to compare two ways down the hill. Then try the same idea on Pip’s inbox.',
   done: 'The sorter used its new weights on a pair it hadn’t seen.',
   short: 'Work out for every weight whether the loss rises or falls, move each one a little downhill, and repeat.',
   happened: [
@@ -147,7 +147,7 @@ export const stride = {
   question: 'Why not take bigger steps and be done sooner?',
   where: ['The first correction helped. A bigger one might get Pip there faster, or undo the improvement. Compare the same job at different speeds.'],
   idea: ['The next evening there is another parcel for the valley, and the fog is still there. With tiny steps the apprentice will arrive, but the customer waits all night. With giant steps he jumps across the valley and lands on the opposite side, perhaps higher than before. It is the same with his weights. After each bill he has to know how far to turn them.'],
-  task: 'Move the learning rate slider. Find a step size that gets Pip close to the bottom, then try it on repair requests.',
+  task: 'Move the learning rate slider. Find a step size that gets Pip close to the bottom, then try it on the messages in Pip’s inbox.',
   done: 'You found a learning rate for two sorters, and saw that a rate that suits one loss can fail on another.',
   short: 'The learning rate says how far each step goes. Too small takes forever, too large jumps across the valley.',
   happened: [
@@ -282,7 +282,7 @@ export const blame = {
 
 export const exam = {
   slug: 'exam',
-  job: 'choose a model to sort repair requests',
+  job: 'choose which model to trust with new complaints',
   name: 'Overfitting',
   title: 'Overfitting: did it learn or memorise?',
   question: 'How well will Pip handle requests he hasn’t seen before?',

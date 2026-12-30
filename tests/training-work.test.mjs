@@ -17,7 +17,7 @@ const playSteps = (play, s, ...moves) => moves.reduce((x, [name, value]) => {
   return out;
 }, s);
 
-test('8: labels and clue change live held-out predictions without mutating state', async () => {
+test('5: labels and clue change live held-out predictions without mutating state', async () => {
   const { trainClue } = await import('../js/play/predictions.js');
   const { score } = await import('../js/math.js');
   const { unseen } = await import('../js/data.js');
@@ -33,19 +33,19 @@ test('8: labels and clue change live held-out predictions without mutating state
   assert.equal(neuron.act(changed,'label','0:one').labels[0],true);
 });
 
-test('9: a wrong prediction stays wrong while its loss and average fall', () => {
+test('6: a wrong prediction stays wrong while its loss and average fall', () => {
   const start = loss.start();
   const next = loss.act(start,'set',60,'guess1');
   assert.equal(start.guesses[1],.9);
   assert.match(path(loss,start).board,/2\.30/);
   assert.match(path(loss,next).board,/0\.92/);
-  assert.match(path(loss,next).copy,/still predicts one repair/);
+  assert.match(path(loss,next).copy,/still predicts one cause/);
   assert.notEqual(path(loss,start).board,path(loss,next).board);
   assert.equal(path(loss,next).actions,'');
   assert.equal(loss.act(next,'set',90,'guess1').guesses[1],.9);
 });
 
-test('10: both walks start together and each slope updates the actual weights', async () => {
+test('7: both walks start together and each slope updates the actual weights', async () => {
   const { walkHill } = await import('../js/play/gradient.js');
   const { hillSlope, hillLoss } = await import('../js/draw.js');
   for(const x of [.5,1.5]) {
@@ -60,7 +60,22 @@ test('10: both walks start together and each slope updates the actual weights', 
   const before=path(descent,s).board;
   s=descent.act(s,'set',100,'train');
   assert.notEqual(path(descent,s).board,before);
-  assert.match(path(descent,s).board,/Fresh repair requests/);
+  assert.match(path(descent,s).board,/Fresh messages/);
   assert.ok(path(descent,s).done);
   assert.equal(path(descent,s).actions,'');
+});
+
+test('grouping messages marks the evidence without changing the learner’s label', () => {
+  const start = neuron.start();
+  assert.doesNotMatch(view(neuron, start).board, /<mark>/);
+  const same = playSteps(neuron, start, ['label', '0:one']);
+  const grouped = view(neuron, same).board;
+  assert.match(grouped, /class="pair grouped"/);
+  assert.match(grouped, /<mark>expired yesterday<\/mark>/);
+  assert.match(grouped, /<mark>past its end date<\/mark>/);
+  assert.match(grouped, /Matches the team/);
+  const split = playSteps(neuron, same, ['label', '0:two']);
+  assert.match(view(neuron, split).board, /class="pair separated"/);
+  assert.match(view(neuron, split).board, /The team disagrees/);
+  assert.deepEqual(split.labels, [false, null]);
 });

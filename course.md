@@ -49,10 +49,10 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 | 2 | Type a reply for a customer who wants a replacement. Move the weight linking “you” to “replacement”. Keep the new setting and test a different reply without that clue. Compare a real recorded intervention in Qwen. |
 | 3 | Teach a rule to recognise a damaged mug when the customer uses different words. Test for false alarms on an undamaged mug. Keep the dated timeline and the machines’ examples as a separate reference. |
 | 4 | A customer’s mug arrived broken. Drag the shop’s old notes to Pip and watch what he would write to this customer. Write a helpful reply and train him on it. Drag the envelope to the better of two drafts, twice. Let him practise on the customer’s receipt, where two ways to work out the refund are right by luck, and change the numbers until one is left. Then see his reply and refund for a new customer with three bowls. The small word counter keeps the letters of the customer’s question and names any symbols it skips. |
-| 5 | Label two pairs of repair requests for Pip. Choose a clue and train a neuron. Change a label or clue and immediately compare its answers on held-back repairs with the team’s answers. |
-| 6 | Inspect Pip’s confident wrong repair decision. Change its confidence while it stays wrong and see the actual loss and the average across the same three cases change immediately. |
-| 7 | Move a weight on the valley and compare fixed steps with slope-sized steps from that same point. Scrub real training steps for four weights and inspect predictions on fresh repairs. |
-| 8 | Move one learning rate and see all five corrections change beside a slow example. Use the same control on the repair sorter's real training run, where 0.3 is too slow. Then set a rate for the care sorter and watch a browser-calculated training run play back. |
+| 5 | Group two pairs of customer messages by cause. Highlight the evidence when the owner labels a pair. Choose a clue and train a neuron. Change a label or clue and immediately compare its answers on new messages with the team’s answers. |
+| 6 | Inspect Pip’s confident mistake about a delivery. Change its confidence while it stays wrong and see the actual loss and the average across the same three cases change immediately. |
+| 7 | Move a weight on the valley and compare fixed steps with slope-sized steps from that same point. Scrub real training steps for four weights and inspect predictions on fresh messages. |
+| 8 | Move one learning rate and see all five corrections change beside a slow example. Use the same control on the cause sorter's real training run, where 0.3 is too slow. Then set a rate for the care sorter and watch a browser-calculated training run play back. |
 | 9 | Pip starts gift wrapping only when an order names one method: paper or a gift bag. With neither there is no wrapping, and with both he asks the customer to choose. Try one neuron on four orders, then two helpers. Test Omar’s order for two gifts both wrapped in paper with the same helper settings. |
 | 10 | Nudge each weight and read what the loss does. Follow a worked walk back from the wrong estimate and compare its slopes with the nudges. Correct both weights with one learning rate, then choose a correction for a fresh estimate that is too high. |
 | 11 | File four held-back pairs and only then see what two copies of Pip said and why. Give one of them the key to the inbox. Pick the one pair you read yourself on a first shift with mail from neither pile; the exercise then reveals the invented outcomes for all four pairs. |
@@ -108,7 +108,7 @@ A mug arrives broken. Pip can finish a sentence, but can he make an offer the sh
 
 ## Part 2. Train Pip to sort requests
 
-Give Pip a refund case to practise on. Then teach him when two reports need only one repair.
+Give Pip a refund case to practise on. Then teach him when two messages have the same cause.
 
 4. Train Pip on a refund request. How a shop assistant is trained. One case goes through every stage: one of two mugs arrived broken. A small word model reads all the old notes, and the visitor sees its reply to this customer change. The notes give it words and a tone, but no help. The visitor writes the reply it should learn and compares pairs of drafts. Then the model tries three ways to work out the refund and the till scores each one. With one broken mug the price of one item is right by luck. A new customer with two broken bowls shows whether the practice was good enough. Asked in other words, the model is lost again.
 5. Spot a second report of the same problem. An artificial neuron. Clues, weights and a sum. Label two pairs and choose one clue. Train the neuron and see if its rule holds up on new mail.

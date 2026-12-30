@@ -13,7 +13,7 @@ export const chapters = [
   },
   {
     title: "Train Pip to sort requests",
-    brief: "Give Pip a refund case to practise on. Then teach him when two reports need only one repair.",
+    brief: "Give Pip a refund case to practise on. Then teach him when two messages have the same cause.",
     gain: "how to teach Pip from mistakes and check him on requests he hasn’t practised",
     before: [["weights", "model"]],
     jobs: [

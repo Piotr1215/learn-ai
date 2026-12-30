@@ -45,7 +45,7 @@ export const exam = {
       const how = !last ? '' : a && b ? 'Both copies got it right, so this pair doesn’t separate them.'
         : `Copy B has never seen this mail. He answered as he did for ${byHeart(last)}, the practised message that shares the most words.${b ? ' This time that happened to be right, and copy A was wrong. One pair isn’t enough to judge anybody.' : ''}`;
       return { ...job, hint: `Held-back mail · pair ${n + 1} of ${sample.length}`, head: n ? 'And this pair?' : 'One problem, or two?',
-        board: look(`<div data-carry data-key="pair${n}" class="paper-sheet">${letters(pair)}</div><div class="sort-trays">${tray('file', 'same', 'One problem', 'One repair settles both')}${tray('file', 'different', 'Two problems', 'Each needs its own')}</div>`) + (last ? verdict(last, filed.at(-1)) : sheet('The eight pairs they practised', training)),
+        board: look(`<div data-carry data-key="pair${n}" class="paper-sheet">${letters(pair)}</div><div class="sort-trays">${tray('file', 'same', 'One problem', 'Same cause')}${tray('file', 'different', 'Two problems', 'Different causes')}</div>`) + (last ? verdict(last, filed.at(-1)) : sheet('The eight pairs they practised', training)),
         copy: n ? `<p>${how}</p><p>Sort the next one.</p>` : '<p>You trained two copies of Pip on the same eight pairs, and both get all eight right. Which one can you trust with the inbox?</p><p>You kept some mail back that neither has seen. Drag the pair to a tray, or press the tray. Then you see what the copies said.</p>' };
     }
     if (at === 1) return { ...job, hint: 'All eleven held-back pairs', head: 'Who gets the key to the inbox?',
