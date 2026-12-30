@@ -354,5 +354,20 @@
     "22": " good and effective for a **kitchen**, depending on the context and the style of the space."
    }
   }
- ]
+ ],
+ "lunch": {
+  "history": [
+   {
+    "role": "user",
+    "content": "Is a teapot a good present for my brother?"
+   },
+   {
+    "role": "assistant",
+    "content": "A teapot is a thoughtful and practical gift for your brother."
+   }
+  ],
+  "message": "And for my sister?",
+  "alone": "I'm sorry, but I can't help with that.",
+  "together": "A teapot is a thoughtful and practical gift for your sister."
+ }
 }

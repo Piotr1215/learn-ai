@@ -62,6 +62,17 @@ def finish(ids):
     return decode(out)
 
 
+# The two messages in the earlier turn are the question and the first sentence
+# already used on the lunch card. The follow-up stays identical in both runs.
+first_turn = [{'role': 'user', 'content': CHATS[0][1]},
+              {'role': 'assistant', 'content': 'A teapot is a thoughtful and practical gift for your brother.'}]
+after_lunch = {'history': first_turn, 'message': 'And for my sister?'}
+with torch.inference_mode():
+    for name, earlier in [('alone', []), ('together', first_turn)]:
+        page = earlier + [{'role': 'user', 'content': after_lunch['message']}]
+        prompt = tok.apply_chat_template(page, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        after_lunch[name] = finish(tok(prompt, add_special_tokens=False).input_ids)
+
 chats = []
 with torch.inference_mode():
     for key, ask, given, turns in CHATS:
@@ -83,5 +94,5 @@ with torch.inference_mode():
             endings[path] = finish(ids + opening + added)
         chats.append({'key': key, 'ask': ask, 'opening': decode(opening), 'pages': pages, 'endings': endings})
 json.dump({'source': {'model': MODEL, 'revision': AT, 'text': 'chat format, thinking off', 'choice': 'always the likeliest piece after the reader’s words', 'device': 'cpu', 'dtype': 'float32',
-                      'torch': torch.__version__, 'transformers': transformers.__version__, 'python': platform.python_version()}, 'chats': chats}, sys.stdout, ensure_ascii=False, indent=1)
+                      'torch': torch.__version__, 'transformers': transformers.__version__, 'python': platform.python_version()}, 'chats': chats, 'lunch': after_lunch}, sys.stdout, ensure_ascii=False, indent=1)
 print()

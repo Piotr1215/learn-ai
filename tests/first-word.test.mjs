@@ -22,6 +22,40 @@ test('both recordings come from the same model and the same question', () => {
   assert.equal(Object.keys(teapot.endings).length, 27);
 });
 
+test('each word tile belongs to one sheet and the slot acknowledges the previous chat', () => {
+  for (const path of every) {
+    for (let i=0; i<4; i++) {
+      const shown = view(...add(path.slice(0,i))).board;
+      assert.equal((shown.match(/data-carry="word"/g) || []).length,3);
+      assert.equal((shown.match(/data-drop="word"/g) || []).length,1);
+      if (i > 0) {
+        const previous = pages[i-1];
+        const picked = offered(data,previous,[...path.slice(0,i-1)])[path[i-1]];
+        assert.ok(shown.includes(`Sent “${picked}” back to chat ${previous === 'kitchen' ? 'B' : 'A'}`));
+      }
+    }
+  }
+});
+
+test('both lunch replies use exactly the same new message and are hidden until the forecast', () => {
+  const {history,message,alone,together} = data['your-turn'].lunch;
+  const teapot = data['first-word'].asks.find(a=>a.key==='teapot');
+  assert.equal(history[0].content,teapot.ask);
+  assert.ok(teapot.replies.find(r=>r.given===null).text.startsWith(history[1].content));
+  assert.doesNotMatch(alone,/teapot/);
+  assert.match(together,/teapot/);
+  const steps = [...add('0201'),['step','1'],['grow','more'],['step','2'],['notice','on'],['step','3']];
+  for (const answer of [alone,together]) {
+    assert.ok(!plain(view(...steps).board).includes(answer));
+    for (const choice of ['idle','mull','kept']) {
+      const after = view(...steps,['lunch',choice]);
+      assert.equal(plain(after.board).split(message).length,3);
+      assert.ok(plain(after.board).includes(answer));
+      assert.ok(after.done);
+    }
+  }
+});
+
 test('every page keeps the reader’s words, whichever they add, and the model finishes that page', () => {
   for (const path of every) {
     const picks = [...path], end = plain(view(...add(path)).board), { opening, added } = written(data, 'teapot', picks);
