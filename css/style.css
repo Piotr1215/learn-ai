@@ -656,6 +656,53 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
 @media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+/* Wooden stamps: a picture in front, an unknown word on the back. A print lands on the card, and a stamp turns over in space. */
+.postcard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em;width:100%;max-width:24em;margin:0 auto;padding:1em;background:#FBF6E9;border:1px solid #D9CDB2;border-radius:.3em;box-shadow:0 .25em .6em #0003;transition:transform .9s cubic-bezier(.4,0,.3,1)}
+.postcard.gone{transform:rotate(-3deg) scale(.86)}
+.print{aspect-ratio:1;border:2px dashed #CBBE9F;border-radius:.3em}
+.print:has(svg){border-color:transparent}
+.print svg,.picture-side svg{display:block;width:100%;height:100%}
+.answer-card{width:100%;max-width:21em;margin:-.6em auto .4em;padding:.8em 1em;position:relative;background:#FFF1A8;color:#142F36;border-radius:.3em;box-shadow:0 .2em .5em #0003;transform:rotate(1deg)}
+.workbench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;width:100%;max-width:24em;margin:1em auto 0;perspective:50em}
+.onstage .workbench{max-width:16em;gap:.6em;margin-top:.6em}
+.onstage .postcard{max-width:15em;padding:.6em}
+.blockhold{display:block;width:100%;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:.6em;background:none}
+button.blockhold{cursor:pointer}
+button.blockhold:hover .picture-side,button.blockhold:hover .word-side{border-color:#5E3E26}
+.blockhold.chosen{outline:.25em solid var(--act);outline-offset:.2em}
+.woodblock{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.woodblock.turned{transform:rotateY(180deg)}
+.picture-side,.word-side{position:absolute;inset:0;border:.3em solid #A5744A;border-radius:.6em;backface-visibility:hidden;box-shadow:inset 0 -.25em .3em #0002,0 .25em .4em #0003}
+.picture-side{background:#F4E4C6;overflow:hidden}
+.picture-side svg{transition:transform .5s}
+.near .picture-side svg{transform:scale(1.75)}
+.near .picture-side:after{content:"";position:absolute;inset:4%;border:.35em solid #22384A;border-radius:50%;box-shadow:inset 0 0 0 .2em #ffffff80,0 0 0 5em #22384a4d}
+.word-side{display:flex;justify-content:center;align-items:center;gap:.06em;background:repeating-linear-gradient(4deg,#C99A66 0 .5em,#C2925E .5em .75em);transform:rotateY(180deg)}
+.word-side{container-type:inline-size}
+.word-side i{font:700 clamp(.7em,20cqw,1.6em)/1 var(--mono,monospace);color:#3A2415;text-shadow:0 1px #ffffff50}
+.word-side .hit{background:#22384A;color:#FFF1A8;border-radius:.2em;padding:.12em .1em;text-shadow:none}
+@media(prefers-reduced-motion:no-preference){
+.print svg{animation:press .35s cubic-bezier(.2,1.4,.5,1)}
+.answer-card{animation:answer .6s .7s both cubic-bezier(.3,1.2,.5,1)}
+@keyframes press{from{transform:translateY(-1.5em) scale(1.35);opacity:0}}
+@keyframes answer{from{transform:translateY(2em) rotate(5deg);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.postcard,.woodblock,.picture-side svg{transition:none}}
+.blockhold[data-carry]{cursor:grab;touch-action:none;user-select:none}
+.postcard.landing{outline:.2em dashed var(--act)}
+.proof-word{margin:.85em auto;display:grid;justify-items:center;gap:.45em}
+.proof-word span,.proof-word button{font-family:var(--serif);font-size:1.28em;font-weight:700;border-radius:.32em;line-height:1.05;background:#F7DFBC;color:#382939;border:.09em solid #AB7141}
+.proof-word span{padding:.32em .62em}
+.proof-word div{display:flex;gap:.22em}
+.proof-word button{min-width:1.62em;padding:.2em;position:relative;cursor:pointer}
+.proof-word button[aria-pressed=true]:after{content:"";position:absolute;inset:.145em;border:.105em solid #A02535;border-radius:49%;transform:rotate(-13deg);box-shadow:0 0 0 1px #fff9}
+.proof-word button:hover{background:#ffefd9}
+@media(prefers-reduced-motion:no-preference){
+ .proof-word button{animation:spell-out .52s ease-out both}
+ @keyframes spell-out{from{transform:translate(calc((2.5 - var(--i)) * 1.84em),-1em);opacity:0}}
+ .proof-word button[aria-pressed=true]:after{animation:circle-one .28s ease-out both}
+ @keyframes circle-one{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+}
 /* A comic behind a frame. New pictures push the strip along, and the shutter shows what the illustrator can’t see. */
 .cel{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:3px solid #142F36;border-radius:.3em;overflow:hidden;background:#FFFDF6}
 .cel svg{display:block;width:100%;height:100%}

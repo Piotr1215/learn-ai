@@ -1,23 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { tools as toolLesson } from '../js/lessons/part7.js';
-import { uneven, tools, attacks, mailDemo } from '../js/play/part7.js';
-const data = { letters: JSON.parse(readFileSync(new URL('../data/letters.json', import.meta.url))) };
-const click = (p, state, name, value) => p.act(state, name, value, undefined, data);
-
-test('lesson 30 compares recorded words and counts a personal heading live', () => {
-  const start = uneven.start();
-  const coffee = click(uneven, start, 'word', 'coffee');
-  assert.match(uneven.draw(coffee, data).board, /Recorded model count of “f”:<\/b> 1 · <b>Live count:<\/b> 2/);
-  assert.equal(uneven.draw(coffee, data).actions, '');
-  let own = click(uneven, coffee, 'type', 'A strawberry tea set.');
-  own = click(uneven, own, 'letter', 'r');
-  own = click(uneven, own, 'stage', '1');
-  assert.match(uneven.draw(own, data).board, /3 × “r”/);
-  assert.ok(uneven.draw(own, data).done);
-  assert.equal(start.own, '');
-});
+import { tools, attacks, mailDemo } from '../js/play/part7.js';
+const click = (p, state, name, value) => p.act(state, name, value, undefined, {});
 
 test('a chat claim cannot establish that a search ran or was requested', () => {
   const { options } = toolLesson.check;

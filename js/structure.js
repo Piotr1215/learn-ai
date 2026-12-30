@@ -76,7 +76,7 @@ export const chapters = [
     jobs: [
       ["sure", "Fill the holes in an old floor"],
       ["memory", "Draw a comic through a small frame"],
-      ["uneven", "Check a sign before ordering letters"],
+      ["uneven", "Write with wooden stamps"],
       ["tools", "Check whether a tool ran"],
       ["attacks", "Protect private information"],
     ],

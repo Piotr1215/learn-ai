@@ -44,4 +44,15 @@ function memory(s) {
   return s.frame.length < 2 ? ['put', ['scene2', 'card'][s.frame.length]] : ['ask', 'again'];
 }
 
-export const ways = { lora, sure, memory };
+// Print three stamps, guess three words, then look closely at one stamp and turn over two.
+function uneven(s) {
+  if (s.at === 0) return s.sent ? ['step', '1'] : s.card.length < 3 ? ['print', ['rain', 'umbrella', 'house'][s.card.length]] : ['send', 'card'];
+  if (s.at === 1) return s.turned ? ['step', '2'] : s.marks.length < 3 ? ['mark', ['rain', 'umbrella', 'boat'][s.marks.length]] : ['turn', 'all'];
+  if (s.at === 3) return ['circle', ['1','3','5'].find(i => !s.checked.includes(i))];
+  if (s.done) return ['step','3'];
+  if (!s.last.length) return ['use', 'bird'];
+  if (s.tool === 'near') return ['tool', 'over'];
+  return !s.open.length ? ['use', 'sun'] : s.open.includes('bird') ? ['fit', 'bird'] : ['use', 'bird'];
+}
+
+export const ways = { lora, sure, memory, uneven };
