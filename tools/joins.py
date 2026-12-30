@@ -2,7 +2,7 @@
 
   uv run --with tokenizers==0.23.3 python tools/joins.py tools/library.txt > data/joins.json
 
-The notes and the settings are the ones of tools/grow.py, so this is the list that the small network of lesson 21 reads with.
+The notes and the settings are the ones of tools/grow.py, so this is the list used in the lesson on self-supervision.
 """
 import json
 import random
@@ -37,5 +37,10 @@ for a, b in pairs:
     joins.append([a.replace('Ġ', ' '), b.replace('Ġ', ' '), count])
 SAMPLES = ('My grandmother wants the blue teapot.', 'Your order is ready. The shop is open today.', "It's 5 o'clock,  and Leo can't come!", 'blorptastic teapotty')
 samples = {t: [x.replace('Ġ', ' ') for x in tok.encode(t).tokens] for t in SAMPLES}  # what the real program makes of them, for the tests
-json.dump({'notes': len(library), 'joins': joins, 'samples': samples}, sys.stdout, ensure_ascii=False, separators=(',', ':'))
+# A pair of messages of the same length and an unseen word for the transfer test.
+demo = {}
+for phrase in ('Your mug is ready.', 'Your cup is ready.', ' teacup', ' teapot'):
+    encoded = tok.encode(phrase)
+    demo[phrase] = {'pieces': [x.replace('Ġ', ' ') for x in encoded.tokens], 'ids': encoded.ids}
+json.dump({'notes': len(library), 'joins': joins, 'samples': samples, 'demo': demo}, sys.stdout, ensure_ascii=False, separators=(',', ':'))
 print()

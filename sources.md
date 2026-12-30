@@ -134,3 +134,5 @@ For lesson 24, `tools/mailtest.py` records `data/mailtest.json` with the same ba
 ## Python experiments
 
 The browser examples run in the bundled MicroPython interpreter. The [full programs](python/README.md) run in a local checkout. They use the recordings listed here, the invented shop messages, and the dependencies declared in each program. Run `node tools/python-training.mjs` after changing the examples in `js/data.js` or `js/lab.js`. It writes `data/python-training.json` for the local training experiments.
+
+Lesson 6 uses `data/joins.json` from `tools/joins.py`, trained on the same notes as the course’s small language model. The first keyboard is an illustration. The two full messages and the spelling of “ teacup” are also encoded directly in the script. Tests compare the browser’s pieces with those recordings and check that “teacup” was absent. Five free places is a hypothetical chat budget. The optional free-text field illustrates a full byte alphabet for unfamiliar characters.

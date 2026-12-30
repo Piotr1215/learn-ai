@@ -1,17 +1,15 @@
-// Lesson 13. Join letters by hand, replay the list that tools/joins.py learned once, save it and write with it.
+// The first key is an experiment on three words. The saved list comes from tools/joins.py.
 import { escape } from '../html.js';
-import { bars, count, choice, field, go, look, quiet, slider, slip, stats } from '../kit.js';
+import { choice, choices, field, go, look, more, quiet, slip } from '../kit.js';
 import { join, letters } from '../lab.js';
-import { controls, handOver } from './hand-over.js';
 
-const path = ['Join two letters', 'Learn the list', 'Write to a new customer'];
-// Small steps at the start let the reader see one join happen.
-const stops = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 400, 500, 600, 700, 800, Infinity];
-const end = stops.length - 1;
-const sample = 'Your tea. Your teapot.';
-const shortest = 'Zoë, your blue moonpot is ready.';
-export const room = 15;
-const sign = (piece) => piece.replace(/ /g, '␣');
+const path = ['Make a key', 'Use a saved list', 'Spell a new word'];
+const sample = 'tea tea teapot';
+const notices = ['Your mug is ready.', 'Your cup is ready.'];
+const target = ' teacup';
+const sign = piece => piece.replaceAll(' ', '␣');
+const row = html => `<div class="row">${html}</div>`;
+const faces = [' teapot', 'c', ' tea', 'up', ' mug'];
 
 // How often two letters stand side by side in all the notes, counted here.
 const counted = new WeakMap();
@@ -34,104 +32,152 @@ export function missingBytes(text, pages) {
   const known = alphabets.get(pages);
   return [...new Set([...text].filter(c => bytes.encode(c).some(b => !known.has(b))))];
 }
-const byteWarning = (text, pages) => {
-  const missing = missingBytes(text, pages);
-  if (!missing.length) return '';
-  const names = missing.map(c => c === '\n' ? 'line break' : c === '\t' ? 'tab' : `“${escape(c)}”`).join(', ');
-  return `<p class="no token-byte-warning">The recorded shop model may drop: ${names}.</p>`;
-};
 const cost = (piece) => (/^[\x00-\x7f]+$/.test(piece) ? 1 : bytes.encode(piece).length);
 export const cut = (text, joins) => joins.reduce(join, letters(text));
 export const size = (words) => words.flat().reduce((sum, p) => sum + cost(p), 0);
-// Pieces beyond the limit are dashed.
-const boxes = (words, { recent, limit = Infinity } = {}) => {
-  let used = 0;
-  const piece = (p) => { used += cost(p); return `<i class="${used > limit ? 'over' : p === recent ? 'new' : [...p].length > 1 ? 'old' : ''}">${escape(sign(p))}${cost(p) > 1 ? `<sub>${cost(p)}</sub>` : ''}</i>`; };
-  return `<div class="cut">${words.map((word) => `<span class="word">${word.map(piece).join('')}</span>`).join('')}</div>`;
+const boxes = (words, recent = '', limit = Infinity) => {
+  let i = 0;
+  return `<div class="cut print-keys">${words.map(word => `<span class="word">${word.map(piece =>
+    `<i class="${++i > limit ? 'over' : piece === recent ? 'new' : piece.length > 1 ? 'old' : ''}">${escape(sign(piece))}${cost(piece)>1 ? `<sub>${cost(piece)}</sub>` : ''}</i>`
+  ).join('')}</span>`).join('')}</div>`;
 };
-export const missing = (text) => [['the name Zoë', /(?<!\p{L})Zoë(?!\p{L})/u], ['the blue moonpot', /\bblue moonpot\b/i], ['that it’s ready', /\bready\b/i]].filter(([, rule]) => !rule.test(text)).map(([name]) => name);
-
-// Every letter with a neighbour on its right is a button that joins the two, everywhere in the line.
-const keys = (pair) => {
-  const joined = (word, i) => pair && (word[i] + word[i + 1] === pair || word[i - 1] + word[i] === pair);
-  return `<div class="cut">${letters(sample).map((word) => `<span class="word">${word.map((c, i) => (i < word.length - 1
-    ? `<button type="button" class="${joined(word, i) ? 'new' : ''}" data-act="pair" data-value="${escape(c + word[i + 1])}" data-stay aria-label="Join ${c === ' ' ? 'the space' : c} and ${word[i + 1]}">${sign(c)}</button>`
-    : `<i class="${joined(word, i) ? 'new' : ''}">${sign(c)}</i>`)).join('')}</span>`).join('')}</div>`;
-};
-const pairOf = (tried) => tried.at(-1) ?? null;
-
-function byHand(tried, pages) {
-  const pairs = pairCounts(pages), pair = pairOf(tried), n = pairs.get(pair) || 0, ahead = pair && [...pairs.values()].filter((x) => x > n).length;
-  const now = pair ? cut(sample, [[...pair]]).flat().length : sample.length;
-  const name = (p) => `${sign(p[0])} + ${sign(p[1])}`;
+const space = quiet('␣ stands for a space. Every box takes one place.');
+// The letters stay in place on the paper while the keycaps travel together.
+function printer(text, tiles, active = '') {
+  const size = tiles.length, step = Math.min(72,636/size);
+  const x = i => 352+(i-(size-1)/2)*step;
+  const keys = tiles.map((k,i) => {
+    const start = tiles.slice(0,i).join('').length;
+    const left = 352+(start-(text.length-1)/2)*Math.min(72,636/text.length);
+    const combined = k===active;
+    const signs = [...sign(k)].map((c,j) => `<text x="${(j-(k.length-1)/2)*16}" y="7" style="--gap:${j===0?-14:14}px">${escape(c)}</text>`).join('');
+    return `<g transform="translate(${x(i)} 178)"><g class="stamp-key${combined?' united':''}" style="--from:${left-x(i)+(combined?21:0)}px;--delay:${i*44}ms">
+      <path d="M0 -21V-45" stroke="#142f36" stroke-width="5"/><rect x="${3-step/2}" y="-18" width="${step-6}" height="48" rx="8" fill="#142f36"/>
+      <rect x="${3-step/2}" y="-24" width="${step-6}" height="47" rx="8" stroke="#142f36" stroke-width="2.6" fill="${combined?'#ffbe48':'#fff9df'}"/>
+      ${signs}</g></g>`;
+  }).join('');
+  return `<figure class="key-press" data-key="typing-${escape(active||text)}"><svg viewBox="0 0 704 244" role="img" aria-label="${escape(text)}. Keys: ${escape(tiles.map(sign).join(', '))}.">
+    <rect x="5" y="58" width="694" height="180" rx="23" fill="#142f36"/><rect x="25" y="35" width="654" height="88" rx="20" fill="#356aca" stroke="#142f36" stroke-width="4"/>
+    <rect x="72" y="6" width="560" height="125" rx="6" fill="#fff9df" stroke="#142f36" stroke-width="3"/><path d="M84 93H620" stroke="#c9cabc" stroke-width="2" stroke-dasharray="6 4"/>
+    <text class="ink-line" x="352" y="75">${escape(text)}</text>
+    <path d="M18 127Q18 110 38 110H666Q686 110 686 127V208Q686 224 666 224H38Q18 224 18 208Z" fill="#96d7c2" stroke="#142f36" stroke-width="3"/>
+    <rect x="53" y="120" width="598" height="10" rx="5" fill="#142f36"/>
+    <g class="carriage"><path d="M0 113l-10 15h20z" fill="#ee6a3f" stroke="#142f36" stroke-width="2"/></g>${keys}</svg></figure>`;
+}
+const metal = (act,v,face,label,on) => `<button type="button" class="metal-key" data-act="${act}" data-value="${escape(v)}" aria-label="${escape(label)}"${on===undefined?'':` aria-pressed="${on}"`}>${escape(face)}</button>`;
+function keyboard(s) {
+  const keys = letters(sample), after = s.pair && join(keys,[...s.pair]);
+  const options = `<div class="key-bed">${['te','po'].map(p=>metal('pair',p,p,'Make a “'+p+'” key',s.pair===p)).join('')}</div>`;
+  const replaced = after && after.flat().filter(p => p === s.pair).length;
   return {
-    board: look(slip('Press a letter to join it to the next one', keys(pair)) + stats(['Boxes', now], ['Before', sample.length])) +
-      (pair ? `<h3>Pairs in all ${count(pages.length)} notes</h3>${bars([...tried].sort((a, b) => (pairs.get(b) || 0) - (pairs.get(a) || 0)).map((p) => ({ name: name(p), share: pairs.get(p) || 0, words: count(pairs.get(p) || 0), tone: p === pair ? 'picked' : '' })), { max: Math.max(...pairs.values()) })}${controls(go('learn', '', 'Run it until the list is full'))}` : quiet('␣ is one space. Each box costs the model one place.')),
-    hint: 'Counted live in the shop’s notes', head: !pair ? 'Which two letters would you join?' : ahead ? `Joining “${sign(pair)}” saves ${count(n)} places.` : 'No other pair saves more.',
-    copy: !pair ? '<p>Two letters that often stand together could share one box. A join counts everywhere, here and in the whole library.</p><p>Find a pair that saves many places.</p>'
-      : `<p>${ahead ? `In the notes ${ahead === 1 ? 'one pair is' : `${count(ahead)} pairs are`} more frequent. Press other letters to look for ${ahead === 1 ? 'it' : 'them'}.` : 'A space and a “t” are the most frequent pair in the notes. The computer starts here, too.'}</p><p>The computer counts all the pairs, joins the best one and counts again. It can do that until the list is long enough. We recorded one such run.</p>`,
-    actions: '',
+    goal: 'Make a new key that prints two letters at a time. Leave the words on the paper exactly as they are.',
+    hint: 'A pretend printing machine · one box per key',
+    board: look(printer(sample,(after||keys).flat(),s.pair) + quiet('␣ prints a space. The sheet stays the same as the keys change.')) +
+      `<p>${after ? 'Compare the other key or keep this one.' : 'Which pair could you reuse more often on this line?'}</p>` + options +
+      (after ? go('step','list','Try a keyboard built from real notes') : ''),
+    head: !after ? 'What if a key could print two letters?' : s.pair === 'te' ? 'One key helped three times.' : 'Your new key helped once.',
+    copy: !after ? '<p>Look at “tea” and “teapot”. You have room for one shortcut on the keyboard. It will work everywhere that pair appears.</p>' :
+      `<p>Your “${s.pair}” key saved ${replaced===1 ? 'one keystroke. “te” would save three because it also starts both copies of “tea”.' : 'three keystrokes. “po” would save just one, inside “teapot”.'}</p><p><b>The text stayed the same.</b> Only the pieces changed. A tokenizer can build a list of useful pieces this way. Each piece on the list is a token.</p>`
+  };
+}
+
+// Show the actual merges that applied to this word, in training order.
+export function trail(line, joins) {
+  const used = [];
+  let current = letters(line);
+  for (const [a,b] of joins) {
+    const next = join(current,[a,b]);
+    if (next.flat().length !== current.flat().length) used.push([a,b]);
+    current = next;
+  }
+  return used;
+}
+const joinLog = joins => more('How did “␣mug” get its own key?',
+  '<p>The builder kept joining the most common neighbours in the notes. These are the joins that made this key.</p>' +
+  trail(' mug',joins).map(([a,b])=>`<p>${escape(sign(a))} + ${escape(sign(b))} → <b>${escape(sign(a+b))}</b></p>`).join(''));
+const known = (line, demo) => demo[line].pieces.map((p,i) => `<span>${escape(sign(p))}<b>${demo[line].ids[i]}</b></span>`).join('');
+function compare(s,{joins:{joins,demo}}) {
+  const base = { hint: 'A real tokenizer built from sample notes', goal: 'Two messages have exactly the same number of letters. Do they take up the same room in a chat?' };
+  if (!s.bet) return { ...base,
+    board: slip('Two messages', notices.map(line=>`<p>${line}</p>`).join('')) +
+      slip('Saved keys for these messages', boxes([['Your',' mug',' c','up',' is',' ready','.']]) + space) +
+      '<p>Imagine five token spaces left in this chat. Which message fits?</p>' +
+      row(choices('bet',[['both','Both fit'],['mug','Only the mug'],['cup','Only the cup']])) + joinLog(joins),
+    head: 'A whole word can fit on one key.',
+    copy: `<p>We built this list once from thousands of notes. It joined frequent pairs, then looked for pairs again. Now its list is fixed.</p><p>Trace each message with the keys shown. The full stop needs a key too. Five spaces is our example. Actual models have different limits.</p>`
+  };
+  const display = notices.map((line,i) => {
+    const words = cut(line,joins);
+    return slip(`${line} · ${size(words)} tokens`,boxes(words,'',5) + quiet(i ? 'One extra place for the full stop.' : 'Fits in five places.'));
+  }).join('');
+  return { ...base, board: look(display + space) +
+    more('See the numbers the model gets',notices.map(line=>`<div class="input-pieces">${known(line,demo)}</div>`).join('') +
+      quiet('The number is the address of a piece on this tokenizer’s list. A larger number takes no more places.')) +
+    go('step','new','Try a word missing from the notes'),
+    head: '“Mug” fits. “Cup” needs one more place.',
+    copy: `<p>${s.bet==='both'?'You expected a tie. Both words have three letters, but the tokenizer counts pieces.':s.bet==='cup'?'You picked the cup. Look at where “cup” splits.':'You picked the mug. Its whole name has a key.'} “␣mug” is one token. “␣c” and “up” are two.</p><p>The model can take a limited number of tokens at once. A longer list uses more of that room, even when the words look equally long.</p>`
+  };
+}
+
+function invent(s,{joins:{joins}}) {
+  const printed = s.parts.join(''), result = printed === target;
+  if (!result) return {
+    goal: 'Build “␣teacup” with keys the tokenizer already has. It never saw that word in its notes.',
+    board: slip('Word to print, including its space', '␣teacup') +
+      look(slip('What you have printed', s.parts.length ? boxes([s.parts]) : 'Nothing yet') +
+        (s.miss ? `<p>“${escape(sign(printed+s.miss))}” would take you away from “␣teacup”. Try a key that matches the next letters.</p>` : '')) +
+      '<p>Which key prints the next part?</p>' + `<div class="key-bed">${faces.map(part => metal('key',part,sign(part),'Print '+part.replace(' ','space then '))).join('')}</div>` + space +
+      choice('example','show','Show how these keys spell the word'),
+    hint: 'The same saved list · no new keys',
+    head: 'How can it read a word it never saw?',
+    copy: '<p>The list has a key for “␣teapot”. There’s no key for “␣teacup”. Can you spell it by combining smaller pieces?</p>'
+  };
+  const own = cut(s.line,joins);
+  return {
+    goal: 'The word was new. Every piece was already on the list.',
+    board: look(slip(s.worked ? 'A worked example' : 'You used three existing keys', boxes([s.parts]) +
+      '<p>Put them together → <b>teacup</b></p>') +
+      slip('Try the same list on your own text',field('line','Text to split into tokens',s.line) +
+        (s.line ? boxes(own) + `<p class="round-trip">Back together → ${escape(own.flat().join(''))}</p>` : quiet('Type a word to see its pieces.')))) +
+      more('What happens to letters outside these notes?',quiet('This illustration keeps every letter. A small number under a symbol counts its bytes. The original tokenizer had a limited alphabet. See What happened for the difference.')),
+    hint: 'Fixed vocabulary · calculated here',
+    head: 'New word, same keyboard.',
+    copy: `<p>${s.worked?'The example uses':'You used'} a key for “␣tea”, one for “c” and one for “up”. The tokenizer can use the same pieces every time “␣teacup” appears.</p><p><b>Training the tokenizer made the keys. Using it splits your text.</b> The chat can then send one number per piece to the model. The wording survives unchanged.</p>`, done:true,
   };
 }
 
 export const pieces = {
-  needs: ['joins', 'pages'],
-  start: () => ({ at: 0, tried: [], run: 0, running: false, keep: 0, line: 'Your blue teapot is ready.', draft: 'Hello Zoë, your blue moonpot is ready to be picked up.', other: 'Order  4821 for 🫖?' }),
-  act(s, name, value) {
-    const { at } = s;
-    if (at === 0) {
-      if (name === 'pair' && letters(sample).some((w) => w.join('').includes(value))) return { ...s, tried: [...s.tried.filter((x) => x !== value), value].slice(-4) };
-      if (name === 'learn' && s.tried.length) return s.run === end ? { ...s, at: 1 } : { ...s, at: 1, running: true };
+  needs: ['joins','pages'],
+  puzzle: [
+    {commit:['pair'], reveals:[{text:'The text stayed the same', invented:true}]},
+    {commit:['bet'], reveals:[{text:'“Mug” fits', invented:true}]},
+    {commit:['key','example'], reveals:[{text:'New word, same keyboard', invented:true}]}
+  ],
+  start: () => ({ at:0, pair:'', bet:'', parts:[], miss:'', worked:false, line:'Your teacup is ready.' }),
+  act(s,name,value,which,data) {
+    if (s.at===0) {
+      if (name==='pair' && ['po','te'].includes(value) && value!==s.pair) return {...s,pair:value};
+      if (name==='step' && value==='list' && s.pair) return {...s,at:1};
     }
-    if (at === 1) {
-      if (name === 'line') return { ...s, line: value };
-      if (name === 'pause' || (name === 'resume' && s.run < end)) return { ...s, running: name === 'resume', keep: s.run };
-      if (name === 'finish' || (name === 'tick' && s.running)) { const run = name === 'finish' ? end : Math.min(end, s.run + 1); return { ...s, run, keep: run, running: run < end }; }
-      if (name === 'set' && !s.running) return { ...s, keep: Math.min(s.run, Number(value)) };
-      if (name === 'save' && s.run === end) return { ...s, at: 2 };
+    if (s.at===1) {
+      if (!s.bet && name==='bet' && ['mug','cup','both'].includes(value)) return {...s,bet:value};
+      if (s.bet && name==='step' && value==='new') return {...s,at:2};
     }
-    if (at === 2) {
-      if (name === 'draft') return { ...s, draft: value };
-      if (name === 'other') return { ...s, other: value };
-      if (name === 'list') return { ...s, at: 1 };
+    if (s.at===2 && s.parts.join('')!==target) {
+      if (name==='key' && faces.includes(value)) {
+        const word=s.parts.join('')+value;
+        return target.startsWith(word) ? {...s,parts:[...s.parts,value],miss:''} : {...s,miss:value};
+      }
+      if (name==='example' && value==='show') return {...s,parts:[...data.joins.demo[target].pieces],worked:true,miss:''};
     }
+    if (s.at===2 && s.parts.join('')===target && name==='line') return {...s,line:value.slice(0,70)};
     return s;
   },
-  draw(s, { joins: { joins }, pages }) {
-    const { at, run, running, keep, line, draft, other } = s, job = { path, at };
-    if (at === 0) return { ...job, ...byHand(s.tried, pages) };
-    const rules = joins.slice(0, stops[keep]), n = rules.length, called = `${count(n)} ${n === 1 ? 'rule' : 'rules'}`;
-    if (at === 1) {
-      const [a, b, times] = rules.at(-1), words = cut(line, rules), saved = rules.reduce((sum, x) => sum + x[2], 0), all = joins.reduce((sum, x) => sum + x[2], 0), learned = Math.min(joins.length, stops[run]);
-      const board = field('line', 'A line to watch. Change it if you like', line) + byteWarning(line, pages) + look(boxes(words, { recent: a + b }) + stats(['Rules', count(n)], ['Pieces', size(words)], ['Places saved in the notes', count(saved)]))
-        + `<div class="read-meter"><label for="join-run">Learned · ${count(learned)} of ${count(joins.length)} rules</label><progress id="join-run" value="${learned}" max="${joins.length}"></progress></div>`
-        + (running || run < 2 ? '' : slider('keep', run === end ? 'Rules to save' : 'Look back at an earlier rule', { min: 0, max: run, step: 1, value: keep, words: count(n) }))
-        + (run < end ? controls((running ? choice('pause', '', 'Pause') : go('resume', '', 'Resume')) + choice('finish', '', 'Finish this run')) : handOver(`List with ${called}`, 'save', 'Drop the list here or tap to save', 'The shop’s screen'));
-      const last = `<p>Rule ${count(n)} joins “${escape(sign(a))}” and “${escape(sign(b))}”, which stood side by side ${count(times)} times.</p>`;
-      if (run < end) return { ...job, pulse: running ? 320 : 0, board, hint: running ? 'Replay of our recorded run' : 'Replay paused', head: `New piece: “${escape(sign(a + b))}”`, copy: last + '<p>After each rule the computer counted all the notes again and joined the most frequent pair. Nobody told it what a word is.</p>',
-        actions: '' };
-      return { ...job, board, hint: 'The recorded run is over', head: 'How many rules do you save?', copy: `${last}<p>These ${called} hold ${Math.round((100 * saved) / all)}% of all the places saved. Late rules save little in the notes, and a long list takes more room itself. But some of them hold whole words such as “teapot”.</p><p>Move the slider and watch your line. Then drag the list to the shop’s screen. From there on it’s fixed.</p>`, actions: '' };
-    }
-    const words = cut(draft, rules), total = size(words), lost = missing(draft), done = total <= room && !lost.length, tooFew = size(cut(shortest, rules)) > room;
-    const rest = cut(other, rules), whole = rest.flat().join('') === other, foreign = /[^\x00-\x7f]/.test(draft + (done ? other : ''));
-    return { ...job, done, hint: `Your saved list · ${called}, 0 added`,
-      head: done ? 'The notice fits in the illustration.' : total > room ? `${total - room} ${total - room === 1 ? 'piece' : 'pieces'} too many.` : 'It fits, but something is missing.',
-      board: field('draft', 'Notice for Zoë · blue moonpot · ready', draft) + byteWarning(draft, pages) + look(boxes(words, { limit: room }) + stats(['Illustrated pieces', total], ['Room for', room]) + (lost.length ? `<p class="no">✗ Missing: ${lost.join(', ')}</p>` : '<p class="yes">✓ Name, product and “ready” are there.</p>'))
-        + quiet(`${total > room ? 'Dashed pieces don’t fit on the screen. ' : ''}${foreign ? 'A small number shows the bytes in a sign. These boxes preserve the text by assuming a full byte list. Our recorded model lacks some bytes.' : '␣ marks a space. The boxes illustrate joining; they are not a new model run.'}`)
-        + (!done && tooFew ? controls(choice('list', '', 'Take the list back')) : '')
-        + (done ? field('other', 'Any other text, with the same list', other) + byteWarning(other, pages) + boxes(rest) + `<p class="${whole ? 'yes' : 'no'}">${whole ? `✓ ${size(rest)} illustrated pieces. These boxes give back the same text.` : '✗ Something got lost.'}</p>` : ''),
-      copy: done ? `<p>“Anna, your blue teapot is ready.” would take ${size(cut('Anna, your blue teapot is ready.', rules))} pieces with your list. Your notice takes ${total}, because the names are rare.</p><p>The illustration keeps its saved list fixed. Try spaces, names or signs that no shop note has. The warning names characters the recorded model may drop.</p>`
-        : tooFew ? `<p>With ${called} even a short notice needs ${size(cut(shortest, rules))} pieces. Common words are still in parts. Take the list back and save a longer one.</p>`
-          : '<p>Zoë ordered a blue moonpot, and it’s ready. Your notice has to fit on the shop’s screen, which has room for fifteen pieces. Shorten it, but keep the name and the product.</p><p>Watch the boxes while you type. Which words cost one piece, and which cost many?</p>',
-      actions: '' };
+  draw(s,data) {
+    return {path,at:s.at,actions:'',done:false,...[keyboard,compare,invent][s.at](s,data)};
   },
-  tell(s, { joins: { joins }, pages }) {
-    const rules = joins.slice(0, stops[s.keep]), pair = pairOf(s.tried);
-    if (s.at === 0) return pair ? `Joined ${sign(pair)}. ${count(pairCounts(pages).get(pair) || 0)} times in the notes.` : 'Press a letter to join it to the next one.';
-    const text = s.at === 1 ? s.line : s.draft;
-    const showOther = s.at === 2 && size(cut(s.draft, rules)) <= room && !missing(s.draft).length;
-    const unsupported = missingBytes(text + (showOther ? s.other : ''), pages);
-    const warning = unsupported.length ? ` The recorded model may drop ${unsupported.join(', ')}.` : '';
-    return s.at === 1 ? `${rules.length} rules. ${size(cut(text, rules))} illustrated pieces.${warning}` : `${size(cut(text, rules))} illustrated pieces, room for ${room}.${warning}`;
+  tell(s,data) {
+    const v=pieces.draw(s,data);
+    return [v.head,s.miss && 'That key does not fit.',s.parts.length ? 'Printed '+s.parts.join('') : '', v.copy.replace(/<[^>]+>/g,' ')].filter(Boolean).join(' ');
   },
 };

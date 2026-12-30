@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { route } from '../js/play/part1.js';
 import { pieces, counting } from '../js/play/part2.js';
 import { learnt, practise, receipt, writeReply } from '../js/play/first-day.js';
-import { cut, missing, missingBytes, pairCounts, room, size } from '../js/play/tokens.js';
+import { cut, missingBytes, pairCounts, size, trail } from '../js/play/tokens.js';
 import { outcome } from '../js/play/autocomplete.js';
 
 const load = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -129,37 +129,42 @@ test('4: the reply to the new customer is written word by word from the counts, 
 });
 
 test('4, 6, 7: nothing to press on the right, the work happens on the things on the left', () => {
-  for (const [play, steps] of [[route, [...good(replies[0]), ['finish'], ['ask', 'Can you help?']]], [pieces, [['pair', ' t'], ['learn'], ['finish'], ['save']]], [counting, [['place', 'is'], ['set', 5, 'times'], ['width', 2], ['test'], ['extra', 'The parcel is ready.']]]]) {
+  for (const [play, steps] of [[route, [...good(replies[0]), ['finish'], ['ask', 'Can you help?']]], [pieces, [['pair', 'te'], ['step','list'], ['bet','cup'], ['step','new']]], [counting, [['place', 'is'], ['set', 5, 'times'], ['width', 2], ['test'], ['extra', 'The parcel is ready.']]]]) {
     for (let i = 0; i <= steps.length; i += 1) assert.equal(view(play, ...steps.slice(0, i)).actions, '');
   }
 });
 
-const learned = [['pair', ' t'], ['learn'], ['finish']];
+const savedList = [['pair','te'], ['step','list']];
+const newWord = [...savedList, ['bet','cup'], ['step','new']];
+const assembled = [...newWord, ['key',' tea'], ['key','c'], ['key','up']];
 
-test('6: the pairs are counted in the notes, and they agree with the recorded list', () => {
+test('the first key saves strokes but every letter comes back', () => {
   const pairs = pairCounts(data.pages), [first] = data.joins.joins;
   assert.equal(pairs.get(' t'), first[2]);
   assert.equal(Math.max(...pairs.values()), first[2]);
-  assert.match(view(pieces, ['pair', 'ou']).board, /11,567/);
-  assert.match(view(pieces, ['pair', 'ou']).copy, /2 pairs are more frequent/);
-  assert.match(view(pieces, ['pair', ' t']).head, /No other pair/);
-  assert.deepEqual(run(pieces, ['pair', 'zz']).tried, [], 'only letters that stand together in the line');
+  for (const [pair,n] of [['te',3], ['po',1]]) {
+    const trial = view(pieces,['pair',pair]);
+    assert.equal(trial.board.match(/class="stamp-key united"/g).length,n);
+    assert.ok(trial.copy.includes('text stayed the same'));
+  }
+  assert.equal(run(pieces,['pair','zz'],['step','list']).at,0);
 });
 
-test('6: the list is learned once, can be paused and inspected, and is then fixed', () => {
-  assert.equal(run(pieces, ['learn']).at, 0);
-  let s = run(pieces, ['pair', ' t'], ['learn']);
-  assert.ok(s.running);
-  for (let i = 0; i < 6; i += 1) s = pieces.act(s, 'tick', '', undefined, data);
-  s = pieces.act(s, 'pause', '', undefined, data);
-  assert.equal(pieces.act(s, 'save', '', undefined, data), s, 'an unfinished run is not saved');
-  assert.equal(pieces.act(s, 'set', 2, 'keep', data).keep, 2);
-  assert.equal(pieces.act(s, 'set', 20, 'keep', data).keep, 6, 'rules that were not learned yet cannot be shown');
-  s = pieces.act(pieces.act(s, 'resume', '', undefined, data), 'finish', '', undefined, data);
-  const saved = pieces.act(s, 'save', '', undefined, data);
-  for (const line of ['Moonpots for Zoë', 'the the the the']) for (const box of ['draft', 'other']) assert.deepEqual([pieces.act(saved, box, line).keep, pieces.act(saved, box, line).run], [25, 25]);
-  const again = pieces.act(saved, 'list', '', undefined, data);
-  assert.deepEqual([again.at, again.run, again.running], [1, 25, false], 'going back starts no new run');
+test('same length, different token budgets, with a record of every piece and ID', () => {
+  const { joins,demo } = data.joins;
+  const [mug,cup] = Object.keys(demo);
+  assert.equal(mug.length,cup.length);
+  assert.deepEqual([demo[mug].ids.length,demo[cup].ids.length],[5,6]);
+  for (const [line,recording] of Object.entries(demo)) {
+    assert.deepEqual(cut(line,joins).flat(),recording.pieces);
+    assert.equal(recording.pieces.join(''),line);
+    assert.equal(recording.ids.length,recording.pieces.length);
+  }
+  assert.deepEqual(trail(' mug',joins),[[' ','m'],[' m','u'],[' mu','g']]);
+  assert.equal(run(pieces,...savedList,['step','new']).at,1);
+  const responses = ['cup','mug','both'].map(v=>view(pieces,...savedList,['bet',v]));
+  assert.equal(new Set(responses.map(r=>r.copy)).size,3);
+  assert.ok(responses.every(r=>r.board.includes('5 tokens')&&r.board.includes('6 tokens')));
 });
 
 test('6: the illustrated pieces preserve the input, including outside the recorded alphabet', () => {
@@ -168,16 +173,23 @@ test('6: the illustrated pieces preserve the input, including outside the record
   for (const line of ['', ' ', '  two  spaces ', 'Żółw 🫖 母亲', 'e\u0301', '👩‍🍳', '<b>&"', 'a\tb']) for (const n of [0, 1, 100, joins.length]) assert.equal(cut(line, joins.slice(0, n)).flat().join(''), line);
 });
 
-test('6: a notice fits only with the right name, and a short list leaves no room', () => {
-  const fit = [...learned, ['save']];
-  const drafts = ['Hello Zoë, your blue moonpot is ready to be picked up.', 'Zoe, your blue moonpot is ready.', 'Zoë, your blue moonpot is ready.', 'Zoë: blue moonpot ready'];
-  assert.deepEqual(drafts.map((d) => view(pieces, ...fit, ['draft', d]).done), [false, false, true, true]);
-  assert.deepEqual(missing(drafts[1]), ['the name Zoë']);
-  const short = [...learned, ['set', 10, 'keep'], ['save'], ['draft', drafts[2]]];
-  assert.ok(!view(pieces, ...short).done);
-  assert.match(view(pieces, ...short).board, /Take the list back/);
-  assert.ok(view(pieces, ...short, ['list'], ['set', 25, 'keep'], ['save']).done, 'the notice is still there');
-  assert.equal(room, 15);
+test('a learner can spell an unseen word, make a reversible mistake or follow the example', () => {
+  assert.ok(data.pages.every(p=>!p.includes('teacup')));
+  const wrong = run(pieces,...newWord,['key',' teapot']);
+  assert.ok(wrong.miss);
+  assert.deepEqual(wrong.parts,[]);
+  assert.equal(pieces.draw(wrong,data).done,false);
+  const shown = run(pieces,...newWord,['example','show']);
+  assert.deepEqual(shown.parts,data.joins.demo[' teacup'].pieces);
+  assert.deepEqual(run(pieces,...assembled).parts,shown.parts);
+  assert.ok(view(pieces,...assembled).done);
+  assert.ok(view(pieces,...newWord,['example','show']).done);
+  for (const text of ['Zoë 🫖','the the the the','<b>&']) {
+    const v = view(pieces,...assembled,['line',text]);
+    assert.ok(v.done);
+    assert.doesNotMatch(v.board,/may drop|<b>&|data-carry|type="range"/);
+    assert.match(v.board,/Back together/);
+  }
 });
 
 test('7: no number of copies gets both messages right with one word', () => {
@@ -214,14 +226,7 @@ test('7: more words repair the mix-up, and a third word costs a new customer', (
 test('unsupported bytes are named without pretending that the recorded tokenizer can encode them', () => {
   assert.deepEqual(missingBytes('Zoë 🫖', data.pages), ['Z', 'ë', '🫖']);
   assert.deepEqual(missingBytes('Your tea.', data.pages), []);
-  const shown = view(pieces, ...learned, ['save'], ['draft', 'Zoë, your blue moonpot is ready.']);
-  assert.ok(shown.done, 'the illustrated fitting exercise remains possible');
-  assert.match(shown.board, /recorded shop model may drop: “Z”, “ë”/);
-  assert.match(shown.board, /boxes preserve the text by assuming a full byte list/);
-  assert.match(shown.board, /Illustrated pieces/);
-  assert.match(shown.head, /illustration/);
-  const state = run(pieces, ...learned, ['save'], ['draft', 'Zoë, your blue moonpot is ready.']);
-  assert.match(pieces.tell(state, data), /model may drop Z, ë/);
+  assert.equal(cut('Zoë 🫖',data.joins.joins).flat().join(''),'Zoë 🫖');
 });
 
 test('the chat counter keeps Unicode letters and warns about symbols it skips', () => {

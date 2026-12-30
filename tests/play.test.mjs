@@ -103,7 +103,7 @@ test('the sheet learns the words of the visitor, and any text can be typed', asy
   for (const text of ['', ' ', 'The cat is hungry', '<b>&"', 'Żółw is  slow!!', '…', '12 mugs?', 'a'.repeat(70)]) {
     const typed = counting.act(counting.start(), 'type', text);
     for (const state of [typed, counting.act(typed, 'place', 'is'), { ...counting.start(), at: 3, width: 2, extra: text }]) { const view = counting.draw(state); assert.doesNotMatch(view.board + view.copy, /undefined|NaN|<b>&"/); }
-    for (const keep of [0, 5, 25]) for (const at of [1, 2]) assert.doesNotMatch(JSON.stringify(pieces.draw({ ...pieces.start(), at, run: 25, keep, line: text, draft: text, other: text }, data)), /undefined|NaN|<b>&/);
+    for (const at of [1,2]) assert.doesNotMatch(JSON.stringify(pieces.draw({ ...pieces.start(), at, parts:[' tea','c','up'], line:text },data)),/undefined|NaN|<b>&/);
   }
   const edited = counting.act(counting.start(), 'type', 'The shop is haunted.');
   assert.match(counting.draw(edited).board, /haunted<\/div>/);

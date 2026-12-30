@@ -1323,3 +1323,42 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .file-origin{line-height:1.35;border-left:.23em solid var(--act);padding:.45em .8em;background:var(--slip);border-radius:.32em}
 .onstage .artboard:has(.web-delivery) .file-origin{font-size:.92em;margin:0}
 .onstage .artboard:has(.web-delivery) .web-delivery>div{padding-block:.55em}
+
+.print-keys{gap:.35em;align-items:center;margin:.45em 0;line-height:1.4}
+.print-keys i{white-space:pre-wrap;overflow-wrap:anywhere}
+.print-keys i.new{background:var(--gold);color:var(--ink)}
+.round-trip{white-space:pre-wrap;overflow-wrap:anywhere}
+.artboard:has(.print-keys) .look{gap:.5em}
+.onstage .artboard:has(.print-keys){gap:.38em}
+.onstage .artboard:has(.print-keys) .slip{padding-block:.32em}
+.onstage .artboard:has(.print-keys) .print-keys{margin:.16em 0}
+.onstage .artboard:has(.print-keys) summary{min-height:44px;padding-block:.32em}
+@media(prefers-reduced-motion:no-preference){.print-keys .new{animation:key-join .28s ease-out}@keyframes key-join{from{transform:translateY(-.28em);opacity:.28}to{transform:none;opacity:1}}}
+
+.key-press svg{width:100%;height:auto;max-height:13em}
+.key-press text{text-anchor:middle;fill:var(--ink);font:900 25px Lato,sans-serif}
+.key-press .ink-line{font:700 45px var(--serif);word-spacing:6px}
+.key-press .carriage{transform:translateX(555px)}
+.key-bed{display:flex;align-items:center;justify-content:center;justify-self:start;gap:.45em;flex-wrap:wrap;padding:.52em .6em .7em;border:2px solid var(--ink);border-radius:.7em;background:var(--mint);box-shadow:inset 0 -4px 0 var(--ink)}
+.metal-key{border:2px solid var(--ink);box-shadow:0 4px var(--ink);color:var(--ink);background:#fff9df;font:900 1.1em Lato,sans-serif;min-height:48px;min-width:2.1em;padding:.3em .85em;border-radius:.42em}
+.metal-key:is(:hover,[aria-pressed=true]){background:var(--gold);text-decoration:none}
+.metal-key:active{transform:translateY(3px);box-shadow:0 1px var(--ink)}
+.metal-key:focus-visible{outline-color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+ .stamp-key{animation:move-key .52s ease-out both,strike-key .17s ease-out calc(.54s + var(--delay))}
+ .stamp-key.united text{animation:press-pair .52s ease-in-out}
+ .carriage{animation:type-carriage .68s steps(14) .54s both}
+ .round-trip{animation:print-ink .48s ease-out}
+ .print-keys .word{animation:print-key .36s ease-out}
+ @keyframes move-key{from{transform:translateX(var(--from))}to{transform:none}}
+ @keyframes strike-key{50%{transform:translateY(6px)}}
+ @keyframes press-pair{from{transform:translateX(var(--gap))}to{transform:none}}
+ @keyframes type-carriage{from{transform:translateX(142px)}to{transform:translateX(555px)}}
+ @keyframes print-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+ @keyframes print-key{from{opacity:.3;transform:translateY(-.34em)}}
+}
+.onstage .artboard:has(.key-press,.key-bed){gap:.38em}
+.onstage .artboard:has(.key-bed) .look{gap:.42em}
+.onstage .artboard:has(.key-bed) .slip{padding-block:.32em}
+.onstage .key-press svg{max-height:10em}
+@media(max-width:700px){.metal-key{font-size:1.04em;padding:.32em .5em}.key-bed{gap:.42em;padding:.6em .4em .78em}.key-press text{font-size:30px}}

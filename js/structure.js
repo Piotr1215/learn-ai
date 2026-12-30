@@ -19,7 +19,7 @@ export const chapters = [
     before: [["weights", "model"]],
     jobs: [
       ["library", "Prepare a training file"],
-      ["pieces", "Fit a pickup notice into a short message"],
+      ["pieces", "Build a tokenizer"],
       ["route", "Train Pip on a refund request"],
       ["neuron", "Spot a second report of the same problem"],
       ["loss", "Grade a prediction"],

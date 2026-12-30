@@ -1,7 +1,6 @@
 {
  "prediction": [
   "history",
-  "pieces",
   "route",
   "neuron",
   "stride",
@@ -22,7 +21,6 @@
   "memory"
  ],
  "drag": [
-  "pieces",
   "counting"
  ],
  "verdict": [
