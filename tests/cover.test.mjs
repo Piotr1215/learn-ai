@@ -77,3 +77,12 @@ test('the numbers in the text are the recorded ones', () => {
   assert.deepEqual([links.all[0].text, links.without[6][0].text, links.without[0][0].text], [' open', ' a', ' ready']);
   assert.equal(data.looks.shares[7][0], 0);
 });
+
+test('lessons 17 and 18 say that the words are made up before the first task', () => {
+  const lessons = Object.fromEntries(course.map((l) => [l.slug, l]));
+  assert.match(lessons.attention.idea.join(' '), /made-up words such as “wug”/);
+  assert.match(lessons.heads.task, /made-up names/);
+  const first = attention.draw(attention.start(), {});
+  for (const word of ['Blicket', 'dax', 'wug', 'toma']) assert.ok(first.copy.includes(`“${word}”`), word);
+  assert.match(first.copy, /are made-up words/);
+});

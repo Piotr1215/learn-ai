@@ -59,7 +59,7 @@ export const attention = {
   title: 'Attention: looking back at the other words',
   question: 'How does a model know which earlier words matter?',
   where: ['A colleague forwards a long thread with “She agreed to it, see above.” You go back through the messages until you know who “she” is and what “it” was.'],
-  idea: ['A model has no eyes to skim the page. How can an earlier word change what it writes now? Try a pattern where the missing word has no dictionary meaning to help you.'],
+  idea: ['A model has no eyes to skim the page. How can an earlier word change what it writes now? Try a pattern of made-up words such as “wug”. They mean nothing, so you have to find the clue on the page.'],
   picture: [['Forwarded message', '“*She* agreed to *it*.”'], ['Earlier in the thread', 'A name, a date and a proposal'], ['Your task', 'Which details settle who agreed to what?']],
   task: 'Use two lanterns to show how one token draws information from others. Then check what a real model does when it loses a clue.',
   done: 'You separated the match from the information it carried, then tested the effect of blocking an earlier word.',
@@ -121,7 +121,7 @@ export const heads = {
   where: ['You need to find a friend’s partner at a party. You know your friend’s name. Her partner came through the door right after her. Now they’re on opposite sides of the room.'],
   idea: ['Every person had time to note one detail on the way in. You may now ask the whole room a single question. What should each guest have written down?'],
   picture: [['At the door', 'Everyone gets a card.'], ['In the room', 'People have moved around.'], ['The search', 'You know one name and need another.']],
-  task: 'Guests arrive in pairs. Give each guest a badge so you can find the person who came in right after Blicket, even after everyone mixes.',
+  task: 'Guests with made-up names arrive in pairs. Give each guest a badge so you can find the person who came in right after Blicket, even after everyone mixes.',
   done: 'You made a link on a badge and tested which links a real model needed to keep its answer.',
   short: 'Attention heads mix information in parallel. A strong link in one head tells you where it draws from. Testing what changes without that head tells you more about its effect.',
   happened: [

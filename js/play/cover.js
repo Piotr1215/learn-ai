@@ -26,7 +26,7 @@ function finish(s, data) {
     board: look(both) + `<p>What could “${escape(item.answer)}” be based on?</p><div class="row">${choices('rule', explanations)}</div>`,
     hint: 'Recorded with Qwen3 0.6B · plain text only',
     head: 'Does the lantern picture explain this?',
-    copy: '<p>Both explanations fit this answer. Pick one to investigate. Then you’ll look for a page where the explanations predict different words.</p>',
+    copy: '<p>The words are made up, so their meaning can’t give the answer away.</p><p>Both explanations fit this answer. Pick one to investigate. Then you’ll look for a page where the explanations predict different words.</p>',
   };
   const pages = `<div class="row">${choices('page', Object.entries(tests).map(([key, text]) => [key, `${escape(text)} …`]))}</div>`;
   if (!s.page) return {
