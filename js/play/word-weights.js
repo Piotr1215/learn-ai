@@ -49,24 +49,39 @@ function teach(s) {
       <p class="sub" id="drink-note">${issue || 'The keyboard will practise these two lines. It can use the two highlighted words as clues.'}</p>
       ${submit('train', 'Train my keyboard on these two lines', !issue)}</form>`,
     hint: local, head: 'What if it’s cold in the morning?',
-    copy: '<p>This little model can suggest just your two drinks. On a cold morning both clues would speak at once. Think of each as a voice suggesting a drink.</p><p>The model learns a volume setting for each voice. That setting is a number called a <b>weight</b>.</p>'
+    copy: '<p>This little model can suggest just your two drinks. On a cold morning both clues would speak at once. Imagine each clue speaking through a horn.</p><p>The model learns a <b>weight</b> for each clue. Picture it as the volume setting that decides how strongly that clue favours a drink.</p>'
   };
 }
 
-// A weight’s size determines the width of the connection. A silent
-// connection retains its learned size when its clue leaves the message.
+// The mouth of each horn grows in proportion to the magnitude of the weight.
+// Only the waves respond when a clue enters or leaves the current sentence.
+function speaker(size) {
+  return `<svg class="drink-horn" viewBox="0 0 160 60" aria-hidden="true" style="--volume:${size}">
+    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M5 30H36" stroke="var(--edge)" stroke-width="3"/><circle cx="6" cy="30" r="4.25" fill="var(--horn)"/>
+      <rect x="28" y="21" rx="4" width="21" height="18" fill="var(--horn)"/>
+      <g class="drink-cone"><path d="M43 23Q63 22 82 13V47Q63 38 43 37Z" fill="var(--horn)"/>
+        <ellipse cx="82" cy="30" rx="6" ry="17" fill="#FFF9DF"/>
+        <path d="M82 21Q89 30 82 39" stroke-width="3.5" fill="none"/></g>
+    </g>
+    <g class="drink-rings" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round">
+      <path d="M98 23Q104 30 98 37"/><path d="M113 20Q122 30 113 40"/><path d="M130 16Q143 30 130 44"/>
+    </g>
+    <path class="drink-muted" d="M111 22L127 38M111 38L127 22" fill="none" stroke="var(--muted)" stroke-linecap="round" stroke-width="3"/>
+  </svg>`;
+}
 function voices(s, text) {
   const { active, pick } = suggest(s.weights, text);
-  const wires = s.weights.map((weight, i) => {
+  const speakers = s.weights.map((weight, i) => {
     const size = Math.abs(weight);
     const volume = size > 1 ? 'Stronger' : 'Original';
     const status = !active[i] ? 'Silent' : s.trained === null ? 'Equal weight' : volume + ' voice';
-    return `<div class="voice${active[i] ? ' heard' : ''}${active[i] && i === pick ? ' leads' : ''}">
-      <b>${clues[i]}</b><span><small>${status}</small><i style="--volume:${size}"></i></span>
+    return `<div class="voice${active[i] ? ' heard' : ''}${active[i] && i === pick ? ' leads' : ''}${size>1?' louder':''}">
+      <b>${clues[i]}</b><span>${speaker(size)}<small>${status}</small></span>
       <strong>${escape(s.drinks[weight > 0 ? 0 : 1])}</strong>
     </div>`;
   });
-  return `<div class="voice-map" role="group" aria-label="Clues, learned connections and the drinks they favour">${wires.join('')}</div>`;
+  return `<div class="voice-map" role="group" aria-label="Clues, learned strengths and the drinks they favour">${speakers.join('')}</div>`;
 }
 const preview = (s, text) => {
   const { pick, active } = suggest(s.weights, text);
@@ -81,11 +96,11 @@ function conflict(s) {
   const cards = s.drinks.map((drink, i) => choice('teach', clues[i],
     `<small>Train on this example</small>${words(extra[i])} <b>${escape(drink)}</b>.`));
   return {
-    goal: 'Both clues are in the same message. Give the keyboard one more example to teach it which drink you prefer.',
+    goal: 'On a cold morning both drinks fit. Which example would you add to tip the balance?',
     board: look(preview(s, line) + voices(s, line)) +
-      `<p>Which habit would you reinforce?</p><div class="training-notes">${cards.join('')}</div>` + exact(s),
+      `<p>Give your keyboard one more line to practise.</p><div class="training-notes">${cards.join('')}</div>` + exact(s),
     hint: 'Trained on your two examples', head: 'The two voices are equally loud.',
-    copy: '<p>Each clue got one turn. Their weights now pull equally hard in opposite directions.</p><p>Choose an extra example. Training will change the strength of the clue it contains. Watch the suggestion for the <b>same cold morning</b>.</p>'
+    copy: '<p>One example for each clue made the horns the same size. Each favours a different drink.</p><p>After another example, which horn will be louder on the <b>same cold morning</b>?</p>'
   };
 }
 function test(s) {
@@ -93,8 +108,8 @@ function test(s) {
   const { active, pick } = suggest(s.weights, s.message);
   const changed = pick === other;
   const voted = escape(s.drinks[s.trained]);
-  const feedback = changed ? `Only “${clues[other]}” speaks. Its weight is unchanged and there’s no competing voice.`
-    : !active.some(Boolean) ? 'Neither clue is in the message. This keyboard recognises only “morning” and “cold”.'
+  const feedback = changed ? `The bigger horn stayed big. Only “${clues[other]}” speaks.`
+    : !active.some(Boolean) ? 'No voice speaks without “morning” or “cold”.'
       : !active[other] ? `Only “${clues[s.trained]}” speaks. What situation would bring out ${goal} instead?`
         : `Both voices speak. Extra practice made “${clues[s.trained]}” louder, so ${voted} wins.`;
   const example = other ? 'On a cold evening I drink' : 'Every warm morning I drink';
@@ -108,7 +123,7 @@ function test(s) {
     goal: `Your extra example made ${s.drinks[s.trained]} win on a cold morning. Can you get ${s.drinks[other]} by changing the message alone?`,
     board: form + exact(s), hint: `No training while you type · try to get ${goal}`,
     head: changed ? 'Same weights, different suggestion.' : 'The volume is set. Who’s speaking?',
-    copy: `<p>You trained on “${escape(extra[s.trained])} ${voted}.” That changed a weight. The thicker line shows the stronger connection.</p><p>Now you’re using the model. The words of your message decide which voices you hear.</p>`
+    copy: `<p>You trained on “${escape(extra[s.trained])} ${voted}.” That changed a weight. The bigger horn shows which clue has more say.</p><p>As you type, watch the sound waves. The words switch the voices on and off. Both horns keep the sizes they learned.</p>`
   };
 }
 function finish(s, data) {
