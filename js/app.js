@@ -84,6 +84,7 @@ function drawActivity() {
       if (!session.state.running) say(open.play.tell(session.state, data));
     }, view.pulse);
   }
+  if (open.slug === 'whole') morph($('#try'), state.quiz ? 'Final quiz' : tryHeading(open));
   const goal = $('.goal');
   if (goal.textContent !== (view.goal ?? open.task)) goal.textContent = view.goal ?? open.task;
   const track = $('.work-path');
@@ -166,6 +167,10 @@ const sketch = (picture) => `<dl class="sketch">${picture.map(([label, sample]) 
 // For somebody who starts with this part.
 const before = (part) => (part.before ? `<p class="sub">Good to know first: ${part.before.map(([word, slug]) => `<a href="#${slug}">${word}</a> (lesson ${course.find((x) => x.slug === slug).number})`).join(', ')}.</p>` : '');
 
+function tryHeading(lesson) {
+  return `<span class="concept">${escape(lesson.name)}</span>Try it: ${escape(lesson.job)}`;
+}
+
 function lessonPage(lesson, code) {
   const part = parts[lesson.part];
   const next = course[lesson.number];
@@ -175,7 +180,7 @@ function lessonPage(lesson, code) {
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : '<span class="concept">' + escape(lesson.name) + '</span>Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal" tabindex="-1">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal" tabindex="-1">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>

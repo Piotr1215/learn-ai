@@ -94,7 +94,7 @@ test('every lesson has all its parts and one right answer', async () => {
 });
 
 test('nobody can find the right answer by its place or its length', async () => {
-  const { whole } = await import('../js/play/part7.js');
+  const { quiz: whole } = await import('../js/final.js');
   const quiz = lessons.filter((l) => l.check).map((l) => [l.slug, l.check.options.map((o) => [o.say.length, Boolean(o.right)])]);
   const { questions } = await import('../js/quiz.js');
   const last = [];

@@ -67,7 +67,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 31 | Print a diary entry with wooden picture stamps. The reader’s friend can follow it even without letters. Then help a sign painter who has run out of the letter R: easy, and impossible from the front of a stamp. Let the reader say that the pictures give no clue or make a guess, then turn the stamps over. For the last job choose between looking more closely and turning a stamp over, and find a word that reads the same from both ends. The stamps are tokens and the reader was the model. A magnifier still shows a picture. Unpack a real single token, “banana”, to check a model’s count with letters. Say where the picture stops: letters are one cause of uneven abilities, and larger models have learned much of the spelling. |
 | 32 | Identical tracking replies hide different paths. Predict what their wording proves, inspect the app’s records, then change only the delivery date. Which reply follows the evidence? Route a fresh train enquiry and check the returned record against the announcement. |
 | 33 | Predict what a drafts-only rule will do to two replies. Check the draft, the attempted send and the delivery separately. Limit access to the code before a new run, then design a festival assistant that can read the programme without seeing the private guest list. |
-| 34 | Give a colleague the best explanation of each situation, check a sale email against the brief, repair it and practise missed situations on a new draft. |
+| 34 | Write a message on a strip of paper. Put the five parts of a writing machine in order. A part that comes too early says what it is missing. Then turn the crank and watch your own words get cut, get their places, look back, and meet the chances. Draw a ball, see one piece printed, and let the strip go round. Compare the same question about an observatory with and without a tool result. The strip changes while the machine stays the same. Explain why a fresh chat has no name. The optional final quiz can also be opened directly and resumed independently. |
 
 ## Rules for every lesson
 
@@ -159,7 +159,7 @@ Find the limits of a model’s knowledge and give it the right evidence, tools a
 
 Review a draft and explain which parts need a person to check them.
 
-34. Check a sale announcement before it goes out. Final quiz. The visitor works through examples from every part of the course and checks a sale announcement against the shop's plan. The result shows which answers need another look, why, and which lessons explain them. The quiz saves the visitor’s place in this browser. They can practise just those questions and keep the first score for comparison.
+34. Build a writing machine. From your message to an answer. The parts are the pictures of the earlier lessons, and the reader’s own words connect them. The route is real, and the answers are ours, which the page says. The exercise is complete when the reader has picked the explanation that fits a new case. The final quiz behind it has examples from every part of the course and a sale announcement to check against a plan. It saves the visitor’s place in this browser, also from before the machine existed, and they can practise just what they missed. The typed message is not saved.
 
 ## Numbers in the texts
 

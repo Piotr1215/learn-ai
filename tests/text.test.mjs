@@ -103,8 +103,8 @@ test('every stop of the history has a question with one right answer and a box t
   assert.ok(longest <= stops.length * 0.6, `the right answer is the longest one in ${longest} of ${stops.length}`);
 });
 
-test('each Try it heading names the job. The final quiz keeps its own title', () => {
-  const jobs = course.slice(0, -1).map(lesson => lesson.job);
+test('each Try it heading names the job', () => {
+  const jobs = course.map(lesson => lesson.job);
   assert.equal(new Set(jobs).size, jobs.length);
   for (const job of jobs) assert.match(job, /^[a-z]+ .+/);
   assert.equal(course.at(-1).slug, 'whole');

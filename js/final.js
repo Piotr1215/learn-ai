@@ -3,7 +3,7 @@ import { choices, go, look, more, slip } from './kit.js';
 import { questions } from './quiz.js';
 import { chapters, numberOf } from './structure.js';
 
-// Lesson 33. Grade a choice before advancing so the explanation stays
+// The final quiz, which opens from the last lesson. Grade a choice before advancing so the explanation stays
 // beside its own question. Retrying draws only from what is still missed.
 const sales = [
   { plan: 'Tell regular customers they get 20% off all mugs.',
@@ -82,15 +82,15 @@ const result = (state) => {
   };
 };
 
-export const whole = {
+export const quiz = {
   start: () => ({ order: full, round: 0, at: 0, answers: {}, cut: [], marked: false, first: null, moves: [] }),
   // Save just the presses. Replay restores Undo, too. Never display text from storage.
   resume(moves) {
     const past = [];
-    let state = whole.start();
+    let state = quiz.start();
     if (Array.isArray(moves)) for (const move of moves) {
       if (!Array.isArray(move) || typeof move[0] !== 'string' || typeof move[1] !== 'string') break;
-      const next = whole.act(state, move[0], move[1]);
+      const next = quiz.act(state, move[0], move[1]);
       if (next === state) break;
       past.push(state);
       state = next;
@@ -98,7 +98,7 @@ export const whole = {
     return { past, state };
   },
   act(state, name, value = '') {
-    const next = whole.advance(state, name, value);
+    const next = quiz.advance(state, name, value);
     return next === state ? state : { ...next, moves: [...state.moves, [name, String(value)]] };
   },
   advance(state, name, value) {
@@ -134,7 +134,7 @@ export const whole = {
     const question = slip(parts[inPart(q.lesson)], `<p class="draft">${escape(q.ask)}</p>`);
     if (!state.marked) return {
       board: paper(state, question + `<div class="quiz-options">${choices('answer', sequence(state.round).map(id => [id, escape(q.choices[id])]))}</div>`),
-      hint, head: 'Choose the best answer.', copy: 'A new colleague is taking over. Which explanation would you give them?', actions: '',
+      hint, head: 'Choose the best answer.', copy: 'Which explanation fits the evidence? You’ll see the reason after each answer.', actions: '',
     };
     const given = state.answers[i];
     const right = expect(i, given);

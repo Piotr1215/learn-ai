@@ -2,8 +2,7 @@
  "prediction": [
   "history",
   "layer",
-  "exam",
-  "whole"
+  "exam"
  ],
  "slider": [
   "layer"

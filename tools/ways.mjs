@@ -78,4 +78,14 @@ function reading(s) {
   return s.tests.length < 2 ? ['test', s.tests.length ? 'new' : 'practice'] : ['keep', 'early'];
 }
 
-export const ways = { lora, sure, memory, uneven, counting, rows, reading };
+// Build the machine, turn the crank, try both doors, and explain the new case after one wrong idea.
+function whole(s) {
+  if (s.quiz) return undefined;
+  if (s.at === 0) return ['send', 'message'];
+  if (s.at === 1) return s.placed === 5 ? ['step', '2'] : !s.placed && !s.slip ? ['part', 'map'] : ['part', ['cutter', 'map', 'back', 'chances', 'printer'][s.placed]];
+  if (s.at === 2) return s.turn < 4 ? ['crank', String(s.turn + 1)] : s.turn === 4 ? ['ball', 'sure'] : s.ran ? ['step', '3'] : ['run', 'all'];
+  if (s.at === 3) return s.tried.length === 2 ? ['step', '4'] : ['door', s.tried.length ? 'open' : 'shut'];
+  return ['explain', s.guess ? '1' : '0'];
+}
+
+export const ways = { lora, sure, memory, uneven, counting, rows, reading, whole };

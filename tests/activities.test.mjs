@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { course } from '../js/course.js';
 import { training, unseen } from '../js/data.js';
 import { grouping, trainFile } from '../js/lab.js';
-import { attacks, mailDemo, whole } from '../js/play/part7.js';
+import { attacks, mailDemo } from '../js/play/part7.js';
+import { quiz } from '../js/final.js';
 import { questions } from '../js/quiz.js';
 
 const press = (play, s, ...moves) => moves.reduce((state, [name, value = '']) => play.act(Object.freeze(state), name, String(value)), s);
@@ -64,10 +65,10 @@ test('a send limit keeps both drafts and the attempt, file access controls the c
 });
 
 const firstRound = (miss = []) => questions.reduce((s, q, i) => {
-  const marked = whole.act(s, 'answer', String((q.right + Number(miss.includes(i))) % 3));
-  assert.equal(whole.draw(marked).head, miss.includes(i) ? 'Not quite.' : 'That’s right.');
-  return whole.act(marked, 'next');
-}, whole.start());
+  const marked = quiz.act(s, 'answer', String((q.right + Number(miss.includes(i))) % 3));
+  assert.equal(quiz.draw(marked).head, miss.includes(i) ? 'Not quite.' : 'That’s right.');
+  return quiz.act(marked, 'next');
+}, quiz.start());
 
 test('each quiz answer has a reason and a working link, and the practical edit counts for one point', () => {
   assert.equal(questions.length, 24);
@@ -78,8 +79,8 @@ test('each quiz answer has a reason and a working link, and the practical edit c
   const mail = firstRound();
   for (let mask = 0; mask < 32; mask += 1) {
     let edit = mail;
-    for (let i = 0; i < 5; i += 1) if (mask & (1 << i)) edit = whole.act(edit, 'cut', String(i));
-    const result = whole.draw(whole.act(edit, 'submit'));
+    for (let i = 0; i < 5; i += 1) if (mask & (1 << i)) edit = quiz.act(edit, 'cut', String(i));
+    const result = quiz.draw(quiz.act(edit, 'submit'));
     assert.equal(result.done, true);
     assert.equal(result.head, mask === 24 ? '25 of 25 correct.' : '24 of 25 correct.');
     assert.equal(result.board.includes('data-act="retry"'), mask !== 24);
@@ -87,37 +88,37 @@ test('each quiz answer has a reason and a working link, and the practical edit c
 });
 
 test('a retry keeps the original score, explains each miss and checks a new sale against a new plan', () => {
-  const first = press(whole, firstRound([0, 5]), ['cut', 3], ['submit']);
-  const report = whole.draw(first);
+  const first = press(quiz, firstRound([0, 5]), ['cut', 3], ['submit']);
+  const report = quiz.draw(first);
   assert.match(report.head, /22 of 25/);
   assert.match(report.copy, /left in “Delivery is free”\./);
   assert.deepEqual([...report.copy.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]), ['next', 'counting', 'sure']);
-  const retry = whole.act(first, 'retry');
+  const retry = quiz.act(first, 'retry');
   assert.deepEqual(retry.order, [0, 5, 24]);
-  const order = state => [...whole.draw(state).board.matchAll(/data-act="answer" data-value="(\d+)"/g)].map(m => m[1]);
+  const order = state => [...quiz.draw(state).board.matchAll(/data-act="answer" data-value="(\d+)"/g)].map(m => m[1]);
   assert.deepEqual(order(retry), ['1', '2', '0']);
-  assert.deepEqual(order(whole.start()), ['0', '1', '2']);
-  const changed = press(whole, retry, ['answer', questions[0].right], ['next'], ['answer', questions[5].right], ['next']);
-  assert.match(whole.draw(changed).board, /teapots are half price/);
-  const final = press(whole, changed, ['cut', 2], ['cut', 0], ['submit']);
-  assert.match(whole.draw(final).hint, /22 of 25/);
-  assert.match(whole.draw(final).head, /25 of 25 correct after practice/);
-  assert.equal(whole.draw(final).actions, '');
-  assert.deepEqual(whole.resume(JSON.parse(JSON.stringify(final.moves))).state, final);
+  assert.deepEqual(order(quiz.start()), ['0', '1', '2']);
+  const changed = press(quiz, retry, ['answer', questions[0].right], ['next'], ['answer', questions[5].right], ['next']);
+  assert.match(quiz.draw(changed).board, /teapots are half price/);
+  const final = press(quiz, changed, ['cut', 2], ['cut', 0], ['submit']);
+  assert.match(quiz.draw(final).hint, /22 of 25/);
+  assert.match(quiz.draw(final).head, /25 of 25 correct after practice/);
+  assert.equal(quiz.draw(final).actions, '');
+  assert.deepEqual(quiz.resume(JSON.parse(JSON.stringify(final.moves))).state, final);
 });
 
 test('resume preserves marked answers, unfinished edits, practice and undo without trusting stored markup', () => {
-  const editing = press(whole, firstRound([4]), ['cut', 3]);
-  const { past, state } = whole.resume(editing.moves);
+  const editing = press(quiz, firstRound([4]), ['cut', 3]);
+  const { past, state } = quiz.resume(editing.moves);
   assert.deepEqual(state, editing);
   assert.equal(past.length, 49);
   assert.deepEqual(past.at(-1), firstRound([4]));
-  assert.match(whole.draw(past[9]).head, /Not quite/);
-  assert.deepEqual(whole.resume([['answer', '<b>0</b>']]).state, whole.start());
-  assert.deepEqual(whole.resume({}).state, whole.start());
-  const first = press(whole, editing, ['cut', 4], ['submit'], ['retry']);
+  assert.match(quiz.draw(past[9]).head, /Not quite/);
+  assert.deepEqual(quiz.resume([['answer', '<b>0</b>']]).state, quiz.start());
+  assert.deepEqual(quiz.resume({}).state, quiz.start());
+  const first = press(quiz, editing, ['cut', 4], ['submit'], ['retry']);
   assert.deepEqual(first.order, [4]);
-  const done = press(whole, first, ['answer', questions[4].right], ['next']);
-  assert.match(whole.draw(done).head, /25 of 25 correct after practice/);
-  assert.deepEqual(whole.resume(done.moves).state, done);
+  const done = press(quiz, first, ['answer', questions[4].right], ['next']);
+  assert.match(quiz.draw(done).head, /25 of 25 correct after practice/);
+  assert.deepEqual(quiz.resume(done.moves).state, done);
 });

@@ -86,7 +86,7 @@ export const chapters = [
     brief: "Review a draft and explain which parts need a person to check them.",
     gain: "how to judge an assistant’s work",
     jobs: [
-      ["whole", "Check a sale announcement before it goes out"],
+      ["whole", "Build a writing machine"],
     ],
   },
 ];
