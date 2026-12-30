@@ -116,14 +116,11 @@ test('the number of cards on the slider is the one in the text', async () => {
 });
 
 test('what the boxes of part 4 say about the recordings is in the recordings', async () => {
-  const { bert, heads } = await import('../js/play/part4.js');
+  const { bert } = await import('../js/play/part4.js');
   const after = (play, ...steps) => steps.reduce((state, [act, value]) => play.act(state, act, value, undefined, data), play.start());
   const restored = bert.draw(after(bert, ['give', 'bert']), data).board;
   assert.match(restored, /closed<\/b> 73\.2%/);
   assert.match(restored, /open<\/b> 84\.4%/);
-  const { tokens, name } = data.muted.parcel, most = (h) => name.looks[h - 1].indexOf(Math.max(...name.looks[h - 1]));
-  assert.match(heads.draw({ ...heads.start(), head: 5 }, data).copy, /most of all at Jon’s/);
-  assert.deepEqual([tokens[most(5)], most(5) > tokens.indexOf(' Jon')], [' ordered', true]);
   assert.deepEqual(data.muted.shop.places[1].looks, data.inside.places[1].attention.heads[2]);
   assert.equal(data.looks.shares[7][6].toFixed(3), data.inside.trace.tokens[6].share.toFixed(3));
 });

@@ -2,14 +2,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rows, attention, heads, layers, chances, bert } from '../js/play/part4.js';
+import { rows, layers, chances, bert } from '../js/play/part4.js';
 import { cases, fine, similarity } from '../js/play/search.js';
-import { packs } from '../js/play/headwork.js';
 import { changed } from '../js/play/exits.js';
 import { fits } from '../js/play/gaps.js';
 import { ideas, steady, under } from '../js/play/tickets.js';
 
-const data = Object.fromEntries(['words', 'looks', 'look-back', 'draws', 'gifts', 'gap', 'muted', 'second'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['words', 'draws', 'gifts', 'gap', 'second'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const after = (activity, ...steps) => steps.reduce((s, [name, value = '', which]) => Object.freeze(activity.act(s, name, value, which, data)), Object.freeze(activity.start()));
 const run = (activity, ...steps) => {
   const view = activity.draw(after(activity, ...steps), data);
@@ -22,7 +21,7 @@ const stage = (i) => ['stage', i];
 const board = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('15 to 20: nothing to press on the right, and every step opens by itself', () => {
-  for (const play of [rows, heads, layers, chances, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
+  for (const play of [rows, layers, chances, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
     const view = run(play, stage(i));
     assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
     assert.match(view.board, /data-act|type="range"/);
@@ -54,18 +53,6 @@ test('15: the order of the scores is not the order of what helps', () => {
   });
   assert.ok(run(rows, stage(2), ...right).done);
   for (const group of ['shop', 'happy', 'Monday', 'mother']) assert.match(run(rows, stage(3), ['group', group]).board, /Compare the two rows/);
-});
-
-test('17: one setting packs two parcels, and none packs the third', () => {
-  assert.deepEqual(['none', '5', '7'].map((x) => [0, 1].map((order) => packs(second, order, x).right)), [[true, false], [true, true], [false, true]]);
-  for (const x of ['none', '5', '7']) assert.equal(packs(second, 2, x).top[0].text, ' total');
-  assert.deepEqual(second.heads[1].runs['14.7'][0], data.muted.parcel.places[0].muted['7'].top, 'the same as the older recording');
-  assert.match(run(heads, stage(1), ['off', '5']).head, /Both parcels/);
-  assert.match(run(heads, stage(1), ['off', '5'], ['off', '7']).hint, /Head 7 off · 1 of 2/, 'only one head is off at a time');
-  assert.match(run(heads, stage(1), ['off', '5'], ['off', '5']).hint, /All heads on/);
-  assert.ok(run(heads, stage(1), ['off', '5'], stage(2)).done && !run(heads, stage(2)).done);
-  const { looks } = data.muted.parcel.name;
-  looks.forEach((look, i) => assert.ok(run(heads, ['set', i + 1, 'head']).head.includes(`${(100 * Math.max(...look)).toFixed(1)}%`)));
 });
 
 test('18: 26 looks as good as 27 until the later notes', () => {

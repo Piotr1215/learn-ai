@@ -710,6 +710,23 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .handover :is(span,strong){border-top:1px solid var(--line);padding:.32em 0}
 .handover b{padding-bottom:.3em}
 .handover strong{position:relative;color:var(--act)}
+.deck{display:flex;flex-wrap:wrap;gap:.5em}
+.deck div{flex:1 1 6.4em;min-width:0;display:grid;align-content:start;gap:.2em;padding:.5em .6em;border:1.5px solid var(--edge);border-radius:.5em;background:var(--card)}
+.deck b{font:700 1.2em/1.3 var(--serif)}
+.deck small{font-size:var(--sm);line-height:1.3;color:var(--muted)}
+.deck .hit{background:var(--sky);color:var(--ink);border-color:var(--ink)}.deck .mine{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.deck :is(.hit,.mine) small{color:var(--ink)}
+.head-test strong::before{display:none}
+.head-test strong{white-space:nowrap}
+.onstage .artboard:has(.head-test) .reason-options{margin:0;gap:.22em}
+.onstage .artboard:has(.head-test) .choice{padding-block:.32em}
+@media(max-width:600px){.head-test{grid-template-columns:1fr;gap:0}.head-test>b:first-child{display:none}.head-test>b:nth-child(2){font-size:var(--sm)}.head-test strong{border-top:none;padding:0 0 .45em}.head-test span{padding-bottom:.08em}}
+/* The early look was on the screen before, so a talk shows only the later one. */
+.onstage .look:has(>h3~h3)>h3:first-child,.onstage .look:has(>h3~h3)>h3:first-child+.note-map{display:none}
+.onstage .artboard:has(.deck) .page-line p{line-height:1.3}
+.onstage .artboard:has(.deck){gap:.4em}
+.onstage .artboard:has(.handover)>.look+p{margin:0}
+.onstage .artboard:has(.handover){gap:.4em}
 .page-words{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35em .3em;font:700 1.3em/1.4 var(--serif)}
 .page-words .choice{font:inherit;min-height:48px;padding:.1em .5em}
 .page-words .covered,.page-words .choice:disabled.covered{color:transparent;background:var(--fg);border-color:var(--fg)}
