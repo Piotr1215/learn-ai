@@ -2,14 +2,14 @@
 export const examples = {
   1: {
     title: "Guess, add, guess again",
-    try: "Swap 0.6 and 0.4. The first pick changes. What happens to the rest of the note?",
+    try: "Swap 0.6 and 0.4. Does Pip still offer a replacement?",
     code: `# A toy table: which word may follow, and how likely it is
 chances = {
-    "is": {"ready": 0.6, "closed": 0.4},
-    "ready": {"for": 0.7, "now": 0.3},
-    "for": {"pickup": 1.0},
+    "a": {"replacement": 0.6, "new": 0.4},
+    "replacement": {"mug": 0.7, "today": 0.3},
+    "new": {"one": 0.8, "mug": 0.2},
 }
-text = ["your", "order", "is"]
+text = ["I", "can", "offer", "you", "a"]
 while text[-1] in chances:
     options = chances[text[-1]]
     best = max(options, key=options.get)

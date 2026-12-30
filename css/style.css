@@ -814,3 +814,12 @@ p.key .two:before{border-top:4px dashed var(--red)}
 @media(max-width:550px){.loss-paper{padding:.65em}.audit-line{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 2.5em}.clue-grid>*{padding:.55em .28em}}
 .onstage .artboard>.look>.dial{max-width:11em;margin-inline:auto}
 .onstage .artboard>.look>.drawing:has(+.stats){max-height:34vh}
+
+/* Pip’s exchange stays visible as each new piece changes the forecast. */
+.customer-line{font-size:.94em;line-height:1.45}
+.customer-line b{color:var(--muted);font-size:var(--sm);margin-right:.45em}
+.offer-line{font:700 1.18em/1.35 var(--serif)}
+.pick-piece[aria-pressed=true]{border-color:var(--act);box-shadow:inset 4px 0 var(--act);background:var(--wash)}
+.artboard .look:has(.piece-list){gap:.63em}
+.onstage .artboard .look:has(.piece-list){gap:.42em}
+@media(max-width:550px){.pick-piece{grid-template-columns:minmax(7em,42%) minmax(0,1fr) 3.8em}}

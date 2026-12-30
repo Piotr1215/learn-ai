@@ -12,7 +12,7 @@ The course was inspired by Andrej Karpathy’s videos, and the first line of the
 
 ## The analogy
 
-The visitor runs a small shop that sells mugs, teapots and other gifts, at the counter and by post, and has just hired an apprentice. Lesson 1 says so before anything happens in the shop. The visitor trains the apprentice, from an empty head to a colleague who answers customers.
+The visitor runs a small shop that sells mugs, teapots and other gifts, at the counter and by post, and has just hired Pip, the shop apprentice. Lesson 1 says so before anything happens in the shop. The visitor trains the apprentice, from an empty head to a colleague who answers customers.
 
 | In the shop | In a language model |
 | --- | --- |
@@ -27,7 +27,7 @@ The visitor runs a small shop that sells mugs, teapots and other gifts, at the c
 | Practises tasks with an answer that can be checked | Reinforcement learning |
 | A note on the desk, compared with something learned long ago | Context, compared with weights |
 
-The people in the shop are people: the apprentice is he, and the owner of the shop is you, so nobody else decides there. The model is it. So a pronoun always tells the reader whether we are in the shop or in the model.
+You own the shop. Pip is your apprentice and drafts replies for you. Call Pip “he” and the language model “it”. Keep the customer’s question separate from Pip’s reply.
 
 Where the analogy ends, the lesson says so. An apprentice understands, wants something and remembers yesterday. A model calculates.
 
@@ -37,7 +37,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
-| 1 | Choose what comes after “The shop is” in a reply to a customer. See how each choice changes the next predictions. Change the second choice and compare both drafts. |
+| 1 | A customer reports a broken mug. Predict the next word in Pip’s reply. See what follows it, change his offer and compare the predictions. |
 | 2 | Two copies disagree about the next word after “The Eiffel Tower is in”. Try another sentence to check whether the second can still say “Paris”. Compare the two rows of numbers for that word, restore the original and try a different change. |
 | 3 | Take the shop through the timeline. Put each machine to work on a concrete order, inspect the result and carry its limitation to the next year. Keep the line of years and the working examples. |
 | 4 | Let the apprentice read the entire training library. Compare his draft with a colleague’s examples. Grade his replies in pairs. Give him practice receipts with known refunds, then try the result on a fresh order. |
@@ -86,7 +86,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
    - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
    - New words, collected in a glossary that can be opened from anywhere.
 6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
-7. Let visitors act on the material itself. They can type in a message, drag a page or adjust a number beside its result. The right side explains the work. Avoid chains of answer buttons. A control should do a real job such as collecting pages, pausing training or approving a draft. Let the computer handle the steps in between. In the simulated task the visitor changes something that matters to the task. The result should show what that change did before the explanation starts. A learner can try another idea, and see what stays the same. A change of question or example needs a reason.
+7. Let visitors act on the material itself. They can type in a message, drag a page or adjust a number beside its result. Start on the left with the actual customer request, record or control. Identify who speaks and whose decision the visitor makes. The right side explains the work. Give each job its own interaction. Let the visitor see the result as they type or drag. Use separate steps when the work changes. Remove chains of answer buttons. A control should do a real job such as collecting pages, pausing training or approving a draft. Let the computer handle the steps in between. In the simulated task the visitor changes something that matters to the task. The result should show what that change did before the explanation starts. A learner can try another idea, and see what stays the same. A change of question or example needs a reason.
 8. Each lesson has an optional, editable Python cell with syntax highlighting. Debug replays the run one statement at a time, showing which values changed and what has been printed so far. Its first run works as printed, and a suggested edit changes the result. Name any simplification. Run it locally, with no account, remote service or install. The examples have their own index and can be taken to Jupyter.
 9. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
 
@@ -94,7 +94,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 
 What the visitor can explain afterwards: a chat reply is made one small piece at a time by a program that learned from text.
 
-1. Guess the next word. Choose one of the model’s suggestions for a pickup message. Change one choice and see how the model’s next guess changes. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
+1. Guess the next word. A customer asks about a broken mug. Pip begins “I can offer you a…” Choose what he might write, then change the offer and see how the next prediction changes. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
 2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from? Let the visitor test the claim that a missing first choice means a missing word. Show the real row for “ Paris”. One weight changes the chance of a word in several sentences, sometimes enough to change which word leads. A row is not a stored fact.
 3. A short history. A line of years to walk along. Every stop shows an idea, what it could do and the weakness that the next one repaired: written rules, counting words, a single artificial neuron, backpropagation, spam filters, places for words, attention, the transformer, BERT and GPT, ChatGPT, models that practise.
 4. How an apprentice is trained. Show each event in the shop story as it happens. A small word model reads all the training notes and learns from the colleague’s replies. The visitor compares pairs of drafts. The apprentice then tries ways of calculating refunds and the till scores each attempt. The last order uses the resulting answer, preferences and calculation.

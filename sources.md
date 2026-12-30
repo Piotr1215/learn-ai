@@ -100,6 +100,8 @@ In lesson 28 the narrow path has 10,092,544 of 606,142,464 weights, which is 1.7
 
 `data/writing.json`, `data/inside.json` and `data/answers.json` are read out of Qwen3 0.6B, Qwen3 0.6B Base and BERT. `data/growing.json` is a model of 3.5 million weights that `tools/grow.py` trains from nothing on `tools/library.txt`. The notes in that library are invented by a language model.
 
+For lesson 1, `tools/reply.py` records the customer’s whole message and Pip’s unfinished answer in `data/reply.json`. Every continuation comes from the same Qwen model. The bars use its probabilities over the full vocabulary.
+
 In lesson 2, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 0.6B. It takes the largest positive and negative contributions to the score of “ Paris” after “The Eiffel Tower is in”. In separate runs it sets each corresponding weight to zero, tries all four prompts and restores the original. The prompts contain no “ Paris”, so the shared input row is never used while reading them.
 
 In lesson 28, `tools/inbox.py` records the final input to Qwen3 0.6B’s output projection and the two logits for Yes and No on each invented message in `data/inbox.json`. The add-on learns from the visitor’s labels in `js/adapter.js`. It changes only those two rows at inference time. The saved factors multiply the original hidden state directly. The larger training run used for comparison is separate.

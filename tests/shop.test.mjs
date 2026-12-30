@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { next, model, history, route } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
-const data = Object.fromEntries(['crawl', 'writing', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'reply', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
@@ -19,17 +19,31 @@ test('the opening jobs use a progress trail except for the history timeline', ()
   }
 });
 
-test('next-word branch keeps the prefix and compares distinct recorded continuations', () => {
-  let state = next.start();
-  for (const id of [1431, 1787, 13]) state = press(next, state, 'pick', id);
-  assert.equal(next.draw(state, data).done, false, 'first draft is saved before branch comparison');
-  state = press(next, state, 'branch', '');
-  assert.deepEqual(state.picks, [1431]);
-  for (const id of [7877, 13]) state = press(next, state, 'pick', id);
-  const view = next.draw(state, data);
+test('Pip begins a reply to the customer, then the learner can change the offer directly', () => {
+  const { tree, customer, start } = data.reply;
+  assert.equal(tree.text, 'Customer: ' + customer + '\nPip: ' + start);
+  const opening = next.draw(next.start(), data);
+  assert.match(opening.board, /Customer.*My mug arrived broken.*Pip · shop assistant.*I can offer you a.*Pick the word/);
+  assert.match(opening.copy, /chance/);
+  assert.equal(opening.actions, '');
+  let s = next.start();
+  for (const id of [501,51489,13]) s = press(next, s, 'pick', id);
+  const original = next.draw(s, data);
+  assert.equal(original.done, false);
+  assert.match(original.copy, /new mug\./);
+  assert.match(original.copy, /71\.6%/);
+  assert.equal(press(next, s, 'pick', 13), s);
+  const switched = press(next, s, 'offer', 13723);
+  const view = next.draw(switched, data);
   assert.equal(view.done, true);
-  assert.match(view.board, /now<\/mark> <mark[^>]*>open/);
-  assert.match(view.board, /now<\/mark> <mark[^>]*>closed/);
+  assert.match(view.board, /<mark>replacement<\/mark>/);
+  assert.match(view.copy, /After “new”, “mug” leads at 71\.6%/);
+  assert.match(view.board, /After “replacement”, a full stop leads at 22\.6%/);
+  assert.deepEqual(s.picks, switched.picks);
+  assert.equal(next.draw(press(next, switched, 'offer', 501), data).done, false);
+  assert.equal(press(next, s, 'offer', -1), s);
+  const early = press(next, press(next, next.start(), 'pick', 13723), 'pick', 624);
+  assert.equal(next.draw(early, data).at, 2, 'stop at punctuation before the next speaker');
 });
 
 test('a different first choice does not mean that Paris left the vocabulary', () => {
@@ -175,37 +189,29 @@ test('a new product name overflows the same allowance until the customer notice 
   assert.equal(pieces.draw(press(pieces,current,'type','Ready'),data).done,false);
 });
 
-test('each choice shows its own chance, including the digits after a visible space', () => {
+test('each selectable token has the recorded probability for this exact exchange and continuation', () => {
+  let checked = 0;
   const walk = (node, state) => {
-    if (!node.next) return;
-    const { board, head } = next.draw(state, data);
-    for (const x of node.top) {
-      const button = board.split('data-value="' + x.id + '"')[1].split('</button>')[0];
-      assert.ok(button.includes((x.chance * 100).toFixed(1) + '%'));
-      if (x.text === ' ') assert.match(button, /␣ space/);
-      if (node.top.every(v => /^\d+$/.test(v.text))) {
-        assert.match(board, /␣/);
-        assert.match(head, /numbers/);
-        assert.doesNotMatch(board, /25\.3%/);
+    const { board, at, actions } = next.draw(state, data);
+    assert.equal(actions, '');
+    const active = at === 2 ? data.reply.tree : node;
+    for (const x of active.top) {
+      const row = board.split('data-value="' + x.id + '"')[1].split('</button>')[0];
+      assert.ok(row.includes((x.chance * 100).toFixed(1) + '%'));
+      assert.ok(row.includes('width:' + 100 * x.chance + '%'));
+      if (x.text.endsWith('\n')) assert.match(row, /↵/);
+      checked++;
+      if (at === 2) {
+        const changed = press(next, state, 'offer', x.id);
+        const first = data.reply.tree.next[x.id].top[0];
+        assert.ok(next.draw(changed,data).board.includes((first.chance * 100).toFixed(1) + '%'));
+      } else {
+        const child = node.next[x.id];
+        assert.equal(child.text, node.text + x.text);
+        walk(child, press(next, state, 'pick', x.id));
       }
-      walk(node.next[x.id], press(next, state, 'pick', x.id));
     }
   };
-  walk(data.writing.tree, next.start());
-});
-
-test('the first cue tells a chat user where to start and the comparison isolates the second choice', () => {
-  const opening = next.draw(next.start(), data);
-  assert.match(opening.board, /Reply to the customer.*The shop is.*Choose the next word/);
-  assert.match(opening.copy, /Pick the word.*predict.*percentage/);
-  let s = next.start();
-  for (const id of [1431,1787,13]) s = press(next, s, 'pick', id);
-  s = press(next, s, 'branch', '');
-  for (const id of [7877,11]) s = press(next, s, 'pick', id);
-  const comparison = next.draw(s, data);
-  for (const [id,word] of [[1787,'open'], [7877,'closed']]) {
-    const guess = data.writing.tree.next[1431].next[id].top[0];
-    assert.ok(comparison.copy.includes('After “' + word + '”'));
-    assert.ok(comparison.copy.includes((guess.chance * 100).toFixed(1) + '%'));
-  }
+  walk(data.reply.tree, next.start());
+  assert.ok(checked > 500);
 });
