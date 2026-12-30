@@ -53,7 +53,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 15 | Words are signposts in a snowy field. Walk “The cat drinks milk” and leave a path. Two others walk “The bus drinks diesel” and leave a deeper one. A stranger with a lamp that shows one post takes the deepest path: the cat drinks diesel. No number of boots gets the cat and the bus home, because both meet the same fork. Let the stranger remember the post before, and the fork comes apart. The price is a field that is mostly fresh snow. Then a new post, “kitten”, without a path. That question goes to lesson 16. |
 | 16 | Every word is a star, and the sky is unsorted. Fill the gap in a sentence with two words, and those two are drawn together. After a library of gaps, groups have formed. The kitten from lesson 15 now hangs beside the cat and can use what a note says about cats. Then bet on “hot” and “cold”: opposites fit the same gaps and end up side by side, and a cook who swaps neighbours serves cold soup. Last, two notes pull at the one star for “bat”. A search for a cup can find coffee. Sharing a use or a sentence can make words neighbours without making them good substitutes. The position of “bat” stays fixed while the surrounding text points us towards one meaning. |
 | 17 | Mix a picture with two lanterns. Send a cue that matches a lantern’s label and notice the other picture is still faintly present. The cue, label and slide stand for query, key and value. Try those invented names with Qwen. Test whether order or an earlier pairing explains a prediction. Hide one word at a time, including an unrelated one, and compare the results. A separate three-item list asks what remains unknown after a prediction drops out. Switch the glass slides in the lanterns, leaving their labels alone, and project the original picture again. |
-| 18 | Make name badges as the words arrive in pairs. Once everyone mingles, use a badge to find a missing partner. Compare that trick with real attention heads. Mute one at a time and see which of six completions change. |
+| 18 | Make name badges as the words arrive in pairs. Once everyone mingles, use a badge to find a missing partner. Compare that trick with real attention heads. The name that comes twice has a number in the pictures. Say which of two links the answer needs by cutting it on one page, then see whether it holds on six. |
 | 19 | Add a pair of pupils or spokes to two circles. Give the next artist your sheet or just the caption “two circles”. Losing those strokes explains why a model passes on a richer working representation than the word we can read from it. Compare early and final predictions on the same recorded inputs, test a stopping rule and find a late reversal. No measurement of speed or of reply quality. |
 | 20 | Spin a word wheel. Replay a different draw on the same wheel, then lock the pointer and fit a hotter or cooler ring beneath it. The sectors come from recorded model chances. Six spins can agree by accident. Make one answer repeatable and check it against the actual opening days. |
 | 21 | Can a model that writes left to right solve a crossword clue? Repair a sign by sliding the words on either side of a gap. Watch a shutter hide the ending from a model predicting the next piece. Then move the whole puzzle in front of the answer line and test what the same model can do. |
@@ -70,6 +70,22 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 32 | Three identical replies arrive through message tubes. Uncover the requests and the app’s records. Fit a new calendar page into the carrier’s file, replay the messages and compare the answers. Repair a station board where the lookup used the wrong train and the announcement can stay wrong after a correct lookup. |
 | 33 | See two letters waiting for collection at a mail desk. Predict what a drafts-only rule will do, then close the outgoing mail slot. Read the text still sticking out of each envelope. Start over and give the assistant keys to the filing cabinet. Keep the delivery date without exposing the code. Tear permissions from a festival pass and test whether a concert enquiry can be handled safely. |
 | 34 | Bring back inference, context and tool use. Write a message on a strip of paper. Put the five parts of a writing machine in order. A part that comes too early says what it is missing. Then turn the crank and watch your own words get cut, get their places, look back, and meet the chances. Draw a ball and see one piece printed. Ask what has to go in for the second piece: that piece alone, the old message, or the whole strip. Then let the strip go round. Compare the same question about an observatory with and without a tool result. The strip changes while the machine stays the same. Explain why a fresh chat has no name. The optional final quiz can also be opened directly and resumed independently. |
+
+## One machine, one sentence
+
+Lessons 15 to 19 end with the machine that the reader puts together in lesson 34. This is a trial. If it helps readers, the other lessons get it too.
+
+“The river was quiet. The bank was full of” goes through the machine, and so does its twin with “city”. Each lesson keeps its own picture, and the machine shows where that picture belongs. First comes what the machine can’t do yet. The reader fits the new part, bets on whether it notices the word that differs, and sees both sentences. The last line names what is still missing, which is the question of the next lesson.
+
+| Lesson | New part | What the twins show |
+| --- | --- | --- |
+| 15 | A tally of which word came after “of” | Both sentences get “the”. The tally never sees the river. |
+| 16 | The star map | “Bank” has one star in both sentences. |
+| 17 | The mirror takes the tally’s place | Fish or people. With the differing word covered, both say money. |
+| 18 | Sixteen mirrors side by side | Cut the link from “river” to “bank”, and the money is back. |
+| 19 | 28 layers | After layer 18 both still guess people. Then the river turns into water and fish. |
+
+A lesson that adds no part gets no machine for the sake of it. A talk leaves the machine out.
 
 ## Rules for every lesson
 

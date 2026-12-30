@@ -9,6 +9,7 @@ import { escape } from './html.js';
 import { more } from './kit.js';
 import { catalogue, codeSection, connectCell, leaveCell } from './notebook.js';
 import { morph } from './morph.js';
+import * as machine from './sofar.js';
 import { sources, talks, words } from './sources.js';
 import { clock, film, out, reading } from './text.js';
 
@@ -105,7 +106,7 @@ function drawActivity() {
     : 'Come back in this tab to resume. Reloading clears your examples.';
   const note = open.slug === 'model' ? `<p class="sub save-note">${saving}</p>` : '';
   const after = !stage && (next || view.done)
-    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" href="#read" data-go="read">Read what happened ↓</a>${onward}${note}` : '';
+    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" ${machine.grows(open.slug) && view.done ? 'href="#sofar" data-go="read">Add the part to your machine ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}` : '';
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint">${view.hint}</p>`;
   morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);
@@ -187,6 +188,7 @@ function lessonPage(lesson, code) {
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal" tabindex="-1">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    ${!stage && machine.grows(lesson.slug) ? machine.section() : ''}
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
@@ -196,6 +198,28 @@ function lessonPage(lesson, code) {
 }
 
 const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">The whole lesson</a>${course[number] ? `<a class="choice" href="#${course[number].slug}-stage">Next lesson →</a>` : ''}</div>`;
+
+// The machine at the end of some lessons keeps its own state for this visit and its own recording.
+async function drawMachine(lesson, quietly = true) {
+  const box = $('.growing');
+  if (!box) return;
+  const bank = await recording('bank').catch((error) => { console.error(error); });
+  if (open !== lesson || !box.isConnected) return;
+  if (!bank) { $('.sofar').hidden = true; return; } // the lesson stands without it
+  const work = visit(), state = work.machine ??= machine.begin();
+  morph(box, machine.draw(lesson.slug, state, bank));
+  if (!quietly) say(machine.tell(lesson.slug, state, bank));
+}
+async function grow(button) {
+  const work = visit(), next = machine.change(open.slug, work.machine, button.dataset.grow, button.dataset.value);
+  if (next === work.machine) return;
+  work.machine = next;
+  await drawMachine(open, false);
+  const head = $('.sf-says h3');
+  head.focus({ preventScroll: true });
+  const top = $('.growing').getBoundingClientRect().top - underBar() - 10;
+  if (top < 0 || head.getBoundingClientRect().bottom > innerHeight - 60) scrollBy(0, top);
+}
 
 async function startActivity(lesson) {
   data = null;
@@ -233,6 +257,7 @@ function route() {
     if (!stage) connectCell(main, [open]);
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
     const currentCell = $('.notebook', main);
+    drawMachine(open);
     startActivity(open).then(() => {
       if (view === 'code' && currentCell?.isConnected && currentCell.open && !currentCell.contains(document.activeElement)) currentCell.scrollIntoView();
     });
@@ -299,6 +324,7 @@ document.addEventListener('click', (event) => {
   if (!button) return;
   // Enter in a draft field activates its form's submit button. Keep the action in this lesson.
   if (button.type === 'submit') event.preventDefault();
+  if (button.dataset.grow) { grow(button); return; }
   const { act: name, value, name: which, check: picked, go } = button.dataset;
   if (name && data) {
     const before = { at: visibleStep, words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
@@ -308,7 +334,7 @@ document.addEventListener('click', (event) => {
       if (!button.isConnected) (current?.matches('button') ? current : $('.task h3')).focus({ preventScroll: true });
       if ($('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
     } else settle(button, before);
-  } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { $('#read').focus({ preventScroll: true }); $('#read').scrollIntoView(); } else if (go === 'again') startActivity(open);
+  } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { const to = $(button.getAttribute('href')); to.focus({ preventScroll: true }); to.scrollIntoView(); } else if (go === 'again') startActivity(open);
   else if (['undo', 'redo', 'previous', 'forward', 'visit', 'restart'].includes(go)) {
     const now = visit();
     if (go === 'restart') push(now, open.play.start(), false, true); else if (!travel(now, go, value)) return;

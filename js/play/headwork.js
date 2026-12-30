@@ -7,6 +7,8 @@ import { best, noteMap } from './looking.js';
 const path = ['Make the badges', 'Follow the links', 'Cut a connection', 'One more head'];
 const FIRST = 'blicket wug. dax toma. blicket';
 const LATE = '17.15', EARLY = '2.6', NEIGHBOUR = '3.7';
+// Two guests in the text have the same name, so the pictures number them.
+export const numbered = (words) => words.map((w, i) => (w !== '.' && words.filter((x) => x === w).length > 1 ? `${w} ${words.slice(0, i + 1).filter((x) => x === w).length}` : w));
 const named = (w) => (w === '.' ? 'a full stop' : `“${escape(w)}”`);
 // What every card but the last can write down before it is asked. A card reads only itself and what came before.
 export const notes = {
@@ -56,13 +58,13 @@ function ask(s, item) {
 }
 
 function open(s, item) {
-  const last = item.words.length - 1, place = item.words.indexOf(item.answer), tokens = item.words.map((text) => ({ text }));
+  const last = item.words.length - 1, place = item.words.indexOf(item.answer), shown = numbered(item.words), tokens = shown.map((text) => ({ text }));
   const arrows = (at, shares) => noteMap(tokens, { at, links: shares.map((share, from) => ({ from, share })).filter((x) => x.from === best(shares)), taps: false });
   const early = `<h3>An early look, from “${escape(item.answer)}”</h3>${arrows(place, item.heads[NEIGHBOUR].at_answer)}`;
-  const target = item.words.map((w, i) => [String(i), escape(w)]).filter(([i]) => item.words[i] !== '.' && Number(i) !== last);
+  const target = shown.map((w, i) => [String(i), escape(w)]).filter(([i]) => item.words[i] !== '.' && Number(i) !== last);
   if (s.aim === null) return {
-    goal: 'We wrote the guests’ names in arrival order. Qwen completed the last pair with “wug”. Did it use the same trick?',
-    board: early + `<p>If a later look does your second step, where does it land from the last “${escape(item.words[last])}”?</p><div class="row">${choices('aim', target)}</div>`,
+    goal: 'We wrote the guests’ names in arrival order. Qwen completed the last pair with “wug”. Did it use the same trick? The name “blicket” is there twice, so we numbered it.',
+    board: early + `<p>If a later look does your second step, where does it land from “${escape(shown[last])}”?</p><div class="row">${choices('aim', target)}</div>`,
     hint: 'Qwen3 0.6B, layer 3, head 7',
     head: 'This one checks who came before.',
     copy: `<p>In a layer, several <b>attention heads</b> gather clues at the same time. Each makes its own mix, like the lanterns. The arrow shows the strongest source. From “${escape(item.answer)}”, this one goes mostly to the word before it, like the note on your card.</p><p>Now predict the other one.</p>`,
@@ -70,10 +72,10 @@ function open(s, item) {
   const hit = Number(s.aim) === place;
   return {
     goal: 'Compare the two looks with your two steps.',
-    board: look(early + `<h3>A later look, from the last “${escape(item.words[last])}”</h3>${arrows(last, item.heads[LATE].at_end)}`) + go('step', '2', 'Test whether it matters'),
+    board: look(early + `<h3>A later look, from “${escape(shown[last])}”</h3>${arrows(last, item.heads[LATE].at_end)}`) + go('step', '2', 'Test whether it matters'),
     hint: 'Qwen3 0.6B, layer 17, head 15',
     head: hit ? `It lands on “${escape(item.answer)}”, as you said.` : `It lands on “${escape(item.answer)}”.`,
-    copy: `<p>${hit ? '' : `You expected “${escape(item.words[s.aim])}”. `}Almost all of this look goes to the word that Qwen writes next. The two pictures fit the two steps with the cards.</p><p>But a picture that fits isn’t a proof. It doesn’t show that the two heads work together. And does the answer depend on them at all? That we can test.</p>`,
+    copy: `<p>${hit ? '' : `You expected “${escape(shown[s.aim])}”. `}Almost all of this look goes to the word that Qwen writes next. The two pictures fit the two steps with the cards.</p><p>But a picture that fits isn’t a proof. It doesn’t show that the two heads work together. And does the answer depend on them at all? That we can test.</p>`,
   };
 }
 
@@ -118,17 +120,21 @@ function off(s, data) {
     };
   }
   const both = s.tried.length === 2, muted = headsByName[s.cut];
-  const outcome = {
+  const one = {
+    late:['The answer stays without that head.', 'You broke the link that drew almost entirely from “wug”, and “wug” still comes out.'],
+    early:['Without that head, “wug” is gone.', 'The model puts a full stop there. This early head mostly looked at “wug” from “wug” itself.'],
+  };
+  const outcome = (both ? {
     late:['The answer stays without that head.', 'The later head drew almost entirely from “wug”. Yet every page keeps its partner word without that head. Its chance can still change.'],
     early:['Removing the early head changed every answer.', 'This time the model put a full stop instead of a partner on every page. The head that mostly looked at “wug” from “wug” itself mattered here.'],
-  }[s.cut];
+  } : one)[s.cut];
   return {
-    goal:'Which connection can these answers do without? Disconnect one head at a time. Each switch plays a recording with only that head silent.',
-    board: `<div class="head-switches">${breaker(s,item,'late')}${breaker(s,item,'early')}</div>` + look(results(all,muted)) +
+    goal: both ? 'Does it hold on other pages? Here are all six. Each switch plays a recording with only that head silent.' : 'Which of the two links does “wug” need? Disconnect that one first.',
+    board: `<div class="head-switches">${breaker(s,item,'late')}${breaker(s,item,'early')}</div>` + look(results(both ? all : [item],muted)) +
       (both ? go('step','3','Test the link on the badge') : ''),
     hint: muted ? `Qwen3 0.6B · ${location(muted)} off` : 'Qwen3 0.6B · all heads connected',
     head: outcome?.[0] ?? (both ? 'All the partners are back.' : 'Both heads drew from “wug”.'),
-    copy: `<p>${outcome?.[1] ?? 'The later head carried information from “wug” to the last “blicket”. An earlier one drew from “wug” at that same word. Try breaking either connection.'}</p><p>${both ? 'Those two cuts had opposite effects. Can we tell what a third head will do from its picture?' : s.tried.length ? 'Try the other switch. The first connection goes back in automatically.' : 'We kept the text and all other heads the same.'}</p>`,
+    copy: `<p>${outcome?.[1] ?? 'The later head carried information from “wug” to the last “blicket”. An earlier one drew from “wug” at that same word. Which one would break the answer?'}</p><p>${both ? 'Those two cuts had opposite effects. Can we tell what a third head will do from its picture?' : s.tried.length ? 'Try the other switch. The first connection goes back in automatically.' : 'We kept the text and all other heads the same.'}</p>`,
   };
 }
 
