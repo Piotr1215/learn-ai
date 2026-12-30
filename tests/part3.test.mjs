@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { stride, layer, blame, exam } from '../js/play/part3.js';
+import { laps } from '../js/play/footprints.js';
 import { fits, practiseAt, rates, stroll, trace } from '../js/play/rates.js';
 import { network, newcomer, single } from '../js/play/layers.js';
 import { measure, net, reversed } from '../js/play/backwards.js';
@@ -23,21 +24,57 @@ const set = (which, value) => ['set', value, which];
 const marks = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('11 to 14: nothing to press on the right', () => {
-  for (const [play, stages] of [[stride, 3], [layer, 3]]) for (let i = 0; i < stages; i += 1) {
+  for (const [play, stages] of [[layer, 3]]) for (let i = 0; i < stages; i += 1) {
     const view = play.draw(from(play, ['stage', i]));
     assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
   }
   for (const moves of [[], [['file', 'same']], Array(4).fill(['file', 'same']), [...Array(4).fill(['file', 'same']), ['hire', 'a']], [...Array(4).fill(['file', 'same']), ['hire', 'a'], ['check', 0]]]) assert.equal(exam.draw(from(exam, ...moves)).actions, '');
 });
 
-test('11: the hill shows the loss of the rate under the slider beside the example', () => {
-  const at = (r) => stride.draw(from(stride, set('hill', r)));
-  for (const [r, head] of [[0.1, /short steps/], [0.3, /enough/], [0.8, /enough/], [0.9, /across the bottom/], [1, /same height/], [1.1, /higher than the last/]]) {
-    assert.match(at(r).head, head, String(r));
+test('11: the optional quadratic example has the exact expected losses', () => {
+  for (const r of [0.1, 0.3, 0.8, 0.9, 1, 1.1])
     trace(r).forEach((x, i) => near(x, 9 * (1 - 2 * r) ** (2 * i), 1e-6));
-    for (const row of [`Yours ${r.toFixed(2)}`, 'Example 0.04']) assert.ok(at(r).board.includes(row));
-  }
   assert.ok(!stroll(0.3).out && stroll(1.1).out);
+});
+
+test('11: no leap without two predictions, with feedback for each combination', () => {
+  for (const cat of ['purring','barking']) for (const dog of ['purring','barking']) {
+    const s = from(stride, ['cat',cat]);
+    assert.equal(press(stride, s, ['step','leap']), s);
+    const v = stride.draw(press(stride, s, ['dog',dog], ['step','leap']));
+    assert.match(v.copy,/After the leap both are purring/);
+    assert.ok(v.copy.includes(cat === dog ? 'both '+cat : `the cat ${cat} and the dog ${dog}`));
+    assert.equal(v.actions,'');
+  }
+});
+
+test('11: the animals and trails follow every real prediction on the same examples', () => {
+  for (const [id,words,loss] of [['walk','bb bb pb pb pb','0.49'],['leap','bb pp bb pp bb','1.13'],['tiptoe','bb bb bb bb bb','1.13']]) {
+    const run = laps[id];
+    assert.deepEqual(run[0], laps.walk[0]);
+    assert.equal(run.map(({lines})=>lines.map(l=>l.guess[0]).join('')).join(' '), words);
+    assert.equal(run.at(-1).average.toFixed(2),loss);
+    for(const frame of run) for(const line of frame.lines)
+      assert.equal(line.guess,line.chance > 0.5 ? 'purring' : 'barking');
+  }
+});
+
+test('11: replay and timed steps agree, and only a stable pair can be kept', () => {
+  const leap = from(stride, ['cat','purring'], ['dog','barking'], ['step','leap'], ['play','resume']);
+  const pause = press(stride, leap, ['play','pause']);
+  assert.equal(press(stride,pause,['tick']),pause);
+  assert.deepEqual(press(stride,pause,['play','resume'],['tick'],['tick'],['tick']), press(stride,leap,['play','finish']));
+  const begin = press(stride,leap,['play','finish'],['step','coach']);
+  assert.equal(press(stride,begin,['keep','walk']),begin);
+  for (const [a,b] of [['walk','tiptoe'],['tiptoe','walk']]) {
+    const s = press(stride,begin,['run',a],['play','finish'],['run',b],['tick'],['tick'],['tick']);
+    assert.equal(s.running,false);
+    for (const x of ['leap','tiptoe']) {
+      const wrong = press(stride,s,['keep',x]);
+      assert.equal(stride.draw(wrong).done,false);
+      assert.equal(stride.draw(press(stride,wrong,['keep','walk'])).done,true);
+    }
+  }
 });
 
 test('11: the runs are real, and the second sorter needs another rate than the first', () => {
@@ -46,17 +83,6 @@ test('11: the runs are real, and the second sorter needs another rate than the f
   assert.deepEqual(good('onCall'), [0.7, 1, 1.5, 2, 3, 4, 5, 6, 8]);
   assert.deepEqual(good('support'), [2, 3, 4, 5, 6]);
   assert.equal(practiseAt(10)[3].toFixed(2), '1.19');
-  const care = from(stride, ['stage', 2]);
-  assert.doesNotMatch(stride.draw(care).board, /<svg/, 'the curve is not shown before the run');
-  let s = press(stride, care, set('desk', rates.indexOf(1)), ['train']);
-  while (s.running) { assert.ok(stride.draw(s).pulse); s = press(stride, s, ['tick']); }
-  assert.match(stride.draw(s).head, /ran out of steps/);
-  assert.ok(!stride.draw(s).done);
-  s = press(stride, s, set('desk', rates.indexOf(10)), ['train'], ['pause'], ['finish']);
-  assert.match(stride.draw(s).head, /jumped above/);
-  s = press(stride, s, set('desk', rates.indexOf(3)), ['train'], ['finish']);
-  assert.ok(stride.draw(s).done);
-  assert.deepEqual(s.tried.map((i) => rates[i]), [1, 10, 3]);
 });
 
 test('12: no pair of numbers gets four customers right with one neuron, and the explanation waits', () => {
@@ -179,10 +205,7 @@ test('14: both copies answer the first shift, and the verdict follows from what 
   }
 });
 
-test('11 and 14 name what the simulation calculates and reveals', () => {
-  const care = stride.draw(from(stride, ['stage', 2]));
-  assert.match(care.copy, /calculates all 100 steps and plays them back/);
-  assert.match(care.board, /Start the replay/);
+test('14 names what the simulation calculates and reveals', () => {
   const firstShift = from(exam, ...Array(4).fill(['file', 'different']), ['hire', 'a'], ['check', 0]);
   const result = exam.draw(firstShift);
   assert.match(result.copy, /invented, labelled cases/);

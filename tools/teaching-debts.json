@@ -2,7 +2,6 @@
  "prediction": [
   "history",
   "neuron",
-  "stride",
   "layer",
   "exam",
   "counting",
@@ -10,7 +9,6 @@
   "whole"
  ],
  "slider": [
-  "stride",
   "layer",
   "rows"
  ],
@@ -23,7 +21,6 @@
  ],
  "numbers": [
   "neuron",
-  "stride",
   "exam",
   "rows"
  ]

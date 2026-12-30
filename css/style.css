@@ -1536,3 +1536,61 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .artboard:has(.key-bed) .slip{padding-block:.32em}
 .onstage .key-press svg{max-height:10em}
 @media(max-width:700px){.metal-key{font-size:1.04em;padding:.32em .5em}.key-bed{gap:.42em;padding:.6em .4em .78em}.key-press text{font-size:30px}}
+
+/* A prediction is a position between two endings. Both lanes share a scale. */
+.paw-board,.animal-race,.run-record{background:var(--slip);padding:.8em;border:1px solid var(--edge);border-radius:.65em}
+.pick-ending{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:.45em;align-items:center;margin-top:.7em}
+.pick-ending>span,.pick-ending button{display:flex;gap:.4em;align-items:center;justify-content:center;font-weight:700}
+.pick-ending>span{justify-content:flex-start}
+.pick-ending>span svg{width:3.1em}
+.pick-ending button,.stride-choice{background:var(--card);color:var(--fg);border:2px dashed var(--edge);border-radius:.6em;min-height:3em;cursor:pointer}
+.pick-ending button svg{width:1.45em;opacity:.32;transition:opacity .2s,transform .28s}
+.pick-ending button:hover,.stride-choice:hover{border-color:var(--act)}
+.pick-ending [aria-pressed=true]{background:var(--wash);border:2px solid var(--act)}
+.pick-ending [aria-pressed=true] svg{opacity:1;transform:rotate(-15deg) scale(1.13)}
+.animal-race{--marker:2.55em}
+.word-gates,.animal-lane>div:first-child,.stride-options{display:flex;align-items:center;justify-content:space-between;gap:.55em}
+.word-gates{background:var(--card);border-radius:.35em;padding:.2em .8em}
+.animal-lane{margin-top:.55em}
+.animal-field{position:relative;background:linear-gradient(to right,#cf926135 0 50%,#68b5ad35 50%);border-radius:.48em;padding:0 calc(var(--marker) / 2 + .1em);margin-top:.2em}
+.animal-field:before{content:"";position:absolute;inset:0 auto 0 50%;border-left:2px dashed var(--fg);opacity:.65}
+.animal-field>div{height:calc(var(--marker) + .25em);position:relative}
+.animal-field span,.animal-field i{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;width:var(--marker)}
+.animal-field i{width:.9em;opacity:.46}
+.animal-field svg{width:100%;height:auto}
+.paw-trail{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.27em .58em;font-size:var(--sm);margin:.55em 0;font-weight:700}
+.paw-trail>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.22em}
+.paw-trail>div span{color:#142f36;text-align:center;border-radius:.28em;background:#F7D5A5;padding:.1em}
+.paw-trail .purring{background:#AFE2D1}
+.paw-trail .barking{background:#F7D5A5}
+.run-record{padding:.44em .8em;margin:.4em 0}
+.run-record .paw-trail{margin:.16em 0}
+.stride-choice{flex:1;padding:.55em;font-weight:700}
+.stride-choice span{width:6em;max-width:85%;display:block;position:relative;height:1.4em;margin:auto}
+.stride-choice i{width:16%;position:absolute;display:flex}
+.stride-choice i:nth-child(2){top:.38em}
+.stride-choice svg{transform:rotate(70deg);width:100%;color:var(--act)}
+@media(prefers-reduced-motion:no-preference){
+ .animal-field span{transition:left .77s cubic-bezier(.36,.03,.35,1)}
+ .paw-trail>div span:last-child{animation:paw-press .32s ease-out}
+ @keyframes paw-press{from{transform:scale(1.18);opacity:.35}}
+}
+@media(max-width:620px){
+ .pick-ending{gap:.23em;font-size:var(--sm)}
+ .pick-ending>span,.pick-ending button{flex-direction:column;gap:.15em}
+ .pick-ending button{padding:.45em .2em}
+ .paw-trail{font-size:.77em;gap:.32em}
+ .run-record,.animal-race,.paw-board{padding:.45em}
+ .animal-lane>div:first-child{font-size:.9em}
+ .stride-choice{padding:.4em .2em}
+}
+@media(prefers-reduced-motion:reduce){.pick-ending button svg{transition:none}}
+
+@media(prefers-reduced-motion:no-preference){
+ .first-leap .animal-field span{animation:first-push 1.05s both .2s}
+ @keyframes first-push{from{left:var(--before)}}
+}
+.onstage .run-record{display:grid;grid-template-columns:6.4em 1fr;gap:.45em;align-items:center;margin:.15em 0;padding:.24em .44em}
+.onstage .animal-race{--marker:2em;padding:.35em .65em}
+.onstage .animal-lane{margin-top:.25em}
+.onstage .stride-choice{padding:.32em}
