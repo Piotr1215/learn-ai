@@ -41,7 +41,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 | 2 | Test a model before and after damaging copies of its weights. Work out what is lost first, then restore the original and check the same prompt. |
 | 3 | Take the shop through the timeline. Put each machine to work on a concrete order, inspect the result and carry its limitation to the next year. Keep the line of years and the working examples. |
 | 4 | Let the apprentice read the entire training library. Compare his draft with a colleague’s examples. Grade his replies in pairs. Give him practice receipts with known refunds, then try the result on a fresh order. |
-| 5 | Run a web crawl. Sort a sample into two trays to train a word filter. Choose which accepted pages to keep, then trace a missing fact or a repeated story back to your decisions. |
+| 5 | Prepare a library for pickup enquiries. Inspect the sources and copies, label a sample and run a word filter. Audit a pickup notice that looks like a menu. Decide what to keep, then find evidence for a customer’s visit in the finished text. Revise a rule and compare what survives. |
 | 6 | Choose the first join from the counts in the old notes. Save a list of rules and reuse it on a new product. Fit a clear pickup notice in seven pieces. |
 | 7 | Build a next-word helper for two shop notices. Choose an example, file a word pair, test the suggestions and repair a mix-up. Check a new wording the helper has never seen. |
 | 8 | Label two repairs. Choose which clue can change the decision, fit a neuron on those labels and inspect where the pattern fails on new repairs. |
@@ -103,7 +103,7 @@ What the visitor can explain afterwards: a chat reply is made one small piece at
 
 Afterwards: what a model reads, and why it does not see letters.
 
-5. Training data. Unpack a small sample of the web. Keep or set aside each kind of page, decide how to treat copies and private text, then check what a customer could find in the finished library.
+5. Training data. The only page with the last pickup time starts with a menu. The only page with all the opening days is in Polish. A reasonable rule can lose either fact. Let the visitor inspect what arrived before any rules, see the closest labelled page behind each decision and save useful text without the menus. Show what went into the corpus, what was lost and why. Use the actual surviving lines to check a Thursday visit and the last pickup time. No assistant has been trained yet.
 6. Cutting text into pieces. Learn joins from the old notes before the model trains. The tokenizer applies the saved list to the next customer’s text.
 7. Learning by counting. The sheet learns from the visitor’s own note. Show the difference between looking at just the last word and looking at the last two.
 

@@ -9,7 +9,7 @@ export const library = {
   question: 'What does it read?',
   where: ['The first stop on the way is reading. But reading what? Somebody has to decide which texts go into the library. This decision comes before everything else, and no later lesson can repair it completely.'],
   idea: ['A van stops in front of the shop, and somebody unloads the whole internet on the pavement. There are good books in the heap, and also advertising leaflets, the same newspaper forty times, somebody’s bank statement, and pages with nothing but menus on them. You stand at the door and decide what the apprentice gets to read.'],
-  task: 'Build the apprentice’s library from a delivery of web pages. Keep useful information and leave out private details.',
+  task: 'Prepare the library so the apprentice can find the opening days and last pickup time.',
   done: 'The apprentice gets the text you kept. You can trace every missing fact or repeated line to a choice at the door.',
   short: 'Before anything is learned, somebody decides what the model gets to read. The library shapes everything it can learn at this stage.',
   happened: [
@@ -22,6 +22,9 @@ export const library = {
     'Copies go out too. The more often a text is repeated, ==the more likely the model is to repeat it word for word==. And pages with addresses, account numbers and other private data should go. This works well, but not perfectly, because no filter catches everything.',
     '## Who decides',
     'Nobody reads the pages one by one. There are billions of them. The decisions are made by rules and by small models, which are trained on examples of good and bad pages. Yes, ==programs that learned from examples decide what the next program learns from==.',
+    '## Checking the corpus',
+    'The text left for pretraining is called the ==corpus==. The filter counted words in common with each page you labelled. A pickup notice looked like a menu because it started with links. Removing just those lines can save the useful part.',
+    'You checked whether the facts were in the text. A model still has to learn from that text. In lesson 26 you will judge replies from a model that has already learned to write.',
     '## The end of its knowledge',
     'In the end you have one very long text. No table, no questions and answers, only page after page. What the model will know about the world at this stage, it picks up in there. It can also put clues together and work out something that no page says. But it has read nothing that was written after the library was closed. That is why ==every model has a date on which its knowledge ends==.',
   ],
@@ -42,6 +45,8 @@ export const library = {
   },
   words: [
     ['Training data', 'The texts a model learns from. In this course we call them the library.'],
+    ['Corpus', 'A collection of texts. Here it is the text you keep for pretraining.'],
+    ['Deduplication', 'Finding and removing repeated copies of the same text.'],
     ['Knowledge cutoff', 'The date after which nothing was added to the library.'],
   ],
 };

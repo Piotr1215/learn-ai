@@ -112,7 +112,7 @@ export const words = {
   Weights: wiki('Artificial_neuron'), Interpretability: sources.tracing[2], '0.6B, 70B': sources.qwen[2], 'Open-weight model': wiki('Open-source_artificial_intelligence'),
   'Machine learning': wiki('Machine_learning'), 'Deep learning': wiki('Deep_learning'), Transformer: sources.transformer[2],
   Pretraining: sources.gpt1[2], 'Base model': sources.qwenbase[2], 'Fine-tuning': wiki('Fine-tuning_(deep_learning)'), RLHF: wiki('Reinforcement_learning_from_human_feedback'),
-  'Training data': sources.fineweb[2], 'Knowledge cutoff': wiki('Knowledge_cutoff'), Token: wiki('Byte-pair_encoding'), Tokenizer: sources.subwords[2],
+  'Training data': sources.fineweb[2], Corpus: sources.fineweb[2], Deduplication: sources.fineweb[2], 'Knowledge cutoff': wiki('Knowledge_cutoff'), Token: wiki('Byte-pair_encoding'), Tokenizer: sources.subwords[2],
   'Bigram model': wiki('Word_n-gram_language_model'), Neuron: wiki('Artificial_neuron'), Bias: wiki('Artificial_neuron'), Label: wiki('Labeled_data'),
   Loss: wiki('Loss_function'), 'Loss function': wiki('Loss_function'), 'Fitness function': 'https://www.mathworks.com/help/gads/some-genetic-algorithm-terminology.html', Epoch: 'https://developers.google.com/machine-learning/glossary#epoch', 'Cross-entropy': wiki('Cross-entropy'), Gradient: wiki('Gradient'), 'Gradient descent': wiki('Gradient_descent'), 'Training step': wiki('Stochastic_gradient_descent'), Batch: wiki('Stochastic_gradient_descent'),
   'Learning rate': wiki('Learning_rate'), Layer: wiki('Layer_(deep_learning)'), 'Neural network': wiki('Neural_network_(machine_learning)'),

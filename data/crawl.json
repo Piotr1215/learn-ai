@@ -1,0 +1,21 @@
+{
+  "sites": {
+    "shop": { "name": "Shop site", "links": ["market", "offers"] },
+    "market": { "name": "Local press", "links": ["shop"] },
+    "offers": { "name": "Linked sites", "links": ["shop"] }
+  },
+  "sample": ["book", "advert", "paper", "bank", "menu", "notice"],
+  "pages": [
+    { "site": "shop", "id": "book", "title": "Tea at home", "text": "Warm the teapot with hot water. It keeps the tea warm for longer." },
+    { "site": "shop", "id": "menu", "title": "Shop navigation", "text": "Home | Shop | Basket | Log in | Help | Home | Shop | Basket" },
+    { "site": "shop", "id": "notice", "title": "Wiadomości", "text": "Nasz sklep jest otwarty od środy do soboty.", "en": "Our shop is open Wednesday to Saturday." },
+    { "site": "shop", "id": "guide", "title": "Mugs and tea", "text": "Rinse the mug with hot water to keep tea warm for longer." },
+    { "site": "shop", "id": "pickup", "title": "Collection desk", "text": "Home | Basket | Shop | Help | Log in\nLast pickup is at 4 pm." },
+    { "site": "market", "id": "paper", "title": "Market news", "text": "The winter market opens on Saturday. Find our shop next to the clock.", "copies": 40 },
+    { "site": "market", "id": "workshop", "title": "Teapot workshop", "text": "Nasz sklep jest otwarty w soboty. Warsztaty od godziny 10.", "en": "Our shop opens on Saturdays. Workshops start at 10." },
+    { "site": "offers", "id": "advert", "title": "Flash sale", "text": "BUY NOW! Best gift, best price, today only! BUY NOW!" },
+    { "site": "offers", "id": "bank", "title": "Account statement", "text": "Customer account 4829 0000. Balance €936. Last payment at the gift shop." },
+    { "site": "offers", "id": "flyer", "title": "Offer", "text": "Best gift today! Best price! BUY NOW!" },
+    { "site": "offers", "id": "invoice", "title": "Last payment", "text": "Customer account 2358 1111. Last payment €92. Balance €133." }
+  ]
+}

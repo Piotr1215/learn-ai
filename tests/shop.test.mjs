@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { next, model, history, route } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
-const data = Object.fromEntries(['writing', 'damage', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'writing', 'damage', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
@@ -41,32 +41,6 @@ test('weight damage requires reaching the fact-loss point and restoring the inta
   const view = model.draw(state, data);
   assert.equal(view.done, true);
   assert.match(view.head, /intact copy/);
-});
-
-test('crawl boundaries, human labels and deduplication determine the training text', async () => {
-  const { crawl, prepare } = await import('../js/play/collection.js');
-  assert.equal(crawl(true).length, 50);
-  assert.equal(crawl(false).length, 5);
-  let s = library.start();
-  const run = (name, value) => (s = press(library, s, name, value));
-  run('fetch', 'web'); run('finish'); run('sample');
-  for (const direction of ['in', 'out', 'in', 'out', 'out', 'in']) run('file', direction);
-  run('policy', 'raw');
-  assert.equal(prepare(s).length, 44);
-  assert.match(library.draw(s).board, /40 times/);
-  run('edit'); run('policy', 'english');
-  assert.equal(prepare(s).length, 3);
-  assert.match(library.draw(s).board, /only notice with the opening days is missing/);
-  run('edit'); run('policy', 'unique');
-  assert.match(library.draw(s).board, /Wednesday to Saturday/);
-  assert.equal(prepare(s).length, 5);
-  assert.equal(library.draw(s).done, false);
-  run('publish');
-  const final = library.draw(s);
-  assert.ok(final.done);
-  assert.match(final.board, /Nasz sklep/);
-  assert.doesNotMatch(final.board, /Balance|BUY NOW/);
-  assert.equal(prepare({ ...s, labels: { ...s.labels, bank:'in' } }).filter(([k]) => ['bank','invoice'].includes(k)).length, 2);
 });
 
 test('history remains a reversible dated timeline with the real shop job visible', () => {

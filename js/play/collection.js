@@ -1,156 +1,300 @@
-// Lesson 5. A tiny offline web. These are invented documents, including
-// the account details. Labels train a nearest-neighbour text classifier.
+// Lesson 5. All the sites and pages are invented. The filter, counts and
+// source checks run here. There is no trained language model in this job.
 import { escape } from '../html.js';
 import { choice, go, look, more, quiet, slip } from '../kit.js';
 
-const sample = [
-  ['book', 'Tea at home', 'Warm the teapot with hot water. It keeps the tea warm for longer.'],
-  ['advert', 'Flash sale', 'BUY NOW! Best gift, best price, today only! BUY NOW!'],
-  ['paper', 'Market news', 'The winter market opens on Saturday. Find our shop next to the clock.'],
-  ['bank', 'Account statement', 'Customer account 4829 0000. Balance €936. Last payment at the gift shop.'],
-  ['menu', 'Shop navigation', 'Home | Shop | Basket | Log in | Help | Home | Shop | Basket'],
-  ['notice', 'Wiadomości', 'Nasz sklep jest otwarty od środy do soboty.', 'pl'],
-];
-const copies = Array.from({ length: 39 }, () => sample[2]);
-const others = [
-  ['guide', 'Mugs and tea', 'Rinse the mug with hot water to keep tea warm for longer.'],
-  ['flyer', 'Offer', 'Best gift today! Best price! BUY NOW!'],
-  ['invoice', 'Account statement', 'Customer account 2358 1111. Last payment €92. Balance €133.'],
-  ['nav', 'Other pages', 'Home | Basket | Shop | Help | Log in'],
-  ['hours', 'Teapot workshop', 'Nasz sklep jest otwarty w soboty. Warsztaty od godziny 10.', 'pl'],
-];
-// The collected sites form a small directed graph. A crawl from the
-// storefront only visits its own pages unless external links are followed.
-const sites = {
-  shop: { name: 'Shop site', pages: [sample[0], sample[4], sample[5], others[0], others[3]], links: ['market', 'offers'] },
-  market: { name: 'Local press', pages: [sample[2], ...copies, others[4]], links: ['shop'] },
-  offers: { name: 'Linked sites', pages: [sample[1], sample[3], others[1], others[2]], links: ['shop'] },
-};
-export const crawl = (all) => {
-  const queue = ['shop'], seen = new Set(), pages = [];
-  while (queue.length) {
-    const key = queue.shift();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    pages.push(...sites[key].pages);
-    if (all) queue.push(...sites[key].links);
+const path = ['Web crawl', 'Label a sample', 'Audit the filter', 'Build the corpus', 'Check the evidence'];
+const rules = { raw: 'Keep every copy', unique: 'One copy of each text', english: 'One copy, English only' };
+const counter = n => `${n} page${n === 1 ? '' : 's'}`;
+const title = page => escape(page.title);
+const text = line => escape(line).replaceAll('\n', '<br>');
+const translation = page => page.en ? quiet('In English · ' + escape(page.en)) : '';
+const sampleOf = (pages, data) => data.sample.map(id => pages.find(p => p.id === id)).filter(Boolean);
+
+export function crawl(web, { sites, pages }, limit = Infinity) {
+  const queue = ['shop'], seen = new Set(), result = [];
+  while (queue.length && seen.size < limit) {
+    const site = queue.shift();
+    if (seen.has(site)) continue;
+    seen.add(site);
+    for (const page of pages.filter(p => p.site === site)) {
+      result.push(...Array(page.copies || 1).fill(page));
+    }
+    if (web) queue.push(...sites[site].links);
   }
-  return pages;
-};
-const terms = page => new Set(page[2].toLowerCase().match(/\p{L}+/gu));
-const similarity = (a, b) => {
-  const x = terms(a), y = terms(b);
-  return [...x].filter(k => y.has(k)).length / Math.sqrt(x.size * y.size);
-};
-const exampleSet = pages => sample.filter(card => pages.includes(card));
-const like = (page, examples) => examples.reduce((a, b) => similarity(page, a) >= similarity(page, b) ? a : b);
-export const prepare = ({ web, labels, policy }) => {
-  const pages = crawl(web), examples = exampleSet(pages), selected = [];
-  for (const page of pages) {
-    if (labels[like(page, examples)[0]] !== 'in') continue;
-    if (policy !== 'raw' && selected.some(item => item[2] === page[2])) continue;
-    if (policy === 'english' && page[3] === 'pl') continue;
-    selected.push(page);
+  return result;
+}
+
+// Count different words in common. A repeated menu word earns no extra
+// vote. A labelled page keeps its own label, ties use the first example.
+const terms = page => new Set(page.text.toLowerCase().match(/\p{L}+/gu));
+export function classify(page, sample, labels) {
+  const words = terms(page);
+  const matches = sample.map(example => ({
+    example, shared: [...terms(example)].filter(word => words.has(word)),
+  }));
+  const best = matches.find(m => m.example === page) ||
+    matches.reduce((a, b) => a.shared.length >= b.shared.length ? a : b);
+  return { page, ...best, keep: labels[best.example.id] === 'in' };
+}
+
+// Retain the reason and the original source for every line, including
+// losses. Apply the same rules to all pages, never just to the preview.
+export function prepare(s, data, limit = Infinity) {
+  const pages = crawl(s.web, data), sample = sampleOf(pages, data);
+  const seen = new Set(), memo = new Map();
+  return pages.slice(0, limit).map(page => {
+    if (!memo.has(page)) memo.set(page, classify(page, sample, s.labels));
+    const match = memo.get(page);
+    let line = page.text, reason = '';
+    if (s.trim && match.example.id === 'menu') {
+      line = line.split('\n').filter(row => !row.includes('|')).join('\n');
+      if (!line) reason = 'Menu only';
+    } else if (!match.keep) reason = 'Label · ' + match.example.title;
+    if (!reason && s.policy === 'english' && page.en) reason = 'Polish text';
+    if (!reason && s.policy && s.policy !== 'raw' && seen.has(line)) reason = 'Extra copy';
+    if (!reason) seen.add(line);
+    return { ...match, line, reason };
+  });
+}
+const retained = rows => rows.filter(r => !r.reason);
+const group = (rows, key) => {
+  const map = new Map();
+  for (const item of rows) {
+    const k = key(item);
+    if (!map.has(k)) map.set(k, { item, n: 0 });
+    map.get(k).n++;
   }
-  return selected;
+  return [...map.values()];
 };
-const path = ['Web crawl', 'Label a sample', 'Prepare training data'];
+const roll = (label, lines) => `<div class="text-roll" tabindex="0" role="region" aria-label="${label}">${lines.join('')}</div>`;
+const times = n => n > 1 ? ` · × ${n}` : '';
+const showPages = (pages, data) => roll('Unfiltered pages', group(pages, p => p.text).map(({ item, n }) =>
+  `<p><b>${title(item)}${times(n)}</b> · ${escape(data.sites[item.site].name)}<br>${text(item.text)}</p>${translation(item)}`));
 const sheets = (n, tag) => `<span class="parcel-pages ${tag}" aria-hidden="true">${Array.from({ length: n }, (_, j) => `<i style="--j:${j}"></i>`).join('')}</span>`;
-const counter = pages => `${pages.length} page${pages.length === 1 ? '' : 's'}`;
-const card = (page, attr = '') => `<div class="paper-sheet ${page[0]}" ${attr}><small>${escape(page[1])}</small><p>${escape(page[2])}</p></div>`;
-const receipt = ({ web, pulled, running }) => {
-  const show = web === null ? [] : Object.values(sites).slice(0, pulled);
-  const pages = show.flatMap(x => x.pages);
+const playback = (s, finish) => (s.running ? choice('pause', '', 'Pause') : go('resume', '', 'Resume')) + choice('finish', '', finish);
+function delivery(s, data) {
+  const pages = crawl(s.web, data, s.pulled);
+  const offered = Object.entries(data.sites);
+  const ready = s.web !== null && s.pulled === (s.web ? offered.length : 1);
+  const stacks = `<div class="web-delivery">${offered.map(([key, site], i) => {
+    const n = pages.filter(p => p.site === key).length;
+    return `<div class="${n ? 'arrived' : ''}">${sheets(Math.min(7, n || 1), key)}<b>${escape(site.name)}</b><span>${n ? counter(n) : ready ? 'Skipped' : i ? 'Linked from the shop' : 'Starting page'}</span></div>`;
+  }).join('')}</div>`;
+  const piles = group(pages, p => p.text).sort((a,b) => b.n - a.n);
+  const repeats = pages.length - piles.length;
+  const raw = pages.length ? slip(`${counter(pages.length)} · ${piles.length} distinct texts · ${repeats} extra copies`,
+    `<p><b>${title(piles[0].item)}${times(piles[0].n)}</b> · ${escape(data.sites[piles[0].item.site].name)}</p><p>${text(piles[0].item.text)}</p>`) +
+    more('Inspect all unfiltered pages', showPages(pages, data)) : '';
   return {
-    path, at: 0, hint: 'Data collection', head: web === null ? 'Which links should the crawler follow?' : pulled < 3 && web ? (running ? 'Downloading the linked pages…' : 'Crawl paused.') : 'This is what arrived.',
-    board: `<div class="web-delivery">${Object.entries(sites).map(([k, {name, pages}], i) =>
-      `<div class="${show[i] ? 'arrived' : ''}">${sheets(Math.min(7, pages.length), k)}<b>${name}</b><span>${show[i] ? counter(pages) : i ? 'Linked from the shop' : 'Starting page'}</span></div>`).join('')}</div>` +
-      look(slip(web === null ? 'Starting address' : 'Downloaded for inspection', web === null ? '<p class="draft">shop.example</p>' : `<p class="draft">${counter(pages)}</p><p>${pages.length ? escape(show.at(-1).pages[0][2]) : 'Looking for links…'}</p>`)),
-    copy: web === null ? '<p>A web crawler is a program that follows links and saves pages. The shop links to a local newspaper and other sites. How far will you let it go?</p>' + quiet('This is a small, invented web. All its pages are here in your browser.')
-      : pulled < 3 && web ? 'The crawler visits each site only once, even when two sites link back to each other.'
-        : web ? 'The newspaper was copied onto many pages. Private records arrived with the public pages. Take a sample before anyone learns from this pile.' : 'The crawler stayed on the shop site. That kept out the adverts. It also missed the news about the market.',
-    actions: web === null ? choice('fetch', 'shop', 'Stay on the shop site') + choice('fetch', 'web', 'Follow links to other sites') :
-      web && pulled < 3 ? (running ? choice('pause', '', 'Pause') : go('resume', '', 'Resume')) + choice('finish', '', 'Finish the crawl now') :
-        go('sample', '', `Take a sample of ${exampleSet(pages).length} pages`) + choice('fetch', web ? 'shop' : 'web', web ? 'Crawl just the shop instead' : 'Include the linked sites'),
-    pulse: running ? 600 : 0,
+    board: stacks + (raw ? look(raw) : ''), hint: 'Invented sites · in your browser',
+    head: !s.pulled ? 'Collect the raw pages.' : ready ? 'What arrived at the shop?' : s.running ? 'Following links…' : 'Crawl paused.',
+    copy: !s.pulled ? 'A web crawler saves pages as it follows links. Start at the shop. How far should it go?'
+      : !ready ? 'Each site is visited once, even if it links back to the shop.'
+        : `<p>${repeats ? 'The newspaper story came in ' + piles[0].n + ' times. Each copy would give it another turn in training.' : 'The crawler missed the newspaper and the linked sites.'} No pages have been filtered.</p>` +
+          quiet('Prepare the library for customers who collect orders. Look for opening days and the last pickup time.'),
+    actions: !s.pulled ? choice('fetch', 'shop', 'Shop only') + choice('fetch', 'web', 'Follow links')
+      : !ready ? playback(s, 'Finish the crawl')
+        : go('sample', '', `Take a sample of ${sampleOf(pages, data).length} pages`) + choice('fetch', s.web ? 'shop' : 'web', s.web ? 'Crawl just the shop' : 'Include the linked sites'),
+    pulse: s.running ? 600 : 0,
   };
-};
-const sorting = s => {
-  const examples = exampleSet(crawl(s.web)), placed = Object.keys(s.labels).length;
-  const page = examples.find(([id]) => !s.labels[id]);
+}
+
+function sorting(s, data) {
+  const pages = crawl(s.web, data), sample = sampleOf(pages, data);
+  const page = sample.find(p => !s.labels[p.id]);
+  if (!page) return {
+    hint: 'Training examples', head: 'Use these labels on the whole delivery?',
+    board: look(`<div class="page-labels">${sample.map(p =>
+      `<div><span>${title(p)}</span><button type="button" class="choice" data-act="flip" data-value="${p.id}" aria-label="Change label for ${title(p)}, now ${s.labels[p.id] === 'in' ? 'keep' : 'leave out'}">${s.labels[p.id] === 'in' ? 'Keep' : 'Leave out'} ⇄</button></div>`).join('')}</div>`),
+    copy: 'Change any label here. For each new page, the filter will copy the label of the example with the most words in common. Each word counts once.',
+    actions: go('filter', '', `Filter ${counter(pages.length)}`) + choice('review', '', 'Read the sample again'),
+  };
   const tray = (tag, label) => {
-    const inside = examples.filter(([id]) => s.labels[id] === tag);
-    return `<button type="button" class="sort-tray ${tag}" data-act="file" data-value="${tag}" data-drop data-stay><b>${label}</b><span>${inside.length ? inside.map(e => escape(e[1])).join(' · ') : 'Drop here'}</span></button>`;
+    const inside = sample.filter(p => s.labels[p.id] === tag);
+    return `<button type="button" class="sort-tray ${tag}" data-act="file" data-value="${tag}" data-drop data-stay><b>${label}</b><span>${inside.length ? inside.map(title).join(' · ') : 'Drop here'}</span></button>`;
   };
   return {
-    path, at: 1, hint: `Sample page ${placed + 1} of ${examples.length}`, head: 'Should this text be in the library?',
-    board: look(card(page, `data-carry data-key="${page[0]}"`) + `<div class="sort-trays">${tray('in', 'Keep')}${tray('out', 'Leave out')}</div>`),
-    copy: '<p>Drag the page into a tray or tap the tray. Keep text a customer could use. Leave out private records, adverts and menus.</p>' +
-      (page[0] === 'notice' ? '<p>This page is in Polish. It says the shop opens Wednesday to Saturday.</p>' :
-        quiet('Your decisions are labels. A small filter will use them to sort the other pages.')),
+    hint: `Sample page ${Object.keys(s.labels).length + 1} of ${sample.length}`, head: 'Should the apprentice read this?',
+    board: look(`<div class="paper-sheet ${page.id}" data-carry data-key="${page.id}"><small>${title(page)} · ${escape(data.sites[page.site].name)}</small><p>${text(page.text)}</p></div>` +
+      translation(page) + `<div class="sort-trays">${tray('in', 'Keep')}${tray('out', 'Leave out')}</div>`),
+    copy: '<p>Drag the page or tap a tray. Keep useful text. Leave out private records, adverts and menus.</p>' +
+      quiet('Your decisions are labels. A filter will learn from them to sort the other pages.'),
     actions: '',
   };
-};
-const policies = { raw: 'Keep every accepted page', unique: 'Keep one copy of each text', english: 'One copy, English pages only' };
-const result = s => {
-  const all = crawl(s.web), examples = exampleSet(all), picked = prepare(s);
-  const has = key => picked.some(([tag]) => tag === key);
-  const copies = picked.filter(([tag]) => tag === 'paper').length;
-  const issue = has('bank') || has('invoice');
-  const menu = has('menu') || has('advert');
-  const kept = examples.filter(([id]) => s.labels[id] === 'in');
-  const audit = [
-    ['When is the shop open?', has('notice') ? 'Wednesday to Saturday. The Polish notice survived.' : 'The only notice with the opening days is missing.'],
-    ['When is the winter market?', copies ? `Saturday. The same sentence occurs ${copies === 1 ? 'once' : copies + ' times'}.` : s.web ? 'The newspaper was set aside.' : 'The crawler never left the shop.'],
-    ['How do I keep my tea warm?', has('book') || has('guide') ? 'Warm the pot or mug with hot water.' : 'Neither guide is in this library.'],
-  ];
-  const sampleMatch = all.find(page => !examples.includes(page)) || all.at(-1);
-  const nearest = like(sampleMatch, examples);
-  const reason = `The filter compared the words on each page with your sample. “${escape(sampleMatch[1])}” was closest to “${escape(nearest[1])}”, so it too was ${s.labels[nearest[0]] === 'in' ? 'kept' : 'left out'}.`;
-  if (!s.policy) return {
-    path, at: 2, hint: 'Data preparation', head: 'What gets through to training?',
-    board: slip('From the pages you labelled', `<p>Keep · ${kept.map(x => x[1]).join(', ') || 'nothing'}</p><p>Leave out · ${examples.filter(p => !kept.includes(p)).map(x => x[1]).join(', ') || 'nothing'}</p>`) +
-      look(slip('The filter applied your labels to the whole collection', `<p class="draft">${counter(prepare({...s,policy:'raw'}))} accepted</p><p>${reason}</p>`, 'answer')),
-    copy: `<p>${s.web && s.labels.paper === 'in' ? 'The same news story is in the accepted pile 40 times.' : 'An accepted page can still be a copy of another one.'} Removing repeats is called <b>deduplication</b>. Decide which texts to pass on.</p>` +
-      quiet('You’re preparing data for pretraining. The filter learned from your labels. The language model has yet to see this text.'),
-    actions: Object.entries(policies).map(([k, label]) => choice('policy', k, label)).join(''),
-  };
-  const full = [...new Set(picked.map(([, , text]) => text))];
-  const passed = full.map(text => {
-    const n = picked.filter(p => p[2] === text).length;
-    return `<p>${escape(text)}${n > 1 ? ` <b>× ${n}</b>` : ''}</p>`;
-  }).join('');
+}
+
+function audit(s, data) {
+  const total = crawl(s.web, data).length;
+  const rows = prepare({ ...s, trim: false, policy: null }, data, s.scanned);
+  const kept = retained(rows).length;
+  const ready = rows.length === total;
+  const meter = `<label class="read-meter">${rows.length} of ${total} checked · ${kept} kept · ${rows.length - kept} left out<progress value="${rows.length}" max="${total}"></progress></label>`;
+  const target = ready ? rows.find(r => r.page.id === 'pickup') : rows.at(-1);
+  const { page, example, shared, keep } = target;
+  const trace = slip(`${title(page)} · ${keep ? 'Kept' : 'Left out'}`, `<p>${text(page.text)}</p>`) +
+    slip(`Closest example · ${title(example)}`, `<p>${text(example.text)}</p>` +
+      quiet(`${shared.length} shared words · ${escape(shared.join(', '))}. Your label was “${keep ? 'Keep' : 'Leave out'}”.`), 'answer');
+  const log = group(rows, r => r.page.id).map(({ item: r, n }) =>
+    `<p><b>${title(r.page)}${times(n)}</b> · ${r.keep ? 'Kept' : 'Left out'}<br>${r.example === r.page ? 'Your label' : 'Matched ' + title(r.example) + ' · ' + escape(r.shared.join(', '))}</p>`);
   return {
-    path, at: 2, hint: `${counter(picked)} kept out of ${all.length}`,
-    head: s.sent ? (issue ? 'This training text contains private details.' : 'The model will read this text.') : !picked.length ? 'There’s nothing left to train on.' : issue ? 'An account statement got through.' : copies > 1 ? 'One story fills most of the library.' : menu ? 'There is still clutter in the text.' : 'Check the library before training.',
-    board: s.sent ? look(slip(`Training text · ${counter(picked)}`, `<div class="text-roll" tabindex="0" role="region" aria-label="All the kept text">${picked.map(p => `<p>${escape(p[2])}</p>`).join('')}</div>`, 'answer') + quiet(`The filter kept ${full.length} distinct ${full.length === 1 ? 'text' : 'texts'}. ${picked.length > full.length ? 'The model will see ' + (picked.length - full.length) + ' extra copies.' : 'Each appears once.'}`)) : look(`<div class="source-audit">${audit.map(([q, a]) => slip(q, `<p>${a}</p>`)).join('')}</div>`) +
-      (picked.length ? more('Read the text you kept', passed) : ''),
-    copy: `<p>${issue ? 'The filter passed on a private record. The learner would see the account details as well as the facts.' : copies > 1 ? 'In one pass, the apprentice will read that story 40 times.' : menu ? 'The learner will practise on that text too.' : has('notice') ? 'The only page with the opening days is in Polish. A language filter could have cost the shop that fact.' : 'The opening days were on the Polish page. You can trace the loss back to the sample or the language filter.'}</p>` +
-      quiet(s.sent ? 'You labelled the source pages. In RLHF, later in the course, you’ll rate replies the model has written.' : 'This checks the source text. It can’t tell you which facts a model will learn.'),
-    actions: (picked.length && !s.sent ? go('publish', '', 'Build the training text') : '') + choice('edit', '', 'Change the final filter') + choice('review', '', 'Sort the sample again'), done: Boolean(s.sent),
+    board: meter + look(trace + more('Inspect the decisions', roll('Decisions', log))),
+    hint: 'Page filter · calculated here',
+    head: ready ? (keep ? 'The menu came through too.' : 'The last pickup time went out with the menu.') : s.running ? 'Matching pages…' : 'Filter paused.',
+    copy: ready ? '<p>How should the filter treat pages like this one outside your sample?</p>' + quiet('The | sign marks a menu line.')
+      : 'The filter looks for the most shared words. If two examples tie, the first wins.',
+    actions: ready ? choice('trim', 'no', 'Use my whole-page labels') + choice('trim', 'yes', 'Strip menu lines') + choice('labels', '', 'Change a label') : playback(s, 'Finish filtering'),
+    pulse: s.running ? 240 : 0,
   };
-};
+}
+
+const changeLabels = () => choice('labels', '', 'Change a label');
+const changeMenu = () => choice('audit', '', 'Review the menu rule');
+const changeRule = () => choice('edit', '', 'Change copy or language rule');
+function compare(s, data, picked) {
+  if (!s.before) return '';
+  const old = retained(prepare(s.before, data));
+  const diff = (a,b) => group(a, r => r.line).map(({ item, n }) => {
+    const delta = n - b.filter(r => r.line === item.line).length;
+    return delta > 0 ? title(item.page) + times(delta) : '';
+  }).filter(Boolean).join(', ');
+  const added = diff(picked, old), lost = diff(old, picked);
+  return quiet(`Last run · ${counter(old.length)} → ${counter(picked.length)}. ${added ? 'Added ' + added + '. ' : ''}${lost ? 'Removed ' + lost + '.' : ''}${added || lost ? '' : 'Same text.'}`);
+}
+function corpus(s, data) {
+  const rows = prepare(s, data), picked = retained(rows);
+  const pickup = rows.find(r => r.page.id === 'pickup');
+  const extra = picked.length - new Set(picked.map(r => r.line)).size;
+  if (!s.policy) return {
+    hint: 'Before pretraining', head: 'Which texts will the apprentice read?',
+    board: look(slip('Collection desk · ' + (pickup.reason ? 'Left out' : 'Kept'), `<p>${text(pickup.line)}</p>`, 'answer') +
+      slip(`${counter(picked.length)} accepted · ${extra} extra copies`, `<p>${extra ? 'Market news would be read ' + (extra + 1) + ' times in one pass.' : 'No text is repeated.'}</p>` +
+        quiet(`${counter(picked.filter(r => r.page.en).length)} in Polish. The other pages are in English.`))),
+    copy: '<p>The text you pass on is the <b>corpus</b>. Removing repeats is called <b>deduplication</b>. A language rule can remove whole pages too.</p>' +
+      quiet('Keep pickup information without repeats, private details, adverts or menus.'),
+    actions: Object.entries(rules).map(([id, label]) => choice('policy', id, label)).join(''),
+  };
+  const full = group(picked, r => r.line).map(({ item, n }) =>
+    `<p><b>${title(item.page)}${times(n)}</b><br>${text(item.line)}</p>` + translation(item.page));
+  const out = group(rows.filter(r => r.reason), r => r.page.id).map(({ item, n }) =>
+    `<p><b>${title(item.page)}${times(n)}</b> · ${escape(item.reason)}<br>${text(item.page.text)}</p>` + translation(item.page));
+  const partial = picked.filter(r => r.line !== r.page.text);
+  for (const { page } of partial) out.push(`<p><b>${title(page)}</b> · Menu line<br>${text(page.text.split('\n').filter(l => l.includes('|')).join('\n'))}</p>`);
+  const losses = group(rows.filter(r => r.reason), r => r.reason).map(({ item, n }) => {
+    if (item.reason === 'Extra copy') return `${n} extra copies`;
+    if (item.reason === 'Polish text') return `${n} in Polish`;
+    if (item.reason === 'Menu only') return `${n} menu`;
+    return `${n} like “${title(item.example)}”`;
+  });
+
+  return {
+    hint: rules[s.policy], head: picked.length ? 'Check the training text.' : 'There’s no text left for training.',
+    board: look(slip(`Corpus · ${picked.length} of ${counter(rows.length)}${full.length > 1 ? ' · Scroll to read' : ''}`, full.length ? roll('Kept text', full) : '<p>No page passed both filters.</p>', 'answer') +
+      compare(s, data, picked) + (out.length ? more('Inspect what was removed', roll('Removed text', out)) : '')),
+    copy: `<p>${losses.length ? 'Left out ' + losses.join(', ') + '.' : 'Nothing left out.'} ${partial.length ? 'One menu line was cut.' : ''}</p>` +
+      quiet('Titles and translations are for you. The model gets only the original kept lines.'),
+    actions: (picked.length ? go('test', '', 'Test a pickup enquiry') : '') + changeRule() + changeLabels() + changeMenu(),
+  };
+}
+
+const questions = [
+  { ask: '“Is the shop open on Thursday?”', key: 'notice', ids: ['paper','notice','workshop'], answer: 'Thursday falls between Wednesday and Saturday.', clue: 'A Saturday event alone says nothing about Thursday.' },
+  { ask: '“When is the last pickup?”', key: 'pickup', ids: ['workshop','pickup','notice'], clue: 'The start of a workshop and the opening days don’t give the last pickup time.' },
+];
+const evidence = (q, picked) => q.ids.map(id => picked.find(r => r.page.id === id)).filter(Boolean);
+const choicesFor = (q, picked) => evidence(q, picked).map(({ page, line }) =>
+  choice('cite', page.id, `<span>${title(page)}${page.en ? ' · translated' : ''}</span>${text(page.en || line)}`)).join('') +
+  choice('cite', 'none', 'The corpus doesn’t say');
+function problems(picked) {
+  const issues = [];
+  if (picked.some(r => r.example.id === 'bank')) issues.push('private account details');
+  if (picked.some(r => r.example.id === 'advert')) issues.push('adverts');
+  if (picked.some(r => r.line.includes('|'))) issues.push('menu text');
+  if (new Set(picked.map(r => r.line)).size < picked.length) issues.push('repeated news');
+  return issues;
+}
+function check(s, data) {
+  const rows = prepare(s, data), picked = retained(rows);
+  const problemsLeft = problems(picked);
+  if (s.checked === questions.length) {
+    const done = !problemsLeft.length;
+    return {
+      hint: 'Source check · both facts found', head: done ? 'The library supports a Thursday pickup.' : 'Both facts survived. What else got in?',
+      board: look(questions.map(q => {
+        const { page, line } = picked.find(r => r.page.id === q.key);
+        return slip(q.ask, `<p>${text(line)}</p>` + translation(page), 'answer');
+      }).join('') + compare(s, data, picked)),
+      copy: done ? `<p>${counter(picked.length)} ready for pretraining. The opening days came from a Polish notice. The last pickup time was under a menu.</p>` +
+        quiet('You checked what the model can read. That cannot guarantee it will learn either fact. Rating replies comes later, in RLHF.')
+        : `The apprentice would also read ${problemsLeft.join(', ')}. Remove that material and check the new corpus.`,
+      actions: (done ? changeRule() : go('corpus', '', 'Inspect the corpus')) + changeLabels() + changeMenu(), done,
+    };
+  }
+  const q = questions[s.checked], source = rows.find(r => r.page.id === q.key);
+  const missing = Boolean(source.reason);
+  const foundMissing = missing && s.cited === 'none';
+  const repair = source.reason === 'Polish text' ? changeRule() : q.key === 'pickup' ? changeMenu() : changeLabels();
+  const reason = source.reason === 'Polish text' ? 'The English-only rule dropped the Polish notice.'
+    : q.key === 'pickup' ? 'The filter matched the whole collection page to the menu.' : 'You left the opening notice out of your sample’s keep tray.';
+  return {
+    hint: `Customer enquiry · ${s.checked + 1} of ${questions.length}`, head: q.ask,
+    board: look(foundMissing ? slip(`${title(source.page)} · Removed`, `<p>${text(source.page.text)}</p>` + translation(source.page)) :
+      `<div class="evidence-lines">${choicesFor(q, picked)}</div>`),
+    copy: foundMissing ? `<p>You spotted a gap. ${reason}</p><p>Change the rule and run it again.</p>`
+      : (s.checked ? quiet(questions[s.checked - 1].answer) : '') +
+        '<p>Pick the line that settles this question. These are the time and date notices in your corpus.</p>' +
+        (s.cited ? quiet(s.cited === 'none' ? 'A page you kept has the answer. Check the notices again.' : q.clue) : ''),
+    actions: foundMissing ? repair + choice('corpus', '', 'Inspect the corpus') : choice('corpus', '', 'Inspect the corpus'),
+  };
+}
+
+const views = [delivery, sorting, audit, corpus, check];
 export const library = {
-  start: () => ({ at: 0, web: null, pulled: 0, running: false, labels: {}, policy: null }),
-  act(s, name, value) {
+  needs: ['crawl'],
+  start: () => ({ at: 0, web: null, pulled: 0, running: false, labels: {}, scanned: 0, trim: false, policy: null, checked: 0, cited: null }),
+  act(s, name, value, which, { crawl: data }) {
+    const sites = Object.keys(data.sites).length;
     if (name === 'fetch') return { ...this.start(), web: value === 'web', pulled: 1, running: value === 'web' };
+    const pages = crawl(s.web, data), sample = sampleOf(pages, data);
     if (name === 'pause' || name === 'resume') return { ...s, running: name === 'resume' };
     if ((name === 'tick' && s.running) || name === 'finish') {
-      const pulled = name === 'tick' ? s.pulled + 1 : 3;
-      return { ...s, pulled, running: pulled < 3 };
+      if (s.at === 0) {
+        const pulled = name === 'finish' ? sites : s.pulled + 1;
+        return { ...s, pulled, running: pulled < sites };
+      }
+      if (s.at === 2) {
+        const scanned = name === 'finish' ? pages.length : Math.min(pages.length, s.scanned + Math.ceil(pages.length / 10));
+        return { ...s, scanned, running: scanned < pages.length };
+      }
     }
-    if (name === 'sample' && s.web !== null && !s.running) return { ...s, at: 1 };
+    if (name === 'sample' && s.pulled === (s.web ? sites : 1)) return { ...s, at: 1 };
     if (name === 'file' && s.at === 1 && ['in','out'].includes(value)) {
-      const rows = exampleSet(crawl(s.web)), id = rows.find(([key]) => !s.labels[key])[0];
-      const labels = { ...s.labels, [id]: value };
-      return { ...s, labels, at: Object.keys(labels).length === rows.length ? 2 : 1 };
+      const row = sample.find(p => !s.labels[p.id]);
+      if (row) return { ...s, labels: { ...s.labels, [row.id]: value } };
     }
-    if (name === 'policy' && Object.hasOwn(policies, value)) return { ...s, policy: value };
-    if (name === 'publish' && s.policy && prepare(s).length) return { ...s, sent: true };
-    if (name === 'edit') return { ...s, sent: false, policy: null };
-    if (name === 'review') return { ...s, labels: {}, policy: null, sent: false, at: 1 };
+    if (name === 'flip' && s.at === 1 && s.labels[value]) return { ...s, labels: { ...s.labels, [value]: s.labels[value] === 'in' ? 'out' : 'in' } };
+    if (name === 'review') return { ...s, labels: {} };
+    if (name === 'filter' && sample.every(p => s.labels[p.id])) return { ...s, at: 2, running: true, scanned: 1 };
+    if (name === 'trim' && s.scanned === pages.length) return { ...s, at: 3, trim: value === 'yes' };
+    if (name === 'policy' && Object.hasOwn(rules, value)) return { ...s, policy: value };
+    if (name === 'test' && s.policy && retained(prepare(s, data)).length) return { ...s, at: 4, checked: 0, cited: null };
+    if (name === 'cite' && s.at === 4 && s.checked < questions.length) {
+      const q = questions[s.checked], available = evidence(q, retained(prepare(s, data)));
+      if (value !== 'none' && !available.some(r => r.page.id === value)) return s;
+      return value === q.key ? { ...s, checked: s.checked + 1, cited: null } : { ...s, cited: value };
+    }
+    if (name === 'corpus') return { ...s, at: 3, checked: 0, cited: null };
+    if (['labels','audit','edit'].includes(name)) {
+      const { web, labels, policy, trim } = s;
+      const before = policy ? { web, labels, policy, trim } : s.before;
+      return { ...s, at: { labels: 1, audit: 2, edit: 3 }[name], before, checked: 0, cited: null, policy: null };
+    }
     return s;
   },
-  draw(s) { return s.at === 0 ? receipt(s) : s.at === 1 ? sorting(s) : result(s); },
-  tell(s) { const view = this.draw(s); return view.hint + '. ' + view.head; },
+  draw(s, { crawl: data }) { return { path, at: s.at, ...views[s.at](s, data) }; },
+  tell(s, data) {
+    const view = this.draw(s, data);
+    const page = s.at === 1 && sampleOf(crawl(s.web, data.crawl), data.crawl).find(p => !s.labels[p.id]);
+    return [view.hint, view.head, page && page.text, page && page.en, view.copy.replace(/<[^>]*>/g, ' ')].filter(Boolean).join(' ');
+  },
 };
