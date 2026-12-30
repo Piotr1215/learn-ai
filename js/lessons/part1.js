@@ -5,6 +5,7 @@ import { cards, facts, table } from '../kit.js';
 
 export const next = {
   slug: 'next',
+  job: 'write a notice one piece at a time',
   name: 'Next word',
   title: 'Guess the next word',
   question: 'What happens when I press Send?',
@@ -59,6 +60,7 @@ export const next = {
 
 export const file = {
   slug: 'model',
+  job: 'change a model’s weights',
   name: 'The model',
   title: 'What a model is',
   question: 'Where does the guess come from?',
@@ -107,6 +109,7 @@ export const file = {
 
 export const route = {
   slug: 'route',
+  job: 'train a shop assistant',
   name: 'The stations',
   title: 'How a chat model is trained',
   question: 'How does an empty file become a chat?',

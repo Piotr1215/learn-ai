@@ -587,8 +587,8 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .work-path+.stage{margin-top:.18em}
 .onstage .artboard>.drawing:has(+.key+.look .slip){max-height:29vh}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
-@media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top h2{flex-shrink:0}}
-@media(max-width:460px){.top{align-items:flex-start;flex-wrap:wrap;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools{margin-left:auto}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+@media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
+@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
 /* The working inbox and its answer key. */
 .priority-list,.priority-bin{border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--slip)}
 .mail-row,.priority-bin>div{display:grid;width:100%;grid-template-columns:1fr auto;align-items:center;gap:.7em;text-align:left;padding:.75em .9em;font:inherit;line-height:1.33;color:var(--fg);min-height:56px}

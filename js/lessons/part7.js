@@ -4,6 +4,7 @@ import { bars, cards, table } from '../kit.js';
 
 export const memory = {
   slug: 'memory',
+  job: 'choose what fits in the chat',
   name: 'Memory',
   title: 'Context: what it can remember',
   question: 'Does it know what I told it yesterday?',
@@ -47,6 +48,7 @@ export const memory = {
 
 export const uneven = {
   slug: 'uneven',
+  job: 'count the letters for a sign',
   name: 'Weak spots',
   title: 'Good at hard things, bad at easy ones',
   question: 'How can it pass an exam and fail at counting?',
@@ -92,6 +94,7 @@ export const uneven = {
 
 export const tools = {
   slug: 'tools',
+  job: 'handle a request with tools',
   name: 'Tools',
   title: 'Tools, pictures and sound',
   question: 'It only writes text. How can it book a table?',
@@ -135,6 +138,7 @@ export const tools = {
 
 export const attacks = {
   slug: 'attacks',
+  job: 'limit what the assistant can send',
   name: 'Security',
   title: 'Security for AI assistants',
   question: 'How can you protect an AI assistant from hidden instructions?',

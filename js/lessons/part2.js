@@ -4,12 +4,13 @@ import { bars, bits, cards, facts } from '../kit.js';
 
 export const library = {
   slug: 'library',
-  name: 'Library',
-  title: 'Training data: collecting the library',
-  question: 'What does it read?',
+  job: 'prepare data for model training',
+  name: 'Training data',
+  title: 'Choosing training data',
+  question: 'What data does a model train on?',
   where: ['The first stop on the way is reading. But reading what? Somebody has to decide which texts go into the library. This decision comes before everything else, and no later lesson can repair it completely.'],
   idea: ['A van stops in front of the shop, and somebody unloads the whole internet on the pavement. There are good books in the heap, and also advertising leaflets, the same newspaper forty times, somebody’s bank statement, and pages with nothing but menus on them. You stand at the door and decide what the apprentice gets to read.'],
-  task: 'Prepare the library so the apprentice can find the opening days and last pickup time.',
+  task: 'Keep the shop’s opening days and last pickup time.',
   done: 'The apprentice gets the text you kept. You can trace every missing fact or repeated line to a choice at the door.',
   short: 'Before anything is learned, somebody decides what the model gets to read. The library shapes everything it can learn at this stage.',
   happened: [
@@ -53,6 +54,7 @@ export const library = {
 
 export const pieces = {
   slug: 'pieces',
+  job: 'build a tokenizer for shop orders',
   name: 'Tokens',
   title: 'Tokens: cutting text into pieces',
   question: 'Does it read letters or words?',
@@ -102,6 +104,7 @@ export const pieces = {
 
 export const counting = {
   slug: 'counting',
+  job: 'repair a wrong suggestion',
   name: 'Counting',
   title: 'Learning by counting',
   question: 'What is the simplest way to guess the next word?',

@@ -4,6 +4,7 @@ import { cards } from '../kit.js';
 
 export const history = {
   slug: 'history',
+  job: 'test machines from different years',
   name: 'History',
   title: 'A short history',
   question: 'How did programs learn to do this?',

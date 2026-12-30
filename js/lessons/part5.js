@@ -3,6 +3,7 @@ import { bars, cards, stats, table } from '../kit.js';
 
 export const reading = {
   slug: 'reading',
+  job: 'choose when to stop training',
   name: 'Pretraining',
   title: 'Pretraining: reading the library',
   question: 'Where do the weights come from?',
@@ -47,6 +48,7 @@ export const reading = {
 
 export const scale = {
   slug: 'scale',
+  job: 'budget a training run',
   name: 'Costs',
   title: 'What the training costs',
   question: 'Why can only a few companies do this?',
@@ -94,6 +96,7 @@ export const scale = {
 
 export const base = {
   slug: 'base',
+  job: 'route mail with examples',
   name: 'Base model',
   title: 'The base model',
   question: 'What can it do after all that reading?',

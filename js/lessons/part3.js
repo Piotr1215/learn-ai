@@ -4,6 +4,7 @@ import { bars, cards, table } from '../kit.js';
 
 export const neuron = {
   slug: 'neuron',
+  job: 'train a neuron to sort repairs',
   name: 'Neuron',
   title: 'An artificial neuron',
   question: 'How can a program learn a habit?',
@@ -52,6 +53,7 @@ export const neuron = {
 
 export const loss = {
   slug: 'loss',
+  job: 'measure the cost of a wrong guess',
   name: 'Loss',
   title: 'Loss: how wrong was the guess?',
   question: 'How does it notice that it is wrong?',
@@ -92,6 +94,7 @@ export const loss = {
 
 export const descent = {
   slug: 'descent',
+  job: 'use the slope to update weights',
   name: 'Gradient descent',
   title: 'Gradient descent: a walk down in the fog',
   question: 'Which way should a weight turn?',
@@ -141,6 +144,7 @@ export const descent = {
 
 export const stride = {
   slug: 'stride',
+  job: 'compare learning rates',
   name: 'Step size',
   title: 'Learning rate: how big should a step be?',
   question: 'Why not take bigger steps and be done sooner?',
@@ -178,6 +182,7 @@ export const stride = {
 
 export const layer = {
   slug: 'layer',
+  job: 'build a discount checker',
   name: 'Neurons in layers',
   title: 'Neural networks: why a single neuron is not enough',
   question: 'What can a single neuron never learn?',
@@ -222,6 +227,7 @@ export const layer = {
 
 export const blame = {
   slug: 'backpropagation',
+  job: 'trace an error back to the weights',
   name: 'Backpropagation',
   title: 'Backpropagation: who was to blame?',
   question: 'How do the layers in the middle learn?',
@@ -278,6 +284,7 @@ export const blame = {
 
 export const exam = {
   slug: 'exam',
+  job: 'test two models on new mail',
   name: 'Exam',
   title: 'Overfitting: did it learn or memorise?',
   question: 'What does it do with messages it has never seen?',

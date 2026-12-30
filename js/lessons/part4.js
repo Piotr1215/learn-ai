@@ -4,6 +4,7 @@ import { bars, cards, facts, table } from '../kit.js';
 
 export const rows = {
   slug: 'rows',
+  job: 'build a product search',
   name: 'Embeddings',
   title: 'Embeddings: a place for every word',
   question: 'How can a number say what a word means?',
@@ -47,6 +48,7 @@ export const rows = {
 
 export const attention = {
   slug: 'attention',
+  job: 'trace which words matter to a guess',
   name: 'Attention',
   title: 'Attention: looking back at the other words',
   question: 'How does it use the words around it?',
@@ -95,6 +97,7 @@ export const attention = {
 
 export const heads = {
   slug: 'heads',
+  job: 'switch off an attention head',
   name: 'Heads',
   title: 'Attention heads: many looks at once',
   question: 'Can one look be enough?',
@@ -134,6 +137,7 @@ export const heads = {
 
 export const layers = {
   slug: 'layers',
+  job: 'test an early exit',
   name: 'Layer after layer',
   title: 'Layer after layer',
   question: 'When does the guess change?',
@@ -180,6 +184,7 @@ export const layers = {
 
 export const chances = {
   slug: 'chances',
+  job: 'change the temperature',
   name: 'Temperature',
   title: 'Temperature: how the next word is picked',
   question: 'Why do I get a different answer when I ask again?',
@@ -226,6 +231,7 @@ export const chances = {
 
 export const bert = {
   slug: 'bert',
+  job: 'restore a sign and write a new one',
   name: 'BERT and GPT',
   title: 'BERT and GPT',
   question: 'Why do all chats guess the next word, and not a word in the middle?',

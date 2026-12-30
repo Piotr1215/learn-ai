@@ -80,7 +80,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 5. Every lesson has the same parts, in the same order:
    - Where we are: what we know, and what is still missing.
    - The idea, in the shop.
-   - Simulated task. Act out the preceding shop scene in order. Supply the materials, let the learner perform the human role and show the machine doing its own work. Give the learner a result they can try on a fresh case.
+   - Try it. Name the job in the heading, such as “Try it: prepare data for model training”. Say what the visitor can check in the sentence below it. Keep “Final quiz” for the exam. Act out the preceding shop scene in order. Supply the materials, let the learner perform the human role and show the machine doing its own work. Give the learner a result they can try on a fresh case.
    - What happened: the full explanation. It opens with one or two sentences that say the whole lesson (`short`). Then come stops with a plain heading. In each stop the sentence that matters is marked, or a small picture carries it: steps with arrows, two cards side by side, a table, bars, large numbers or a drawing. A stop has one or two short paragraphs, never a wall of text.
    - In a real model: a card of its own colour, with the real name, real sizes, who had the idea and when, and at its end the sources and a place in a talk where it is explained.
    - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
@@ -103,7 +103,7 @@ What the visitor can explain afterwards: a chat reply is made one small piece at
 
 Afterwards: what a model reads, and why it does not see letters.
 
-5. Training data. The only page with the last pickup time starts with a menu. The only page with all the opening days is in Polish. A reasonable rule can lose either fact. Let the visitor inspect what arrived before any rules, see the closest labelled page behind each decision and save useful text without the menus. Show what went into the corpus, what was lost and why. Use the actual surviving lines to check a Thursday visit and the last pickup time. No assistant has been trained yet.
+5. What data does a model train on? The only page with the last pickup time starts with a menu. The only page with all the opening days is in Polish. A reasonable rule can lose either fact. Let the visitor inspect what arrived before any rules, see the closest labelled page behind each decision and save useful text without the menus. Show what went into the corpus, what was lost and why. Use the actual surviving lines to check a Thursday visit and the last pickup time. No assistant has been trained yet.
 6. Cutting text into pieces. Learn joins from the old notes before the model trains. The tokenizer applies the saved list to the next customer’s text.
 7. Learning by counting. The sheet learns from the visitor’s own note. Show the difference between looking at just the last word and looking at the last two.
 

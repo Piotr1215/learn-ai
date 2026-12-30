@@ -4,6 +4,7 @@ import { bits, cards, facts, table } from '../kit.js';
 
 export const replies = {
   slug: 'replies',
+  job: 'teach the assistant by example',
   name: 'Fine-tuning',
   title: 'Fine-tuning: learning from good replies',
   question: 'How does a reader become an assistant?',
@@ -49,6 +50,7 @@ export const replies = {
 
 export const sure = {
   slug: 'sure',
+  job: 'check an answer against its sources',
   name: 'Making things up',
   title: 'Hallucination: why it makes things up',
   question: 'Why can it sound sure and be wrong?',
@@ -94,6 +96,7 @@ export const sure = {
 
 export const preference = {
   slug: 'preference',
+  job: 'teach the model which replies you prefer',
   name: 'RLHF',
   title: 'RLHF: the better of two',
   question: 'How do you teach something you cannot write down?',
@@ -142,6 +145,7 @@ export const preference = {
 
 export const practice = {
   slug: 'practice',
+  job: 'set a reward for correct totals',
   name: 'Practice',
   title: 'Reasoning models: learning by practice',
   question: 'Where do models that think come from?',
@@ -193,6 +197,7 @@ export const practice = {
 
 export const adapter = {
   slug: 'lora',
+  job: 'train a priority inbox with LoRA',
   name: 'LoRA',
   title: 'Fine-tuning with LoRA',
   question: 'Can you teach a model a new job without changing its original weights?',
