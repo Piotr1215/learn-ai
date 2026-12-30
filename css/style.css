@@ -1178,3 +1178,20 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .word-share i{grid-column:1/-1;display:block;border:1px solid var(--ink);height:1.04em;border-radius:4px;overflow:hidden;background:var(--sky)}
 .word-share i:after{content:"";float:right;background:var(--gold);width:calc(100% * var(--purr));height:100%;border-left:2px solid var(--ink)}
 @media(max-width:640px){.grade-copies{grid-template-columns:1fr;gap:.5em}.grade-copies .slip{padding:.52em .7em}.word-share{margin:.35em 0}}
+
+/* Each length uses the same scale. The separate comparison enlarges only
+   the small change, otherwise the two endpoints would be a pixel apart. */
+.copiers{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.copiers li{display:grid;gap:.45em;position:relative;line-height:1.3}
+.copiers li+li:before{content:'→';position:absolute;top:0;right:calc(100% + .26em);color:var(--act)}
+.copiers b{font-size:var(--sm)}
+.copiers span{height:1.35em;position:relative;border-bottom:1px solid var(--edge);background:repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px calc(100%/7)) left bottom / 100% .37em no-repeat}
+.copiers span:before{content:'';position:absolute;left:0;top:.16em;width:calc(var(--length) * 100% / 7);height:.43em;border-radius:4px;background:var(--act)}
+.copiers li:last-child span:after{content:'';position:absolute;left:calc(500%/7);top:-.24em;bottom:0;border-left:.12em dashed var(--bad)}
+.small-change{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.54em .85em;font-size:var(--sm);line-height:1.3;padding:.8em .95em;background:var(--slip);border-radius:.5em}
+.increments{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.increments i{background:var(--act);height:.87em;width:8%;border-radius:1px}
+.increments span{margin-left:.3em}
+.sensitivity{display:grid;gap:.46em;padding:.6em .8em;border-left:.25em solid var(--act);background:var(--slip);font-variant-numeric:tabular-nums}
+.sensitivity p+p{margin:0}
+@media(max-width:600px){.copiers{grid-template-columns:1fr;gap:.4em}.copiers li{grid-template-columns:5em 1fr 4.2em;align-items:center;font-size:.95em}.copiers li+li:before{display:none}.small-change{padding:.45em;gap:.4em}.increments span{width:100%;margin-left:0}}

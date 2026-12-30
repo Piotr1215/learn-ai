@@ -65,6 +65,7 @@ test('the answer may not stand in the text above the exercise, or in the words f
 test('words from the recording and a price are no scores', () => {
   const data = { talk: { ...recording.talk, notice: 'The shop is open 100% of the time.' } };
   const on = (words) => review({ ...good, play: { ...good.play, ...drawn((s, d) => ({ board: `${good.play.draw(s, d).board}<p>${words}</p>` })) } }, data).some((x) => x.rule === 'numbers');
+  assert.deepEqual([on('0.01 cm'),on('Your score is 0.01'),on('0.01% cm'),on('B × 0.74'),on('B × 0.74%')], [false,true,true,false,true]);
   assert.deepEqual([on('The shop is open 100% of the time.'), on('Today 10% off.'), on('Sure: 100%')], [false, false, true]);
 });
 

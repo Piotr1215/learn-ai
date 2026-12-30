@@ -72,16 +72,16 @@ export const twoLayers = (first, second, last, clues) => says(last, [first, seco
 // The two wrapping helpers. `line` is what the sum has to pass before “Both?” says yes.
 export const helpers = (clues, line = 1.5) => [says([1, 1, -0.5], clues), says([1, 1, -line], clues)];
 
-// Lesson 10. One clue, two weights, one after the other.
+// Sensitivities of squared error for a two-stage model.
 export const chain = ({ clue, first, second, target }) => {
   const middle = clue * first;
   const guess = middle * second;
   const back = 2 * (guess - target);
-  return { middle, guess, loss: (guess - target) ** 2, share: { guess: back, second: back * middle, middle: back * second, first: back * second * clue + 0 } }; // + 0, so that nobody reads “minus zero”
+  return { middle, guess, loss: (guess - target) ** 2, sensitivity: { guess: back, second: back * middle + 0, middle: back * second, first: back * second * clue + 0 } }; // + 0, so that nobody reads “minus zero”
 };
 export const chainStep = (net, size) => {
-  const { share } = chain(net);
-  return { ...net, first: net.first - size * share.first, second: net.second - size * share.second };
+  const { sensitivity } = chain(net);
+  return { ...net, first: net.first - size * sensitivity.first, second: net.second - size * sensitivity.second };
 };
 
 // Lesson 25. The judge gives a mark: what a reply has, times what it learned to like. It learns from choices, one pair at a time.

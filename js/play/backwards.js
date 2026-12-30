@@ -1,76 +1,120 @@
-// Lesson 10. Nudge two weights, follow a worked trace and correct another estimate.
-import { chain as picture } from '../draw.js';
-import { look, slider, table } from '../kit.js';
+// Two sequential scaling operations. Work out each physical difference
+// independently of the gradient, then test the explanation by reversing them.
 import { chain, chainStep } from '../lab.js';
+import { choice, go, look, slip } from '../kit.js';
+import { number } from '../html.js';
 
-const path = ['Nudge the weights', 'Walk back', 'Correct both at once', 'Another estimate'];
 export const net = { clue: 2, first: 3, second: 0.5, target: 5 };
-export const later = { clue: 1, first: 2, second: 3, target: 4 };
-const now = chain(net), then = chain(later);
-const nudge = 0.01;
-const names = { first: 'Weight 1', second: 'Weight 2' };
-const sketch = options => `<div class="backprop-picture">${picture(options)}</div>`;
-const short = (x, digits = 2) => String(Number(x.toFixed(digits)) + 0).replace('-', '−');
-const signed = (x, digits = 2) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(digits)}`;
-// What the loss does when only this weight goes up by 0.01.
-export const measured = (key, job = net) => chain({ ...job, [key]: job[key] + nudge }).loss - chain(job).loss;
+export const reversed = { ...net, first: net.second, second: net.first };
+const increment = 0.01;
+const name = { first: 'A', second: 'B', same: 'Same effect' };
+const path = ['Try a change', 'Trace it back', 'Update the weights', 'Swap the settings'];
+const fmt = value => number(value, 2).replace(/\.00$|(?<=\.\d)0$/g, '');
+const sizes = n => `${fmt(n)} cm`;
+const alternatives = act => `<div class="row">${Object.entries(name).map(([v,n]) => choice(act, v, n)).join('')}</div>`;
 
-// One multiplication at each stop: what came from the right, times the number it has to pass.
-export const stops = [
-  { place: 'Weight 2', from: 'guess', right: now.middle, value: now.share.second, ask: 'What arrives at weight 2?', key: 'second' },
-  { place: 'Middle', from: 'guess', right: net.second, value: now.share.middle, ask: 'What does the middle number pass on its way to the guess?' },
-  { place: 'Weight 1', from: 'middle', right: net.clue, value: now.share.first, ask: 'What arrives at weight 1?', key: 'first' },
-];
-
-function nudged({ first, second }) {
-  const moved = { ...net, first: net.first + first, second: net.second + second }, after = chain(moved), still = !first && !second;
-  const alone = { first: chain({ ...net, first: net.first + first }).loss - now.loss, second: chain({ ...net, second: net.second + second }).loss - now.loss };
-  const both = first && second;
-  return { hint: 'Invented network · calculated live', head: still ? 'Pip says 3 minutes. It took 5.' : after.loss.toFixed(2) === now.loss.toFixed(2) ? `The loss rounds to ${after.loss.toFixed(2)}.` : after.loss < now.loss ? `The loss fell to ${after.loss.toFixed(2)}.` : `The loss rose to ${after.loss.toFixed(2)}.`,
-    board: `<p>Wrapping two mugs took 5 minutes. Pip guessed 3. Move a weight.</p>` + look(sketch(still ? {} : { after: [moved.first, moved.second] })) + Object.entries({ first, second }).map(([key, by]) => slider(key, names[key], { min: -0.1, max: 0.1, step: 0.01, value: by, words: `${short(net[key] + by)} (${signed(by)})` })).join('')
-      + table(['Alone', 'Loss changes by', 'Per 0.01'], ...Object.entries({ first, second }).map(([key, by]) => [`${names[key]} ${signed(by)}`, signed(alone[key]), by ? signed(alone[key] / (by / nudge), 3) : '–'])),
-    copy: `<p>Two mugs have to be wrapped. Pip multiplies: 2 × 3 is 6, and 6 × 0.5 is 3 minutes. He was 2 minutes short, and 2 × 2 makes a loss of 4.</p><p>${still ? 'Which weight should change more? Move each of them and watch the loss.' : both ? 'For the same nudge, the loss reacts to weight 2 about six times as much. A large model has billions of weights. Nobody can nudge them one by one, so step 2 shows a shorter way.' : 'Now move the other weight by the same amount and compare.'}</p>` };
+export function measure(job, key) {
+  const base = chain(job);
+  const moved = chain({ ...job, [key]: job[key] + increment });
+  return { middle: moved.middle - base.middle, change: moved.guess - base.guess, final: moved.guess };
 }
 
-function walk() {
-  const [weight2, middle, weight1] = stops;
-  const trace = table(['Walk back', 'Calculation', 'Slope'],
-    ['Guess → weight 2', `${short(now.share.guess)} × ${short(weight2.right)}`, short(weight2.value)],
-    ['Guess → middle', `${short(now.share.guess)} × ${short(middle.right)}`, short(middle.value)],
-    ['Middle → weight 1', `${short(middle.value)} × ${short(weight1.right)}`, short(weight1.value)]);
-  return { hint: 'Worked example · calculated in this browser', head: 'Follow the loss back to both weights.',
-    board: `<p>The guess was ${now.guess}; it should have been ${net.target}. Its slope is 2 × (${now.guess} − ${net.target}) = ${short(now.share.guess)}.</p>` + look(sketch({ shown: 4 }) + trace),
-    copy: `<p>The slope is how quickly loss changes, not the loss itself. Start at the guess: if it rises a little, the loss falls about four times as much.</p><p>Follow each path left. Multiply the slope arriving from the right by the number the change passes. That gives ${short(now.share.second)} for weight 2 and ${short(now.share.first)} for weight 1. This walk is <b>backpropagation</b>.</p><p>The earlier nudges check this: adding 0.01 changed loss by ${signed(measured('second'), 3)} and ${signed(measured('first'), 3)}. The slopes predict approximately ${signed(now.share.second * nudge, 3)} and ${signed(now.share.first * nudge, 3)}. A nudge has a real size. A slope describes an even smaller change, so the answers are close rather than exact.</p>` };
+function copiers(job) {
+  const { middle, guess } = chain(job);
+  const stations = [['Original',job.clue],['A × ' + fmt(job.first),middle],['B × ' + fmt(job.second),guess]];
+  return `<ol class="copiers">${stations.map(([title, n]) => `<li><b>${title}</b><span style="--length:${n}"></span>${sizes(n)}</li>`).join('')}</ol>`;
 }
-
-function correct({ rate }) {
-  const moved = chainStep(net, rate), after = chain(moved);
-  const [head, why] = !rate ? ['Which way, and how far?', 'Move the learning rate away from 0.'] : rate < 0 ? ['The loss went up.', 'Below 0, each weight follows its slope uphill. Go to the other side.']
-    : after.loss < 0.3 ? [`The loss fell from 4 to ${after.loss.toFixed(2)}.`, `Weight 2 got ${short((moved.second - net.second) / (moved.first - net.first), 0)} times the change of weight 1, because its slope is that much steeper.`]
-      : after.loss < now.loss ? [after.guess < net.target ? 'Better, but he could go further.' : 'He went past 5.', after.guess < net.target ? 'Both weights move at once, each in proportion to its slope.' : 'The loss is still lower than at the start. A shorter step would do more.'] : ['Too far.', 'The guess jumped over 5 and landed further away than before.'];
-  return { hint: 'One correction for both weights', head,
-    board: `<p>Move the learning rate to reduce the loss.</p>` + look(sketch({ after: [moved.first, moved.second] })) + slider('rate', 'Learning rate', { min: -0.02, max: 0.04, step: 0.005, value: rate, words: short(rate, 3) }) + table(['', 'Slope', 'Before', 'Change', 'Now'], ...Object.keys(names).map((key) => [names[key], short(now.share[key]), short(net[key]), signed(moved[key] - net[key]), short(moved[key])])),
-    copy: `<p>The new weight is the old one minus the learning rate times the slope.</p><p>${why}</p>` };
+function comparison(job) {
+  return `<div class="small-change"><b>Change only</b><b>Extra length, magnified</b><b>Result</b>${['first','second'].map(k => {
+    const m = measure(job,k);
+    return `<span>${name[k]}</span><span class="increments">${'<i></i>'.repeat(Math.round(m.change/increment))}<span>${Math.round(m.change/increment)} ${m.change < 0.02 ? 'unit' : 'units'}</span></span><b>${sizes(m.final)}</b>`;
+  }).join('')}</div>`;
 }
-
-function another({ againRate }) {
-  const moved = chainStep(later, againRate), after = chain(moved);
-  const changed = againRate !== 0, better = after.loss < then.loss;
-  const rate = slider('againRate', 'Learning rate for this estimate', { min: -0.02, max: 0.04, step: 0.005, value: againRate, words: short(againRate, 3) });
-  const work = table(['', 'Slope', 'Before', 'Change', 'Now'], ...Object.keys(names).map(key => [names[key], short(then.share[key]), short(later[key]), signed(moved[key] - later[key]), short(moved[key])]));
-  return { done: changed && better, hint: 'Fresh estimate · calculated live', head: !changed ? 'The estimate is too high.' : better ? `The loss fell from ${short(then.loss)} to ${after.loss.toFixed(2)}.` : `The loss rose from ${short(then.loss)} to ${after.loss.toFixed(2)}.`,
-    board: `<p>One parcel: Pip estimated €${then.guess}; the courier charged €${later.target}. Move the learning rate to reduce the loss.</p>` + look(sketch({ after: [moved.first, moved.second], clue: later.clue, target: later.target }) + rate + work),
-    copy: `<p>For this new estimate, the slope at the guess is 2 × (${then.guess} − ${later.target}) = ${short(then.share.guess)}. The same walk back gives ${short(then.share.first)} for weight 1 and ${short(then.share.second)} for weight 2.</p><p>The program changes both weights at once: old weight minus learning rate × slope. The estimate and squared loss are calculated again from those new weights. ${!changed ? 'Try a rate on either side of zero.' : better ? 'Try another rate and compare.' : 'Try moving the rate above zero.'}</p>` };
+const current = chain(net);
+const corrected = chainStep(net,0.01);
+const after = chain(corrected);
+function backward() {
+  const g = current.sensitivity;
+  return `<div class="sensitivity"><p><b>Start at the output.</b> Slope of the loss · <mark>${fmt(g.guess)}</mark></p>
+    <p>At B · <mark>${fmt(g.guess)}</mark> × ${current.middle} = <b>${fmt(g.second)}</b></p>
+    <p>Back to the middle · <mark>${fmt(g.guess)}</mark> × ${net.second} = <b>${fmt(g.middle)}</b></p>
+    <p>At A · ${fmt(g.middle)} × ${net.clue} = <b>${fmt(g.first)}</b></p></div>`;
 }
+const forward = 'A line goes through A, then B. The dashed mark is the 5 cm target.';
+const prompt = 'Test the same tiny increase as before. Which change moves the end of the line further?';
 
 export const blame = {
-  start: () => ({ at: 0, first: 0, second: 0, rate: 0, againRate: 0 }),
-  act(state, name, value, which) {
-    const { at } = state;
-    if (name === 'stage' && path[value]) return Number(value) === at ? state : { ...state, at: Number(value) };
-    if (name === 'set' && ((at === 0 && names[which]) || (at === 2 && which === 'rate') || (at === 3 && which === 'againRate'))) return Number(value) === state[which] ? state : { ...state, [which]: Number(value) };
-    return state;
+  puzzle: [
+    { commit: ['bet'], reveals: [{ text: 'B moves the end six times as far.', invented: true }] },
+    { commit: ['why'], reveals: [{ text: 'The chain rule', invented: true }] },
+    { commit: ['swap'], reveals: [{ text: 'Now A has the larger effect.', invented: true }] },
+  ],
+  start: () => ({ at: 0, bet: '', why: '', applied: false, swap: '' }),
+  act(s, act, value) {
+    if (!value) return s;
+    if (s.at === 0 && !s.bet && act === 'bet' && Object.hasOwn(name,value)) return { ...s, bet: value };
+    if (s.at === 0 && s.bet && act === 'why' && ['last','size'].includes(value)) return { ...s, at: 1, why: value };
+    if (s.at === 1 && act === 'trace') return { ...s, at: 2 };
+    if (s.at === 2 && !s.applied && act === 'apply') return { ...s, applied: true };
+    if (s.at === 2 && s.applied && act === 'reverse') return { ...s, at: 3 };
+    if (s.at === 3 && !s.swap && act === 'swap' && Object.hasOwn(name,value)) return { ...s, swap: value };
+    return s;
   },
-  draw(state) { return { path, at: state.at, freeSteps: true, actions: '', ...[nudged, walk, correct, another][state.at](state) }; },
-  tell(state) { const v = this.draw(state); return `${v.hint}. ${v.head}`; },
+  draw(s) {
+    const base = { path, at:s.at, actions:'', done:false, hint:'Training · a model with two weights' };
+    if (!s.bet) return { ...base,
+      board: `<p>${forward}</p>` + copiers(net) + '<p>Which setting has more influence on the final length?</p>' + alternatives('bet'),
+      head: 'Try the same tiny increase.',
+      copy: 'Imagine turning A up by 0.01 and leaving B alone. Then start again and do the opposite. Would the longer line come from changing A or B?',
+    };
+    if (!s.at) return { ...base,
+      goal: 'Both tests started from the original settings. Each unit below is 0.01 cm of extra length.',
+      board: look(copiers(net) + comparison(net)) + '<p>Why might B have a bigger effect?</p>'
+        + `<div class="row">${choice('why','last','It’s last in the chain')}${choice('why','size','It acts on a longer line')}</div>`,
+      hint: `Your prediction · ${name[s.bet]}`,
+      head: 'B moves the end six times as far.',
+      copy: `The same increase at A added ${sizes(measure(net,'first').change)} at the end. At B it added ${sizes(measure(net,'second').change)}. Pick an explanation to test. We’ll swap the settings to see whether it holds.`,
+    };
+    if (s.at === 1) return { ...base,
+      goal: 'Trace each extra bit of length through the copiers. The first copier’s change has another stage to travel through.',
+      board: copiers(net) + look(
+        slip('Turn up A', `The original 2 cm gains <b>${sizes(measure(net,'first').middle)}</b> in the middle. B halves that gain to <b>${sizes(measure(net,'first').change)}</b>.`) +
+        slip('Turn up B', `B already has ${sizes(current.middle)} to work on. The same turn adds <b>${sizes(measure(net,'second').change)}</b>.`))
+        + go('trace','loss','Trace the error backwards'),
+      hint: 'The chain rule · multiply effects along a path',
+      head: s.why === 'last' ? 'Does the last weight always matter more?' : 'What happens after the longer line?',
+      copy: '<p>Each setting affects the line it receives. Any copier after it also scales the change. Multiply those effects to get the final sensitivity.</p><p>Testing each weight separately would take a billion trials for a billion weights. Can we reuse the work at the end of the chain?</p>',
+    };
+    if (s.at === 2 && !s.applied) return { ...base,
+      goal: 'The line is too short. A slightly longer line would reduce the loss. Work back from that single fact.',
+      board: look(backward() + `<p>Current settings · A × ${net.first} and B × ${net.second}. Still ${sizes(current.guess)}.</p>`)
+        + go('apply','step','Let the optimiser change the weights'),
+      hint: 'Backpropagation · no weights changed yet',
+      head: 'Use the same slope twice.',
+      copy: '<p>We square the distance from 5 cm. At 3 cm the loss has slope −4. The minus sign means a little more length helps.</p><p>Use −4 at B, then reuse it on the way back to A. Those sensitivities form the <b>gradient</b>. No need to test each setting separately.</p>',
+    };
+    if (s.at === 2) return { ...base,
+      goal: 'Backpropagation found the slopes. The optimiser used them to take a step towards 5 cm.',
+      board: look(slip('Before the step',copiers(net)) + slip('After the step',copiers(corrected)))
+        + go('reverse','test','Swap the original settings'),
+      hint: 'Gradient descent · updating both weights',
+      head: `The line grew from ${sizes(current.guess)} to about ${sizes(after.guess)}.`,
+      copy: `<p>The optimiser raised A by ${fmt(corrected.first-net.first)} and B by ${fmt(corrected.second-net.second)}. The loss fell from ${current.loss} to about ${fmt(after.loss)}.</p><p>But is B always more influential because it’s last? Swap the original settings to find out.</p>`,
+    };
+    if (!s.swap) return { ...base,
+      goal: prompt,
+      board: copiers(reversed) + '<p>Same input. Same final length. Which setting has more influence now?</p>' + alternatives('swap'),
+      hint: 'A fresh test · A now shrinks and B enlarges',
+      head: 'The answer is still 3 cm.',
+      copy: 'Has the model’s sensitivity to each weight stayed the same? Pick A, B or the same effect.',
+    };
+    return { ...base, done:true,
+      goal:'Only the settings swapped places. The prediction and the loss stayed the same.',
+      board: look(copiers(reversed) + comparison(reversed) + slip('Sensitivity of the loss', `A · <b>${fmt(chain(reversed).sensitivity.first)}</b>   B · <b>${fmt(chain(reversed).sensitivity.second)}</b>`)),
+      hint: `You predicted · ${name[s.swap]}`,
+      head: 'Now A has the larger effect.',
+      copy: `<p>${s.why === 'last' ? 'You suspected the last copier would always matter more. B is still last, yet A now matters more.' : 'The longer line matters, and so does what happens next.'} B now triples a change at A. Its own change acts on just 1 cm.</p><p>For a language model the prediction is about text. The same backward calculation finds how sensitive the loss is to each earlier weight.</p>`,
+    };
+  },
+  tell(s) { const v = this.draw(s); return v.head + ' ' + v.copy.replace(/<[^>]+>/g,' '); },
 };

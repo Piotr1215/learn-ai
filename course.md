@@ -22,7 +22,7 @@ This approach draws on the [IES practice guide on examples and practice](https:/
 
 ## Examples and their limits
 
-Use an analogy for a specific idea. Predict a missing word as you would finish a sentence. Check two forecasts against the weather to understand loss. Follow a missed deadline backwards to see how a mistake can tell earlier stages what to change. Describe what corresponds to what in a real model. Let learners test the analogy with a different example and say where it ends.
+Use an analogy for a specific idea. Predict a missing word as you would finish a sentence. Check two forecasts against the weather to understand loss. Trace the size of a line through successive photocopies to see how an earlier change gets amplified or reduced. Describe what corresponds to what in a real model. Let learners test the analogy with a different example and say where it ends.
 
 Pip is a name on some of the examples, such as a customer reply. Put the actual model concept ahead of this character. All customers are invented. The live small models and recordings are independent demonstrations. The table gives possible parallels when the shop example helps.
 
@@ -31,7 +31,7 @@ Pip is a name on some of the examples, such as a customer reply. Put the actual 
 | The apprentice reads a whole library | Pretraining on text from the internet |
 | Guesses the next word of each sentence and checks the page | Predicting the next token |
 | Finds out how wrong each guess was | Loss |
-| Asks which habits were to blame, from the last one back to the first | Backpropagation |
+| Works back to see how much each change would affect the loss | Backpropagation |
 | Adjusts all habits a little after a batch of guesses | A training step, gradient descent |
 | Has read everything, but never spoken to a customer | A base model |
 | Studies good replies written by an experienced colleague | Supervised fine-tuning |
@@ -57,7 +57,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 10 | Teach a tiny language model to finish “The cat is…” and “The dog is…”. Training on one sentence alone spoils the other. Choose examples and see which clues get stronger or weaker as gradient descent learns both endings. |
 | 11 | Run the same lesson for the cat and dog from the same starting point. With tiny steps both still bark. With excessive corrections both animals alternate between barking and purring. Keep the run that separates the two reliably. |
 | 12 | Pip should wrap a gift only when the customer picked one method. A single neuron fails when both paper and a bag are marked. Build a hidden layer that notices conflicting choices. Compare the result on all four orders. Test Omar’s two gifts wrapped in paper, then decide whether the helpers need counts or just which methods were chosen. |
-| 13 | Trace a missed deadline backwards through an estimate of work and an estimate of time. Send the feedback to each stage and see how it grows or fades. Adjust the estimates only after the trace. Try another job where a different stage matters more. |
+| 13 | How can you test a billion weights without changing them one at a time? Pass a line through two copiers. Increase each scale by the same small amount and predict which changes the final line more. One change travels through the second copier. The other acts on an already long line. Explain the sixfold difference before introducing the chain rule. Follow the sensitivity of the squared error backwards, reusing the slope at the output, then let an optimiser apply the correction. Swap the scales and check which sensitivities reverse even though the final line stays the same length. |
 | 14 | Set aside mail before training. Compare a copy of Pip that remembers the examples with one that learns from clues. They agree on the practice mail. Open the unseen mail, find a case where the shortcut fails and choose who handles a fresh shift. |
 | 15 | Add a whole note such as “The cat is hungry.” Show Pip collecting endings beside the same “is”. A shared list spoils at least one reply. Add the previous word to the context so “cat is” and “order is” can use different endings. Try a new message and write an example it needs. |
 | 16 | Make a shelf of substitutes for a customer. Compare what a word search puts together with what a shopper can actually use. Try the same rule on different searches. Keep the word explorer for checking other examples. |

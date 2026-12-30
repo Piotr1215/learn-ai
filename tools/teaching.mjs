@@ -99,7 +99,13 @@ export function review(lesson, data, { limit = 400 } = {}) {
   for (const { state, view } of screens) {
     const html = folded(screen(view)), words = text(html);
     // “Open 100% of the time” is something the model wrote, and “10% off” is a price. Both may stay.
-    const number = [...words.matchAll(/\d+(?:\.\d+)?\s?%(?! off)|\b[01]\.\d{2,}\b/g)].find(({ 0: hit, index }) => !quoted.includes(words.slice(Math.max(0, index - 5), index + hit.length + 5).trim()));
+    // A length in cm or a labelled scale factor is a measurement. Keep
+    // unlabelled decimals and percentages under the same score check.
+    const number = [...words.matchAll(/\d+(?:\.\d+)?\s?%(?! off)|\b[01]\.\d{2,}\b/g)].find(({ 0: hit, index }) => {
+      const measured = /^ cm\b/.test(words.slice(index + hit.length)) || /\b[ab] × $/.test(words.slice(0, index));
+      if (measured && !hit.includes('%')) return false;
+      return !quoted.includes(words.slice(Math.max(0, index - 5), index + hit.length + 5).trim());
+    });
     if (number) add('numbers', `“${number[0].trim()}”`);
     const count = (sign) => (html.match(sign) ?? []).length;
     if (count(/data-carry/g) === 1 && count(/data-drop/g) === 1) add('drag', JSON.stringify(state).slice(0, 80));

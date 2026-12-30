@@ -38,15 +38,15 @@ test('no single neuron learns the wrapping rule, two layers do', () => {
   assert.equal(right((clues) => twoLayers([1, 1, -0.5], [1, 1, -1.5], [1, -2, -0.5], clues)), 4);
 });
 
-test('the walk back gives the shares and the step that lesson 13 names', () => {
+test('the walk back gives the sensitivities and the step that lesson 13 names', () => {
   const net = { clue: 2, first: 3, second: 0.5, target: 5 };
-  const { middle, guess, loss, share } = chain(net);
+  const { middle, guess, loss, sensitivity } = chain(net);
   assert.deepEqual([middle, guess, loss], [6, 3, 4]);
-  assert.deepEqual(share, { guess: -4, second: -24, middle: -2, first: -4 });
+  assert.deepEqual(sensitivity, { guess: -4, second: -24, middle: -2, first: -4 });
   const next = chainStep(net, 0.01);
   near(next.second, 0.74); near(next.first, 3.04); near(chain(next).guess, 4.5); near(chain(next).loss, 0.25);
-  assert.equal(chain({ ...net, clue: 0 }).share.first, 0);
-  for (const name of ['first', 'second']) near(share[name], (chain({ ...net, [name]: net[name] + 1e-5 }).loss - chain({ ...net, [name]: net[name] - 1e-5 }).loss) / 2e-5, 1e-4);
+  assert.equal(chain({ ...net, clue: 0 }).sensitivity.first, 0);
+  for (const name of ['first', 'second']) near(sensitivity[name], (chain({ ...net, [name]: net[name] + 1e-5 }).loss - chain({ ...net, [name]: net[name] - 1e-5 }).loss) / 2e-5, 1e-4);
 });
 
 test('the judge learns the choices and can be fooled by more of the same', () => {

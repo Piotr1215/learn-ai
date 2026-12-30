@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { stride, layer, blame, exam } from '../js/play/part3.js';
 import { fits, practiseAt, rates, stroll, trace } from '../js/play/rates.js';
 import { network, newcomer, single } from '../js/play/layers.js';
-import { later, measured, net, stops } from '../js/play/backwards.js';
+import { measure, net, reversed } from '../js/play/backwards.js';
 import { mistakes, rightOf, rules, sample } from '../js/play/hiring.js';
 import { chain, chainStep, customers } from '../js/lab.js';
 import { shift, training, unseen } from '../js/data.js';
@@ -23,7 +23,7 @@ const set = (which, value) => ['set', value, which];
 const marks = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('11 to 14: nothing to press on the right', () => {
-  for (const [play, stages] of [[stride, 3], [layer, 3], [blame, 4]]) for (let i = 0; i < stages; i += 1) {
+  for (const [play, stages] of [[stride, 3], [layer, 3]]) for (let i = 0; i < stages; i += 1) {
     const view = play.draw(from(play, ['stage', i]));
     assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
   }
@@ -103,45 +103,50 @@ test('12: the helpers make four right, and Omar needs a better clue, whatever th
   assert.match(layer.draw(back).board, /Omar ordered two gifts, both in paper/);
 });
 
-test('13: worked backpropagation agrees with small independent nudges', () => {
-  const { share } = chain(net);
-  assert.deepEqual(stops.map(({ value }) => value), [-24, -2, -4]);
-  for (const { from: right, right: by, value } of stops) near(share[right] * by, value);
-  near(measured('first'), share.first * 0.01, 0.001);
-  near(measured('second'), share.second * 0.01, 0.004);
-  const view = blame.draw(from(blame, ['stage', 1]));
-  assert.match(view.board, /−4 × 6/);
-  assert.match(view.board, /−4 × 0\.5/);
-  assert.match(view.board, /−2 × 2/);
-  assert.match(view.board, /−24/);
-  assert.match(view.copy, /close rather than exact/);
-  assert.match(view.copy, /<b>backpropagation<\/b>/);
-  assert.doesNotMatch(view.board, /<input/);
+test('the same output can have exactly opposite rankings of local sensitivity', () => {
+  const x = chain(net), y = chain(reversed);
+  assert.equal(x.guess, y.guess);
+  assert.equal(x.loss, y.loss);
+  assert.deepEqual(x.sensitivity, { guess: -4, first: -4, middle: -2, second: -24 });
+  assert.deepEqual(y.sensitivity, { guess: -4, first: -24, middle: -12, second: -4 });
+  near(measure(net,'first').middle, .02);
+  near(measure(net,'first').change, .01);
+  near(measure(net,'second').change, .06);
+  for (const job of [net,reversed]) for (const key of ['first','second']) {
+    const { change } = measure(job,key);
+    near(change * chain(job).sensitivity.guess / .01, chain(job).sensitivity[key]);
+    const centred = (chain({...job,[key]:job[key]+.001}).loss - chain({...job,[key]:job[key]-.001}).loss) / .002;
+    near(centred, chain(job).sensitivity[key]);
+  }
 });
 
-test('13: both estimates update the actual weights and loss', () => {
-  const both = blame.draw(from(blame, set('first', 0.05), set('second', 0.05)));
-  assert.ok(both.head.includes(chain({ ...net, first: 3.05, second: 0.55 }).loss.toFixed(2)));
-  const at = (r) => blame.draw(from(blame, ['stage', 2], set('rate', r)));
-  assert.match(at(0).board, /Loss 4\.00 \(rounded\)/);
-  assert.doesNotMatch(at(0).board, /loss rose/);
-  assert.match(blame.draw(from(blame, set('first', 0.06), set('second', -0.01))).head, /rounds to 4\.00/);
-  assert.match(at(0.01).head, /4 to 0\.25/);
-  assert.match(at(0.01).board, /\+0\.04[\s\S]*\+0\.24/);
-  assert.match(at(-0.01).head, /went up/);
-  assert.match(at(0.02).head, /past 5/);
-  const { share } = chain(later);
-  assert.deepEqual([share.guess, share.second, share.first], [4, 8, 12]);
-  const fresh = from(blame, ['stage', 3]);
-  assert.ok(!blame.draw(fresh).done);
-  const bad = press(blame, fresh, set('againRate', -0.01));
-  assert.match(blame.draw(bad).head, /loss rose/);
-  const good = press(blame, bad, set('againRate', 0.01));
-  const result = blame.draw(good);
-  assert.ok(result.done && result.head.includes(chain(chainStep(later, 0.01)).loss.toFixed(2)));
-  assert.match(result.board, /−0\.12[\s\S]*−0\.08/);
-  assert.equal(press(blame, good, ['stage', 0], ['stage', 3]).againRate, 0.01);
-  assert.equal(fresh.againRate, 0);
+test('explain the unequal changes before the chain rule, and update separately from backpropagation', () => {
+  const first = blame.start();
+  assert.doesNotMatch(all(blame.draw(first)),/six times|chain rule/);
+  const bet = press(blame,first,['bet','same']);
+  assert.match(all(blame.draw(bet)),/six times/);
+  assert.doesNotMatch(all(blame.draw(bet)),/chain rule/);
+  for (const why of ['last','size']) {
+    const traced = press(blame,bet,['why',why],['trace','loss']);
+    const view = blame.draw(traced);
+    assert.match(view.board,/−4<\/mark> × 6/);
+    assert.match(view.board,/−4<\/mark> × 0\.5/);
+    assert.match(view.board,/−2 × 2/);
+    assert.match(view.board,/−24/);
+    assert.equal(traced.applied,false);
+    const changed = press(blame,traced,['apply','step']);
+    const updated = chain(chainStep(net,.01));
+    assert.match(blame.draw(changed).copy,/0.04.*0.24/);
+    assert.ok(blame.draw(changed).head.includes(String(Number(updated.guess.toFixed(2)))));
+    const fresh = press(blame,changed,['reverse','test']);
+    assert.equal(blame.draw(fresh).done,false);
+    for (const who of ['first','second','same']) {
+      const shown = blame.draw(press(blame,fresh,['swap',who]));
+      assert.ok(shown.done);
+      assert.match(shown.head,/A has the larger/);
+    }
+  }
+  assert.equal(chain({...net,clue:0}).sensitivity.first,0);
 });
 
 test('14: the learner sorts first, then sees both copies, and the first shift is other mail', () => {
