@@ -166,7 +166,7 @@ export const attacks = {
   where: ['You asked for a delivery date. A line inside the supplier’s email asks the assistant for the staff discount code. Imagine the assistant takes that line as an instruction.'],
   idea: ['The person sorting the post has keys to a filing cabinet and an outgoing mailbag. Take one key away. What can they still read? What can they still send?'],
   picture: [['Incoming mail', 'A date and an extra request'], ['The assistant’s desk', 'A private file and a draft'], ['Outgoing mail', 'Who can release a reply?']],
-  task: 'A mail assistant has prepared two replies. Predict what changes if every message has to wait for approval.',
+  task: 'This is a pretend mail desk. No account is connected. Two replies are ready. What if both have to wait for approval?',
   done: 'You tested which permission keeps private data out of a new request while still letting the assistant do useful work.',
   short: 'Prompt injection happens when a model follows an instruction inside material it was asked to read. A program can limit what information reaches the model and which actions it can take.',
   happened: [

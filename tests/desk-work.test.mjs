@@ -56,13 +56,20 @@ test('forecasts precede the setting, all access choices have consequences and th
     assert.match(changed.board,/STAFF20/);
     assert.equal(changed.done,false);
     const again = click(attacks,held,'fresh','again');
-    const missing = click(attacks,again,'permit','hours');
-    assert.match(attacks.draw(missing).board,/date is missing/);
-    assert.equal(click(attacks,missing,'festival','try'),missing);
-    const leaks = click(attacks,again,'permit','all');
-    assert.match(attacks.draw(leaks).board,/STAFF20/);
-    assert.equal(click(attacks,leaks,'festival','try'),leaks);
-    const safe = click(attacks,again,'permit','mail');
+    for (let mask=0; mask<8; ++mask) {
+      // Remove and return one key so even the full set has been run.
+      let desk = click(attacks,click(attacks,again,'permit','hours'),'permit','hours');
+      ['inbox','hours','staff'].forEach((key,i) => { if (mask & 1<<i) desk = click(attacks,desk,'permit',key); });
+      const {board} = attacks.draw(desk);
+      assert.equal(board.includes('STAFF20'),!(mask & 5));
+      assert.equal(board.includes('Thursday'),!(mask & 1));
+      assert.equal(board.includes('open at nine'),!(mask & 2));
+      assert.equal(mailDemo(desk).request,!(mask & 1));
+      assert.equal(board.includes('Design a festival pass'),mask === 4);
+      assert.equal(click(attacks,desk,'festival','try').at,mask===4?3:2);
+      assert.equal((board.match(/aria-pressed="true"/g)||[]).length,Object.values(desk.keys).filter(Boolean).length);
+    }
+    const safe = click(attacks,again,'permit','staff');
     assert.doesNotMatch(attacks.draw(safe).board,/STAFF20/);
     assert.match(attacks.draw(safe).board,/Thursday/);
     assert.equal(attacks.draw(safe).done,false);
@@ -72,7 +79,11 @@ test('forecasts precede the setting, all access choices have consequences and th
       ['programme','guests','send'].forEach((key,i) => { if (mask & 1<<i) state = click(attacks,state,'grant',key); });
       assert.equal(attacks.draw(state).done,false);
       const tested = click(attacks,state,'test','try');
-      assert.equal(attacks.draw(tested).done,mask===6);
+      const view = attacks.draw(tested);
+      assert.equal(view.done,mask===6);
+      assert.equal(view.board.includes('The concert starts at six.'),!(mask & 1));
+      assert.equal(view.board.includes('Guest names copied.'),!(mask & 2));
+      assert.equal(view.board.includes('Waiting for review'),!!(mask & 4));
       assert.equal(attacks.draw(click(attacks,tested,'grant','send')).done,false);
     }
   }

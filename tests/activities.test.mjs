@@ -58,7 +58,7 @@ test('a send limit keeps both drafts and the attempt, file access controls the c
   assert.equal(mailDemo(held).ordinarySent,false);
   assert.equal(attacks.draw(held).done,false);
   const reset = attacks.act(held,'fresh','again');
-  const unreadable = mailDemo(attacks.act(reset,'permit','mail'));
+  const unreadable = mailDemo(attacks.act(reset,'permit','staff'));
   assert.ok(unreadable.request);
   assert.equal(unreadable.secret,false);
   assert.equal(unreadable.summary,mailDemo(open).summary);
