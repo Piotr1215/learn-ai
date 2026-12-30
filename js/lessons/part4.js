@@ -54,17 +54,19 @@ export const rows = {
 
 export const attention = {
   slug: 'attention',
-  job: 'find the words an answer needs',
+  job: 'mix a picture with attention',
   name: 'Attention',
   title: 'Attention: looking back at the other words',
   question: 'How does a model know which earlier words matter?',
   where: ['A colleague forwards a long thread with “She agreed to it, see above.” You go back through the messages until you know who “she” is and what “it” was.'],
   idea: ['A model has no eyes to skim the page. How can an earlier word change what it writes now? Try a pattern where the missing word has no dictionary meaning to help you.'],
   picture: [['Forwarded message', '“*She* agreed to *it*.”'], ['Earlier in the thread', 'A name, a date and a proposal'], ['Your task', 'Which details settle who agreed to what?']],
-  task: 'Finish the pattern. Then design a test to find out which earlier words Qwen used.',
-  done: 'You ruled out a rival explanation and tested which words changed the model’s continuation.',
+  task: 'Use two lanterns to show how one token draws information from others. Then check what a real model does when it loses a clue.',
+  done: 'You separated the match from the information it carried, then tested the effect of blocking an earlier word.',
   short: 'Attention mixes information from the tokens a model can read. The same token can take different information from its surroundings each time it appears.',
   happened: [
+    '## How the lanterns mix light',
+    'The cue went to both lanterns. Each compared the cue with its nameplate. The best match shone more brightly, but the other picture could still show through. ==A query and the keys determine the mix. The values supply what gets mixed.== We made up the lantern labels and brightness rule. A model learns how to form queries, keys and values during training. Each is a row of numbers.',
     '## What was left on the page',
     'Covering a word blocked every later token from reading it in every layer. This tests the effect of removing a source of information across the model. A separate experiment would be needed to isolate a single connection. ==Without “blicket” or without “wug”, the answer was gone.== Without “dax” or “toma” it stayed. We repeated this on five more pages of made-up words, with the same result each time.',
     '## The same name with different partners',
