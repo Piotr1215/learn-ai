@@ -858,6 +858,50 @@ button[data-carry="machine"].carrying svg{width:2em;height:2em;flex:none}
 @keyframes sp-ink{from{background:transparent;color:transparent}}
 @keyframes sp-lift{from{transform:none;opacity:1}}
 
+/* A stone with a thin layer of clay. The drawing keeps its own inks in light and dark. */
+.cl-block{display:block;width:min(100%,24em);margin:0 auto}
+.cl-text{font:600 15px var(--serif,serif)}
+.cl-lit .cl-hollow{fill:#F6D347}
+.cl-lit{filter:drop-shadow(0 0 4px #F6D347)}
+.cl-stamp{opacity:0}
+.cl-off .cl-layer{transform:rotate(-2deg) translateY(4px);transform-origin:50% 50%}
+.cl-stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.cl-stamps .choice{display:flex;align-items:center;gap:.7em;padding:.6em .7em;text-align:left;font-weight:400;line-height:1.35}
+.cl-stamps .choice b{display:block}
+.cl-icon{flex:none;width:2.9em;height:2.9em}
+.cl-q{margin:.2em 0}.cl-q .sub{display:block;margin:0}
+.cl-talk{padding:.5em .8em .6em;background:#FFFDF4;border:1px solid #D9CDB2;border-radius:.5em;color:#142F36}
+.cl-talk h3{margin:0 0 .2em;font-size:1em;line-height:1.35;color:#142F36}
+.cl-talk p{margin:.15em 0;color:#142F36;line-height:1.4;overflow-wrap:anywhere}
+.cl-talk span{display:inline-block;min-width:4.4em;font-size:.85em;font-weight:700;color:#5B4A22}
+.cl-talk .cl-old{color:#55666C}
+.cl-talk mark{padding:0 .25em;background:#F3D266;color:#142F36;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cl-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em}
+.cl-two section{min-height:5.5em;padding:.5em .8em;background:#FFFDF4;border:1px solid #D9CDB2;border-radius:.4em;color:#142F36}
+.cl-two .cl-kept{background:#F3C6AA;border-color:#7C3A1E}
+.cl-two h3{margin:0 0 .2em;font-size:.95em;color:#142F36}
+.cl-two ul{margin:0;padding:0;list-style:none}
+.cl-two li{margin:.2em 0;padding:0;line-height:1.35;color:#142F36}
+.cl-two li:before{content:none}
+.cl-three{display:grid;gap:.6em}
+.onstage .cl-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.onstage .cl-block{max-height:18vh}
+.onstage .cl-talk{padding:.3em .8em .35em}
+@media(max-width:36rem){.cl-stamps{grid-template-columns:1fr}.cl-talk span{display:block}}
+@media(prefers-reduced-motion:no-preference){
+.cl-stamp{animation:cl-press .8s both ease-in}
+.cl-page{animation:cl-slide .5s both ease-out}
+@keyframes cl-slide{from{transform:translateX(-150px) rotate(-8deg);opacity:0}}
+.cl-two li:last-child{animation:sp-lay .35s ease-out}
+.cl-fresh{animation:cl-show .2s .4s both}
+.cl-off .cl-layer{animation:cl-peel .7s both ease-out}
+.cl-now mark{animation:cl-say .5s .3s both}
+}
+@keyframes cl-press{from{opacity:1;transform:translateY(-70px)}45%{opacity:1;transform:none}60%{opacity:1;transform:none}to{opacity:0;transform:translateY(-70px)}}
+@keyframes cl-show{from{opacity:0}}
+@keyframes cl-peel{from{transform:translateY(36px)}}
+@keyframes cl-say{from{opacity:0}}
+
 /* A page cut into question and answer. The pieces lie as one line at first and then come apart. */
 .papercut{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:1.1em;margin:.9em 0 1em}
 .papercut+.papercut{margin-top:-.2em}

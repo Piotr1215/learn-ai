@@ -122,4 +122,13 @@ function base(s) {
   return ['page', !s.page ? 'quiz' : s.page === 'quiz' ? 'play' : 'answers'];
 }
 
-export const ways = { history, lora, sure, memory, uneven, counting, rows, reading, whole, preference, base };
+// Press three stamps, look for the voice in the stone and in the clay, find a question where it gets in the way, then sort.
+function replies(s) {
+  if (s.at === 0) return s.ways.length < 3 ? ['press', s.ways.length === 1 ? '0' : '1'] : ['step', '1'];
+  if (s.at === 1) return s.bet ? ['step', '2'] : ['bet', 'gone'];
+  if (s.at === 2) return s.where === 'clay' ? ['step', '3'] : ['where', s.where ? 'clay' : 'stone'];
+  if (s.at === 3) return !s.asked.length ? ['ask', '5'] : !s.asked.includes(7) ? ['ask', '7'] : ['step', '4'];
+  return !s.sorted.length ? ['to-show', s.slip ? 'page' : 'clay'] : s.sorted.length === 1 ? ['to-tone', 'clay'] : ['to-guest', 'page'];
+}
+
+export const ways = { history, lora, sure, memory, uneven, counting, rows, reading, whole, preference, base, replies };
