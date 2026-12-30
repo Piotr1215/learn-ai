@@ -64,3 +64,12 @@ export const shift = [
   { name: 'Payments', a: ['Omar', 'I was charged twice for my order.'], b: ['Nina', 'The shop charged me, but my order is gone.'], clues: [0, 0.8, 0.5], onCall: false, support: false, why: 'One payment went through twice. The other order was never saved.' },
   { name: 'The search', a: ['Nina', 'The search finds nothing today.'], b: ['Omar', 'I look for mugs and get an empty page.'], clues: [0, 0.7, 0.85], onCall: true, support: false, why: 'The same broken search answered both.' },
 ];
+
+// A keyboard with two input clues and two possible completions.
+export const keyboard = {
+  clues: ['morning', 'cold'],
+  drinks: ['coffee', 'tea'],
+  examples: ['In the morning I drink', 'When it’s cold I drink'],
+  extra: ['Every morning I make', 'On cold days I make'],
+  line: 'On a cold morning I drink',
+};

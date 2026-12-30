@@ -1,65 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { model, learned, teachLink, compare, calc } from '../js/play/word-weights.js';
+import { model, inputs, suggest, trainKeyboard } from '../js/play/word-weights.js';
+import { keyboard } from '../js/data.js';
 
 const data = { wordweights: JSON.parse(readFileSync(new URL('../data/wordweights.json', import.meta.url))) };
 const act = (s, name, value = '') => model.act(Object.freeze(s), name, value, '', data);
 const draw = s => model.draw(s, data);
-const original = 'I can offer you a';
-const initial = model.start();
-const edit = act(initial,'omit');
-const restored = act(edit,'restore','replacement');
-const choosing = act(restored,'lesson');
+const first = model.start();
+const tie = act(first, 'train', 'now');
 
-test('rephrasing changes the suggestion but restoring the wording restores it exactly', () => {
-  const before = structuredClone(learned);
-  assert.match(draw(initial).board, /refund/);
-  assert.equal(compare('I can offer a').before,'replacement');
-  assert.equal(compare(original).before,'refund');
-  assert.deepEqual(learned, before);
-  assert.equal(act(edit,'lesson'), edit);
-  assert.match(draw(restored).head,/refund came back/);
-  assert.match(draw(restored).board,/replacement.*refund/s);
-  assert.doesNotMatch(draw(edit).board + draw(initial).copy, /type="range"|%/);
+test('training is a deliberate action on two different examples and changes a local copy', () => {
+  const personal = act(act(first,'morning','water'),'cold','cocoa');
+  assert.match(draw(first).hint,/no API key/);
+  assert.match(draw(first).board,/aria-describedby="drink-note"/);
+  assert.deepEqual(personal.weights,[0,0]);
+  assert.deepEqual(act(personal,'train','now').weights,[1,-1]);
+  assert.deepEqual(first.weights,[0,0]);
+  assert.deepEqual(model.start(),first);
+  for(const name of [' ', ' COCOA ']) {
+    const bad=act(personal,'morning',name);
+    assert.equal(act(bad,'train','now'),bad);
+    assert.match(draw(bad).board,/disabled/);
+  }
+  assert.equal(act(first,'train',''),first);
+  assert.equal(suggest(tie.weights, keyboard.line).pick,null);
+  assert.match(draw(tie).board,/Both fit equally/);
+  assert.deepEqual(trainKeyboard([0,0], [[keyboard.examples[0],'tea'],[keyboard.examples[1],'coffee']],keyboard.drinks),[-1,1]);
 });
 
-test('one connection learns. The same practice answer hides three different generalisations', () => {
-  const snapshot = structuredClone(learned);
-  for (const [j, clue] of ['offer','you','a'].entries()) {
-    const weights = teachLink(clue);
-    const changed = act(choosing,'teach',clue);
-    const diffs = learned.flatMap((row,i) => row.flatMap((w,k) => weights[i][k] !== w ? [[i,k]] : []));
-    assert.deepEqual(diffs, [[1,j+1]]);
-    assert.equal(compare(original,clue).now,'replacement');
-    assert.match(draw(changed).board, /refund.*After training.*replacement/s);
-    const before = calc(learned,original), after = calc(weights,original);
-    assert.ok(after[1]>before[1] && after[0]<before[0] && after[2]<before[2]);
-    assert.ok(Math.abs(after.reduce((a,b) => a+b) - 1) < 1e-12);
-    const probe = act(changed,'probe');
-    assert.equal(draw(probe).done,false);
-    const tested = act(probe,'predict','both');
-    assert.equal(draw(tested).head,['Neither changed.','Only the first changed.','Both changed.'][j]);
-    assert.equal(draw(tested).done,true);
-    assert.deepEqual(act(tested,'again'),choosing);
-    for (const text of ['You qualify for a','I qualify for a','We can use your help','I can help']) {
-      const included = text.toLowerCase().split(' ').includes(clue);
-      assert.equal(JSON.stringify(calc(weights,text)) !== JSON.stringify(calc(learned,text)), included);
-    }
-    assert.deepEqual(learned,snapshot);
+test('one additional example changes only its own weight. The same text now gets a suggestion', () => {
+  for (const [i,name] of keyboard.clues.entries()) {
+    const trained = act(tie,'teach',name);
+    assert.equal(trained.message, tie.message);
+    assert.equal(trained.weights[1-i],tie.weights[1-i]);
+    assert.ok(Math.abs(trained.weights[i]) > Math.abs(tie.weights[i]));
+    assert.equal(suggest(trained.weights,keyboard.line).pick,i);
+    assert.match(draw(trained).board,/Stronger voice/);
+    assert.equal(act(trained,'finish','now'),trained);
+    const missing = act(trained,'message','I am drinking something colder');
+    assert.match(draw(missing).board,/No clue recognised/);
+    assert.equal(act(missing,'finish','now'),missing);
+    const test = act(trained,'message', i ? 'Every morning we make' : 'On a COLD night I drink');
+    assert.equal(test.weights, trained.weights);
+    assert.equal(suggest(test.weights, test.message).pick,1-i);
+    assert.equal(draw(test).done,false);
+    const finished=act(test,'finish','now');
+    assert.ok(draw(finished).done);
+    assert.match(draw(finished).board,/Qwen3 0.6B/);
+    assert.match(draw(finished).board,/The Eiffel Tower is in/);
+    assert.match(draw(finished).board,/The capital of France is/);
+    assert.equal(draw(finished).board.includes('data-act='),false);
   }
 });
 
-test('a learner can test a new line and distinguish the live calculation from the recording', () => {
-  const fresh = act(act(act(choosing,'teach','you'),'probe'),'predict','you');
-  const view = draw(act(fresh,'fresh','<script>you</script>'));
-  assert.doesNotMatch(view.board, /<script>|type="range"|%/);
-  assert.match(view.board, /Qwen3 0.6B/);
-  assert.match(view.board, /The Eiffel Tower is in/);
-  assert.match(view.board, /The capital of France is/);
-  assert.match(view.board, /weight.*to zero/);
-  for (let i=0;i<2;i++) {
-    assert.ok(view.board.includes(data.wordweights.edits[0].changed[i].first.trim()));
-    assert.equal(data.wordweights.restored[i].chance, data.wordweights.baseline[i].chance);
-  }
+test('an absent clue goes quiet without being unlearned. Free text is rendered as text', () => {
+  const a=act(first,'morning','<b>juice</b>');
+  const b=act(act(a,'train','now'),'teach','morning');
+  const c=act(b,'message','Cold <script>alert(1)</script>');
+  assert.doesNotMatch(draw(c).board,/<script>|<b>juice/);
+  assert.deepEqual(inputs('MORNING! Cold, colder…'),[1,1]);
+  assert.deepEqual(inputs('morningstar, coldest'),[0,0]);
+  assert.equal(suggest(c.weights, c.message).pick,1);
+  assert.equal(suggest(c.weights, b.message).pick,0);
+  assert.match(draw(c).board,/Silent/);
 });

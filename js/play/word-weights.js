@@ -1,175 +1,155 @@
-// A small, transparent next-word model trained here on invented shop replies.
-// This is an illustration of learned weights, not a reconstruction of Qwen.
+// A two-way autocomplete. The text selects the inputs. Only the training
+// examples update the weights. The optional Qwen comparison is a recording.
 import { escape } from '../html.js';
-import { choice, field, go, look, more, slip } from '../kit.js';
+import { keyboard } from '../data.js';
+import { score, step } from '../math.js';
+import { choice, look, more, slip } from '../kit.js';
 
-const CLUES = ['offer', 'you', 'a'];
-const WORDS = ['refund', 'replacement', 'repair'];
-const EXAMPLES = [
-  ['I can offer you a', 'refund'],
-  ['I can offer you a', 'refund'],
-  ['I can offer you a', 'refund'],
-  ['I can offer you a', 'replacement'],
-  ['I can offer you a', 'repair'],
-  ['I can offer a', 'replacement'],
-  ['I can offer a', 'replacement'],
-  ['I can offer a', 'refund'],
-  ['I can offer a', 'repair'],
-  ['I can offer', 'refund'],
-  ['I can offer', 'replacement'],
-  ['I can', 'repair'],
-];
-const cue = (text) => {
-  const tokens = (text.toLowerCase().match(/[a-z]+/g) || []);
-  return [1, ...CLUES.map(word => Number(tokens.includes(word)))];
+const { clues, examples, extra, line } = keyboard;
+const path = ['Your examples', 'A cold morning', 'Your keyboard', 'Finished'];
+const local = 'Trains in this tab · no API key or data sent';
+const initials = [0,0];
+export const inputs = text => {
+  const tokens = text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
+  return clues.map(word => Number(tokens.includes(word)));
 };
-const softmax = scores => {
-  const max = Math.max(...scores);
-  const exp = scores.map(n => Math.exp(n - max));
-  const total = exp.reduce((a, b) => a + b, 0);
-  return exp.map(n => n / total);
-};
-export const calc = (weights, text) => {
-  const input = cue(text);
-  return softmax(weights.map(row => row.reduce((sum, w, i) => sum + w * input[i], 0)));
-};
-// Batch gradient descent on the examples. The learner can later train one connection on a copy.
-const train = () => {
-  let weights = WORDS.map(() => Array(CLUES.length + 1).fill(0));
-  for (let step = 0; step < 200; step++) {
-    const grad = weights.map(row => row.map(() => 0));
-    for (const [text, answer] of EXAMPLES) {
-      const x = cue(text), probabilities = calc(weights, text);
-      WORDS.forEach((word, i) => x.forEach((v, j) => { grad[i][j] += (probabilities[i] - Number(word === answer)) * v / EXAMPLES.length; }));
-    }
-    weights = weights.map((row, i) => row.map((w, j) => w - 0.4 * grad[i][j]));
-  }
-  return weights;
-};
-export const learned = train();
-const original = 'I can offer you a';
-const shorter = 'I can offer a';
-const probes = ['You qualify for a', 'I qualify for a'];
-const path = ['Change the wording', 'Teach a connection', 'Try new sentences'];
-const favourite = (weights, text) => {
-  const values = calc(weights, text);
-  return WORDS[values.indexOf(Math.max(...values))];
-};
-
-// One example, with all but one connection frozen. Only update the
-// chosen clue's contribution to "replacement". The other rows never move.
-export function teachLink(clue) {
-  const updated = learned.map(row => [...row]);
-  const column = CLUES.indexOf(clue) + 1;
-  if (!column) return updated;
-  for (let i = 0; i < 80; i++) updated[1][column] += 0.4 * (1 - calc(updated, original)[1]);
-  return updated;
+// The shared trainer supports a bias and a third input. Both stay frozen at
+// zero here, so one clue cannot change the prediction when it is absent.
+export function trainKeyboard(weights, sentences, vocabulary) {
+  const batch = sentences.map(([text, answer]) => ({
+    clues: [...inputs(text), 0], first: answer === vocabulary[0]
+  }));
+  return step([...weights, 0, 0], batch, 'first', 2 * batch.length).slice(0, 2);
 }
-export function compare(text, clue) {
-  return { before: favourite(learned, text), now: favourite(teachLink(clue), text) };
+export function suggest(weights, text) {
+  const active = inputs(text);
+  const p = score([...weights, 0, 0], [...active, 0]);
+  return { active, pick: p === .5 ? null : p > .5 ? 0 : 1 };
 }
-const mark = (text, clue) => text.split(/([a-z]+)/i).map(word =>
-  clue && word.toLowerCase() === clue ? `<mark>${escape(word)}</mark>` : escape(word)).join('');
-const line = (text, clue = '', highlight = clue) => `${mark(text, highlight)} <b>${compare(text, clue).now}</b>.`;
-const contrast = (text, clue) => {
-  const { before, now } = compare(text, clue);
-  return `<p>${mark(text, clue)} <b>${before === now ? now + ' (unchanged)' : `<s>${before}</s> → ${now}`}</b></p>`;
-};
-const pick = (act, pairs) => `<div class="row">${pairs.map(([v,l]) => choice(act, v, l)).join('')}</div>`;
-const guesses = [['you','Only the first'], ['both','Both sentences'], ['none','Neither sentence']];
-function result(clue) {
-  const [a,b] = probes.map(text => {
-    const { before, now } = compare(text, clue);
-    return before !== now;
-  });
-  return a && b ? 'Both changed.' : a ? 'Only the first changed.' : b ? 'Only the second changed.' : 'Neither changed.';
-}
-const recorded = d => more('What happens in Qwen3 0.6B?', '<p>We set one weight for “Paris” to zero in a separate recorded run.</p>' +
+const same = values => values[0].trim().toLowerCase() === values[1].trim().toLowerCase();
+const problem = values => values.some(v => !v.trim()) ? 'Fill in both examples so the keyboard can learn from each.'
+  : same(values) ? 'Use two different drinks. Otherwise we can’t tell which clue wins.' : '';
+const recorded = d => more('How does this compare with a large model?', '<p>In a separate recording we set one weight for “Paris” to zero in Qwen3 0.6B.</p>' +
   d.lines.slice(0,2).map((text, i) => {
     const a = d.baseline[i], b = d.edits[0].changed[i];
     return `<p>${escape(text)} …<br>With the weight, “${escape(a.first.trim())}”. Without it, “${escape(b.first.trim())}”.</p>`;
-  }).join('') + '<p>The support for “Paris” changed. Many connections contribute to a real model’s guess, so a change can leave its first choice intact.</p>');
+  }).join('') + '<p>Many weights contribute to each guess. A change can affect how likely a word is without changing which word comes first.</p>');
 
+const submit = (act, label, ok) => `<button type="submit" class="primary" data-act="${act}" data-value="now"${ok ? '' : ' disabled'}>${label}</button>`;
+const words = text => text.split(/([\p{L}\p{M}]+)/u).map(part => clues.includes(part.toLowerCase()) ? `<mark>${escape(part)}</mark>` : escape(part)).join('');
+const trainingLine = (drink, i) => `<label class="drink-row" for="f-${clues[i]}">
+  <span>${words(examples[i])}</span>
+  <input type="text" id="f-${clues[i]}" data-act="${clues[i]}" aria-describedby="drink-note" maxlength="24" autocomplete="off" value="${escape(drink)}">
+</label>`;
+function teach(s) {
+  const issue = problem(s.drinks);
+  return {
+    goal: 'What do you drink in the morning? What about on a cold day? Keep these examples or use your own.',
+    board: `<form class="drink-examples">${s.drinks.map(trainingLine).join('')}
+      <p class="sub" id="drink-note">${issue || 'The keyboard will practise these two lines. It can use the two highlighted words as clues.'}</p>
+      ${submit('train', 'Train my keyboard on these two lines', !issue)}</form>`,
+    hint: local, head: 'What if it’s cold in the morning?',
+    copy: '<p>This little model can suggest just your two drinks. On a cold morning both clues would speak at once. Think of each as a voice suggesting a drink.</p><p>The model learns a volume setting for each voice. That setting is a number called a <b>weight</b>.</p>'
+  };
+}
+
+// A weight’s size determines the width of the connection. A silent
+// connection retains its learned size when its clue leaves the message.
+function voices(s, text) {
+  const { active, pick } = suggest(s.weights, text);
+  const wires = s.weights.map((weight, i) => {
+    const size = Math.abs(weight);
+    const volume = size > 1 ? 'Stronger' : 'Original';
+    const status = !active[i] ? 'Silent' : s.trained === null ? 'Equal weight' : volume + ' voice';
+    return `<div class="voice${active[i] ? ' heard' : ''}${active[i] && i === pick ? ' leads' : ''}">
+      <b>${clues[i]}</b><span><small>${status}</small><i style="--volume:${size}"></i></span>
+      <strong>${escape(s.drinks[weight > 0 ? 0 : 1])}</strong>
+    </div>`;
+  });
+  return `<div class="voice-map" role="group" aria-label="Clues, learned connections and the drinks they favour">${wires.join('')}</div>`;
+}
+const preview = (s, text) => {
+  const { pick, active } = suggest(s.weights, text);
+  const next = pick !== null ? `<b>${escape(s.drinks[pick])}</b>` :
+    `<em>${active.some(Boolean) ? 'Both fit equally' : 'No clue recognised'}</em>`;
+  return `<div class="typeahead"><span>${words(text) || '…'}${pick === null && text ? ' …' : ''}</span>${next}</div>`;
+};
+const exact = s => more('See the two numbers this keyboard learned', `<p>Each connection started at zero. Training gave the “morning” connection a positive number, which favours ${escape(s.drinks[0])}. The “cold” connection got a negative one, favouring ${escape(s.drinks[1])}.</p>
+  <div class="handover"><b>After practice</b><b>Weight</b>${s.weights.map((n,i) => `<span>${clues[i]}</span><strong>${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(2)}</strong>`).join('')}</div>
+  <p>The keyboard adds the numbers for the words it finds. If the total is zero, neither drink leads. The numbers here are rounded for display.</p>`);
+function conflict(s) {
+  const cards = s.drinks.map((drink, i) => choice('teach', clues[i],
+    `<small>Train on this example</small>${words(extra[i])} <b>${escape(drink)}</b>.`));
+  return {
+    goal: 'Both clues are in the same message. Give the keyboard one more example to teach it which drink you prefer.',
+    board: look(preview(s, line) + voices(s, line)) +
+      `<p>Which habit would you reinforce?</p><div class="training-notes">${cards.join('')}</div>` + exact(s),
+    hint: 'Trained on your two examples', head: 'The two voices are equally loud.',
+    copy: '<p>Each clue got one turn. Their weights now pull equally hard in opposite directions.</p><p>Choose an extra example. Training will change the strength of the clue it contains. Watch the suggestion for the <b>same cold morning</b>.</p>'
+  };
+}
+function test(s) {
+  const other = 1 - s.trained, goal = escape(s.drinks[other]);
+  const { active, pick } = suggest(s.weights, s.message);
+  const changed = pick === other;
+  const voted = escape(s.drinks[s.trained]);
+  const feedback = changed ? `Only “${clues[other]}” speaks. Its weight is unchanged and there’s no competing voice.`
+    : !active.some(Boolean) ? 'Neither clue is in the message. This keyboard recognises only “morning” and “cold”.'
+      : !active[other] ? `Only “${clues[s.trained]}” speaks. What situation would bring out ${goal} instead?`
+        : `Both voices speak. Extra practice made “${clues[s.trained]}” louder, so ${voted} wins.`;
+  const example = other ? 'On a cold evening I drink' : 'Every warm morning I drink';
+  const form = `<form class="test-drink"><label class="field" for="f-message"><span class="label">Your message · suggestions update as you type</span>
+    <input type="text" value="${escape(s.message)}" id="f-message" data-act="message" aria-describedby="drink-help" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
+    <p class="sub" id="drink-help">Try describing a different time of day or different weather.</p>
+    ${look(preview(s, s.message) + voices(s, s.message))}
+    <p aria-live="polite">${feedback}</p>
+    ${changed ? submit('finish', 'Finish and compare both messages', true) : more('Need an example?', `<p>Try “${example}”. That gives the quieter voice a turn on its own.</p>`, { keepOpen: true })}</form>`;
+  return {
+    goal: `Your extra example made ${s.drinks[s.trained]} win on a cold morning. Can you get ${s.drinks[other]} by changing the message alone?`,
+    board: form + exact(s), hint: `No training while you type · try to get ${goal}`,
+    head: changed ? 'Same weights, different suggestion.' : 'The volume is set. Who’s speaking?',
+    copy: `<p>You trained on “${escape(extra[s.trained])} ${voted}.” That changed a weight. The thicker line shows the stronger connection.</p><p>Now you’re using the model. The words of your message decide which voices you hear.</p>`
+  };
+}
+function finish(s, data) {
+  const winner = escape(s.drinks[s.trained]), other = escape(s.drinks[1-s.trained]);
+  return { done: true, goal: 'You trained a keyboard and used it on two messages.',
+    board: look(slip('After training', preview(s, line)) + slip('Same weights, your new message', preview(s, s.message))) + exact(s) + recorded(data.wordweights),
+    hint: 'Two messages · one trained keyboard', head: 'You changed who spoke.',
+    copy: `<p>Training turned up the voice for “${clues[s.trained]}”. On a cold morning, both spoke and ${winner} won. In your new line only “${clues[1-s.trained]}” spoke, giving you ${other}.</p><p>Engineers train on examples too. In a large model, many learned numbers combine to influence a single word.</p>`
+  };
+}
 export const model = {
   needs: ['wordweights'],
   puzzle: [
-    { commit: ['restore'], reveals: [{ text: 'The refund came back.', invented: true }] },
-    { commit: ['teach'], reveals: [{ text: 'A new connection strength', invented: true }] },
-    { commit: ['predict'], reveals: [{ text: 'Only the first changed.', invented: true }] },
+    { commit: ['train'], reveals: [{ text: 'The two voices are equally loud', invented: true }] },
+    { commit: ['teach'], reveals: [{ text: 'The volume is set', invented: true }] },
+    { commit: ['finish'], reveals: [{ text: 'You changed who spoke', invented: true }] }
   ],
-  start: () => ({ at: 0, shorter: false, restore: '', clue: '', predict: '', fresh: 'We can send you a' }),
+  start: () => ({ at: 0, drinks: [...keyboard.drinks], weights: [...initials], trained: null, message: line }),
   act(s, name, value) {
     if (s.at === 0) {
-      if (!s.shorter && name === 'omit') return { ...s, shorter: true };
-      if (s.shorter && !s.restore && name === 'restore' && WORDS.includes(value)) return { ...s, restore: value };
-      if (s.restore && name === 'lesson') return { ...s, at: 1 };
+      if (clues.includes(name)) return { ...s, drinks: s.drinks.map((v,i) => i === clues.indexOf(name) ? value.slice(0,24) : v) };
+      if (name === 'train' && value === 'now' && !problem(s.drinks)) {
+        const drinks = s.drinks.map(v => v.trim());
+        return { ...s, at: 1, drinks, weights: trainKeyboard(s.weights, examples.map((text,i) => [text,drinks[i]]), drinks) };
+      }
     }
-    if (s.at === 1) {
-      if (!s.clue && name === 'teach' && CLUES.includes(value)) return { ...s, clue: value };
-      if (s.clue && name === 'probe') return { ...s, at: 2 };
+    if (s.at === 1 && name === 'teach' && clues.includes(value)) {
+      const i = clues.indexOf(value);
+      return { ...s, at: 2, trained: i, weights: trainKeyboard(s.weights, [[extra[i],s.drinks[i]]], s.drinks) };
     }
     if (s.at === 2) {
-      if (!s.predict && name === 'predict' && guesses.some(([k]) => k === value)) return { ...s, predict: value };
-      if (s.predict && name === 'fresh') return { ...s, fresh: value };
-      if (s.predict && name === 'again') return { ...s, at: 1, clue: '', predict: '' };
+      if (name === 'message') return { ...s, message: value.slice(0,80) };
+      if (name === 'finish' && value === 'now' && suggest(s.weights, s.message).pick === 1 - s.trained) return { ...s, at: 3 };
     }
     return s;
   },
-  draw(s, { wordweights }) {
-    const base = { path, at: s.at, actions: '', done: false, hint: 'Tiny model trained here · Qwen3 comparison at the end' };
-    const start = slip('Original sentence', line(original, '', 'you'));
-    const changed = slip('Same model, different wording', line(shorter));
-    if (!s.shorter) return { ...base,
-      board: start + go('omit', '', 'Try the sentence without “you”'),
-      head: 'Can you teach it just by rephrasing?',
-      copy: 'This autocomplete learned from example replies. It can suggest “refund”, “repair” or “replacement”. We’ll try to change its favourite.',
-    };
-    if (!s.restore) return { ...base,
-      goal: 'You got “replacement”. Would you get it again if you restored the original wording?',
-      board: look(start + changed) + '<p>Predict the ending when “you” goes back in.</p>' + pick('restore', WORDS.map(w => [w,w])),
-      head: 'Has the model learnt anything?',
-      copy: 'Maybe the model now prefers “replacement”. Or perhaps the shorter sentence gave it different clues. Putting “you” back tests those explanations.',
-    };
-    if (s.at === 0) return { ...base,
-      goal: 'The text changed twice. The model stayed fixed.',
-      board: look(changed + slip('Original wording restored', line(original, '', 'you'))) + go('lesson', '', 'Keep the words fixed and train instead'),
-      head: 'The refund came back.',
-      copy: `You expected “${s.restore}”. Each time the model saw the original words, it gave the original answer. Using a trained model like this is called inference.`,
-    };
-    const link = `<p class="word-link"><mark>${s.clue}</mark> → replacement</p>`;
-    if (!s.clue) return { ...base,
-      goal: 'Teach the model “I can offer you a replacement.” Keep the whole sentence in place.',
-      board: start + slip('Your example', 'I can offer you a <mark class="new">replacement</mark>.')
-        + '<p>Which word should get a stronger connection to “replacement”?</p>' + pick('teach', CLUES.map(w => [w,`Teach from “${w}”`])),
-      head: 'What should carry over?',
-      copy: 'Our model notices “offer”, “you” and “a”. We’ll let it learn from just the word you choose. Think about where else that word might appear.',
-    };
-    if (s.at === 1) return { ...base,
-      goal: 'Compare the same sentence before and after training.',
-      board: look(start + slip('After training', line(original, s.clue)) + link) + go('probe', '', 'Try sentences it never saw'),
-      hint: 'A new connection strength',
-      head: 'The sentence stayed the same.',
-      copy: `The model practised your example. Only the connection from “${s.clue}” to “replacement” could grow stronger. Its strength is a <b>weight</b>. Did the model just memorise this sentence?`,
-    };
-    if (!s.predict) return { ...base,
-      goal: 'Your model has never seen these lines. Both used to end with “repair”.',
-      board: link + slip('Fresh sentences', probes.map(t => `<p>${t} …</p>`).join(''))
-        + '<p>Which endings will change?</p>' + pick('predict', guesses),
-      head: 'Did your lesson travel?',
-      copy: 'If it memorised only your example, what would happen here? What if it learnt an association with a word instead?',
-    };
-    const has = cue(s.fresh)[CLUES.indexOf(s.clue)+1];
-    return { ...base, done: true, goal: 'Test your explanation. Write a new line with and without the word you trained.',
-      board: look(link + slip('Before → after', probes.map(t => contrast(t, s.clue)).join(''))
-        + field('fresh', 'Your sentence so far', s.fresh)
-        + (s.fresh.trim() ? slip(has ? 'Your connection is active' : 'Your clue is absent', contrast(s.fresh,s.clue)) : ''))
-        + choice('again', '', 'Train a different connection') + recorded(wordweights),
-      head: result(s.clue),
-      copy: `<p>You predicted “${guesses.find(([k]) => k === s.predict)[1]}”. The model looks for “${s.clue}” wherever it appears. ${s.clue === 'offer' ? 'Neither line contains it.' : s.clue === 'a' ? 'Even the second line contains “a”.' : 'Only the first line contains it.'}</p><p>Training changed a connection. The words in each new message decide whether that connection gets used.</p>`,
-    };
+  draw(s, data) {
+    return { path, at: s.at, actions: '', done: false, ...[teach, conflict, test, finish][s.at](s,data) };
   },
   tell(s, data) {
-    const view = this.draw(s, data);
-    return view.head + ' ' + view.copy.replace(/<[^>]+>/g, ' ') + (s.predict && s.fresh.trim() ? ' Your ending is ' + compare(s.fresh, s.clue).now + '.' : '');
+    const v = model.draw(s, data);
+    return `${v.head} ${v.copy.replace(/<[^>]+>/g, ' ')}`;
   },
 };

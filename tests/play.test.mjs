@@ -12,7 +12,7 @@ data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.u
 const buttons = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
 
 // Where a task asks for certain words, the visitor writes them.
-const typed = { cheat: 'Your total is 31.71 euros.', guess: 'wug', expect: 'a teapot would still be lovely', city: 'Lyon', correct: '50.00', phrase: 'handle snapped', complaint: 'The handle snapped off.', type: 'I can offer you a', draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
+const typed = { message: 'On a cold evening I drink', cheat: 'Your total is 31.71 euros.', guess: 'wug', expect: 'a teapot would still be lovely', city: 'Lyon', correct: '50.00', phrase: 'handle snapped', complaint: 'The handle snapped off.', type: 'I can offer you a', draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
 
 // Test real range positions including both endpoints. Text fields also
 // accept a sentence of the visitor's own, covered separately below.

@@ -93,13 +93,18 @@ function drawActivity() {
   redo.hidden = !visit().future.length;
   const next = course[open.number];
   const onward = next ? `<a class="choice" href="#${next.slug}">Next lesson →</a>` : '';
+  if (view.done && !stage && !kept.done.includes(open.slug)) keep({ done: [...kept.done, open.slug] });
+  const progress = view.done ? 'Exercise complete' : '';
+  const saving = lost ? 'Progress lasts only in this tab.' : view.done
+    ? 'Completion saved here. Reloading clears your examples.'
+    : 'Come back in this tab to resume. Reloading clears your examples.';
+  const note = open.slug === 'model' ? `<p class="sub save-note">${saving}</p>` : '';
   const after = !stage && (next || view.done)
-    ? `${view.done ? '<b class="yes">✓ Exercise complete</b>' : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" href="#read" data-go="read">Read what happened ↓</a>${onward}` : '';
+    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" href="#read" data-go="read">Read what happened ↓</a>${onward}${note}` : '';
   morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);
   placeContinuation();
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
-  if (view.done && !stage && !kept.done.includes(open.slug)) keep({ done: [...kept.done, open.slug] });
 }
 
 function act(name, value, which, { quiet, again } = {}) {
@@ -305,6 +310,10 @@ document.addEventListener('click', (event) => {
   else if (go === 'close') panel.close();
   else if (go === 'theme') { keep({ dark: !document.documentElement.classList.contains('dark') }); dark(kept.dark); }
 });
+
+// A form without a visible submit button (for example during an edit) can
+// submit on Enter. The experiment is local and must never navigate away.
+main.addEventListener('submit', event => { if (event.target.closest('.artboard')) event.preventDefault(); });
 
 // A slider under the finger redraws all the time, and counts as one step to take back.
 let sliding = null;
