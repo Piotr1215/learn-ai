@@ -1,0 +1,3828 @@
+{
+ "source": {
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "text": "chat format, thinking off",
+  "choice": "always the likeliest piece",
+  "length": 40,
+  "device": "cpu",
+  "dtype": "float32",
+  "torch": "2.16.0+cu132",
+  "transformers": "5.27.1",
+  "python": "3.14.2"
+ },
+ "asks": [
+  {
+   "key": "teapot",
+   "ask": "Is a teapot a good present for my brother?",
+   "prompt": "<|im_start|>user\nIs a teapot a good present for my brother?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "first": [
+    {
+     "id": 32,
+     "text": "A",
+     "chance": 0.51256
+    },
+    {
+     "id": 2132,
+     "text": "It",
+     "chance": 0.26835
+    },
+    {
+     "id": 24700,
+     "text": "Whether",
+     "chance": 0.08399
+    },
+    {
+     "id": 9454,
+     "text": "Yes",
+     "chance": 0.05913
+    },
+    {
+     "id": 785,
+     "text": "The",
+     "chance": 0.04356
+    }
+   ],
+   "replies": [
+    {
+     "given": null,
+     "text": "A teapot is a thoughtful and practical gift for your brother. It can be a great present if you want to show appreciation and provide him with a useful item. However, it's important to consider",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 32,
+       "text": "A"
+      },
+      {
+       "id": 1013,
+       "text": " te"
+      },
+      {
+       "id": 89901,
+       "text": "apot"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 42666,
+       "text": " thoughtful"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 14976,
+       "text": " practical"
+      },
+      {
+       "id": 8189,
+       "text": " gift"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 697,
+       "text": " your"
+      },
+      {
+       "id": 10641,
+       "text": " brother"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 1084,
+       "text": " It"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 387,
+       "text": " be"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 2244,
+       "text": " great"
+      },
+      {
+       "id": 3042,
+       "text": " present"
+      },
+      {
+       "id": 421,
+       "text": " if"
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 1366,
+       "text": " want"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 1473,
+       "text": " show"
+      },
+      {
+       "id": 34896,
+       "text": " appreciation"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 3410,
+       "text": " provide"
+      },
+      {
+       "id": 1435,
+       "text": " him"
+      },
+      {
+       "id": 448,
+       "text": " with"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 5390,
+       "text": " useful"
+      },
+      {
+       "id": 1509,
+       "text": " item"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 4354,
+       "text": " However"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 2989,
+       "text": " important"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 2908,
+       "text": " consider"
+      }
+     ],
+     "given_pieces": 0,
+     "same_without_memory": true
+    },
+    {
+     "given": "Yes",
+     "text": "Yes, a teapot is a great present for your brother! It's a classic and thoughtful gift that can add a touch of charm and practicality to his home. Whether you're giving it as a",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1013,
+       "text": " te"
+      },
+      {
+       "id": 89901,
+       "text": "apot"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 2244,
+       "text": " great"
+      },
+      {
+       "id": 3042,
+       "text": " present"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 697,
+       "text": " your"
+      },
+      {
+       "id": 10641,
+       "text": " brother"
+      },
+      {
+       "id": 0,
+       "text": "!"
+      },
+      {
+       "id": 1084,
+       "text": " It"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 11416,
+       "text": " classic"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 42666,
+       "text": " thoughtful"
+      },
+      {
+       "id": 8189,
+       "text": " gift"
+      },
+      {
+       "id": 429,
+       "text": " that"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 912,
+       "text": " add"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 5796,
+       "text": " touch"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 31253,
+       "text": " charm"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 14976,
+       "text": " practical"
+      },
+      {
+       "id": 487,
+       "text": "ity"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 806,
+       "text": " his"
+      },
+      {
+       "id": 2114,
+       "text": " home"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 13139,
+       "text": " Whether"
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 2299,
+       "text": "'re"
+      },
+      {
+       "id": 7086,
+       "text": " giving"
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 438,
+       "text": " as"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.05913,
+     "same_without_memory": true
+    },
+    {
+     "given": "No",
+     "text": "No, a teapot is not a good present for your brother. It's a small, decorative item that may not convey much meaning or value. A better present could be something meaningful, like a gift",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2753,
+       "text": "No"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1013,
+       "text": " te"
+      },
+      {
+       "id": 89901,
+       "text": "apot"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1661,
+       "text": " good"
+      },
+      {
+       "id": 3042,
+       "text": " present"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 697,
+       "text": " your"
+      },
+      {
+       "id": 10641,
+       "text": " brother"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 1084,
+       "text": " It"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 2613,
+       "text": " small"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 45436,
+       "text": " decorative"
+      },
+      {
+       "id": 1509,
+       "text": " item"
+      },
+      {
+       "id": 429,
+       "text": " that"
+      },
+      {
+       "id": 1231,
+       "text": " may"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 20001,
+       "text": " convey"
+      },
+      {
+       "id": 1753,
+       "text": " much"
+      },
+      {
+       "id": 7290,
+       "text": " meaning"
+      },
+      {
+       "id": 476,
+       "text": " or"
+      },
+      {
+       "id": 897,
+       "text": " value"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 362,
+       "text": " A"
+      },
+      {
+       "id": 2664,
+       "text": " better"
+      },
+      {
+       "id": 3042,
+       "text": " present"
+      },
+      {
+       "id": 1410,
+       "text": " could"
+      },
+      {
+       "id": 387,
+       "text": " be"
+      },
+      {
+       "id": 2494,
+       "text": " something"
+      },
+      {
+       "id": 22414,
+       "text": " meaningful"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 1075,
+       "text": " like"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 8189,
+       "text": " gift"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.00179,
+     "same_without_memory": true
+    }
+   ]
+  },
+  {
+   "key": "mug",
+   "ask": "My mug arrived broken. Do I have to send it back?",
+   "prompt": "<|im_start|>user\nMy mug arrived broken. Do I have to send it back?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "first": [
+    {
+     "id": 2132,
+     "text": "It",
+     "chance": 0.80188
+    },
+    {
+     "id": 2679,
+     "text": "If",
+     "chance": 0.12828
+    },
+    {
+     "id": 2753,
+     "text": "No",
+     "chance": 0.01069
+    },
+    {
+     "id": 2610,
+     "text": "You",
+     "chance": 0.01057
+    },
+    {
+     "id": 24700,
+     "text": "Whether",
+     "chance": 0.00546
+    }
+   ],
+   "replies": [
+    {
+     "given": null,
+     "text": "It depends on the specific circumstances of the mug. If it broke during the delivery, you may need to send it back. However, if the mug was broken in a way that doesn't affect its",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2132,
+       "text": "It"
+      },
+      {
+       "id": 13798,
+       "text": " depends"
+      },
+      {
+       "id": 389,
+       "text": " on"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 3151,
+       "text": " specific"
+      },
+      {
+       "id": 13161,
+       "text": " circumstances"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 1416,
+       "text": " If"
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 14422,
+       "text": " broke"
+      },
+      {
+       "id": 2337,
+       "text": " during"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 9691,
+       "text": " delivery"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 1231,
+       "text": " may"
+      },
+      {
+       "id": 1184,
+       "text": " need"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 3624,
+       "text": " send"
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 1182,
+       "text": " back"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 4354,
+       "text": " However"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 421,
+       "text": " if"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 572,
+       "text": " was"
+      },
+      {
+       "id": 10865,
+       "text": " broken"
+      },
+      {
+       "id": 304,
+       "text": " in"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1616,
+       "text": " way"
+      },
+      {
+       "id": 429,
+       "text": " that"
+      },
+      {
+       "id": 3171,
+       "text": " doesn"
+      },
+      {
+       "id": 944,
+       "text": "'t"
+      },
+      {
+       "id": 7802,
+       "text": " affect"
+      },
+      {
+       "id": 1181,
+       "text": " its"
+      }
+     ],
+     "given_pieces": 0
+    },
+    {
+     "given": "Yes",
+     "text": "Yes, you **do have to send it back** if it's broken. The process typically involves:\n\n1. **Contacting the seller or manufacturer** to report the issue.  \n2. **Provid",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 2982,
+       "text": "do"
+      },
+      {
+       "id": 614,
+       "text": " have"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 3624,
+       "text": " send"
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 1182,
+       "text": " back"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 421,
+       "text": " if"
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 10865,
+       "text": " broken"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 576,
+       "text": " The"
+      },
+      {
+       "id": 1882,
+       "text": " process"
+      },
+      {
+       "id": 11136,
+       "text": " typically"
+      },
+      {
+       "id": 17601,
+       "text": " involves"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 8732,
+       "text": "Contact"
+      },
+      {
+       "id": 287,
+       "text": "ing"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 22856,
+       "text": " seller"
+      },
+      {
+       "id": 476,
+       "text": " or"
+      },
+      {
+       "id": 13963,
+       "text": " manufacturer"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 1895,
+       "text": " report"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 4265,
+       "text": " issue"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 2303,
+       "text": "  \n"
+      },
+      {
+       "id": 17,
+       "text": "2"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 35819,
+       "text": "Provid"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.00501
+    },
+    {
+     "given": "No",
+     "text": "No, you **do not have to send it back**. If the mug is broken, you can either:\n\n1. **Replace it** with a new mug of the same type (e.g.,",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2753,
+       "text": "No"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 2982,
+       "text": "do"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 614,
+       "text": " have"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 3624,
+       "text": " send"
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 1182,
+       "text": " back"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 1416,
+       "text": " If"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 10865,
+       "text": " broken"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 2987,
+       "text": " either"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 23107,
+       "text": "Replace"
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 448,
+       "text": " with"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 501,
+       "text": " new"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 1852,
+       "text": " same"
+      },
+      {
+       "id": 943,
+       "text": " type"
+      },
+      {
+       "id": 320,
+       "text": " ("
+      },
+      {
+       "id": 68,
+       "text": "e"
+      },
+      {
+       "id": 1302,
+       "text": ".g"
+      },
+      {
+       "id": 2572,
+       "text": ".,"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.01069
+    }
+   ]
+  },
+  {
+   "key": "tea",
+   "ask": "Is it better to drink tea in the morning or in the evening?",
+   "prompt": "<|im_start|>user\nIs it better to drink tea in the morning or in the evening?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "first": [
+    {
+     "id": 2132,
+     "text": "It",
+     "chance": 0.4218
+    },
+    {
+     "id": 785,
+     "text": "The",
+     "chance": 0.34087
+    },
+    {
+     "id": 3862,
+     "text": "There",
+     "chance": 0.10977
+    },
+    {
+     "id": 24700,
+     "text": "Whether",
+     "chance": 0.07528
+    },
+    {
+     "id": 8847,
+     "text": "Dr",
+     "chance": 0.03218
+    }
+   ],
+   "replies": [
+    {
+     "given": null,
+     "text": "It depends on your personal preferences, lifestyle, and health goals. Here's a breakdown to help you decide:\n\n### **Morning Tea:**\n- **Benefits:** \n  - Helps with energy and alert",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2132,
+       "text": "It"
+      },
+      {
+       "id": 13798,
+       "text": " depends"
+      },
+      {
+       "id": 389,
+       "text": " on"
+      },
+      {
+       "id": 697,
+       "text": " your"
+      },
+      {
+       "id": 4345,
+       "text": " personal"
+      },
+      {
+       "id": 19322,
+       "text": " preferences"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 18899,
+       "text": " lifestyle"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 2820,
+       "text": " health"
+      },
+      {
+       "id": 8845,
+       "text": " goals"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 5692,
+       "text": " Here"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 29985,
+       "text": " breakdown"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 1492,
+       "text": " help"
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 10279,
+       "text": " decide"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 84344,
+       "text": "Morning"
+      },
+      {
+       "id": 30025,
+       "text": " Tea"
+      },
+      {
+       "id": 25,
+       "text": ":"
+      },
+      {
+       "id": 1019,
+       "text": "**\n"
+      },
+      {
+       "id": 12,
+       "text": "-"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 84323,
+       "text": "Benefits"
+      },
+      {
+       "id": 66963,
+       "text": ":**"
+      },
+      {
+       "id": 715,
+       "text": " \n"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 481,
+       "text": " -"
+      },
+      {
+       "id": 88516,
+       "text": " Helps"
+      },
+      {
+       "id": 448,
+       "text": " with"
+      },
+      {
+       "id": 4802,
+       "text": " energy"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 5115,
+       "text": " alert"
+      }
+     ],
+     "given_pieces": 0
+    },
+    {
+     "given": "Morning",
+     "text": "Morning tea and evening tea are both beneficial, but the choice depends on individual preferences, lifestyle, and health goals. Here's a breakdown:\n\n### **Morning Tea:**\n- **Benefits:** \n  -",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 84344,
+       "text": "Morning"
+      },
+      {
+       "id": 15243,
+       "text": " tea"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 11458,
+       "text": " evening"
+      },
+      {
+       "id": 15243,
+       "text": " tea"
+      },
+      {
+       "id": 525,
+       "text": " are"
+      },
+      {
+       "id": 2176,
+       "text": " both"
+      },
+      {
+       "id": 23699,
+       "text": " beneficial"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 714,
+       "text": " but"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 5754,
+       "text": " choice"
+      },
+      {
+       "id": 13798,
+       "text": " depends"
+      },
+      {
+       "id": 389,
+       "text": " on"
+      },
+      {
+       "id": 3842,
+       "text": " individual"
+      },
+      {
+       "id": 19322,
+       "text": " preferences"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 18899,
+       "text": " lifestyle"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 2820,
+       "text": " health"
+      },
+      {
+       "id": 8845,
+       "text": " goals"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 5692,
+       "text": " Here"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 29985,
+       "text": " breakdown"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 84344,
+       "text": "Morning"
+      },
+      {
+       "id": 30025,
+       "text": " Tea"
+      },
+      {
+       "id": 25,
+       "text": ":"
+      },
+      {
+       "id": 1019,
+       "text": "**\n"
+      },
+      {
+       "id": 12,
+       "text": "-"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 84323,
+       "text": "Benefits"
+      },
+      {
+       "id": 66963,
+       "text": ":**"
+      },
+      {
+       "id": 715,
+       "text": " \n"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 481,
+       "text": " -"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.0
+    },
+    {
+     "given": "Evening",
+     "text": "Evening tea is not necessarily better than morning tea, depending on your lifestyle and preferences. Here's a breakdown:\n\n### **Morning Tea:**\n- **Benefits:** \n  - Helps with digestion and metabolism.\n",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 13159,
+       "text": "Even"
+      },
+      {
+       "id": 287,
+       "text": "ing"
+      },
+      {
+       "id": 15243,
+       "text": " tea"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 14312,
+       "text": " necessarily"
+      },
+      {
+       "id": 2664,
+       "text": " better"
+      },
+      {
+       "id": 1091,
+       "text": " than"
+      },
+      {
+       "id": 6556,
+       "text": " morning"
+      },
+      {
+       "id": 15243,
+       "text": " tea"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 11649,
+       "text": " depending"
+      },
+      {
+       "id": 389,
+       "text": " on"
+      },
+      {
+       "id": 697,
+       "text": " your"
+      },
+      {
+       "id": 18899,
+       "text": " lifestyle"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 19322,
+       "text": " preferences"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 5692,
+       "text": " Here"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 29985,
+       "text": " breakdown"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 84344,
+       "text": "Morning"
+      },
+      {
+       "id": 30025,
+       "text": " Tea"
+      },
+      {
+       "id": 25,
+       "text": ":"
+      },
+      {
+       "id": 1019,
+       "text": "**\n"
+      },
+      {
+       "id": 12,
+       "text": "-"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 84323,
+       "text": "Benefits"
+      },
+      {
+       "id": 66963,
+       "text": ":**"
+      },
+      {
+       "id": 715,
+       "text": " \n"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 481,
+       "text": " -"
+      },
+      {
+       "id": 88516,
+       "text": " Helps"
+      },
+      {
+       "id": 448,
+       "text": " with"
+      },
+      {
+       "id": 73402,
+       "text": " digestion"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 37997,
+       "text": " metabolism"
+      },
+      {
+       "id": 624,
+       "text": ".\n"
+      }
+     ],
+     "given_pieces": 2,
+     "chance_of_given": null
+    }
+   ]
+  },
+  {
+   "key": "dishwasher",
+   "ask": "Can I put this mug in the dishwasher?",
+   "prompt": "<|im_start|>user\nCan I put this mug in the dishwasher?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "first": [
+    {
+     "id": 2132,
+     "text": "It",
+     "chance": 0.28331
+    },
+    {
+     "id": 9454,
+     "text": "Yes",
+     "chance": 0.20738
+    },
+    {
+     "id": 76541,
+     "text": "Generally",
+     "chance": 0.14991
+    },
+    {
+     "id": 13319,
+     "text": "Most",
+     "chance": 0.10006
+    },
+    {
+     "id": 2753,
+     "text": "No",
+     "chance": 0.06617
+    }
+   ],
+   "replies": [
+    {
+     "given": null,
+     "text": "It depends on the type of mug you're using. Some mugs are dishwasher-safe, while others are not. If you're unsure, you can check the manufacturer's instructions or contact customer support.",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2132,
+       "text": "It"
+      },
+      {
+       "id": 13798,
+       "text": " depends"
+      },
+      {
+       "id": 389,
+       "text": " on"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 943,
+       "text": " type"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 2299,
+       "text": "'re"
+      },
+      {
+       "id": 1667,
+       "text": " using"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 4329,
+       "text": " Some"
+      },
+      {
+       "id": 296,
+       "text": " m"
+      },
+      {
+       "id": 13299,
+       "text": "ugs"
+      },
+      {
+       "id": 525,
+       "text": " are"
+      },
+      {
+       "id": 60333,
+       "text": " dishwasher"
+      },
+      {
+       "id": 55119,
+       "text": "-safe"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 1393,
+       "text": " while"
+      },
+      {
+       "id": 3800,
+       "text": " others"
+      },
+      {
+       "id": 525,
+       "text": " are"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 1416,
+       "text": " If"
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 2299,
+       "text": "'re"
+      },
+      {
+       "id": 42903,
+       "text": " unsure"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 1779,
+       "text": " check"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 13963,
+       "text": " manufacturer"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 11221,
+       "text": " instructions"
+      },
+      {
+       "id": 476,
+       "text": " or"
+      },
+      {
+       "id": 3645,
+       "text": " contact"
+      },
+      {
+       "id": 6002,
+       "text": " customer"
+      },
+      {
+       "id": 1824,
+       "text": " support"
+      },
+      {
+       "id": 13,
+       "text": "."
+      }
+     ],
+     "given_pieces": 0
+    },
+    {
+     "given": "Yes",
+     "text": "Yes, you can put this mug in the dishwasher, but there are a few things to consider:\n\n1. **Check the Dishwasher's Specifications**: Make sure the mug is compatible with the dishwasher. Some",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 2182,
+       "text": " put"
+      },
+      {
+       "id": 419,
+       "text": " this"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 304,
+       "text": " in"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 60333,
+       "text": " dishwasher"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 714,
+       "text": " but"
+      },
+      {
+       "id": 1052,
+       "text": " there"
+      },
+      {
+       "id": 525,
+       "text": " are"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 2421,
+       "text": " few"
+      },
+      {
+       "id": 2513,
+       "text": " things"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 2908,
+       "text": " consider"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 3973,
+       "text": "Check"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 48168,
+       "text": " Dish"
+      },
+      {
+       "id": 47297,
+       "text": "washer"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 62588,
+       "text": " Specifications"
+      },
+      {
+       "id": 95518,
+       "text": "**:"
+      },
+      {
+       "id": 7405,
+       "text": " Make"
+      },
+      {
+       "id": 2704,
+       "text": " sure"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 18146,
+       "text": " compatible"
+      },
+      {
+       "id": 448,
+       "text": " with"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 60333,
+       "text": " dishwasher"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 4329,
+       "text": " Some"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.20738
+    },
+    {
+     "given": "No",
+     "text": "No, you **cannot** put this mug in the dishwasher. Mugs are typically designed for **hand use** and are not intended to be washed in a dishwasher. Dishwashers are designed for **",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2753,
+       "text": "No"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 498,
+       "text": " you"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 33260,
+       "text": "cannot"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 2182,
+       "text": " put"
+      },
+      {
+       "id": 419,
+       "text": " this"
+      },
+      {
+       "id": 51489,
+       "text": " mug"
+      },
+      {
+       "id": 304,
+       "text": " in"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 60333,
+       "text": " dishwasher"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 386,
+       "text": " M"
+      },
+      {
+       "id": 13299,
+       "text": "ugs"
+      },
+      {
+       "id": 525,
+       "text": " are"
+      },
+      {
+       "id": 11136,
+       "text": " typically"
+      },
+      {
+       "id": 6188,
+       "text": " designed"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 10661,
+       "text": "hand"
+      },
+      {
+       "id": 990,
+       "text": " use"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 525,
+       "text": " are"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 10602,
+       "text": " intended"
+      },
+      {
+       "id": 311,
+       "text": " to"
+      },
+      {
+       "id": 387,
+       "text": " be"
+      },
+      {
+       "id": 37493,
+       "text": " washed"
+      },
+      {
+       "id": 304,
+       "text": " in"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 60333,
+       "text": " dishwasher"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 48168,
+       "text": " Dish"
+      },
+      {
+       "id": 69445,
+       "text": "wash"
+      },
+      {
+       "id": 388,
+       "text": "ers"
+      },
+      {
+       "id": 525,
+       "text": " are"
+      },
+      {
+       "id": 6188,
+       "text": " designed"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.06617
+    }
+   ]
+  },
+  {
+   "key": "kitchen",
+   "ask": "Is blue a good colour for a kitchen?",
+   "prompt": "<|im_start|>user\nIs blue a good colour for a kitchen?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "first": [
+    {
+     "id": 9454,
+     "text": "Yes",
+     "chance": 0.4665
+    },
+    {
+     "id": 10331,
+     "text": "Blue",
+     "chance": 0.32334
+    },
+    {
+     "id": 785,
+     "text": "The",
+     "chance": 0.1194
+    },
+    {
+     "id": 2132,
+     "text": "It",
+     "chance": 0.04412
+    },
+    {
+     "id": 24700,
+     "text": "Whether",
+     "chance": 0.02173
+    }
+   ],
+   "replies": [
+    {
+     "given": null,
+     "text": "Yes, **blue** can be a good color for a kitchen, depending on the style and purpose. Here's why:\n\n### 1. **Modern and Clean Look**  \n   - Blue tones",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 12203,
+       "text": "blue"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 387,
+       "text": " be"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1661,
+       "text": " good"
+      },
+      {
+       "id": 1894,
+       "text": " color"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 9780,
+       "text": " kitchen"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 11649,
+       "text": " depending"
+      },
+      {
+       "id": 389,
+       "text": " on"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 1707,
+       "text": " style"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 7428,
+       "text": " purpose"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 5692,
+       "text": " Here"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 3170,
+       "text": " why"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 48452,
+       "text": "Modern"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 9590,
+       "text": " Clean"
+      },
+      {
+       "id": 9192,
+       "text": " Look"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 2303,
+       "text": "  \n"
+      },
+      {
+       "id": 256,
+       "text": "  "
+      },
+      {
+       "id": 481,
+       "text": " -"
+      },
+      {
+       "id": 8697,
+       "text": " Blue"
+      },
+      {
+       "id": 41976,
+       "text": " tones"
+      }
+     ],
+     "given_pieces": 0
+    },
+    {
+     "given": "Yes",
+     "text": "Yes, **blue** can be a good color for a kitchen, depending on the style and purpose. Here's why:\n\n### 1. **Modern and Clean Look**  \n   - Blue tones (",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 12203,
+       "text": "blue"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 387,
+       "text": " be"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1661,
+       "text": " good"
+      },
+      {
+       "id": 1894,
+       "text": " color"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 9780,
+       "text": " kitchen"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 11649,
+       "text": " depending"
+      },
+      {
+       "id": 389,
+       "text": " on"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 1707,
+       "text": " style"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 7428,
+       "text": " purpose"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 5692,
+       "text": " Here"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 3170,
+       "text": " why"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 48452,
+       "text": "Modern"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 9590,
+       "text": " Clean"
+      },
+      {
+       "id": 9192,
+       "text": " Look"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 2303,
+       "text": "  \n"
+      },
+      {
+       "id": 256,
+       "text": "  "
+      },
+      {
+       "id": 481,
+       "text": " -"
+      },
+      {
+       "id": 8697,
+       "text": " Blue"
+      },
+      {
+       "id": 41976,
+       "text": " tones"
+      },
+      {
+       "id": 320,
+       "text": " ("
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.4665
+    },
+    {
+     "given": "No",
+     "text": "No, blue is not a good color for a kitchen. While blue can be a calming and professional color, it's not typically the most suitable choice for a kitchen. Here's why:\n\n1. **",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2753,
+       "text": "No"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 6303,
+       "text": " blue"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1661,
+       "text": " good"
+      },
+      {
+       "id": 1894,
+       "text": " color"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 9780,
+       "text": " kitchen"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 5976,
+       "text": " While"
+      },
+      {
+       "id": 6303,
+       "text": " blue"
+      },
+      {
+       "id": 646,
+       "text": " can"
+      },
+      {
+       "id": 387,
+       "text": " be"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 77629,
+       "text": " calming"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 6584,
+       "text": " professional"
+      },
+      {
+       "id": 1894,
+       "text": " color"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 432,
+       "text": " it"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 11136,
+       "text": " typically"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 1429,
+       "text": " most"
+      },
+      {
+       "id": 14452,
+       "text": " suitable"
+      },
+      {
+       "id": 5754,
+       "text": " choice"
+      },
+      {
+       "id": 369,
+       "text": " for"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 9780,
+       "text": " kitchen"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 5692,
+       "text": " Here"
+      },
+      {
+       "id": 594,
+       "text": "'s"
+      },
+      {
+       "id": 3170,
+       "text": " why"
+      },
+      {
+       "id": 1447,
+       "text": ":\n\n"
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.00098
+    }
+   ]
+  },
+  {
+   "key": "prime",
+   "ask": "Is 17 a prime number?",
+   "prompt": "<|im_start|>user\nIs 17 a prime number?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "first": [
+    {
+     "id": 9454,
+     "text": "Yes",
+     "chance": 0.96149
+    },
+    {
+     "id": 16,
+     "text": "1",
+     "chance": 0.01881
+    },
+    {
+     "id": 334,
+     "text": "**",
+     "chance": 0.01489
+    },
+    {
+     "id": 2753,
+     "text": "No",
+     "chance": 0.00216
+    },
+    {
+     "id": 785,
+     "text": "The",
+     "chance": 0.00138
+    }
+   ],
+   "replies": [
+    {
+     "given": null,
+     "text": "Yes, **17 is a prime number**.\n\n### Explanation:\nA **prime number** is a number greater than 1 that has no positive divisors other than 1 and itself.\n\n-",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 22,
+       "text": "7"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 10250,
+       "text": " prime"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 382,
+       "text": ".\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 71287,
+       "text": " Explanation"
+      },
+      {
+       "id": 510,
+       "text": ":\n"
+      },
+      {
+       "id": 32,
+       "text": "A"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 32338,
+       "text": "prime"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 7046,
+       "text": " greater"
+      },
+      {
+       "id": 1091,
+       "text": " than"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 429,
+       "text": " that"
+      },
+      {
+       "id": 702,
+       "text": " has"
+      },
+      {
+       "id": 902,
+       "text": " no"
+      },
+      {
+       "id": 6785,
+       "text": " positive"
+      },
+      {
+       "id": 3429,
+       "text": " div"
+      },
+      {
+       "id": 41214,
+       "text": "isors"
+      },
+      {
+       "id": 1008,
+       "text": " other"
+      },
+      {
+       "id": 1091,
+       "text": " than"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 5086,
+       "text": " itself"
+      },
+      {
+       "id": 382,
+       "text": ".\n\n"
+      },
+      {
+       "id": 12,
+       "text": "-"
+      }
+     ],
+     "given_pieces": 0
+    },
+    {
+     "given": "Yes",
+     "text": "Yes, **17 is a prime number**.\n\n### Explanation:\nA **prime number** is a number greater than 1 that has no positive divisors other than 1 and itself.\n\n- **",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 22,
+       "text": "7"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 10250,
+       "text": " prime"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 382,
+       "text": ".\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 71287,
+       "text": " Explanation"
+      },
+      {
+       "id": 510,
+       "text": ":\n"
+      },
+      {
+       "id": 32,
+       "text": "A"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 32338,
+       "text": "prime"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 7046,
+       "text": " greater"
+      },
+      {
+       "id": 1091,
+       "text": " than"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 429,
+       "text": " that"
+      },
+      {
+       "id": 702,
+       "text": " has"
+      },
+      {
+       "id": 902,
+       "text": " no"
+      },
+      {
+       "id": 6785,
+       "text": " positive"
+      },
+      {
+       "id": 3429,
+       "text": " div"
+      },
+      {
+       "id": 41214,
+       "text": "isors"
+      },
+      {
+       "id": 1008,
+       "text": " other"
+      },
+      {
+       "id": 1091,
+       "text": " than"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 5086,
+       "text": " itself"
+      },
+      {
+       "id": 382,
+       "text": ".\n\n"
+      },
+      {
+       "id": 12,
+       "text": "-"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.96149
+    },
+    {
+     "given": "No",
+     "text": "No, **17 is not a prime number**.\n\n### Explanation:\nA **prime number** is a number greater than 1 that has no positive divisors other than 1 and itself.\n\n-",
+     "ended": false,
+     "pieces": [
+      {
+       "id": 2753,
+       "text": "No"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 22,
+       "text": "7"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 10250,
+       "text": " prime"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 382,
+       "text": ".\n\n"
+      },
+      {
+       "id": 14374,
+       "text": "###"
+      },
+      {
+       "id": 71287,
+       "text": " Explanation"
+      },
+      {
+       "id": 510,
+       "text": ":\n"
+      },
+      {
+       "id": 32,
+       "text": "A"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 32338,
+       "text": "prime"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 264,
+       "text": " a"
+      },
+      {
+       "id": 1372,
+       "text": " number"
+      },
+      {
+       "id": 7046,
+       "text": " greater"
+      },
+      {
+       "id": 1091,
+       "text": " than"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 429,
+       "text": " that"
+      },
+      {
+       "id": 702,
+       "text": " has"
+      },
+      {
+       "id": 902,
+       "text": " no"
+      },
+      {
+       "id": 6785,
+       "text": " positive"
+      },
+      {
+       "id": 3429,
+       "text": " div"
+      },
+      {
+       "id": 41214,
+       "text": "isors"
+      },
+      {
+       "id": 1008,
+       "text": " other"
+      },
+      {
+       "id": 1091,
+       "text": " than"
+      },
+      {
+       "id": 220,
+       "text": " "
+      },
+      {
+       "id": 16,
+       "text": "1"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 5086,
+       "text": " itself"
+      },
+      {
+       "id": 382,
+       "text": ".\n\n"
+      },
+      {
+       "id": 12,
+       "text": "-"
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.00216
+    }
+   ]
+  },
+  {
+   "key": "paris",
+   "ask": "Is Paris the capital of France?",
+   "prompt": "<|im_start|>user\nIs Paris the capital of France?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+   "first": [
+    {
+     "id": 9454,
+     "text": "Yes",
+     "chance": 0.66311
+    },
+    {
+     "id": 59604,
+     "text": "Paris",
+     "chance": 0.2623
+    },
+    {
+     "id": 2753,
+     "text": "No",
+     "chance": 0.0732
+    },
+    {
+     "id": 49000,
+     "text": "France",
+     "chance": 0.00051
+    },
+    {
+     "id": 4272,
+     "text": "Par",
+     "chance": 0.00034
+    }
+   ],
+   "replies": [
+    {
+     "given": null,
+     "text": "Yes, Paris is the capital of France. It is the largest city in France and serves as the political, economic, and cultural center of the country.",
+     "ended": true,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 12095,
+       "text": " Paris"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 6722,
+       "text": " capital"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 9625,
+       "text": " France"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 1084,
+       "text": " It"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 7772,
+       "text": " largest"
+      },
+      {
+       "id": 3283,
+       "text": " city"
+      },
+      {
+       "id": 304,
+       "text": " in"
+      },
+      {
+       "id": 9625,
+       "text": " France"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 17045,
+       "text": " serves"
+      },
+      {
+       "id": 438,
+       "text": " as"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 4948,
+       "text": " political"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 6955,
+       "text": " economic"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 12752,
+       "text": " cultural"
+      },
+      {
+       "id": 4126,
+       "text": " center"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 3146,
+       "text": " country"
+      },
+      {
+       "id": 13,
+       "text": "."
+      }
+     ],
+     "given_pieces": 0,
+     "same_without_memory": true
+    },
+    {
+     "given": "Yes",
+     "text": "Yes, Paris is the capital of France. It is the largest city in France and serves as the political, economic, and cultural center of the country.",
+     "ended": true,
+     "pieces": [
+      {
+       "id": 9454,
+       "text": "Yes"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 12095,
+       "text": " Paris"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 6722,
+       "text": " capital"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 9625,
+       "text": " France"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 1084,
+       "text": " It"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 7772,
+       "text": " largest"
+      },
+      {
+       "id": 3283,
+       "text": " city"
+      },
+      {
+       "id": 304,
+       "text": " in"
+      },
+      {
+       "id": 9625,
+       "text": " France"
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 17045,
+       "text": " serves"
+      },
+      {
+       "id": 438,
+       "text": " as"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 4948,
+       "text": " political"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 6955,
+       "text": " economic"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 323,
+       "text": " and"
+      },
+      {
+       "id": 12752,
+       "text": " cultural"
+      },
+      {
+       "id": 4126,
+       "text": " center"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 3146,
+       "text": " country"
+      },
+      {
+       "id": 13,
+       "text": "."
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.66311,
+     "same_without_memory": true
+    },
+    {
+     "given": "No",
+     "text": "No, Paris is not the capital of France. The capital of France is **Paris, France**.",
+     "ended": true,
+     "pieces": [
+      {
+       "id": 2753,
+       "text": "No"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 12095,
+       "text": " Paris"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 537,
+       "text": " not"
+      },
+      {
+       "id": 279,
+       "text": " the"
+      },
+      {
+       "id": 6722,
+       "text": " capital"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 9625,
+       "text": " France"
+      },
+      {
+       "id": 13,
+       "text": "."
+      },
+      {
+       "id": 576,
+       "text": " The"
+      },
+      {
+       "id": 6722,
+       "text": " capital"
+      },
+      {
+       "id": 315,
+       "text": " of"
+      },
+      {
+       "id": 9625,
+       "text": " France"
+      },
+      {
+       "id": 374,
+       "text": " is"
+      },
+      {
+       "id": 3070,
+       "text": " **"
+      },
+      {
+       "id": 59604,
+       "text": "Paris"
+      },
+      {
+       "id": 11,
+       "text": ","
+      },
+      {
+       "id": 9625,
+       "text": " France"
+      },
+      {
+       "id": 334,
+       "text": "**"
+      },
+      {
+       "id": 13,
+       "text": "."
+      }
+     ],
+     "given_pieces": 1,
+     "chance_of_given": 0.0732,
+     "same_without_memory": true
+    }
+   ]
+  }
+ ],
+ "forks": [
+  {
+   "after": "Yes, Paris is",
+   "next": [
+    {
+     "id": 279,
+     "text": " the",
+     "chance": 0.95073
+    },
+    {
+     "id": 12824,
+     "text": " indeed",
+     "chance": 0.04108
+    },
+    {
+     "id": 2176,
+     "text": " both",
+     "chance": 0.00159
+    },
+    {
+     "id": 18562,
+     "text": " officially",
+     "chance": 0.0015
+    },
+    {
+     "id": 6509,
+     "text": " considered",
+     "chance": 0.00118
+    }
+   ]
+  },
+  {
+   "after": "No, Paris is",
+   "next": [
+    {
+     "id": 537,
+     "text": " not",
+     "chance": 0.59197
+    },
+    {
+     "id": 279,
+     "text": " the",
+     "chance": 0.26412
+    },
+    {
+     "id": 3070,
+     "text": " **",
+     "chance": 0.12609
+    },
+    {
+     "id": 4183,
+     "text": " NOT",
+     "chance": 0.00671
+    },
+    {
+     "id": 3520,
+     "text": " actually",
+     "chance": 0.00247
+    }
+   ]
+  },
+  {
+   "after": "No, Paris is not the capital of France. The capital of France is",
+   "next": [
+    {
+     "id": 3070,
+     "text": " **",
+     "chance": 0.99228
+    },
+    {
+     "id": 55201,
+     "text": " Lyon",
+     "chance": 0.00241
+    },
+    {
+     "id": 12095,
+     "text": " Paris",
+     "chance": 0.00159
+    },
+    {
+     "id": 353,
+     "text": " *",
+     "chance": 0.00129
+    },
+    {
+     "id": 444,
+     "text": " L",
+     "chance": 0.00073
+    }
+   ]
+  },
+  {
+   "after": "No, Paris is not the capital of France. The capital of France is **",
+   "next": [
+    {
+     "id": 59604,
+     "text": "Paris",
+     "chance": 0.43103
+    },
+    {
+     "id": 33,
+     "text": "B",
+     "chance": 0.15646
+    },
+    {
+     "id": 43,
+     "text": "L",
+     "chance": 0.1245
+    },
+    {
+     "id": 44,
+     "text": "M",
+     "chance": 0.04825
+    },
+    {
+     "id": 37036,
+     "text": "Mad",
+     "chance": 0.04675
+    }
+   ]
+  }
+ ]
+}

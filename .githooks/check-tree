@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# check-tree <commit or tree> [older commit]
+# Tests an exact version in a folder of its own, so that another agent's unsaved work can neither break nor rescue it.
+set -euo pipefail
+tree=$1 before=${2:-}
+top=$(git rev-parse --show-toplevel)
+if [[ -n "$before" ]] && old=$(git show "$before:tools/teaching-debts.json" 2>/dev/null); then
+    git show "$tree:tools/teaching-debts.json" | node "$top/tools/debts-shrink.mjs" "$old"
+fi
+folder=$(mktemp -d)
+trap 'rm -rf -- "$folder"' EXIT
+git archive "$tree" | tar -x -C "$folder"
+cd "$folder"
+unset "${!GIT_@}"
+if ! make --no-print-directory check >check.log 2>&1 </dev/null; then
+    grep -E '^not ok|error:|^ +\+ |failureType' check.log | grep -v failureType | head -40 >&2 || tail -40 check.log >&2
+    echo "The course checks failed. Run 'make check' and 'make teaching'." >&2
+    exit 1
+fi

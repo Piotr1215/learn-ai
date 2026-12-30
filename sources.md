@@ -104,7 +104,9 @@ In lesson 28 the narrow path has 10,092,544 of 606,142,464 weights, which is 1.7
 
 `data/writing.json`, `data/inside.json` and `data/answers.json` are read out of Qwen3 0.6B, Qwen3 0.6B Base and BERT. `data/growing.json` is a model of 3.5 million weights that `tools/grow.py` trains from nothing on `tools/library.txt`. The notes in that library are invented by a language model.
 
-For lesson 1, `tools/reply.py` records the customer’s whole message and Pip’s unfinished answer in `data/reply.json`. Every continuation comes from the same Qwen model. The bars use its probabilities over the full vocabulary.
+Lesson 1 uses `data/first-word.json`, recorded by `tools/first_word.py` with Qwen3 0.6B. The chat question stays fixed as the first word of the reply changes. We kept each question, including the tea example where changing the first word left much of the advice the same. Each step takes the likeliest piece. For the teapot and Paris we also recomputed every step from the prompt and the text so far, discarding the previous calculation. The slips show those recorded pieces. Sending only the question repeats the same first prediction. The first lesson keeps the learner’s predictions separate from the recorded text.
+
+The optional Python comparison for lesson 1 uses `tools/reply.py` to record a customer’s whole message and Pip’s unfinished answer in `data/reply.json`. Its probabilities cover the full vocabulary.
 
 In lesson 3, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 0.6B. It takes the largest positive and negative contributions to the score of “ Paris” after “The Eiffel Tower is in”. In separate runs it sets each corresponding weight to zero, tries all four prompts and restores the original. The prompts contain no “ Paris”, so the shared input row is never used while reading them.
 

@@ -1,6 +1,6 @@
 # The course
 
-The source for every lesson. A change to the story goes in here first, then into the page.
+The source for every lesson. A change to the teaching sequence goes in here first, then into the page.
 
 ## What it is
 
@@ -8,19 +8,23 @@ An interactive course about large language models, for people who use AI, often 
 
 Working name: Learn AI. Heading of the start page: An interactive course on how large language models work. The subject is LLMs as a whole; a chat is only the use that most people know.
 
+The opening distinguishes how people and language models learn. Name Qwen3 0.6B as the small model used for recorded experiments. Credit GPT 6.3 Astra and Claude Opus 5.6 for creating the pages together, with a person choosing the content, steering the work and reviewing the result.
+
 The course was inspired by Andrej Karpathy’s videos, and the first line of the start page says so and links the series Neural Networks: Zero to Hero and the talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
 
 ## How the course fits together
 
-The visitor runs a gift shop and decides what Pip can do next. First he suggests a word in a reply. Then he learns from the owner’s decisions, reads whole messages, drafts his own replies and picks up shop policy. Only then does he get access to current records and a mail tool. The last test is a handover to another person. The history timeline is a separate lesson just after the first reply. It shows where the apprentice’s skills came from. The details of the transformer stay with the jobs that use them.
+Start with a model of what happens when someone presses Send. A language model works with the text it has, predicts a next piece and uses that piece to start the next prediction. It learnt to do this earlier, when the next piece was already on the training page. Training compares the guess with that piece, works out how each connection affected the mistake and adjusts the connections for next time. Turning a trained model into an assistant takes further examples and feedback.
 
-Start each activity with a useful thing the visitor will make. Keep the letter, draft, rule or training example in sight while Pip uses it. Show the difference in what a customer receives. A visitor should be able to describe the idea to a friend before opening any explanation. Put a worked example beside its consequence. Let the visitor change one thing, see the effect immediately and reverse the change. Follow it with a different case. Where an analogy stops working, show a counterexample. Keep the mathematical detail and primary sources in What happened and In a real model.
+Open with a problem the reader can picture. Put the name of the concept beside that question so the reader knows where the lesson goes. Leave the answer open. Show a familiar parallel and a short picture of what depends on what. The learner makes something, tests a prediction, sees a consequence and gets to repair it. The model or recording does the calculation. One concrete example is worth keeping across neighbouring lessons when it makes the next discovery easier. The reader needs no shop story to follow the course.
 
 This approach draws on the [IES practice guide on examples and practice](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) and [PhET’s design research on simulations](https://arxiv.org/abs/1306.6544). Browser checks can establish that a task works. A learner has to judge whether it teaches.
 
-## The analogy
+## Examples and their limits
 
-The visitor runs a small shop that sells mugs, teapots and other gifts, at the counter and by post, and has just hired Pip, the shop apprentice. Lesson 1 says so before anything happens in the shop. The owner gives Pip more responsibility as he earns it. Each lesson starts with a job he could almost do after the previous lesson. The last job is a supervised shift. The experiments use different small models to show how one assistant could learn those skills.
+Use an analogy for a specific idea. Predict a missing word as you would finish a sentence. Check two forecasts against the weather to understand loss. Follow a missed deadline backwards to see how a mistake can tell earlier stages what to change. Describe what corresponds to what in a real model. Let learners test the analogy with a different example and say where it ends.
+
+Pip is a name on some of the examples, such as a customer reply. Put the actual model concept ahead of this character. All customers are invented. The live small models and recordings are independent demonstrations. The table gives possible parallels when the shop example helps.
 
 | In the shop | In a language model |
 | --- | --- |
@@ -35,17 +39,13 @@ The visitor runs a small shop that sells mugs, teapots and other gifts, at the c
 | Practises tasks with an answer that can be checked | Reinforcement learning |
 | A note on the desk, compared with something learned long ago | Context, compared with weights |
 
-You own the shop. Pip is your apprentice and drafts replies for you. Call Pip “he” and the language model “it”. Keep the customer’s question separate from Pip’s reply.
-
-Where the analogy ends, the lesson says so. An apprentice understands, wants something and remembers yesterday. A model calculates.
-
-The visitor is the person building the shop assistant. Each lesson gives them a job someone building or using a model would do. They take work through several stages, make decisions that affect later stages and see or test the result. The shared simulation card shows one stage at a time. The visitor can move back and forth among the stages they reached. They can go back, change a decision and compare the outcome. A simulation may simplify a job, but it must say which part is calculated here, which is a recording and which is an illustration. Never make clicking through an explanation the job.
+A person understands, wants something and remembers yesterday. A model calculates. Show the written training input, which part a learner can change, what the model does with it and how to tell if it worked. Separate what the browser calculates, what a recording shows and what an illustration stands for. Keep the mathematics and advanced reading in What happened, with code optional. Never make clicking through the explanation the job.
 
 ## What the visitor does
 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
-| 1 | A customer reports a broken mug. Predict the next word in Pip’s reply. See what follows it, change his offer and compare the predictions. |
+| 1 | Is the complete reply waiting behind the first word? Compare an already printed sentence with a writer finishing a line. Keep the question fixed. Supply “Yes” or “No” as the first word of the answer and ask for a prediction before revealing any changed words. Test the competing idea that a finished reply is still needed. Choose what to pass to an identical copy after every piece. Pass just the question and each copy starts again. Hand over the question and the text so far and the reply matches the usual run. This is a picture of recomputing from text with the same model. Keep the distinction between that run and the illustration of repeated first words clear. Try the same intervention on a fact. The two halves of the answer about Paris contradict each other. Explain where each fitted its neighbours and why that offers no guarantee that the whole reply is true. |
 | 2 | Build a short timeline. Make a prediction with an early machine and one with a more recent model. Compare what each could use to write its answer. |
 | 3 | Type part of a reply and decide how strongly “you” should suggest “replacement”. Keep that connection and test another sentence without the clue. Show a recorded intervention in Qwen. |
 | 4 | Write the extra phrase that earns a replacement. Run it immediately on two complaints and an ordinary question. Mark every match and explain a phrase that appears nowhere. A general word can offer a replacement to the wrong person. |
@@ -53,23 +53,23 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 | 6 | Build a tokenizer. Join letters in a shop note, see each join reused, and inspect how the recorded shop vocabulary builds familiar words. Save a list and use it to write a pickup notice for Zoë. The shop’s fifteen spaces are a pretend budget for tokens. Edit the words in the message until the meaning fits. Make clear which joins are learned once, which are applied on every message and why a new word needs more pieces. |
 | 7 | A customer’s mug arrived broken. Give Pip the shop’s old notes and watch what he would write. Draft a helpful sentence beside a visible example. Pip still writes to Ella until the owner presses “Teach Pip this reply” or Enter. Watch him practise the sentence on similar questions and compare his new reply with the old one. Pick the better of two drafts, twice. Choose how many mugs broke on a practice order. Show the price per mug, the delivery fee, the amount paid and what each refund rule would pay. A rule that refunds one item works by luck when one mug breaks. Test it on two broken bowls. Keep the practice order separate from the new order so the owner can correct the rule and see the refund change. The small word counter keeps the letters of the customer’s question and names any symbols it skips. |
 | 8 | Show a pair of messages together. Ask whether the codes failed for the same reason. Keep the decision beside that pair and highlight the evidence. Use the labels to train a neuron and test what happens if Pip relies on a customer’s name instead of the problem. |
-| 9 | Give two versions of Pip the same mail about Maya’s codes. Mark the answer the team wanted. Compare how much support each version gave it even though both still guessed wrong. Show how a loss function guides learning. Let the visitor define which cases count when comparing candidate rules for fitness. |
-| 10 | Keep Maya’s messages in view. Test whether to trust a shared name more or less. See how each direction changes the prediction. Let gradient descent work out the useful direction from the examples and train on the whole group of messages. |
-| 11 | Try different sizes of correction starting with the same sorter. Compare successive drafts of its answer to Maya and a second customer. Keep a run that changes a wrong answer without repeatedly spoiling a good one. |
+| 9 | Put two guesses about a cat beside the printed word. A model can still say “barking” after it has started to favour “purring” more than before. Design a test that can tell the difference. Compare a simple pass count with the signal loss gives. |
+| 10 | Teach a tiny language model to finish “The cat is…” and “The dog is…”. Training on one sentence alone spoils the other. Choose examples and see which clues get stronger or weaker as gradient descent learns both endings. |
+| 11 | Run the same lesson for the cat and dog from the same starting point. With tiny steps both still bark. With excessive corrections both animals alternate between barking and purring. Keep the run that separates the two reliably. |
 | 12 | Pip should wrap a gift only when the customer picked one method. A single neuron fails when both paper and a bag are marked. Build a hidden layer that notices conflicting choices. Compare the result on all four orders. Test Omar’s two gifts wrapped in paper, then decide whether the helpers need counts or just which methods were chosen. |
-| 13 | Trace a late gift order back from the promised finish time. Pip first estimates how much wrapping the order needs, then how long that work takes. Pass feedback back through each part. Find which change would matter more. Apply the corrections together and test another estimate. The trace tells the trainer what to change. The training step makes the change. |
+| 13 | Trace a missed deadline backwards through an estimate of work and an estimate of time. Send the feedback to each stage and see how it grows or fades. Adjust the estimates only after the trace. Try another job where a different stage matters more. |
 | 14 | Set aside mail before training. Compare a copy of Pip that remembers the examples with one that learns from clues. They agree on the practice mail. Open the unseen mail, find a case where the shortcut fails and choose who handles a fresh shift. |
 | 15 | Add a whole note such as “The cat is hungry.” Show Pip collecting endings beside the same “is”. A shared list spoils at least one reply. Add the previous word to the context so “cat is” and “order is” can use different endings. Try a new message and write an example it needs. |
 | 16 | Make a shelf of substitutes for a customer. Compare what a word search puts together with what a shopper can actually use. Try the same rule on different searches. Keep the word explorer for checking other examples. |
-| 17 | Hide a word from the reader and compare the two completions of the same note. Restore it and find the different clue that changes the second completion. Trace which earlier words the reader used. |
-| 18 | Pack two orders by choosing which attention heads can pass information along. See which parcel changes when a head goes quiet and check the same choice on a third order. |
+| 17 | Finish two sentences ending in “is”. Draw a connection to the word that tells you what each sentence is about. Show what a model can use from earlier text. Block or restore a connection and compare real completed fragments. |
+| 18 | Compare what different attention heads gather at the same time. Disconnect a head in the recording and inspect whose parcel changes. Check whether the intervention also works on a new order. |
 | 19 | Make a faster drafter by deciding when to stop reading through the layers. Compare the early and final words on real notes, then open a fresh bundle and repair any spoiled drafts. |
 | 20 | Publish consistent shop notices and collect different gift ideas. Try different ways of drawing a word, replay each with the same tickets, then use fresh tickets to check the choice. |
 | 21 | Drag three damaged signs to BERT and Qwen, then a sign that has only a beginning. Hand out six fresh papers, each to the model that has practised its job. |
 | 22 | Cover the end of a shop note, write a guess and uncover the answer. Give the model examples and see what it writes at different points in training. Choose a saved model, check its writing on unseen notes and revise the choice. |
 | 23 | Plan a run that finishes by the opening date. Hire more graphics cards to finish earlier, check the bill, then choose how much text the same budget can buy. |
 | 24 | Ask a base model a question. Change the labels on its page and watch where a message goes, then watch six other messages react to the same labels. Add one line and a rule for departments that don't exist, until the whole inbox arrives. |
-| 25 | Start with Pip’s example reply to a damaged mug. Move an alternative into the folder and compare the recorded answers to a fresh letter, then apply the same check to another kind of mail. Drag the paper or tap the destination. The folder and answers are recordings, not newly trained models. |
+| 25 | Start with Pip’s example reply to a damaged mug. Choose what a useful demonstration would teach and compare the recorded answers to a fresh letter, then apply the same check to another kind of mail. The folder and answers are recordings, not newly trained models. |
 | 26 | Compare actual drafts for Pip’s customer and see a calculated judge learn from each active choice. Inspect its effect on a fresh refund reply, compare repetition and revise an earlier choice. |
 | 27 | Choose what an automatic bill check rewards and see the calculated change in habits. On a fresh bill edit an incorrect amount in a recorded attempt and compare it with the recorded continuation after the correction. |
 | 28 | Separate test mail from teaching mail. Teach an add-on to flag urgent requests, compare the changed and unchanged decisions, and download the add-on. Keep the underlying Qwen recordings fixed. |
@@ -82,15 +82,15 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 
 ## Rules for every lesson
 
-1. Follow the work Pip can be trusted to do next. Each lesson gives the owner a reason to teach a new skill. Explain a new term where it first matters. Difficulty checks the prerequisites. It does not set the order.
+1. Begin with a puzzle the reader has a reason to solve. Put its subject at the top and the new words just before the exercise. What might someone expect? Let the reader make that prediction, or build something that relies on it, before showing the result. Explain the mechanism with evidence from their attempt. A definition alone cannot do this.
 2. Each lesson answers a question that the one before left open.
 3. Give one clear job at a time. Show the first move on the material. Distinct phases get named steps. Carry the work forward, let the learner revisit it and try a fresh case with less help.
 4. The explanation is on the page, not behind a button. Optional arithmetic and Python examples fold away. The whole course works without opening either.
 5. Every lesson has the same parts, in the same order:
-   - Where we are: what we know, and what is still missing.
-   - The idea, in the shop.
+   - The concept and the problem it solves.
+   - An analogy or a picture of the puzzle. Hide the result until the learner has made a prediction.
    - New words. Give the relevant terms everyday meanings immediately above the exercise, including on direct exercise links. Keep the glossary available everywhere.
-   - Try it. Name a job a chat user can recognise in the heading, such as “Try it: predict what Pip will offer a customer”. The sentence below it should tell the visitor what to do first and what change to look for. Use words they already know, even when they open the activity directly. Keep “Final quiz” for the exam. Act out the preceding shop scene in order. Supply the materials, let the learner perform the human role and show the machine doing its own work. Give the learner a result they can try on a fresh case.
+   - Try it. Name a job a chat user can recognise in the heading, such as “Try it: change the first word of a reply”. The sentence below it should tell the visitor what to do first and what change to look for. Use words they already know, even when they open the activity directly. Keep “Final quiz” for the exam. Let the reader test the idea from the picture. Supply the materials, let the learner perform the human role and show the machine doing its own work. Give the learner a result they can try on a fresh case.
    - What happened: the full explanation. It opens with one or two sentences that say the whole lesson (`short`). Then come stops with a plain heading. In each stop the sentence that matters is marked, or a small picture carries it: steps with arrows, two cards side by side, a table, bars, large numbers or a drawing. A stop has one or two short paragraphs, never a wall of text.
    - In a real model: a card of its own colour, with the real name, real sizes, who had the idea and when, and at its end the sources and a place in a talk where it is explained.
    - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
@@ -103,42 +103,42 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 12. Name the concept at the task, even at a direct presentation link. Give the visitor a decision that matters to someone training or using a model. Keep the customer and the prediction in view as the visitor tests that decision. Show which answer improved and why. A moving number by itself cannot teach the concept. Use numbers when they are part of the task, such as a price on a receipt. Put formulas, parameter values and tables of scores in What happened.
 13. An action changes something the visitor can point to. Show which word, clue or example made the difference. Where the shop is a simplified stand-in, give the connection to language models in everyday words. A result can be wrong and still teach something.
 
-## Part 1. Meet Pip at the counter
+## Part 1. How a language model predicts
 
-A mug arrives broken. Pip can finish a sentence, but can he make an offer the shop will honour?
+Finish a sentence. See how a learned connection differs from an exact rule.
 
-1. Predict Pip’s first offer. Guess the next word. A customer asks about a broken mug. Pip begins “I can offer you a…” Choose what he might write, then change the offer and see how the next prediction changes. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
+1. Change the start of a reply. Does a chat need a finished sentence to continue? Try an experiment with a gift idea and use it to predict what happens on a question about a fact.
 2. See how word guessing became a chat. Compare an early machine with a later one in a standalone history lesson. The timeline gives each example a date and a source.
 3. Change the offer Pip suggests. A weight determines how strongly a clue affects the next guess. Change a connection, test another sentence, then see the limits of changing one weight in a real model.
 4. Catch a complaint that uses different words. An exact word rule can miss a complaint or trigger a replacement for a perfectly good mug. Test a new phrase and watch each customer’s outcome.
 
-## Part 2. Train Pip to sort requests
+## Part 2. How models learn from mistakes
 
-Prepare the pages Pip will read. Then teach him how to help a customer and when to group messages together.
+Prepare examples, train a small model and check it on examples you kept aside.
 
 5. Prepare the pages Pip will learn from. What data does a model train on? Collect all the shop pages in one operation. Use the sample to teach the filter which pages are useful for a shop assistant. Show foreign-language cards in English with the language marked. The filter really compares the words in the originals. Show its closest example and the copied label. Cleaning strips menu lines and removes duplicates in one pass. Check the resulting text automatically for opening days, pickup time and unwanted material. Show which rule lost a fact or let a private record through and let the visitor correct it. Show the exact training file, one original page per line of JSON, and how the tokenizer turns the pickup notice into numbers. No assistant has been trained yet.
 6. Fit a pickup notice into a short message. Cutting text into pieces. Learn joins from the old notes before the model trains. The tokenizer applies the saved list to the next customer’s text and learns nothing from it. The pieces put together give back the same text. The illustration keeps every letter. The recorded shop tokenizer can drop letters it never saw.
 7. Train Pip on a refund request. How a shop assistant is trained. One of two mugs arrived broken. A small word model reads the prepared pages and old notes, and the visitor sees its reply to this customer change. The notes give it words and a tone, but no help. The visitor writes a reply, teaches it to Pip and compares pairs of drafts. Then the model tries different ways to work out the refund and the till checks each one. With one broken mug the price of one item is right by luck. The owner can change how many mugs broke and test Pip on two broken bowls. Asked in other words, the model is lost again.
 8. Spot a second report of the same problem. An artificial neuron. Clues, weights and a sum. Label two pairs and choose one clue. Train the neuron and see if its rule holds up on new mail.
-9. Catch a costly mistake. Loss tells the trainer how far a guess was from the answer on the page. A guess can improve before the answer changes. Fitness ranks candidate solutions against a chosen goal.
-10. Correct the sorter after a mistake. Gradient descent changes the influence of clues in the direction that reduces loss. A shared customer name can mislead Pip. Practise on more messages to see what carries over.
-11. Set the size of each correction. The learning rate determines how far each correction goes. A gentle adjustment can take too long. An overreaction can undo the last improvement.
+9. Grade a prediction. A teacher sees two wrong guesses. A loss function distinguishes a near miss from a confident mistake. A fitness function can compare candidates on a goal we choose.
+10. Correct a prediction. Gradient descent uses the direction supplied by the gradient to reduce loss. Compare training on a single sentence with training on contrasting examples.
+11. Set the size of each correction. A learning rate scales each training step. When a step is too large the next correction can undo it.
 12. Check conflicting gift wrap requests. One neuron cannot recognise exactly one of two choices. Wire up a hidden layer to spot a conflict. Help it tell repeated paper requests from paper and a bag.
-13. Correct Pip’s estimate for wrapping a gift. Backpropagation follows the effect of a mistake back through the decisions that produced it. The learner traces which estimates have more influence before the training step changes either one.
+13. Trace a mistake back through a network. Backpropagation estimates how changing each weight would affect the loss. Gradient descent uses that information to make a correction.
 14. Test Pip on a new batch of requests. Held-out data and overfitting. Reserve a test before teaching Pip. A perfect practice record hides a shortcut. Look at a new message that exposes it and decide which copy to trust on a first shift.
 
-## Part 3. Help Pip read a customer’s message
+## Part 3. How a model uses context
 
-Pip has been working from clues you supplied. Give him the original text so he can match each customer to the right parcel.
+Follow a word from its neighbours to the clues that change its meaning.
 
 15. Keep a hungry cat out of an order update. The visitor writes a training note. Show how a model that looks back just one word confuses an order and a cat. Let the visitor give it the previous word too, then write a note when the longer context has no example.
 16. Find a cup when someone asks for a mug. A place for every word. Embeddings, and how neighbours in text become neighbours on the map. A score says that two words are used alike. Whether a customer wants the one instead of the other is a decision for a person.
-17. Work out which words belong together. Attention. First take the plain average of the words so far, then give each a weight, then see how a model finds the weights itself. The visitor hides one word from an “is” and the guess changes or doesn't. The shares are those of one head, the test covers the whole model, and the box says so. Order matters, so each piece also carries its position.
-18. Match each customer to the right parcel. Many looks at once. Heads, and what each may look for. The same head that Maya's parcel needs gets in the way of Jon's, and the complete model isn't right about both either.
+17. Follow a word back to its clues. Attention lets each place combine information from other places. A link can change a prediction without guaranteeing a useful answer.
+18. Look at parallel attention heads. Different heads can use different links in the same sentence. Check what happens when one stops passing information.
 
-## Part 4. Teach Pip to draft new messages
+## Part 4. How text becomes a reply
 
-Help Pip finish a note, choose his wording and learn from your shop’s own correspondence.
+Look inside a model, choose its next word and train it on unfinished sentences.
 
 19. Speed up a draft without losing the right word. Layers. Attention mixes, the feed-forward step works on each piece alone, the list is kept and added to. Twenty-eight times. An early exit that costs little on some notes costs more on others.
 20. Keep routine replies consistent. From scores to a choice. Ask again with the same note and temperature. See how a different draw can give another word. Change temperature and see what happens to the same draws, then keep the temperature and change the draws.
@@ -147,18 +147,18 @@ Help Pip finish a note, choose his wording and learn from your shop’s own corr
 23. Plan the next training run. The bill. Weights, pieces of text, graphics cards, time and money. Book a set of cards, then revise the plan for an earlier deadline. The wait shrinks and the total bill stays the same. Then the visitor sets the amount of text, too: with twice the text the bill doubles, however many cards share the work, and a budget sets the limit. The even split is an illustration, and the box says so.
 24. Route unfamiliar mail by example. The base model. Ask a question and see what the base model actually writes next. To get useful work out of a model that continues documents, show it a pattern. Two of three examples name a department and one names a problem, and a double charge lands in the wrong department. The visitor repairs the examples, and the same model writes a department that no example names. The repaired page still fails the next customer with the same problem in other words. One more example helps with wordings that aren't on the page, and one message still gets a department the shop doesn't have. All replies are recorded.
 
-## Part 5. Teach Pip the shop’s rules
+## Part 5. How training shapes behaviour
 
-Turn good examples into habits. Teach Pip how to apologise, check a bill and flag urgent mail.
+Teach by example, compare replies and decide what earns a reward.
 
 25. Teach Pip how the shop answers customers. Learning from good replies. Choose the replies in a folder, inspect the examples and check what a model trained with that folder says on new mail. A missing kind of example can take a second round to fix.
 26. Choose a more helpful apology. RLHF. The visitor picks which reply to send. A judge learns from those choices, then an apprentice practises for its marks. The visitor sees the effect on another customer's reply and can correct something the judge rewarded by mistake.
 27. Check the bill before quoting a total. Learning by practice. The visitor chooses the rule that rewards answers. Checking the total against the till encourages written steps without requiring them in the rule. On a new bill the visitor can inspect where one attempt failed.
 28. Flag urgent mail without retraining everything. Fine-tuning with LoRA. The visitor runs the shop’s priority inbox. They label a small set for evaluation, see the baseline, make a teaching set and train a rank-one add-on in this browser on the two answer rows of the last table of Qwen3 0.6B. The rest of the model has already read these letters. Its recorded outputs stay fixed. Compare the original with the trained version, adjust the examples and try a fresh delivery of mail. The learned numbers can be removed or saved. Distinguish this from our separate run training many tables and merging the result.
 
-## Part 6. Put Pip in charge of the inbox
+## Part 6. What an assistant can do
 
-Give Pip current information, let him look up a parcel and limit what he can send on your behalf.
+Find the limits of a model’s knowledge and give it the right evidence, tools and permissions.
 
 29. Check the opening hours and price. Why it makes things up. Check two claims against the documents on the desk. A current or an outdated source can change which reply a customer receives.
 30. Fit the right details in the context window. Context window. A chat can show more messages than the app puts in a single request. Fit the question and a reply as well. A summary can save space for Maya and lose the details a visitor needs. A full window doesn’t guarantee that Pip uses every detail. Compare with a lookup. Reusing the calculation for earlier tokens saves work. A separate memory tool can bring saved facts into a later request in lesson 32.
@@ -166,9 +166,9 @@ Give Pip current information, let him look up a parcel and limit what he can sen
 32. Look up a parcel before replying. Tools, pictures and sound. Pip helps customers with parcels. The visitor runs the program behind the counter, routes requests to the parcel system and calendar, and decides whether a draft deserves approval. A fresh parcel tests the same loop. Nothing is sent.
 33. Keep a private code out of an email. Security. In a simulated inbox Pip summarises a supplier’s email. A stranger’s instruction leads a fooled assistant to try to send a staff discount code. The visitor changes the simulated mail program’s permissions and sees the result immediately, alongside a separate innocent email under the same permissions.
 
-## Part 7. Review Pip’s first shift
+## Part 7. Putting it together
 
-A colleague is taking over. Explain where Pip needs supervision and check a sale announcement together.
+Review a draft and explain which parts need a person to check them.
 
 34. Check a sale announcement before it goes out. Final quiz. The visitor works through examples from every part of the course and checks a sale announcement against the shop's plan. The result shows which answers need another look, why, and which lessons explain them. The quiz saves the visitor’s place in this browser. They can practise just those questions and keep the first score for comparison.
 
@@ -188,7 +188,7 @@ A title says what is in the part or the lesson. A figure of speech says nothing 
 
 About distinguishes the small models that learn from the visitor in the browser from the recorded replies of language models. It links straight to the feedback experiment.
 
-It is short: what the course is, one button to start, and the curriculum with a note on how to use it. Somebody can take all lessons in order or start with the part they need. So every part after the first opens with the few words it builds on, each with a link to the lesson that explains it. Everything else stands behind About at the top. The heading says what the page is, an interactive course, and what about. The text reads like the description of a professional course: what it is about, who it is for, and the time it takes. It needs no earlier knowledge, and it doesn’t say so: what isn’t there needs no sentence. Its headings are the ones people know from a course description, such as “What you will learn” and “Course structure”. It makes no jokes about how little somebody needs to know.
+It distinguishes training from use with a worked example. The curriculum names the ideas in the order someone meets them. Somebody can take all lessons in order or start with the part they need. The heading for each part opens a list of the lessons in it, with links to earlier concepts. Everything else stands behind About at the top. The heading says what the page is, an interactive course, and what about. The text reads like the description of a professional course: what it is about, who it is for, and the time it takes. It needs no earlier knowledge, and it doesn’t say so: what isn’t there needs no sentence. Its headings are the ones people know from a course description, such as “What you will learn” and “Course structure”. It makes no jokes about how little somebody needs to know.
 
 ## Marks in a lesson text
 
@@ -216,7 +216,7 @@ It is short: what the course is, one button to start, and the curriculum with a 
 
 ## An activity explains itself
 
-- It invites a decision in the shop. The customer’s words, the result and the reason belong together.
+- It invites a decision that makes sense in the example. The customer’s words, the result and the reason belong together.
 - It starts with one control. The others appear when the first one has shown its effect.
 - It names the row or the place to look at. Nobody should have to guess what the goal is, or press at random.
 - What the picture shows can be chosen. A bar without a button makes people ask why. Something that can’t be seen, such as a space, has a name.
@@ -229,5 +229,3 @@ It is short: what the course is, one button to start, and the curriculum with a 
 - When a result looks odd and that is the point, the screen says so and says why.
 - When a direction matters, an arrow shows it, with a label that says who looks at what. The arrow comes when the answer is known, so that it does not give the question away.
 - The last screen says what the visitor has just learned, in words that work without the text below.
-- The best picture from the shop is a person nearly everybody has met, like the apprentice in lesson 3 who has read so much that everything he does is habit, and who can’t say where a habit came from. It holds for the whole lesson, also when somebody asks a question about it.
-- The story stays in the shop. A picture from outside, like the hill in the fog, needs a reason from the shop.

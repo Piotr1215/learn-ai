@@ -137,7 +137,10 @@ function drawAnswer() {
 }
 
 // The part this lesson belongs to, and its place in it.
-const steps = (lesson) => `<nav class="steps" aria-label="Part ${lesson.part + 1}"><p class="kicker">Part ${lesson.part + 1} of ${parts.length}. ${parts[lesson.part].title}</p><ol>${course.filter((x) => x.part === lesson.part).map((x) => `<li${kept.done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}"${x === lesson ? ' aria-current="page"' : ''}><b>${x.number}</b><span>${x.name}</span></a></li>`).join('')}</ol></nav>`;
+const steps = (lesson) => `<nav class="steps" aria-label="Part ${lesson.part + 1}"><details><summary>Part ${lesson.part + 1} · ${parts[lesson.part].title}</summary><ol>${course.filter((x) => x.part === lesson.part).map((x) => `<li${kept.done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}"${x === lesson ? ' aria-current="page"' : ''}><b>${x.number}</b><span>${x.name}</span></a></li>`).join('')}</ol>${before(parts[lesson.part])}</details></nav>`;
+
+const sketch = (picture) => `<dl class="sketch">${picture.map(([label, sample]) =>
+  `<div><dt>${escape(label)}</dt><dd>${escape(sample).replace(/\*([^*]+)\*/g, '<mark>$1</mark>')}</dd></div>`).join('')}</dl>`;
 
 // For somebody who starts with this part.
 const before = (part) => (part.before ? `<p class="sub">Good to know first: ${part.before.map(([word, slug]) => `<a href="#${slug}">${word}</a> (lesson ${course.find((x) => x.slug === slug).number})`).join(', ')}.</p>` : '');
@@ -145,17 +148,18 @@ const before = (part) => (part.before ? `<p class="sub">Good to know first: ${pa
 function lessonPage(lesson, code) {
   const part = parts[lesson.part];
   const next = course[lesson.number];
-  const end = !lesson.last ? '' : next ? `<p class="gain"><b>Part ${lesson.part + 1} complete.</b> You’ve seen ${part.gain}.</p>` : '<p class="gain">Hand the inbox to a colleague. Explain what you would let Pip handle and where you still want a person to check his work.</p>';
-  return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
-      ${lesson.first && lesson.number > 1 ? `<p class="about">${part.brief}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
-      <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
+  const end = !lesson.last ? '' : next ? `<p class="gain"><b>Part ${lesson.part + 1} complete.</b> You’ve seen ${part.gain}.</p>` : '<p class="gain">Explain to a colleague which parts of an assistant’s work you would check and why.</p>';
+  return `<article class="lesson"><section class="opening">${stage ? '' : steps(lesson)}
+      <div class="puzzle"><div><p class="kicker">Lesson ${lesson.number} · ${escape(lesson.name)}</p><h1 tabindex="-1">${lesson.question}</h1>
+      ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
+      ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : '<span class="concept">' + escape(lesson.name) + '</span>Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
-      <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${escape(next.mission)}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;
+      <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${escape(next.name)}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;
 }
 
 const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">The whole lesson</a>${course[number] ? `<a class="choice" href="#${course[number].slug}-stage">Next lesson →</a>` : ''}</div>`;
@@ -216,17 +220,17 @@ function mapEntry(lesson) {
   const here = lesson === open;
   const status = here ? 'You are here' : kept.done.includes(lesson.slug) ? 'Done' : '';
   return `<li><a href="#${lesson.slug}${stage ? '-stage' : ''}"${here ? ' aria-current="page"' : ''}>
-    <span class="mission">${escape(lesson.mission)}</span>
-    <span class="map-topic">${escape(lesson.name)}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
+    <span class="mission">${escape(lesson.name)}</span>
+    <span class="map-topic">${escape(lesson.mission)}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
   </a></li>`;
 }
 
 function mapPanel() {
   const previous = open && course[open.number - 2];
-  const back = previous ? `<p class="previous"><a href="#${previous.slug}${stage ? '-stage' : ''}">Previous lesson: ${escape(previous.mission)}</a></p>` : '';
+  const back = previous ? `<p class="previous"><a href="#${previous.slug}${stage ? '-stage' : ''}">Previous lesson: ${escape(previous.name)}</a></p>` : '';
   const groups = parts.map((part, p) => {
     const lessons = course.filter(x => x.part === p);
-    return `<li><img src="drawings/apprentice-${p + 1}.svg" alt="" width="240" height="240">
+    return `<li><span class="chapter-number" aria-hidden="true">${p + 1}</span>
       <div><h3>Part ${p + 1}. ${escape(part.title)}</h3><p class="sub">${escape(part.brief)}</p>
       <ol start="${lessons[0].number}">${lessons.map(mapEntry).join('')}</ol></div></li>`;
   }).join('');

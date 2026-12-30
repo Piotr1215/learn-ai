@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { next, model, route } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
-const data = Object.fromEntries(['crawl', 'reply', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'first-word', 'reply', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
@@ -17,33 +17,6 @@ test('the opening jobs use a progress trail except for the history timeline', ()
     assert.equal(Number.isInteger(view.at), true);
     assert.ok(view.at >= 0 && view.at < view.path.length);
   }
-});
-
-test('Pip begins a reply to the customer, then the learner can change the offer directly', () => {
-  const { tree, customer, start } = data.reply;
-  assert.equal(tree.text, 'Customer: ' + customer + '\nPip: ' + start);
-  const opening = next.draw(next.start(), data);
-  assert.match(opening.board, /Customer.*My mug arrived broken.*Pip · shop assistant.*I can offer you a.*Pick the word/);
-  assert.match(opening.copy, /chance/);
-  assert.equal(opening.actions, '');
-  let s = next.start();
-  for (const id of [501,51489,13]) s = press(next, s, 'pick', id);
-  const original = next.draw(s, data);
-  assert.equal(original.done, false);
-  assert.match(original.copy, /new mug\./);
-  assert.match(original.copy, /71\.6%/);
-  assert.equal(press(next, s, 'pick', 13), s);
-  const switched = press(next, s, 'offer', 13723);
-  const view = next.draw(switched, data);
-  assert.equal(view.done, true);
-  assert.match(view.board, /<mark>replacement<\/mark>/);
-  assert.match(view.copy, /After “new”, “mug” leads at 71\.6%/);
-  assert.match(view.board, /After “replacement”, a full stop leads at 22\.6%/);
-  assert.deepEqual(s.picks, switched.picks);
-  assert.equal(next.draw(press(next, switched, 'offer', 501), data).done, false);
-  assert.equal(press(next, s, 'offer', -1), s);
-  const early = press(next, press(next, next.start(), 'pick', 13723), 'pick', 624);
-  assert.equal(next.draw(early, data).at, 2, 'stop at punctuation before the next speaker');
 });
 
 test('each changed score and probability follows from a single recorded weight', () => {
@@ -79,29 +52,19 @@ test('the reading run trains on the full library and examples change a real next
   }
 });
 
-test('each selectable token has the recorded probability for this exact exchange and continuation', () => {
+test('the optional Python example can follow every recorded branch', () => {
   let checked = 0;
-  const walk = (node, state) => {
-    const { board, at, actions } = next.draw(state, data);
-    assert.equal(actions, '');
-    const active = at === 2 ? data.reply.tree : node;
-    for (const x of active.top) {
-      const row = board.split('data-value="' + x.id + '"')[1].split('</button>')[0];
-      assert.ok(row.includes((x.chance * 100).toFixed(1) + '%'));
-      assert.ok(row.includes('width:' + 100 * x.chance + '%'));
-      if (x.text.endsWith('\n')) assert.match(row, /↵/);
+  function walk(node) {
+    for (const x of node.top) {
+      assert.ok(x.chance >= 0 && x.chance <= 1);
       checked++;
-      if (at === 2) {
-        const changed = press(next, state, 'offer', x.id);
-        const first = data.reply.tree.next[x.id].top[0];
-        assert.ok(next.draw(changed,data).board.includes((first.chance * 100).toFixed(1) + '%'));
-      } else {
+      if (node.next) {
         const child = node.next[x.id];
         assert.equal(child.text, node.text + x.text);
-        walk(child, press(next, state, 'pick', x.id));
+        walk(child);
       }
     }
-  };
-  walk(data.reply.tree, next.start());
+  }
+  walk(data.reply.tree);
   assert.ok(checked > 500);
 });

@@ -1,6 +1,6 @@
 # Learn AI
 
-Learn how a language model works by teaching Pip to help in a gift shop. Start with a customer whose mug arrived broken. Predict what Pip will offer, teach him how to handle a refund and decide when he can reply on his own. Each job in [the course map](course.md) gives you something to try before you read the explanation or run the Python code. You only need experience using a chat app.
+Is the whole answer ready when a chat starts typing? Change the first word of a real model’s reply. See what follows, then try the same change on a question where you know the answer. The [course map](course.md) takes you from that first prediction to training a model and checking its work. You only need experience using a chat app.
 
 Small models learn in your browser. In [the human feedback lesson](https://learn-ai.cloudrumble.net/#preference-try) a judge learns from the replies you prefer and Pip learns from that judge. Your choices stay on your device. The language model outputs were recorded in advance from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small language model trained for this course. See [sources.md](sources.md) for the references.
 

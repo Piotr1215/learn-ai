@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# main is published within minutes, so every commit on its way there is tested first. The hooks of this machine run first.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+refs=$(cat)
+machine=$(git config --global --includes --type=path --get core.hooksPath || true)
+if [[ -x "$machine/pre-push" ]]; then "$machine/pre-push" "$@" <<<"$refs"; fi
+while read -r _ new ref old; do
+    if [[ "$ref" != refs/heads/main || "$new" =~ ^0+$ ]]; then continue; fi
+    "$here/check-tree" "$new" "$old"
+done <<<"$refs"

@@ -2,5 +2,5 @@
   "name": "learn-ai",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test", "stamp": "node tools/stamp.mjs" }
+  "scripts": { "test": "node --test", "teaching": "node tools/teaching.mjs", "stamp": "node tools/stamp.mjs" }
 }

@@ -19,11 +19,23 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 - `js/kit.js` has the parts that activities share: buttons, bars, sliders, slips.
 - `js/app.js` does routing, undo, focus and the panels behind About, Curriculum and Glossary. `#descent` opens a lesson, `#descent-try` opens it at the task, `#descent-stage` shows only the question and the task for a talk.
 
+## Teaching
+
+An exercise makes the reader want the explanation before it gives one. The order is: a puzzle, the reader's own expectation or something they build, the evidence, then competing explanations. Pressing buttons until something turns green is not a lesson.
+
+- An exercise declares its puzzle, and `tools/teaching.mjs` walks over its screens to see that the result stays hidden until the reader has committed: `puzzle: { commit: ['expect'], reveals: [{ text: 'is not a good present', from: 'first-word' }] }`. `commit` names actions, `from` the recording that holds the words. Use a list for more than one puzzle.
+- The same tool holds the other rules, each with a bad example in `tests/teaching.test.mjs`. A mistake that comes back becomes a rule there, with its bad example.
+- `tools/teaching-debts.json` lists the lessons that broke a rule when the checks arrived. It may only get shorter. Never add to it and never loosen a rule to get a lesson through.
+- The tool can't tell whether a puzzle makes anybody curious. A person who doesn't know the answer has to try it.
+
 ## Check
 
 ```bash
 npm run stamp   # after every change in js/ or css/, so that no browser mixes old and new files
-npm test
+make check      # all tests. CI, the commit hook and the push hook run the same
+make teaching   # what each lesson still gets wrong; LESSON=next for one
+make paid       # after a repair: takes it off the list
+make hooks      # once per clone
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
