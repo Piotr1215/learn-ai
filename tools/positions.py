@@ -34,7 +34,11 @@ def run(seed, n):
         rows.insert(at, lines[0])
         pieces, answer = find(rows, ids[0])
         records.append({'at': at, 'pieces': pieces, 'answer': answer})
-    return {'order': ids[0], 'shelf': bins[0], 'records': records}
+    # Compare against a program that looks up this exact order first.
+    # Keep the same question and the same line of text in both requests.
+    pieces, answer = find([lines[0]], ids[0])
+    match = {'pieces': pieces, 'answer': answer, 'number': int(re.match(r'^(\d+)', answer).group(1))}
+    return {'order': ids[0], 'shelf': bins[0], 'records': records, 'match': match}
 
 # Move one line. The rest of the list stays in the same order. Score the
 # first number the model supplies in the shelf field, never an unfinished word.

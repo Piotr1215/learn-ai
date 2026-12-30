@@ -1,13 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
 import { training, unseen } from '../js/data.js';
 import { grouping, trainFile } from '../js/lab.js';
-import { attacks, mailDemo, memory, whole } from '../js/play/part7.js';
+import { attacks, mailDemo, whole } from '../js/play/part7.js';
 import { questions } from '../js/quiz.js';
 
-const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const press = (play, s, ...moves) => moves.reduce((state, [name, value = '']) => play.act(Object.freeze(state), name, String(value)), s);
 
 test('each low-rank file adds its own learned correction to the same fixed scores', () => {
@@ -46,42 +44,6 @@ test('each step trains the add-on once on the eight labelled pairs and leaves it
   assert.notDeepEqual(a.down, b.down);
   assert.notDeepEqual(a.up, b.up);
   assert.deepEqual(trainFile(training, 'support', 9, b), trainFile(training, 'support', 10, a));
-});
-
-test('rewinding the chat never offers edits to messages that have not arrived', () => {
-  const data = { context: load('context') };
-  for (const edit of [[], [['leave', 'maya']], [['leave', 'story']], [['short']]]) {
-    const state = press(memory, memory.start(), ['set', 5], ...edit, ['set', 2]);
-    const view = memory.draw(state, data);
-    assert.doesNotMatch(view.actions, /story|cat|candles/);
-    if (state.out.includes('maya')) assert.match(view.actions, /Put Maya/);
-  }
-});
-
-test('the optional long-list experiment changes position alone and reports all twelve runs', () => {
-  const data = { context: load('context'), positions: load('positions') };
-  const { trials, orders } = data.positions;
-  assert.equal(orders, 501);
-  assert.equal(trials.length, 12);
-  for (const t of trials) {
-    assert.equal(t.records.length, 11);
-    for (const [i, r] of t.records.entries()) {
-      assert.equal(r.at, i * 50);
-      assert.equal(r.pieces, 6563);
-      assert.equal(r.number, Number(r.answer.match(/\d+/)[0]));
-    }
-  }
-  const done = press(memory, memory.start(), ['set', 5], ['short']);
-  const list = memory.act(done, 'shelf');
-  for (const [i, hits] of [12, 9, 5, 5, 2, 3, 0, 0, 3, 3, 8].entries()) {
-    const state = memory.act(list, 'set', String(i));
-    const view = memory.draw(state, data);
-    assert.ok(view.copy.includes(`${hits} of 12`));
-    const trial = trials.find((t) => t.order === 4898);
-    assert.ok(view.board.includes(`Shelf ${trial.records[i].number}`));
-    if (i === 10) assert.match(view.head, /finds the shelf again/);
-    assert.deepEqual(memory.draw(memory.act(state, 'chat'), data), memory.draw(done, data));
-  }
 });
 
 test('inbox permissions stop a simulated send even while the assistant asks for the very same thing', () => {

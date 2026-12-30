@@ -11,7 +11,7 @@ export const memory = {
   where: ['The model is trained, and from now on its weights stay as they are. But you have probably noticed that a chat still knows in the tenth message what you wrote in the first. How does that fit together?'],
   idea: ['Our apprentice has an excellent education and no memory for the day. For every customer he gets a folder with everything that has been said so far. Before each answer he reads the whole folder from the beginning. When the folder is taken away, the conversation never happened.'],
   task: 'Pick the parts of the chat that tell Maya what to collect and when. Check the reply for both facts.',
-  done: 'The model has both facts in front of it, at the end of a long chat.',
+  done: 'You gave the model the evidence it needed for each job, and tested a repair on lists you hadn’t seen.',
   short: 'What a model learned is fixed. What it knows of your chat is only the text in front of it, and the program puts that together again for every answer.',
   happened: [
     '## Weights and context',
@@ -26,14 +26,14 @@ export const memory = {
     '## Your own documents',
     'A company has far more documents than fit into the folder. So a program cuts them into passages, and searches those first.',
     sequence(['You', 'The program', 'The model'], [0, 1, 'your question'], [1, 1, 'finds the passages that match'], [1, 2, 'your question and these passages'], [2, 0, 'an answer from what is in front of it']),
-    'Often it compares lists of numbers for this, like the ones in lesson 15, so that “money back” also finds a passage about refunds. This is called [retrieval, or RAG](rag). If the search brings the wrong passage, the answer is wrong too and sounds just as good. ==So open the source that it names.==',
+    'Often it compares lists of numbers for this, like the ones in lesson 15, so that “money back” also finds a passage about refunds. This is called [retrieval, or RAG](rag). If the search brings the wrong passage, the answer is wrong too and sounds just as good. ==So open the source that it names.== In the task a program could search for the exact order number. A question in other words is harder to match.',
     '## A folder that is too full',
-    'A full folder also has a disadvantage. What stands in the middle of a very long text is [overlooked more easily](middle). So give the model what it needs for the question, and not everything you have. ==For a new topic, start a new conversation.==',
+    'A full folder also has a disadvantage. What stands in the middle of a very long text is [overlooked more easily](middle). In our lists of orders the small model did best when the order came first. So give the model what it needs for the question, and not everything you have. ==For a new topic, start a new conversation.==',
   ],
   real: [
     'Whether your conversations are used later to train a new model is ==decided by the company and by your settings, not by the technology==. If that matters to you, look for the switch in the settings.',
   ],
-  sources: ['rag', 'middle'],
+  sources: ['qwen', 'rag', 'middle'],
   watch: ['intro', 2535, 'the context as working memory'],
   check: {
     ask: 'You correct the chat: “My name is spelled with a k.” Next week, in a new conversation, it writes it with a c again. Why?',

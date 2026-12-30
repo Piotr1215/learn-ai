@@ -474,7 +474,15 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .chat{list-style:none;padding:0;display:grid;gap:.3em;counter-reset:m;font-size:var(--sm);line-height:1.35}
 .chat li{counter-increment:m;display:grid;grid-template-columns:auto 1fr auto;gap:0 .6em;align-items:center}
 .chat li:before{content:counter(m);width:1.6em;height:1.6em;display:grid;place-items:center;font-weight:900;border:1.5px solid var(--ink);border-radius:5px;color:var(--ink);background:#fff}
-.chat .story p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.chat .story details{margin:0;border:0;padding:0;min-width:0}
+.chat .story summary{min-height:44px}
+.chat .story summary b{color:var(--act);white-space:normal}
+.chat .story p{max-height:8em;overflow:auto;padding-bottom:0}
+.order-lines{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.42em}
+.order-lines .choice{display:grid;padding:.4em .25em;min-height:44px;font-size:var(--sm)}
+.order-lines .choice[aria-pressed=true]:before{display:none}
+.order-lines .choice span{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.order-lines{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .chat li b{color:var(--bad);white-space:nowrap}
 .chat .gone p{color:var(--muted)}.chat .gone:before{border-style:dashed}
 .chat .hours:before,.window .hours{background:var(--gold)}
@@ -492,11 +500,21 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .facts-check{display:flex;flex-wrap:wrap;gap:.1em 1.2em;font-size:var(--sm)}
 .look:has(>.window){gap:.45em}
 .onstage .chat{gap:.1em;margin-top:-.35em}.onstage .chat li:before{width:1.45em;height:1.45em}
-.onstage .chat .story p{-webkit-line-clamp:1}
+.onstage .chat .story p{max-height:4.1em}
 .onstage .window{height:2.3em}.onstage .look:has(>.window){gap:.34em}
 .onstage .look:has(>.window) .slip{padding-block:.45em .5em}
 .shelf-hits{display:grid;grid-template-columns:repeat(12,1fr);margin:1em 0 .4em;gap:.12em}
 .shelf-hits span{text-align:center;border:1px solid currentColor;border-radius:4px;line-height:1.35}
+.shelf-hits .picked{outline:3px solid var(--act);outline-offset:-1px}
+.list-run p:first-child{display:flex;justify-content:space-between;gap:.6em;font-size:var(--sm);max-width:none}
+.list-run .shelf-hits{margin:.25em 0}
+.list-run div+p{margin-top:0;line-height:1.3}
+.onstage .look:has(>.list-run){gap:.35em}.onstage .list-run .shelf-hits{margin:.1em 0}
+.pack-bar{display:grid;gap:.45em;min-width:0}
+@media(max-width:980px){.pack-bar{order:-1}}
+.packing li span{display:flex;flex-wrap:wrap;justify-content:end}
+.packing li button{min-height:44px}
+@media(max-width:480px){.packing li{grid-template-columns:auto 1fr}.packing li span{grid-column:2;justify-content:start;gap:.8em}}
 .keep-pct{white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* Small, independent Python cells below the practical work. */

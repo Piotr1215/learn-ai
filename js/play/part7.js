@@ -1,6 +1,6 @@
 // Lessons 29 to 33. Guess what is hard, be the tool, find the hidden order, explain it all.
 import { escape } from '../html.js';
-import { bits, choice, choices, field, go, look, more, quiet, reply, slider, slip, stats } from '../kit.js';
+import { bits, choice, choices, field, go, look, quiet, reply, slip, stats } from '../kit.js';
 
 // Make a sign using a recorded sentence and count loose letters on the counter.
 const written = text => Number(text.match(/\d+/g).at(-1));
@@ -154,87 +154,4 @@ export const attacks = {
 
 export { whole } from '../final.js';
 
-// A chat that goes on, and a small window that is filled from the newest message backwards. The answers are recorded for every window.
-const names = { maya: 'Maya’s mug', story: 'the story', cat: 'the cat', candles: 'the candles' };
-const chat = ['hours', ...Object.keys(names)];
-export const inWindow = (keys, { size, room }) => {
-  const kept = [];
-  let used = size.ask;
-  for (const key of [...keys].reverse()) {
-    if (used + size[key] > room) break;
-    kept.unshift(key);
-    used += size[key];
-  }
-  return { kept, free: room - used };
-};
-// An optional second experiment. Nothing falls out. All that changes is where
-// the order appears. Each dot stands for one of the recorded lists.
-const shelfExperiment = (spot, { trials, orders }) => {
-  const example = trials.find((t) => t.order === 4898);
-  const { at, number } = example.records[spot];
-  const matches = number === example.shelf;
-  const located = trials.map((t) => t.records[spot].number === t.shelf);
-  const right = located.filter(Boolean).length;
-  const field = slider('spot', `Position of order ${example.order}`, {
-    min: 0, max: example.records.length - 1, step: 1, value: spot, words: `${at + 1} of ${orders}`,
-  });
-  const result = slip('The model’s answer', `<p class="draft">Shelf ${number}</p><p class="${matches ? 'yes' : 'no'}">${matches ? 'Found it' : `Missed it. The list still says ${example.shelf}.`}</p>`, 'answer');
-  const board = slip('The line you are moving', `<p class="draft">Order ${example.order}, shelf ${example.shelf}</p>`)
-    + look(field + result)
-    + quiet(`The entire list fits. We recorded Qwen3 0.6B filling in the shelf number. The question and all ${orders} lines stay the same.`);
-  const count = `It found the right shelf in ${right} of ${trials.length} lists at this position.`;
-  const dots = `<div class="shelf-hits" aria-hidden="true">${located.map((hit) => `<span class="${hit ? 'yes' : 'no'}">${hit ? '✓' : '×'}</span>`).join('')}</div>`;
-  const end = spot === example.records.length - 1;
-  return { board, hint: 'When every line fits', head: end && matches ? 'At the end it finds the shelf again.' : matches ? 'Can you make it lose the order?' : 'The answer is there. It missed it.',
-    copy: `<p>${end ? 'In these lists the model found more orders near the ends. For one order, try giving it just the line it needs.' : spot === 0 ? 'Move the order towards the middle. Does the model still find the right shelf?' : 'Keep moving the same order. Nothing was cut off. A detail can be harder to find among hundreds of others.'}</p>${dots}<p class="sub">${count}</p>`,
-    actions: choice('chat', '', 'Back to Maya’s chat'), done: true,
-  };
-};
-
-export const memory = {
-  needs: ['context', 'positions'],
-  start: () => ({ upTo: 2, out: [], short: false, lost: false }),
-  act(state, name, value) {
-    if (name === 'shelf') return { ...state, spot: 0 };
-    if (name === 'chat') return { ...state, spot: undefined };
-    if (name === 'set' && state.spot !== undefined) return { ...state, spot: Number(value) };
-    if (name === 'set') return { ...state, upTo: Number(value), lost: state.lost || Number(value) > 3 };
-    if (name === 'leave') return { ...state, short: value === 'story' ? false : state.short, out: state.out.includes(value) ? state.out.filter((x) => x !== value) : [...state.out, value] };
-    if (name === 'short') return { ...state, short: !state.short, out: state.out.filter((x) => x !== 'story') };
-    return state;
-  },
-  draw({ upTo, out, short, lost, spot }, { context, positions }) {
-    if (spot !== undefined) return shelfExperiment(spot, positions);
-    const said = chat.slice(0, upTo);
-    const as = (key) => (key === 'story' && short ? 'short' : key);
-    const { kept, free } = inWindow(said.filter((key) => !out.includes(key)).map(as), context);
-    const has = (key) => kept.includes(as(key));
-    const dropped = said.filter((key) => !out.includes(key) && !has(key));
-    const answer = context.answers[kept.join('+')];
-    const number = (key) => chat.findIndex((k) => as(k) === key) + 1;
-    const block = (key, words = number(key)) => `<span class="${key === 'short' ? 'story' : key === 'ask' ? 'asked' : key}" style="flex:${context.size[key]} 0 0">${words}</span>`;
-    const list = `<h3>Your chat, as you see it</h3><ol class="chat">${said.map((key) => `<li class="${key}${has(key) ? '' : ' gone'}"><p>${escape(context.texts[as(key)])}</p>${has(key) ? '' : `<b>${out.includes(key) ? 'Left out' : 'No room'}</b>`}</li>`).join('')}</ol>`;
-    const bar = `<h3>What the model gets</h3><div class="window" role="img" aria-label="${dropped.length ? 'The opening day is outside the window.' : 'Every message that you kept has room.'}"><div class="past">${dropped.map((key) => block(as(key))).join('')}</div><div class="frame">${kept.map((key) => block(key)).join('')}${block('ask', '?')}<span class="free" style="flex:${free} 0 0"></span><span class="reserved" style="flex:${context.answer} 0 0">Answer</span></div></div><p class="flag${has('hours') ? '' : ' lost'}">${has('hours') ? '↑ Opening day' : '↑ Opening day, no room'}</p>`;
-    const check = (ok, words) => `<span class="${ok ? 'yes' : 'no'}">${ok ? '✓' : '✗'} ${words}</span>`;
-    const reads = slip(`? ${escape(context.ask)}`, `<p>${escape(answer)}</p><p class="facts-check">${check(has('maya'), has('maya') ? 'Mentions the teapot' : 'Missed the teapot')} ${check(has('hours'), has('hours') ? 'Names Saturday' : 'Missed Saturday')}</p>`, 'answer');
-    const board = list + look(bar + reads + slider('upTo', 'Messages in the chat', { min: 2, max: chat.length, step: 1, value: upTo }));
-    const note = more('About this bar', `<p>This example counts the pieces in each message and the question. We allow 156 and set aside another 40 for the answer. Real windows are much larger.</p><p>The answers are recorded from Qwen3 0.6B. We also drew 60 answers for each filling of the bar that holds Maya’s message. With the opening day in it, at least ${Math.min(...Object.entries(context.sampled).filter(([key]) => key.includes('hours')).map(([, x]) => x.saturday))} of 60 named Saturday. Without it, none did.</p>`);
-    const both = has('hours') && has('maya');
-    if (!lost) return { board, hint: 'Keep the day and the gift in view', head: upTo === 2 ? 'The answer is right.' : 'A long message, and it still fits.', copy: `${upTo === 2 ? '<p>You wrote when the shop is open and what Maya gets. Both messages are in the bar, so the model can read them.</p><p>Now the chat goes on. Move the slider, and watch the first message.</p>' : '<p>The story takes more room than everything else you wrote. The answer is still right. Go on.</p>'}${note}`, actions: '' };
-    const toggle = (key) => choice('leave', key, out.includes(key) ? `Put ${names[key]} back` : `Leave ${names[key]} out`);
-    const long = short ? choice('short', '', 'Use the full story') : '';
-    const story = said.includes('story') ? toggle('story') + (out.includes('story') ? '' : long || choice('short', '', 'Shorten the story')) : '';
-    const actions = toggle('maya') + story + said.slice(3).map(toggle).join('');
-    if (both && upTo < chat.length) return { board, hint: 'The chat isn’t over yet', head: 'Here the opening day fits.', copy: '<p>Move to the last message. Make room for both facts there, too.</p>', actions: '' };
-    if (both) return { board, hint: 'Done', done: true, head: 'Both facts fit again.', copy: `<p>${short ? 'A short note about the story was enough. Many programs write such a summary by themselves when a chat gets long.' : 'You decided what the model doesn’t need for this answer. A short note about the story would have been enough, too.'}</p><p><b>It can use the parts of the chat it gets for this answer.</b> The weights have stayed the same all the time.</p>${note}`, actions: choice('shelf', '', 'Try a long list where everything fits') + said.filter((key) => out.includes(key)).map(toggle).join('') + long };
-    if (!has('maya')) return { board, hint: 'One fact is missing', head: 'Now it doesn’t know what Maya gets.', copy: `<p>${has('hours') ? 'The opening day fits again, but' : 'The opening day still doesn’t fit, and'} the message about her mug isn’t in the bar any more. So the model makes something up.</p><p>Put it back, and leave out something that Maya doesn’t need.</p>`, actions };
-    if (out.length || short) return { board, hint: 'One fact is missing', head: 'The opening day still doesn’t fit.', copy: '<p>That didn’t make enough room. What else can the model do without?</p>', actions };
-    return { board, hint: 'One fact is missing', head: 'The opening day has dropped out.', copy: `<p>${upTo === 4 ? 'One short message about a cat pushed it out.' : 'The newest messages get the space first.'} You can still see the day in your chat. The model can’t, so it guesses.</p><p>${upTo === 4 ? 'Move back one message to bring it back, then go to the last message.' : 'Keep all five messages in the chat. Which parts can you leave out of the model’s window?'}</p>`, actions: upTo === 4 ? '' : actions };
-  },
-  tell: ({ upTo, out, short, spot }, { context, positions }) => {
-    if (spot !== undefined) {
-      const t = positions.trials.find((x) => x.order === 4898);
-      return `At line ${t.records[spot].at + 1} the model says shelf ${t.records[spot].number}. The right shelf is ${t.shelf}.`;
-    }
-    const as = (key) => (key === 'story' && short ? 'short' : key); return `The model answers: ${context.answers[inWindow(chat.slice(0, upTo).filter((key) => !out.includes(key)).map(as), context).kept.join('+')]}`; },
-};
+export { memory } from './context.js';

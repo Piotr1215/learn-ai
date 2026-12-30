@@ -454,9 +454,9 @@ for step in range(2):
   },
   29: {
     title: "Pack the context window",
-    try: "Replace the 102 pieces of the shop story with 19 for its summary. Does the opening day fit? Try keeping the story and removing the other small talk instead.",
+    try: "Replace the 102 pieces of the shop story with 19 for its summary. Does the opening day fit? Then keep the full story and remove the last two messages instead. Which of Maya’s two facts still fits?",
     code: `# The question uses 19 pieces. The reply has its own reserve.
-room = 156 - 19
+room = 140 - 19
 messages = [("Saturday", 16), ("teapot", 15),
             ("story", 102), ("cat", 11), ("candles", 7)]
 kept = []

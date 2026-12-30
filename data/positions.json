@@ -73,7 +73,12 @@
      "answer": "802.",
      "number": 802
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "802.",
+    "number": 802
+   }
   },
   {
    "order": 3201,
@@ -145,7 +150,12 @@
      "answer": "928.",
      "number": 928
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "699.",
+    "number": 699
+   }
   },
   {
    "order": 1926,
@@ -217,7 +227,12 @@
      "answer": "245.",
      "number": 245
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "245.",
+    "number": 245
+   }
   },
   {
    "order": 4898,
@@ -289,7 +304,12 @@
      "answer": "996.",
      "number": 996
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "996.",
+    "number": 996
+   }
   },
   {
    "order": 4867,
@@ -361,7 +381,12 @@
      "answer": "118.",
      "number": 118
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "118.",
+    "number": 118
+   }
   },
   {
    "order": 5185,
@@ -433,7 +458,12 @@
      "answer": "518.",
      "number": 518
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "160.",
+    "number": 160
+   }
   },
   {
    "order": 2320,
@@ -505,7 +535,12 @@
      "answer": "2320.",
      "number": 2320
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "755.",
+    "number": 755
+   }
   },
   {
    "order": 6305,
@@ -577,7 +612,12 @@
      "answer": "773.",
      "number": 773
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "773.",
+    "number": 773
+   }
   },
   {
    "order": 4714,
@@ -649,7 +689,12 @@
      "answer": "445.",
      "number": 445
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "445.",
+    "number": 445
+   }
   },
   {
    "order": 8585,
@@ -721,7 +766,12 @@
      "answer": "518.",
      "number": 518
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "518.",
+    "number": 518
+   }
   },
   {
    "order": 1533,
@@ -793,7 +843,12 @@
      "answer": "648.",
      "number": 648
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "648.",
+    "number": 648
+   }
   },
   {
    "order": 8411,
@@ -865,7 +920,12 @@
      "answer": "8411.",
      "number": 8411
     }
-   ]
+   ],
+   "match": {
+    "pieces": 63,
+    "answer": "627.",
+    "number": 627
+   }
   }
  ]
 }
