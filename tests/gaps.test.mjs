@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { bert } from '../js/play/gaps.js';
 import { course } from '../js/course.js';
 
-const data = Object.fromEntries(['gap', 'which-side'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['gap', 'which-side', 'clues'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const [shop, soup, please] = data['which-side'].signs;
 const top = (row) => row.map((x) => x[0].word);
 const after = (...steps) => steps.reduce((s, [act, value = '']) => Object.freeze(bert.act(s, act, value, undefined, data)), Object.freeze(bert.start()));
@@ -37,10 +37,10 @@ test('Qwen gets the beginning only, so another ending can’t change its word', 
   assert.equal(view(...one, ['bet','same']).board.match(/class="unseen-ending"/g).length,3);
   assert.match(view(...one, ['bet', 'other']).head, /“hot” again/);
   assert.match(view(...two, ['writer', 'bert']).copy, /made up those opening hours/);
-  const fresh = [...two, ['writer', 'qwen']];
-  assert.ok(!view(...two).done && !view(...fresh).done && !view(...fresh, ['clue','later']).done);
-  assert.ok(view(...fresh, ['clue','later'], ['clue','first']).done);
-  assert.equal(after(['clue','first']).clue,'');
+  const fresh = [...two, ['writer', 'qwen'], ['step', '3']];
+  assert.ok(!view(...two).done && !view(...fresh).done && !view(...fresh, ['clue','inside']).done);
+  assert.ok(view(...fresh, ['clue','inside'], ['clue','below']).done);
+  assert.equal(after(['clue','below']).clue,'');
   assert.match(data.gap.goes_on.bert, /^The shop is( \.){8}$/);
 });
 
@@ -49,4 +49,22 @@ test('the text quotes the recording', () => {
   const said = (word, share) => assert.ok(text.includes(`“${word}”, ${Math.round(100 * share)}%`), `${word} ${share}`);
   for (const row of please.bert.slice(0,2)) assert.ok(text.includes(`${Math.round(row[0][0].share*100)}%`));
   for (const [i, j] of [[0, 0], [1, 0], [0, 1]]) said(shop.bert[i][j][0].word, shop.bert[i][j][0].share);
+});
+
+test('the same writer sees both sides when the whole sign goes above the answer line', () => {
+  const { clues } = data;
+  assert.equal(clues.revision, data['which-side'].models[clues.model]);
+  assert.equal(clues.signs.flat(2).length, 27);
+  assert.deepEqual(clues.signs[1][0].slice(0, 2), [' hot', ' heavy']);
+  assert.deepEqual(clues.signs[2][0], [' open', ' read', ' eat']);
+  const start = [...two, ['writer', 'qwen'], ['step', '3']];
+  assert.equal(after(...start,['try','2']).tried, '');
+  assert.match(view(...start,['clue','inside']).board, /<mark>hot<\/mark>/);
+  for (const id of ['1','2']) {
+    const final = view(...start, ['clue','below'], ['try', id]);
+    assert.ok(final.done);
+    assert.ok(!final.board.includes('unseen-ending'));
+    assert.match(final.board, /<mark>heavy<\/mark>/);
+    assert.ok(final.board.includes(`<mark>${clues.signs[2][0][id].trim()}</mark>`));
+  }
 });
