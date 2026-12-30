@@ -656,32 +656,49 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
 @media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
-/* The working inbox and its answer key. */
-.priority-list,.priority-bin{border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--slip)}
-.mail-row,.priority-bin>div{display:grid;width:100%;grid-template-columns:1fr auto;align-items:center;gap:.7em;text-align:left;padding:.75em .9em;font:inherit;line-height:1.33;color:var(--fg);min-height:56px}
-.mail-row+.mail-row,.priority-bin>div{border-top:1px solid var(--edge)}
-.mail-row[aria-pressed=true]{background:var(--wash);box-shadow:inset 5px 0 var(--gold)}
-.mail-row:focus-visible{outline-offset:-4px}
-.mail-row:hover{text-decoration:none;box-shadow:inset 0 0 0 2px var(--act)}
-.priority{font-size:var(--sm);font-weight:700;color:var(--muted);white-space:nowrap;min-width:4.7em;text-align:center;padding:.3em .48em}
-.priority.first{background:var(--gold);color:var(--ink);border-radius:8px}
-.priority-bin h3,.priority-bin p{padding:.68em 1em}
-.priority-bin b{font-size:var(--sm);font-variant-numeric:tabular-nums}
-.mail-test{width:100%;border-collapse:collapse;font-size:.95em}
-.mail-test td,.mail-test th{text-align:left;padding:.65em .5em;border-bottom:1px solid var(--edge);line-height:1.36}
-.mail-test th[scope=row]{font-weight:400}
-.mail-test td{white-space:nowrap}
-.mail-test td.no{background:var(--slip)}
-.mail-test thead{font-size:var(--sm);color:var(--muted)}
-.local-apply{font:1rem/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
-@media(max-width:1050px){.mail-test :is(tbody,tr){display:block}.mail-test tr{padding:.5em 0;border-bottom:1px solid var(--line)}.mail-test td,.mail-test th{border:none}.mail-test th[scope=row]{display:block;padding:0 0 .38em}.mail-test td{display:inline-grid;min-width:30%;font-size:1rem;padding:.1em .2em;width:32%}.mail-test td span{display:none}.mail-test td.no{font-weight:900}.mail-test td.no:before{content:attr(data-col) " ✗";color:var(--bad)}.mail-test td:before{content:attr(data-col);font-weight:700;color:var(--muted)}.mail-test thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.priority-bin>div,.mail-row{padding:.65em;gap:.5em}}
-@media(max-width:390px){.mail-row{padding:.6em .5em .6em .8em}.priority{font-size:1rem;min-width:4em}.mail-test td{padding:.1em 0}}
-
-.mail-test td small{display:block;color:var(--muted);font-size:.82em;font-weight:400}
-.onstage .priority-bin>div,.onstage .mail-row{padding-block:.42em}
-.onstage .priority-bin h3,.onstage .priority-bin p{padding-block:.35em}
-.onstage .mail-test :is(td,th){padding-block:.4em}
-@media(max-width:550px){.mail-test td small{font-size:.81rem}}
+/* A finished cloth with clear layers on it. Threads run in from their ends, colour opens where two of them meet, and a layer lifts off as one sheet. */
+.loom{--cell:calc(100% / 6);display:grid;grid-template:2.75em auto / 2.75em minmax(0,1fr);width:100%;max-width:25em;margin:0 auto}
+.cloth-test{display:grid;grid-template-columns:2fr 3fr;gap:.8em;align-items:center}
+.cloth-mail{display:grid;gap:.5em;line-height:1.28}
+.priority-letter{display:grid;border-left:4px solid var(--edge);background:var(--slip);padding:.5em .7em;gap:.1em}
+.priority-letter.urgent{border-color:var(--gold);background:var(--wash)}
+.priority-letter b{color:var(--act);font-size:var(--sm)}
+@media(max-width:680px){.cloth-test{grid-template-columns:1fr}.cloth-test .loom.still{width:53%}.priority-letter{font-size:1rem}}
+.loom.still{display:block;max-width:none;overflow-x:clip}
+.still .cloth{max-width:21em;margin:0 auto}
+.onstage .loom{max-width:18em}
+.onstage .loom.still{max-width:none}
+.onstage .still .cloth{max-width:13.5em}
+.ends{display:grid}
+.ends.top{grid-column:2;grid-template:2.75em / repeat(6,1fr)}
+.ends.side{grid-row:2;grid-template:repeat(6,1fr) / 2.75em}
+.thread{position:relative;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;background:none;cursor:pointer}
+.thread:before{content:"";position:absolute;left:50%;top:50%;width:1.45em;height:1.45em;border:2px solid var(--act);border-radius:50%;background:var(--slip);transform:translate(-50%,-50%);transition:transform .2s}
+.thread:hover:before{transform:translate(-50%,-50%) scale(1.15)}
+.thread[aria-pressed=true]:after{content:"";position:absolute;inset:calc(50% - .24em);background:var(--ink);border-radius:50%}
+.thread[aria-pressed=true].gold:before{background:var(--gold)}
+.thread[aria-pressed=true].red:before{background:var(--red)}
+.cloth{position:relative;grid-area:2/2;aspect-ratio:1;perspective:45em}
+.woven{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 4px #0004)}
+.woven .ground{fill:#96D7C2}.woven .hem,.woven .bird{fill:#2F6F73}.woven .wing{fill:#D5E9FF}.woven .eye{fill:#FFF}
+.woven .leaf,.woven .leg{fill:none;stroke:#2F6F73;stroke-width:3}
+.woven .warp{fill:#fff;opacity:.13}.woven .weft{fill:#142F36;opacity:.13}
+.ring,.knot{position:absolute;left:calc(var(--c) * var(--cell));top:calc(var(--r) * var(--cell));width:var(--cell);height:var(--cell)}
+.ring:before{content:"";position:absolute;inset:6%;border:3px dashed #142F36;border-radius:.3em}
+.layer{position:absolute;inset:0;isolation:isolate;transform-origin:top;transition:transform 1.1s cubic-bezier(.4,0,.3,1),opacity .5s .6s}
+.still .layer{background:#ffffff2e;outline:2px solid #ffffff90;box-shadow:0 .2em .5em #0003}
+.layer.away{transform:rotateX(100deg);opacity:0}
+.layer i{position:absolute;transition:transform .45s ease-out}
+.layer .across{left:0;right:0;top:calc((var(--n) + .44) * var(--cell));height:2%;transform:scaleX(0);transform-origin:left}
+.layer .down{top:0;bottom:0;left:calc((var(--n) + .44) * var(--cell));width:2%;transform:scaleY(0);transform-origin:top}
+.layer i.on{transform:none}
+.layer.gold i,.layer.gold .knot:before{background:var(--gold)}
+.layer.red i,.layer.red .knot:before{background:var(--red)}
+.layer.red .knot:before{border-radius:50%}
+.knot{display:grid;place-items:center;color:#142F36;line-height:1;transform:scale(0);transition:transform .15s}
+.knot.on{transform:none;transition:transform .35s cubic-bezier(.3,1.7,.5,1) .3s}
+.knot:before{content:"";position:absolute;inset:13%;z-index:-1;border-radius:.25em}
+@media(prefers-reduced-motion:reduce){.layer,.layer i,.knot,.knot.on,.thread:before{transition:none}}
 
 .sift{list-style:none;padding:0;margin:0;font-size:.95em}
 .sift li{display:grid;grid-template-columns:4em 1fr;gap:.45em;padding:.35em 0;line-height:1.28;border-top:1px solid var(--line)}
@@ -1158,7 +1175,6 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .alignment-work .choice{padding:.32em .6em;min-height:44px}
 
 @media(max-width:1050px){.weight-test :is(tbody,tr){display:table-row-group}.weight-test tr{display:table-row}.weight-test th[scope=row],.weight-test td{display:table-cell;width:auto;min-width:0;padding:.4em .2em}.weight-test td:before,.weight-test thead{display:none}.weight-test thead{display:table-header-group;position:static;clip-path:none}}
-@media(max-width:1050px){.mail-test td{white-space:normal;overflow-wrap:anywhere}}
 @media(min-width:1200px){
  .onstage .alignment-work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;align-items:start}
  .onstage .alignment-work>:nth-child(3){grid-column:1 / -1}

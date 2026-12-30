@@ -477,7 +477,7 @@ print("total:", total / 100, "reward:", int(total == 3171))`,
     title: "Train a tiny priority filter",
     try: "Change first from 1 to 0 and run it again. Which scores stay fixed?",
     code: `from math import exp
-first = 1  # A star means answer first
+first = 1  # 1 means answer first, 0 means it can wait
 base = [0.75, -0.75]  # scores for later and first
 narrow = 1.0  # one number from the first table
 up = [0.0, 0.0]
@@ -489,7 +489,7 @@ for step in range(2):
     if step == 0:
         delta = 0.4 * (first - p) * narrow
         up = [up[0] - delta, up[1] + delta]`,
-    why: "A tiny example with invented scores. The second table starts at zero, so the first table gets zero gradient on this step. Both can change on later steps. The inbox above uses Qwen’s recorded numbers and trains both tables.",
+    why: "A tiny example with invented scores. The second table starts at zero, so the first table gets zero gradient on this step. Both can change on later steps. In a real add-on both tables are trained.",
     links: [["Apply your own add-on","https://github.com/Piotr1215/learn-ai/blob/main/tools/inbox.py"],["LoRA in Hugging Face PEFT","https://huggingface.co/docs/peft/en/package_reference/lora"],["Count weights on Qwen3","https://github.com/Piotr1215/learn-ai/blob/main/tools/lora.py"]],
   },
   memory: {

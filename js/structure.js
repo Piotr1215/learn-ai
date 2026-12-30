@@ -65,7 +65,7 @@ export const chapters = [
       ["replies", "Fine-tune a model on your choice of replies"],
       ["preference", "Teach a reward model and find its blind spot"],
       ["practice", "Design a reward for correct totals"],
-      ["lora", "Flag urgent mail without retraining everything"],
+      ["lora", "Change a finished cloth"],
     ],
   },
   {

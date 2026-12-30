@@ -34,7 +34,7 @@ export function walk(play, data, limit = 6000) {
 export function storyboard({ play }, data) {
   return walk(play, data).map(({ view, state, press }, n) => {
     const buttons = [...board(view).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, tag, words]) => ({
-      act: /data-act="([^"]*)"/.exec(tag)?.[1], value: plain(/data-value="([^"]*)"/.exec(tag)?.[1]), name: /data-name="([^"]*)"/.exec(tag)?.[1], words: plain(words), off: /\sdisabled\b/.test(tag) }));
+      act: /data-act="([^"]*)"/.exec(tag)?.[1], value: plain(/data-value="([^"]*)"/.exec(tag)?.[1]), name: /data-name="([^"]*)"/.exec(tag)?.[1], words: plain(words) || plain(/aria-label="([^"]*)"/.exec(tag)?.[1]), off: /\sdisabled\b/.test(tag) }));
     const groups = Map.groupBy(buttons.filter((b) => b.act && !b.off), (b) => `${b.act} ${b.name ?? ''}`), notes = [];
     for (const group of groups.values()) {
       if (group.length < 2) continue;
