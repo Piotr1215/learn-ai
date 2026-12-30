@@ -1087,29 +1087,24 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .reply-folder strong{font-size:var(--sm)}
 .reply-folder:hover,.reply-folder.landing{border-color:var(--act);border-style:solid;background:var(--wash);text-decoration:none}
 
-/* The parcel slips and mail setting are the work surface. */
-.parcel-work,.parcel-review,.mail-security{display:grid;gap:.7em}
-.parcel-customers,.parcel-requests,.mail-effects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
-.parcel-customers .choice{display:grid;text-align:left;gap:.25em;align-content:start}
-.parcel-customers .choice span{font-weight:400}
-.request-slip,.mail-message,.mail-settings,.mail-effects>section,.owner-review{min-width:0;background:var(--slip);border:1px solid var(--edge);border-radius:10px;padding:.7em .8em}
-.request-slip{display:grid;align-content:start;gap:.5em}
-.request-result{font-size:var(--sm)}
-.parcel-draft label{display:grid;gap:.2em}
-.parcel-draft textarea{display:block;width:100%;min-height:8em;resize:vertical;font:inherit;line-height:1.45;color:var(--fg);background:var(--bg);border:2px solid var(--act);border-radius:8px;padding:.55em}
-.parcel-handoff{display:grid;grid-template-columns:1fr 1fr;gap:.6em;align-items:center}
-.parcel-handoff .word-tile{margin:.2em auto}
-.parcel-handoff .sort-tray{min-height:4.2em}
-.parcel-decisions{display:flex;flex-wrap:wrap;gap:.5em;margin-block:.5em}
+/* Each answer sits beside the app’s own record. */
+.tool-traces,.reason-options,.mail-security{display:grid;gap:.55em}
+.tool-traces section{display:grid;grid-template-columns:auto 1fr;gap:.75em;background:var(--slip);border:1px solid var(--edge);border-radius:8px;padding:.54em .7em}
+.tool-traces section>b{color:var(--act)}
+.tool-traces .sub{margin:0 0 .1em}
+.reason-options{margin-top:.65em;justify-items:stretch;gap:.38em}
+.reason-options .choice{text-align:left;justify-content:start;padding:.55em .85em}
+.mail-effects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.mail-message,.mail-settings,.mail-effects>section{min-width:0;background:var(--slip);border:1px solid var(--edge);border-radius:10px;padding:.7em .8em}
 .mail-settings{margin:0}
 .mail-settings legend{font-weight:900;padding:0 .25em}
 .mail-setting{display:flex;align-items:start;gap:.55em;padding:.35em;cursor:pointer}
 .mail-setting input{width:1.2em;height:1.2em;margin-top:.18em;accent-color:var(--act);flex:none}
 .mail-setting span{display:grid}.mail-setting small{font-size:var(--sm);color:var(--muted)}
-.mail-effects h4,.owner-review h4{margin:0 0 .25em}
-@media(max-width:600px){.parcel-customers,.parcel-requests,.parcel-handoff{grid-template-columns:1fr}}
-.onstage .parcel-work,.onstage .parcel-review,.onstage .mail-security{gap:.4em}
-.onstage .request-slip,.onstage .mail-message,.onstage .mail-settings,.onstage .mail-effects>section,.onstage .owner-review{padding:.4em .6em}
+.mail-effects h4{margin:0 0 .25em}
+@media(max-width:600px){.tool-traces section{grid-template-columns:1fr;gap:.16em}}
+.onstage .mail-security{gap:.4em}
+.onstage .mail-message,.onstage .mail-settings,.onstage .mail-effects>section{padding:.4em .6em}
 
 /* Shared navigation styles for scratch verification; supplied by the integrator. */
 .work-path .chapters{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45em 1.1em;margin:0}

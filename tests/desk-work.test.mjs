@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { tools as toolLesson } from '../js/lessons/part7.js';
 import { uneven, tools, attacks, mailDemo } from '../js/play/part7.js';
 const data = { letters: JSON.parse(readFileSync(new URL('../data/letters.json', import.meta.url))) };
 const click = (p, state, name, value) => p.act(state, name, value, undefined, data);
@@ -18,52 +19,42 @@ test('lesson 30 compares recorded words and counts a personal heading live', () 
   assert.equal(start.own, '');
 });
 
-test('lesson 31 opens real records in either order and keeps work by customer', () => {
-  const start = tools.start();
-  assert.equal(tools.draw(start).actions, '');
-  assert.deepEqual(tools.draw(start).availableSteps, [true, false]);
-  assert.equal(click(tools, start, 'stage', '1'), start, 'review waits for both records');
-  assert.equal(click(tools, start, 'record', '5832'), start, 'a different parcel cannot satisfy this request');
-  assert.match(tools.draw(start).board, /Maya.*holiday on Friday/);
-  let s = click(tools, start, 'calendar', 'today');
-  assert.match(tools.draw(s).board, /Calendar returned:<\/b> Wednesday/);
-  assert.deepEqual(tools.draw(s).availableSteps, [true, false]);
-  s = click(tools, s, 'record', '4711');
-  assert.match(tools.draw(s).board, /Left the warehouse Tuesday/);
-  assert.deepEqual(tools.draw(s).availableSteps, [true, true]);
-  s = click(tools, s, 'stage', '1');
-  assert.match(tools.draw(s).board, /Thursday or Friday/);
-  assert.match(tools.draw(s).board, /data-carry/);
-  assert.doesNotMatch(tools.draw(s).board, /confident claim|data-act="stage"/);
-  const edited = click(tools, s, 'draft', 'Your mug may arrive Friday.');
-  assert.match(tools.draw(edited).board, /Your mug may arrive Friday/);
-  assert.equal(click(tools, edited, 'decide', 'approve'), edited, 'the owner has not received it yet');
-  const escaped = click(tools, edited, 'draft', '<script>alert(1)</script>');
-  assert.doesNotMatch(tools.draw(escaped).board, /<script>/);
-  assert.match(tools.draw(escaped).board, /&#60;script&#62;/);
-  const hand = click(tools, edited, 'handover', '');
-  assert.match(tools.draw(hand).board, /Owner’s review/);
-  const blank = click(tools, hand, 'draft', ' ');
-  assert.match(tools.draw(blank).board, /<button disabled[^>]*data-act="decide"/);
-  assert.equal(click(tools, blank, 'decide', 'approve'), blank, 'an empty draft cannot be approved');
-  const held = click(tools, hand, 'decide', 'hold');
-  assert.ok(tools.draw(held).done);
-  assert.match(tools.draw(held).board, /Held for revision.*Nothing was sent/);
-  const revised = click(tools, held, 'draft', 'It may arrive Thursday or Friday.');
-  assert.equal(revised.cases['4711'].decision, null);
-  assert.equal(revised.cases['4711'].handed, true);
-  const returned = click(tools, revised, 'stage', '0');
-  let jon = click(tools, returned, 'case', '5832');
-  assert.deepEqual(tools.draw(jon).availableSteps, [true, false]);
-  jon = click(tools, jon, 'record', '5832');
-  jon = click(tools, jon, 'calendar', 'today');
-  jon = click(tools, jon, 'stage', '1');
-  assert.match(tools.draw(jon).board, /out for delivery today, Wednesday/);
-  jon = click(tools, jon, 'stage', '0');
-  const maya = click(tools, jon, 'case', '4711');
-  assert.equal(maya.cases['4711'].draft, 'It may arrive Thursday or Friday.');
-  assert.equal(maya.cases['4711'].handed, true);
-  assert.equal(start.cases['4711'].record, false, 'state is not mutated');
+test('a chat claim cannot establish that a search ran or was requested', () => {
+  const { options } = toolLesson.check;
+  assert.deepEqual(options.filter(x=>x.right).map(x=>x.say),['The chat claimed to have searched.']);
+});
+
+test('identical claims can hide a refused call, a stale reply and a reply that follows the result', () => {
+  const start = tools.start(), first = tools.draw(start);
+  assert.equal(first.board.match(/It’s due Friday/g).length,3);
+  assert.doesNotMatch(first.board,/refused|returned/);
+  assert.equal(click(tools,start,'move','Monday'),start);
+  for (const infer of ['all','none','unknown']) {
+    const open = click(tools,start,'infer',infer);
+    assert.equal(tools.draw(open).board.match(/Carrier returned/g).length,2);
+    assert.match(tools.draw(open).board,/App refused/);
+    for (const day of ['Monday','Thursday']) {
+      const moved = click(tools,open,'move',day);
+      const screen = tools.draw(moved);
+      assert.equal(screen.board.match(/It’s due Friday/g).length,2);
+      assert.equal(screen.board.split('It’s due ' + day).length,2);
+      assert.equal(screen.board.split('Carrier returned <b>' + day).length,3);
+      assert.equal(click(tools,moved,'station','check'),moved);
+      let s = click(tools,moved,'judge','ran');
+      assert.match(tools.draw(s).copy,/did return/);
+      assert.equal(click(tools,s,'station','check'),s);
+      s = click(tools,click(tools,s,'judge','changed'),'station','check');
+      s = click(tools,s,'fetch','17');
+      assert.equal(click(tools,s,'announce','evidence'),s);
+      s = click(tools,s,'fetch','71');
+      assert.match(tools.draw(s).board,/South.*North/s);
+      for (const bet of ['guess','claim']) assert.equal(tools.draw(click(tools,s,'announce',bet)).done,false);
+      const finished = tools.draw(click(tools,s,'announce','evidence'));
+      assert.ok(finished.done);
+      assert.match(finished.board,/Your announcement.*South gate/s);
+    }
+  }
+  assert.deepEqual(start,tools.start());
 });
 
 test('lesson 32 changes the same setting for the code and ordinary reply', () => {

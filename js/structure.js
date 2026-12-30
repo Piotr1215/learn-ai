@@ -77,7 +77,7 @@ export const chapters = [
       ["sure", "Check the opening hours and price"],
       ["memory", "Fit the right details in the context window"],
       ["uneven", "Check a sign before ordering letters"],
-      ["tools", "Look up a parcel before replying"],
+      ["tools", "Check whether a tool ran"],
       ["attacks", "Keep a private code out of an email"],
     ],
   },
