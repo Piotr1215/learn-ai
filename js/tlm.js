@@ -1,24 +1,29 @@
-// The page of the tiny language model (#tlm): train it, see where it looks, cut a link. The model itself is in tiny.js.
-import { count, create, moods, numbers, places, ranked, read, score, sentence, lessons, ending, step, STEPS, test, vocab } from './tiny.js';
+// The tiny language model that the reader trains: its page (#tlm) and its part in three lessons. The model itself is in tiny.js.
+import { count, create, lean, moods, numbers, places, ranked, read, score, sentence, lessons, ending, step, STEPS, test, vocab } from './tiny.js';
 import { escape } from './html.js';
 import { morph } from './morph.js';
+import { numberOf } from './structure.js';
 
 const PLACE = 1, LAST = 9; // where the place and the last word stand in the sentence
 const SECONDS = 5; // the training would be over in a blink, so it gets time to be watched
 
-export const begin = (seed = 1) => ({ step: 'new', seed, place: 'river', mood: 'quiet', who: LAST, bet: null, cuts: [], tried: [] });
+// Each part shows one thing that this model really does. Heads and layers have none, because more of them did not help it.
+export const parts = { counting: 'Is the last word enough?', rows: 'What does it learn about a word?', attention: 'How does it know which bank you mean?' };
+export const begin = (seed = 1, kind = 'page') => ({ kind, step: 'new', seed, place: 'river', mood: 'quiet', who: LAST, bet: null, cuts: [], tried: [] });
 const link = (from, to) => `${from}-${to}`;
 export function change(s, name, value) {
   if (name === 'train') return { ...s, step: 'training' };
   if (name === 'trained') return { ...s, step: 'trained' };
+  if (name === 'swap') return { ...s, step: 'swapped', bet: value, place: 'city' };
+  if (name === 'side') return { ...s, step: 'training', bet: value };
   if (name === 'place') return { ...s, place: value, tried: [...new Set([...s.tried, value])] };
   if (name === 'mood') return { ...s, mood: value };
-  if (name === 'word' && s.step === 'trained') return Number(value) === LAST ? s : { ...s, step: 'looked', bet: Number(value) };
+  if (name === 'word' && s.step === 'trained' && !['counting', 'rows'].includes(s.kind)) return Number(value) === LAST ? s : { ...s, step: 'looked', bet: Number(value) };
   if (name === 'word' && s.step === 'free') return { ...s, who: Number(value) };
   if (name === 'cutPlace') return { ...s, step: 'cut', cuts: [link(LAST, PLACE)], tried: [s.place] };
   if (name === 'explore') return { ...s, step: 'free', cuts: [] };
   if (name === 'link') { const id = link(s.who, value); return { ...s, cuts: s.cuts.includes(id) ? s.cuts.filter((x) => x !== id) : [...s.cuts, id] }; }
-  if (name === 'again') return begin(s.seed + 1);
+  if (name === 'again') return begin(s.seed + 1, s.kind);
   return s;
 }
 const reading = (s, model) => read(model, numbers(sentence(s.place, s.mood)), (i, j) => s.cuts.includes(link(i, j)));
@@ -26,7 +31,34 @@ const chips = (name, list, now) => `<div class="row tl-chips">${list.map((w) => 
 const button = (name, label, look = 'primary') => `<button type="button" class="${look}" data-tlm="${name}">${label}</button>`;
 const sized = (guess) => { const list = ranked(guess).slice(0, 3); return `<p class="sf-words">${list.map(({ word, share }) => `<span style="--s:${(0.85 + 0.85 * Math.sqrt(share / list[0].share)).toFixed(2)}">${escape(word)}</span>`).join(' ')}</p>`; };
 
+const next = (slug, words) => `<p class="sf-next-up"><b>Still missing.</b> ${words} <a href="#${slug}">Lesson ${numberOf(slug)}</a></p>`;
+const verdict = (right, said) => (right ? '<b class="yes">You saw that coming.</b>' : `You said “${said}”.`);
+const choose = (name, options) => `<div class="row tl-chips">${options.map(([value, label]) => `<button type="button" class="choice" data-tlm="${name}" data-value="${value}">${label}</button>`).join('')}</div>`;
+const busy = { head: 'It’s reading.', text: 'It reads a sentence and guesses each next word. After every few sentences, all its weights move a little.' };
+
+// The model that never looks back: it has only the last word to go by.
+function saysLast(s, model, r) {
+  const best = ranked(r.guesses[LAST])[0].word;
+  if (s.step === 'new') return { head: 'This model sees only the last word.', text: 'The rest of the sentence is hidden from it. Its weights are still random numbers, so train it first.', todo: button('train', 'Train it') };
+  if (s.step === 'training') return busy;
+  if (s.step === 'trained') return { head: `It says “${best}”.`, text: 'It has read all its sentences many times, always with one word in view.', todo: `<p class="sf-ask">Swap “river” for “city”. Will its guess change?</p>${choose('swap', [['yes', 'It will'], ['no', 'It won’t']])}` };
+  return { head: `Every place gets “${best}”.`, text: `${verdict(s.bet === 'no', 'It will')} The last word is always “of”. In its sentences, “fish” and “money” come after “of” equally often, so it can’t do better.`,
+    todo: chips('place', places, s.place) + next('rows', 'It has to know that a river and a city are different.') };
+}
+// What the places come to mean. Each one pushes the guess to one of two sides.
+function saysWords(s, model) {
+  const [river, sea, city] = ['river', 'sea', 'city'].map((w) => lean(model, w));
+  if (s.step === 'new') return { head: 'These words mean nothing to it yet.', text: 'Each place can push the guess towards “fish” or “money”. So far the pushes are random and weak.', todo: `<p class="sf-ask">Nobody tells it what a sea is. Where will “sea” be after the training?</p>${choose('side', [['river', 'Beside “river”'], ['city', 'Beside “city”']])}` };
+  if (s.step === 'training') return { ...busy, text: `${busy.text} Watch the places move.` };
+  const at = Math.abs(sea - river) < Math.abs(sea - city) ? 'river' : 'city';
+  return { head: `“Sea” is beside “${at}”.`, text: `${verdict(s.bet === at, `beside ${s.bet}`)} It still can’t picture a sea. It only read what comes after each place, and for a sea and a river that was the same. We picked a start that shows this clearly. With other random numbers the picture can be messier.`,
+    todo: next('attention', 'The place comes early in the sentence, and the guess comes at the end. How does one reach the other?') };
+}
+const pushes = (model) => `<div class="tl-pushes"><p class="sub"><span>← money</span><span>fish →</span></p><ul>${places.map((w) => { const at = lean(model, w); return `<li style="--at:${at.toFixed(3)}"><span>${w}</span><span class="sr">, ${at > 0.8 ? 'pushes to fish' : at < 0.2 ? 'pushes to money' : 'no clear push'}</span></li>`; }).join('')}</ul></div>`;
+
 function says(s, model, r) {
+  if (s.kind === 'counting') return saysLast(s, model, r);
+  if (s.kind === 'rows') return saysWords(s, model);
   const words = sentence(s.place, s.mood), best = ranked(r.guesses[LAST])[0].word;
   const top = r.looks[LAST].indexOf(Math.max(...r.looks[LAST]));
   if (s.step === 'new') return { head: 'It knows nothing yet.', text: `Its ${count(model).toLocaleString('en')} weights are random numbers, so its guess is random, too.`, todo: button('train', 'Train it') };
@@ -38,7 +70,7 @@ function says(s, model, r) {
     const same = best === ending(s.place);
     return { head: both ? `Now every place gets “${best}”.` : same ? `It still says “${best}”.` : `Now it says “${best}”.`,
       text: both ? 'The place is still in the sentence, but “of” can’t look at it any more. So that link really is how it knows.' : same ? 'Does it know, or is it just lucky? Try other places, by the water and in town.' : 'Try other places, by the water and in town. Does the guess still change?',
-      todo: chips('place', places, s.place) + (both ? `<p class="sf-ask">Join the link again and look around.</p>${button('explore', 'Open the whole model')}` : '') };
+      todo: chips('place', places, s.place) + (both ? `<p class="sf-ask">Join the link again and look around.</p>${s.kind === 'page' ? button('explore', 'Open the whole model') : '<a class="primary" href="#tlm">Open the whole model</a>'}` : '') };
   }
   const own = r.looks[s.who].map((share, j) => ({ share, j })).filter(({ j }) => j < s.who), list = own.sort((a, b) => b.share - a.share || a.j - b.j).filter(({ j }, n) => n < 3 || s.cuts.includes(link(s.who, j)));
   return { head: `What does “${words[s.who]}” see?`, text: s.who ? 'Tap any word in the sentence. The words it looks at light up. It never sees the words after it.' : 'This is the first word, so there is nothing to look back at. Tap another one.',
@@ -48,19 +80,21 @@ function says(s, model, r) {
 
 export function draw(s, model) {
   const r = reading(s, model), words = sentence(s.place, s.mood), { head, text, todo = '' } = says(s, model, r);
-  const open = ['looked', 'cut', 'free'].includes(s.step), tap = s.step === 'trained' || s.step === 'free';
+  const blind = s.kind === 'counting', open = ['looked', 'cut', 'free'].includes(s.step), tap = !blind && (s.step === 'trained' || s.step === 'free');
+  const h = s.kind === 'page' ? 'h2' : 'h3', side = `<div class="tl-says"><${h} tabindex="-1">${head}</${h}><p>${text}</p>${todo}</div>`;
+  if (s.kind === 'rows') return `<div class="tl-bench"><div>${pushes(model)}</div>${side}</div>`;
   const chip = (word, j) => {
     const share = open && j < s.who ? r.looks[s.who][j] : 0, gone = s.cuts.includes(link(s.who, j));
-    const kind = [j === s.who && open ? 'who' : '', open && j > s.who ? 'later' : '', gone ? 'gone' : ''].filter(Boolean).join(' ');
-    const note = !open ? '' : j === s.who ? ', this word is looking' : gone ? ', link cut' : share > 0.3 ? ', it looks here a lot' : share > 0.1 ? ', it looks here a little' : '';
+    const kind = [j === s.who && open ? 'who' : '', open && j > s.who ? 'later' : '', gone ? 'gone' : '', blind && j < LAST ? 'unseen' : ''].filter(Boolean).join(' ');
+    const note = blind ? (j < LAST ? ', hidden from the model' : '') : !open ? '' : j === s.who ? ', this word is looking' : gone ? ', link cut' : share > 0.3 ? ', it looks here a lot' : share > 0.1 ? ', it looks here a little' : '';
     const inside = `${escape(word)}<i aria-hidden="true"></i>${note ? `<span class="sr">${note}</span>` : ''}`;
     return `<li class="${kind}" style="--look:${Math.sqrt(share).toFixed(3)}">${tap && !(s.step === 'trained' && j === LAST) ? `<button type="button" data-tlm="word" data-value="${j}">${inside}</button>` : `<span>${inside}</span>`}</li>`;
   };
   return `<div class="tl-bench"><div>
       <ol class="tl-words" aria-label="The sentence">${words.map(chip).join('')}<li class="tl-guess"><span>${escape(ranked(r.guesses[LAST])[0].word)}<span class="sr">, its guess</span></span></li></ol>
       <p class="sub">${s.who === LAST || !open ? 'Its best guesses for the next word' : `Its best guesses for the word after “${words[s.who]}”`}</p>${sized(r.guesses[open ? s.who : LAST])}
-      ${s.step === 'new' || s.step === 'training' ? `<div class="tl-test"><p class="sub">Test sentences it gets right</p><p class="tl-dots" role="img" aria-label="${score(model)} of ${test.length}">${test.map((_, i) => `<i class="${i < score(model) ? 'on' : ''}"></i>`).join('')}</p><p class="sub">${model.read.toLocaleString('en')} sentences read</p></div>` : ''}
-    </div><div class="tl-says"><h2 tabindex="-1">${head}</h2><p>${text}</p>${todo}</div></div>`;
+      ${s.step === 'new' || s.step === 'training' || blind ? `<div class="tl-test"><p class="sub">Test sentences it gets right</p><p class="tl-dots" role="img" aria-label="${score(model)} of ${test.length}">${test.map((_, i) => `<i class="${i < score(model) ? 'on' : ''}"></i>`).join('')}</p><p class="sub">${model.read.toLocaleString('en')} sentences read</p></div>` : ''}
+    </div>${side}</div>`;
 }
 
 export const page = () => `<article class="tl-page"><p class="kicker">TLM · a tiny language model</p><h1 tabindex="-1">Train your own language model</h1>
@@ -70,16 +104,22 @@ export const page = () => `<article class="tl-page"><p class="kicker">TLM · a t
   <p><a href="https://github.com/Piotr1215/learn-ai/blob/main/js/tiny.js">Read its code</a>. The whole model and its training are in one file.</p>
   <ul>${lessons.map((x) => `<li>${escape(sentence(x.place, x.mood).join(' ').replace(' .', '.').replace(/(^|\. )t/g, '$1T'))} <b>${ending(x.place)}</b></li>`).join('')}</ul></details></article>`;
 
+export const section = (slug) => `<section class="paper tl-part" aria-labelledby="yours"><p class="kicker">Your TLM · part ${Object.keys(parts).indexOf(slug) + 1} of ${Object.keys(parts).length}</p><h2 id="yours" tabindex="-1">${parts[slug]}</h2>
+  <p class="sub">Here you train a tiny language model. It’s real and learns in your browser, but it only knows ${vocab.length} words and one kind of sentence.</p><div class="tlm"></div></section>`;
+
 // Puts the model on the page. It trains between two frames, so the page stays quick, and it stops when the reader leaves.
-export function open(root, say) {
-  let state = begin(), model = create(state.seed);
+export function open(root, say, kind = 'page') {
+  let state = begin(1, kind);
+  const fresh = () => create(state.seed, kind === 'counting');
+  let model = fresh();
+  const seconds = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : SECONDS;
   const paint = () => morph(root, draw(state, model));
   const train = () => {
     let started = null;
     const frame = (now) => {
       if (!root.isConnected || state.step !== 'training') return;
       started ??= now;
-      const due = Math.min(STEPS, Math.ceil((now - started) / 1000 / SECONDS * STEPS)), stop = performance.now() + 12;
+      const due = Math.min(STEPS, Math.ceil((now - started) / 1000 / seconds * STEPS)), stop = performance.now() + 12;
       while (model.steps < due && performance.now() < stop) step(model);
       if (model.steps >= STEPS) { state = change(state, 'trained'); paint(); tell(); } else { paint(); requestAnimationFrame(frame); }
     };
@@ -91,10 +131,10 @@ export function open(root, say) {
     if (!pressed) return;
     const { tlm: name, value } = pressed.dataset;
     state = change(state, name, value);
-    if (name === 'again') model = create(state.seed);
+    if (name === 'again') model = fresh();
     paint();
-    if (!pressed.isConnected || pressed.dataset.tlm !== name) root.querySelector('h2').focus({ preventScroll: true });
-    if (name === 'train') train();
+    if (!pressed.isConnected || pressed.dataset.tlm !== name) root.querySelector('h2, h3').focus({ preventScroll: true });
+    if (state.step === 'training') train();
     tell();
   });
   paint();

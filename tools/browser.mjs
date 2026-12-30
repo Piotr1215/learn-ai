@@ -10,7 +10,6 @@ import { examples } from '../js/examples.js';
 import { changed } from '../js/notebook.js';
 import { execute, runtime } from '../js/sandbox.js';
 import { along, recordings, text } from './teaching.mjs';
-import { grows } from '../js/sofar.js';
 import { walk } from './storyboard.mjs';
 import { ways } from './ways.mjs';
 
@@ -120,17 +119,15 @@ async function playAt(browser, width, height, colorScheme) {
           assert.equal(text(await page.locator('.task h3').innerText()), text(view.head));
           if (!stage) {
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
-            if (grows(slug)) {
-              // Fit the part, then try each bet that is offered until the machine moves on.
-              const next = page.locator('.sofar button:not([data-grow="again"])').first();
-              for (let k = 0; await next.count(); k++) {
-                here = `${slug} machine, press ${k + 1}`;
-                assert(k < 5, 'The machine never finishes');
-                await (touch ? next.tap() : next.click());
-                assert.deepEqual([...errors, ...await page.evaluate(inspect, { first: false, stage })], []);
-              }
-              assert(await page.locator('.sf-next-up a').isVisible());
+            // The reader's own tiny model: train it, bet and see the answer.
+            for (const way of { counting: ['train', 'swap', 'place'], rows: ['side'], attention: ['train', 'word"][data-value="6', 'cutPlace', 'place"][data-value="city'] }[slug] ?? []) {
+              here = `${slug} tiny model, ${way}`;
+              const next = page.locator(`.tlm [data-tlm="${way}"]`).first();
+              await (touch ? next.tap() : next.click());
+              await page.locator('.tlm h3').filter({ hasNotText: 'reading' }).waitFor();
+              assert.deepEqual([...errors, ...await page.evaluate(inspect, { first: false, stage })], []);
             }
+            if (await page.locator('.tlm').count()) assert(await page.locator('.tlm :is(.sf-next-up a, a[href="#tlm"])').isVisible());
             if (number < course.length) assert(await page.locator(`.after-work a[href="#${course[number].slug}"]`).isVisible());
           }
         }

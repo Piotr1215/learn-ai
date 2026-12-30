@@ -39,14 +39,15 @@ const V = vocab.length;
 // word: what a word means. place: where it stands. ask, offer and give: looking back. say: from meaning to the next word.
 const shapes = { word: [V, SIZE], place: [LONGEST, SIZE], ask: [SIZE, SIZE], offer: [SIZE, SIZE], give: [SIZE, SIZE], say: [SIZE, V] };
 
-export function create(seed = 1) {
+// `blind` makes a model that never looks back. It has to guess from the last word alone.
+export function create(seed = 1, blind = false) {
   const roll = dice(seed);
   const table = ([rows, columns]) => Float64Array.from({ length: rows * columns }, () => (roll() + roll() + roll() + roll() - 2) * 0.3);
   const weights = Object.fromEntries(Object.entries(shapes).map(([name, shape]) => [name, table(shape)]));
   const empty = () => Object.fromEntries(Object.entries(shapes).map(([name, [r, c]]) => [name, new Float64Array(r * c)]));
   // At first every word looks at all earlier words alike. A model that already prefers some words often gets stuck on them.
   weights.ask.fill(0);
-  return { weights, slope: empty(), speed: empty(), size: empty(), read: 0, steps: 0, fade: [1, 1], roll };
+  return { weights, slope: empty(), speed: empty(), size: empty(), read: 0, steps: 0, fade: [1, 1], roll, blind };
 }
 export const count = (model) => Object.values(model.weights).reduce((n, w) => n + w.length, 0);
 
@@ -75,7 +76,7 @@ export function read(model, ids, cut = () => false) {
   for (let i = 0; i < n; i++) {
     // A word looks at the words before it, never at what comes later. The first word has only itself.
     const scores = [];
-    for (let j = 0; j <= i; j++) { let s = 0; for (let k = 0; k < SIZE; k++) s += ask[i * SIZE + k] * offer[j * SIZE + k]; scores.push(cut(i, j) || (j === i && i > 0) ? -Infinity : s * SCALE); }
+    for (let j = 0; j <= i; j++) { let s = 0; for (let k = 0; k < SIZE; k++) s += ask[i * SIZE + k] * offer[j * SIZE + k]; scores.push(model.blind || cut(i, j) || (j === i && i > 0) ? -Infinity : s * SCALE); }
     looks.push(chances(scores));
     for (let j = 0; j <= i; j++) for (let k = 0; k < SIZE; k++) mixed[i * SIZE + k] += looks[i][j] * give[j * SIZE + k];
   }
@@ -84,6 +85,14 @@ export function read(model, ids, cut = () => false) {
   return { x, ask, offer, give, looks, mixed, guesses };
 }
 export const ranked = (guess) => guess.map((share, i) => ({ word: vocab[i], share })).sort((a, b) => b.share - a.share);
+
+// What a place tells the word that looks at it: 1 pushes the guess all the way to “fish”, 0 all the way to “money”.
+export function lean(model, place) {
+  const w = model.weights, [word, fish, money] = numbers([place, 'fish', 'money']);
+  const x = w.word.slice(word * SIZE, (word + 1) * SIZE).map((v, k) => v + w.place[SIZE + k]);
+  const push = through(through(x, w.give, SIZE), w.say, V);
+  return chances([push[fish], push[money]])[0];
+}
 
 // One sentence: how wrong was each guess, and which way should every weight move?
 export function learn(model, ids) {

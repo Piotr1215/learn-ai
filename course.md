@@ -82,25 +82,19 @@ The model of the second lane is a TLM, a tiny language model, at `#tlm`. It is r
 3. Where a model looks doesn’t prove why it answers. So the reader cuts the link and tries other places. Without the link every place gets the same word.
 4. After that, every word can be opened and every link can be cut.
 
-A part joins the model only when the reader can first watch the model fail without it. Two layers and more heads did not help with the sentences we tried, so the model has one of each. The sums use only arithmetic that all browsers round alike, so the same start gives the same model everywhere. This is a trial. The start page links to it, and no lesson does yet. Next come the training sentences as cards that the reader sorts.
+A part joins the model only when the reader can first watch the model fail without it. Two layers and more heads did not help with the sentences we tried, so the model has one of each. The sums use only arithmetic that all browsers round alike, so the same start gives the same model everywhere. This is a trial. The start page links to it. Next come the training sentences as cards that the reader sorts.
 
-## One sentence through five lessons
+### The tiny model in the lessons
 
-Lessons 15 to 19 end with the machine that the reader puts together in lesson 34. This is a trial. If it helps readers, the other lessons get it too. The page calls it an AI that finds the next word, and each box says what it does, because a reader may start at any lesson. Headings state the finding in plain words.
+Three lessons end with a part of it, below their own exercise. Each part shows one thing that this model really does, and its last line names what is still missing.
 
-“The river was quiet. The bank was full of” goes through the machine, and so does its twin with “city”. Each lesson keeps its own picture, and the machine shows where that picture belongs. First comes what the machine can’t do yet. The reader fits the new part, bets on whether it notices the word that differs, and sees both sentences. The last line names what is still missing, which is the question of the next lesson.
-
-| Lesson | New part | What the twins show |
+| Lesson | What the reader does | What the model shows |
 | --- | --- | --- |
-| 15 | A tally of which word came after “of” | Both sentences get “the”. The tally never sees the river. |
-| 16 | The star map | “Bank” has one star in both sentences. |
-| 17 | The mirror takes the tally’s place | Fish or people. With the differing word covered, both say money. |
-| 18 | Sixteen mirrors side by side | Cut the link from “river” to “bank”, and the money is back. |
-| 19 | 28 layers | After layer 18 both still guess people. Then the river turns into water and fish. |
+| 15 | Trains a model that sees only the last word, and bets whether it notices another place | River and city get the same word. |
+| 16 | Bets where “sea” will be, then trains the model and watches the places move | Places by the water push the guess to “fish”, places in town to “money”. |
+| 17 | Bets where the model looks, then cuts that link | Without the link every place gets the same word. |
 
-The pair is a clear case that we picked, and lessons 17 and 19 say so after the bet. Lesson 18 adds that the same cut changes little in the sentence about the city.
-
-A lesson that adds no part gets no machine for the sake of it. A talk leaves the machine out.
+Lessons 18 and 19 have no part, because more heads and layers did not help this model. They keep their recordings of a larger one. Don’t say in lesson 16 that similar words lie close together inside the tiny model. We measured it and they don’t. What they do share is where they push the guess. The start in lesson 16 was picked because it shows this clearly, and the text says so. A talk leaves these parts out.
 
 ## Rules for every lesson
 

@@ -1,8 +1,8 @@
 // The tiny language model: its arithmetic, its training, and every sentence that the page says about it.
 import assert from 'node:assert/strict';
 import { test as check } from 'node:test';
-import { create, ending, exp, learn, lessons, moods, numbers, places, ranked, read, score, sentence, step, STEPS, test, vocab } from '../js/tiny.js';
-import { begin, change, draw, page } from '../js/tlm.js';
+import { create, ending, exp, lean, learn, lessons, moods, numbers, places, ranked, read, score, sentence, step, STEPS, test, vocab } from '../js/tiny.js';
+import { begin, change, draw, page, parts, section } from '../js/tlm.js';
 
 const trained = (seed) => { const model = create(seed); for (let k = 0; k < STEPS; k++) step(model); return model; };
 const model = trained(1);
@@ -69,4 +69,24 @@ check('it only uses sums that every browser rounds alike', async () => {
   const { readFileSync } = await import('node:fs');
   const code = readFileSync(new URL('../js/tiny.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.floor', 'Math.imul', 'Math.sqrt']);
+});
+check('lesson 15: from the last word alone, every place is the same', () => {
+  const blind = create(1, true); for (let k = 0; k < STEPS; k++) step(blind);
+  assert.equal(new Set(places.map((p) => JSON.stringify(read(blind, numbers(sentence(p, 'quiet'))).guesses[9]))).size, 1);
+  assert.equal(lessons.filter((s) => ending(s.place) === 'fish').length, lessons.length / 2, 'fish and money come equally often');
+  const s = change(change(change(begin(1, 'counting'), 'train'), 'trained'), 'swap', 'no');
+  assert.match(plain(draw(s, blind)), /Every place gets “(fish|money)”\. You saw that coming/);
+  assert.equal(change({ ...s, step: 'trained' }, 'word', 1).step, 'trained', 'no word can be opened here');
+});
+check('lesson 16: the places sort themselves into fish and money, and the text says that the start was picked', () => {
+  for (const p of places) { assert.ok(ending(p) === 'fish' ? lean(model, p) > 0.95 : lean(model, p) < 0.05, p); assert.ok(Math.abs(lean(create(1), p) - 0.5) < 0.1, `${p} before`); }
+  const bet = change(begin(1, 'rows'), 'side', 'city');
+  assert.equal(bet.step, 'training');
+  assert.match(plain(draw(change(bet, 'trained'), model)), /“Sea” is beside “river”\. You said “beside city”\..*picked a start/);
+});
+check('lesson 17 ends at the whole model, and only three lessons have a part', () => {
+  const s = [['train'], ['trained'], ['word', 1], ['cutPlace'], ['place', 'city']].reduce((x, m) => change(x, ...m), begin(1, 'attention'));
+  assert.match(draw(s, model), /href="#tlm"/);
+  assert.deepEqual(Object.keys(parts), ['counting', 'rows', 'attention']);
+  for (const slug of Object.keys(parts)) assert.doesNotMatch(section(slug) + draw(begin(1, slug), create(1)), /NaN|undefined/);
 });

@@ -2591,74 +2591,15 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
  @keyframes reef-tag{from{transform:perspective(10em) rotateX(90deg)}}
 }
 
-/* The machine that grows at the end of a lesson */
-.sofar{margin-top:1.6em}
-.sofar .kicker{margin:0}
-.sofar h2{margin:.1em 0 .3em}
-.sofar>.sub{max-width:62ch}
-.sf-engine li{transition:background .4s;align-content:start;padding:.6em .5em}
-.sf-engine b{font-size:.95em}
-.sf-engine small{font-size:var(--sm);line-height:1.25;color:#142F36}
-.sf-engine .wm-gap small{color:#F6EBD0}
-.sf-engine .sf-next{border-color:var(--gold);background:#ffd54030}
-.sf-bench{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.4em 2em;align-items:start;margin-top:1em}
-.sf-board{display:grid;gap:.9em;min-width:0}
-.sf-says h3{margin:0 0 .3em}
-.sf-says p{margin:.3em 0 .8em}
-.sf-says .sf-ask{font-weight:700}
-.sf-says .row{margin-bottom:.6em}
+/* The tiny language model at the end of a lesson */
+.tl-part{margin-top:1.6em}
+.tl-part .kicker{margin:0}
+.tl-part>h2{margin:.1em 0 .3em}
+.tl-part>.sub{max-width:62ch;margin-bottom:1.2em}
 .sf-next-up{padding:.6em .8em;border-left:.25em solid var(--gold);background:var(--wash)}
-.sf-strip{margin:0;padding:.7em .9em;background:#FFFDF4;border:1px solid #D9CDB2;border-left:.5em dotted #D9CDB2;border-right:.5em dotted #D9CDB2;color:#142F36;font:600 1.1em/1.6 var(--serif)}
-.sf-strip mark{padding:0 .2em;background:#CFE3F5;color:inherit;border-radius:.2em}
-.sf-strip em{padding:0 .3em;background:#F3D266;border-radius:.2em;font-style:normal}
-.sf-strip s{color:transparent;text-decoration:none;background:repeating-linear-gradient(45deg,#7A4B5E 0 .3em,#8D5A6E .3em .6em);border-radius:.2em}
-.sf-fog{color:#5F6A6E}
-.sf-fog mark{background:#E8EFF3}
-.sf-fog b,.sf-fog em{color:#142F36}
-.sf-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
 .sf-words{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em .8em;margin:.5em 0 0;font-family:var(--serif);font-weight:700;line-height:1.3}
 .sf-words span{font-size:calc(var(--s)*1em)}
-.sf-tally{display:grid;gap:.45em;margin:0}
-.sf-tally div{display:grid;grid-template-columns:7em 1fr;align-items:center}
-.sf-tally dt{font:700 1em var(--serif)}
-.sf-tally dd{display:flex;gap:.35em;margin:0}
-.sf-tally i{width:.22em;height:1.4em;background:currentColor;border-radius:.1em;transform:rotate(6deg)}
-.sf-sky,.sf-loom{display:block;width:100%;max-width:32em;height:auto}
-.sf-sky rect{fill:#16263F}
-.sf-sky>path{fill:none;stroke:#8FB3D9;stroke-width:2;stroke-dasharray:3 6}
-.sf-sky g path{fill:#F5EBC4}
-.sf-sky g.near path{fill:#9FC4B4}
-.sf-sky g.here path{fill:#FFC14A}
-.sf-sky text{fill:#F5F1E2;font:600 17px Lato,sans-serif;text-anchor:middle}
-.sf-sky .here text{font-size:21px}
-.sf-loom path{fill:none;stroke:var(--act);stroke-width:4;stroke-linecap:round}
-.sf-loom path.cut{stroke:var(--muted);stroke-width:3;stroke-dasharray:14 26}
-.sf-loom text{fill:var(--fg);font:700 21px var(--serif);text-anchor:middle}
-.sf-tower{width:100%;max-width:26em;border-collapse:collapse}
-.sf-tower th,.sf-tower td{padding:.28em .7em;text-align:left;border-bottom:1px solid var(--line)}
-.sf-tower thead th{color:var(--muted);font-size:var(--sm)}
-.sf-tower tbody th{width:6em;font-weight:400;color:var(--muted)}
-.sf-tower td{font:700 1.05em var(--serif)}
-.sf-tower .apart td{background:#F3D266;color:#142F36}
 .quiet-button{padding:.4em 0;border:0;background:none;color:var(--link,var(--act));font:inherit;font-size:var(--sm);text-decoration:underline;cursor:pointer}
-@media(max-width:760px){.sf-bench{grid-template-columns:minmax(0,1fr)}.sf-pair{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:no-preference){
- .sf-engine .sf-next{animation:sf-wait 1.6s ease-in-out infinite alternate}
- .sf-tally i{animation:sf-stroke .25s both}
- .sf-loom path:not(.cut){stroke-dasharray:400;animation:sf-thread 1s ease-out both}
- .sf-tower tr{animation:sf-floor .35s calc(var(--i)*.12s) both}
- .sf-strip em{animation:sf-stroke .5s both}
- @keyframes sf-wait{to{background:#ffd54066}}
- @keyframes sf-stroke{from{opacity:0;transform:translateY(-.5em)}}
- @keyframes sf-thread{from{stroke-dashoffset:400}}
- @keyframes sf-floor{from{opacity:0;transform:translateY(.6em)}}
-}
-@media(max-width:760px){
- .wm-engine.sf-engine{grid-template-columns:minmax(0,1fr)}
- .sf-engine li,.sf-engine .wm-gap{grid-template-columns:1.8em 5.2em minmax(0,1fr);justify-items:start;align-items:center;gap:.5em;min-height:2.8em;padding:.3em .6em;text-align:left}
- .sf-engine svg{width:1.8em;height:1.8em}
- .sf-engine .wm-gap span{grid-column:1/3;font-size:1.2em;padding-left:.4em}
-}
 
 /* The tiny language model (#tlm). The brighter a word, the more the chosen word looks at it. */
 .tl-page{padding:1.6em 0 3em}
@@ -2673,13 +2614,19 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .tl-words i{position:absolute;left:.4em;right:.4em;bottom:.2em;height:.18em;border-radius:1em;background:var(--ink);transform:scaleX(var(--look,0));transform-origin:left}
 .tl-words .who>*{background:var(--ink);border-color:var(--gold);color:#FFF6DF}
 .tl-words .later>*{background:none;color:var(--muted)}
+.tl-words .unseen>*{background:repeating-linear-gradient(45deg,#D8D0BA 0 .3em,#E6DFCB .3em .6em);color:#4E5A5C}
+.tl-pushes .sub{display:flex;justify-content:space-between;font-weight:700}
+.tl-pushes ul{list-style:none;margin:.4em 0 0;padding:0;display:grid;gap:.45em}
+.tl-pushes li{position:relative;height:2.3em;border-radius:.4em;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--edge) 0 calc(50% + 1px),transparent 0),var(--wash)}
+.tl-pushes li:before{content:none}
+.tl-pushes li>span:first-child{position:absolute;top:0;left:calc(var(--at)*100%);transform:translateX(calc(var(--at)*-100%));padding:.25em .7em;border-radius:.4em;background:var(--gold);color:var(--ink);font:700 1.1em/1.6 var(--serif)}
 .tl-words .gone>*{border:2px dashed var(--red);text-decoration:line-through}
 .tl-words .tl-guess>*{background:var(--act);color:var(--on)}
 .tl-dots{display:flex;flex-wrap:wrap;gap:.35em;margin:.4em 0}
 .tl-dots i{width:1em;height:1em;border:2px solid var(--good);border-radius:50%}
 .tl-dots .on{background:var(--good)}
 .tl-test{margin-top:1.4em}
-.tl-says h2{margin:0 0 .3em;font-size:1.5em}
+.tl-says :is(h2,h3){margin:0 0 .3em;font-size:1.5em}
 .tl-says .sf-ask{margin:1em 0 .5em;font-weight:700}
 .tl-says>.primary{margin-top:1em}
 .tl-says .sf-ask+.primary{margin-top:.2em}
