@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { course } from '../js/course.js';
 import { training } from '../js/data.js';
 import { chain, chainStep, customers, draw, follows, height, join, learnTaste, letters, mark, prefers, says, slope, twoLayers } from '../js/lab.js';
 
@@ -151,4 +152,11 @@ test('the answers of lesson 25 come from the same model as the others', () => {
   assert.equal(sheets.revision, answers.models[sheets.model]);
   assert.equal(sheets.sheets.hours.text, answers.chat.hours.text.trim());
   for (const key of ['careful', 'prices']) assert.match(sheets.sheets[key].text, /not provided|no mention/);
+});
+
+test('a check rewards only what the evidence shows', () => {
+  const right = (slug) => course.find((l) => l.slug === slug).check.options.find((o) => o.right).say;
+  assert.doesNotMatch(right('exam'), /memori/, 'two scores can’t show how the model did it');
+  assert.match(right('scale'), /same kind/, 'a scaling law needs similar conditions');
+  assert.doesNotMatch(readFileSync(new URL('../js/examples.js', import.meta.url), 'utf8'), /the slider/, 'the exercise has presses');
 });

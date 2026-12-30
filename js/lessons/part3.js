@@ -333,11 +333,11 @@ export const exam = {
   sources: ['exams'],
   watch: ['network', 3229, 'learned or memorised'],
   check: {
-    ask: 'A model has almost no loss on the examples it trained on, and a high loss on held-out ones. What happened?',
+    ask: 'A model has almost no loss on the examples it trained on, and a high loss on held-out ones. What do the two scores show?',
     options: [
       { say: 'It needs to train longer on the same examples.', why: 'This would make it even better at repeating them.' },
-      { say: 'It memorised the examples.', right: true, why: 'Yes, this is overfitting. More varied examples would help, or stopping earlier.' },
-      { say: 'The held-out examples are wrong.', why: 'This can happen, but the usual reason is that the model learned the examples and not what they have in common.' },
+      { say: 'It does worse on examples it hasn’t seen.', right: true, why: 'Yes. A gap like this is the warning sign of overfitting. The model may use a shortcut, or the new examples may differ from the practice ones. Look at its mistakes to find out which.' },
+      { say: 'It must have memorised every example.', why: 'It may have, but the scores alone can’t show that. New examples of a different kind would open the same gap.' },
     ],
   },
   words: [

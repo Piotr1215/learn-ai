@@ -264,7 +264,7 @@ function result(s, data, pickup) {
       compare(s, data, picked) + (ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
       (ready ? tokenPreview(pickup) : '') + rules(s) + labelList).replaceAll('<details>', '<details name="collection-inspector">'),
     copy: '<p><b>Automatic checks on your text</b></p>' + checked +
-      (ready ? '<p>Each line holds one page. You’ve prepared the text. No model has trained on it yet.</p>' + quiet('Your next task turns text into pieces. Later the refund exercise can read this file in the same tab.') :
+      (ready ? '<p>Each line holds one page. You’ve prepared the text. No model has trained on it yet.</p>' + quiet('Your next task turns text into pieces. In <a href="#route-try">lesson ' + numberOf('route') + '</a> a tiny model trains on this file, if you keep this tab open.') :
         quiet(fixLabels ? `Change the “${escape(data.pages.find(p => p.id === first).title)}” label. The filter will check every page again using your new label.` : 'Change the cleanup rules to keep both facts without the clutter.')),
     pages: ready ? picked.map(r => r.line) : undefined, actions: '', done: ready,
   };

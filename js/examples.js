@@ -322,7 +322,7 @@ for number, adds in enumerate(layers):
   chances: {
     full: {"title": "Compare temperatures using the same recorded tickets.", "try": "Change TEMPERATURES to any recorded temperatures in data/draws.json.", "dependencies": []},
     title: "The same tickets, another temperature",
-    try: "Set temperature to 0.1. The tickets stay the same. How many different words are left?",
+    try: "Set temperature to 0.1. The tickets stay the same. How many different words do the four tickets pick now? The others keep a small chance.",
     code: `# Five recorded chances at temperature 1, rounded
 chances = [("open", 0.139), ("now", 0.073), ("ready", 0.062),
            ("in", 0.044), ("closed", 0.043)]
@@ -384,7 +384,7 @@ days = card_hours / (cards * 24)
 print("days:", days)
 print("total dollars:", card_hours * hourly_price)
 print("within 60 days:", days <= 60)`,
-    why: "This is the same rental illustration as the slider. It assumes perfect sharing of the work. Real cards also spend time communicating.",
+    why: "These are the cards and the price from the exercise. It assumes perfect sharing of the work. Real cards also spend time communicating.",
   },
   base: {
     full: {"title": "Change examples on a base model's page.", "try": "Try --labels 111 --repair charged to compare a billing example with no extra example.", "dependencies": []},

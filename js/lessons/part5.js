@@ -92,11 +92,11 @@ export const scale = {
   sources: ['scaling', 'chinchilla', 'deepseek', 'olmo', 'beam'],
   watch: ['intro', 1543, 'scaling laws'],
   check: {
-    ask: 'What can scaling laws predict?',
+    ask: 'What can scaling laws help you estimate?',
     options: [
-      { say: 'How low the loss will get with more weights, text and time.', right: true, why: 'Yes. And only that. Which new abilities come with it, you see afterwards.' },
-      { say: 'In which year a model will be as clever as a person.', why: 'They are about one number, the loss of guessing the next piece.' },
-      { say: 'Which company will earn the most money with its model.', why: 'They say nothing about that, although many investors have acted as if they did.' },
+      { say: 'The loss of a larger training run of the same kind.', right: true, why: 'Yes. Smaller runs show the curve, and you follow it further. It’s an estimate, and it needs similar conditions.' },
+      { say: 'Which new things the larger model will be able to do.', why: 'A lower loss means that it guesses the next piece better. What it can do with that, you have to test.' },
+      { say: 'How many days you save by renting more cards.', why: 'That depends on how well the cards share the work. You worked it out from card hours in the exercise.' },
     ],
   },
   words: [

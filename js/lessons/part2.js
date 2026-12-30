@@ -97,11 +97,11 @@ export const pieces = {
   sources: ['subwords', 'letters', 'gemma', 'qwen3'],
   watch: ['deep', 467, 'cutting text into tokens'],
   check: {
-    ask: 'Why does a chat sometimes get the number of letters in a word wrong?',
+    ask: 'What can make it hard for a chat to count the letters in a word?',
     options: [
       { say: 'It has never learned to count to ten.', why: 'It can count things it sees one by one. The letters aren’t among them.' },
       { say: 'The word was missing in the library it read.', why: 'It has read the word many times, and nearly always as the same few pieces. How they are spelled, it has to learn from other texts.' },
-      { say: 'It gets the word in pieces, not as letters.', right: true, why: 'Yes. If you ask it to spell the word first, letter by letter, each letter becomes a piece of its own, and then it can count them.' },
+      { say: 'It gets the word in pieces, not as letters.', right: true, why: 'Yes. It has to know how each piece is spelled before it can count. Splitting the word into single letters helps, but it can still miscount.' },
     ],
   },
   words: [
