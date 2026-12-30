@@ -4,11 +4,11 @@ import { numberOf } from '../structure.js';
 import { escape } from '../html.js';
 import { choice, go, look, more, quiet, slip } from '../kit.js';
 
-const path = ['Collect web pages', 'Sort a sample', 'Filter and clean', 'Result'];
+const path = ['Open the sample sites', 'Keep or discard', 'Filter and clean', 'Result'];
 const options = { trim: 'Strip menu lines', unique: 'Remove exact copies', english: 'Keep only English pages' };
 const defaults = { trim: true, unique: true, english: false };
 const counter = n => `${n} page${n === 1 ? '' : 's'}`;
-const title = page => escape(page.title);
+const title = page => escape(page.title) + (['bank','invoice'].includes(page.id) ? ' (fictional)' : '');
 const text = line => escape(line).replaceAll('\n', '<br>');
 const translation = page => page.en ? quiet('In English · ' + escape(page.en)) : '';
 const shown = page => text(page.en || page.text);
@@ -90,16 +90,18 @@ function delivery(s, data) {
   const raw = pages.length ? slip(`${counter(pages.length)} · ${piles.length} distinct texts · ${repeats} extra copies`,
     `<p><b>${title(piles[0].item)}${times(piles[0].n)}</b> · ${escape(data.sites[piles[0].item.site].name)}</p><p>${text(piles[0].item.text)}</p>`) +
     more('Inspect all unfiltered pages', showPages(pages, data)) : '';
+  const intro = '<p class="file-origin">These pages and account records are made up. They come with the lesson. The simulation runs here without visiting a shop or using an AI account.</p>';
+  const books = more('How many books would a real collection fill?', '<p>FineWeb is a public collection of web text. Imagine printing it in books of 100,000 pieces of text each. You’d fill about 150 million books. At 3 cm each, the stack would be 4,500 km tall. That’s about one 85th of the way to the Moon.</p>');
   return {
-    board: stacks + (raw ? look(raw) : ''), hint: 'Three invented shop websites',
-    head: !s.pulled ? 'Collect the pages from all three shops.' : ready ? `${counter(pages.length)} collected. Only ${piles.length} are different.` : s.running ? 'Following links…' : 'Collection paused.',
-    copy: !s.pulled ? 'A web crawler follows links and saves the text of each page. Try it on these shops. Everything runs in this browser.'
-      : !ready ? 'The crawler visits each site once, even when a link leads back to the first shop.'
-        : `<p>One market story came in ${piles[0].n} times. The collection also includes menus, ads and private details. Nothing has been filtered yet.</p>` +
-          quiet('Start with a few examples. A filter will use your decisions on the rest.'),
-    actions: !s.pulled ? go('fetch', '', 'Collect pages from all shops')
+    goal: ready ? 'Look through the raw pages. What would you want a model to learn from them?' : 'Make a training file that keeps the opening days and the last pickup time.',
+    board: (s.pulled ? '' : intro) + stacks + (raw ? look(raw) : ''), hint: 'Simulation · in your browser',
+    head: !s.pulled ? 'Would you train on every page?' : ready ? `${counter(pages.length)} collected. Only ${piles.length} are different.` : s.running ? 'Following the sample links…' : 'Collection paused.',
+    copy: !s.pulled ? '<p>A web crawler follows links and saves pages. Here it follows links inside a file. Each page is a short excerpt so you can see what lands in the pile.</p>' + books
+      : !ready ? 'In this simulation the crawler follows each site’s links once, even when they point back to the first shop.'
+        : `<p>One story arrived ${piles[0].n} times. Imagine how often the model would see it compared with the opening hours.</p><p>We chose ${sampleOf(pages, data).length} examples to show different kinds of page. That’s a small teaching sample. You’ll decide what to keep, and a filter will handle the rest.</p>`,
+    actions: !s.pulled ? go('fetch', '', 'Simulate collecting the pages')
       : !ready ? playback(s, 'Finish collecting')
-        : go('sample', '', `Sort ${sampleOf(pages, data).length} sample pages`),
+        : go('sample', '', `Choose what to keep from ${sampleOf(pages, data).length} examples`),
     pulse: s.running ? 600 : 0,
   };
 }
@@ -112,12 +114,13 @@ function sorting(s, data) {
     return `<button type="button" class="sort-tray ${tag === 'in' ? 'keep' : 'discard'}" data-act="file" data-value="${tag}" data-drop data-stay><b>${label}</b><span>${inside.length ? inside.map(title).join(' · ') : 'Drop here'}</span></button>`;
   };
   return {
-    hint: s.before ? 'Review your label' : `Sample page ${Object.keys(s.labels).length + 1} of ${sample.length}`, head: 'Teach the filter what to keep.',
+    goal: 'Keep useful shop information. Discard ads, menus and private records. Drag a page into a tray or tap the tray.',
+    hint: s.before ? 'Review your label' : `Example ${Object.keys(s.labels).length + 1} of ${sample.length} · fictional pages`, head: 'Should a model learn from this page?',
     board: look(`<div class="paper-sheet ${page.id}" data-carry data-key="${page.id}"><small>${title(page)} · ${escape(data.sites[page.site].name)}${language(page)}</small><p>${shown(page)}</p></div>` +
       `<div class="sort-trays">${tray('in', 'Keep')}${tray('out', 'Discard')}</div>`),
-    copy: (s.before ? `<p>You chose “${s.before.labels[page.id] === 'in' ? 'Keep' : 'Discard'}” for this example. The other ${sample.length - 1} labels are unchanged.</p>` : `<p>You collected ${counter(pages.length)}. Sort ${sample.length} examples so the filter can sort the rest.</p>`) +
-      '<p>Keep useful shop information and advice. Discard ads, menus and private records.</p>' +
-      quiet('Drag the page into a tray or tap the tray. After the last label, the filter runs automatically.'),
+    copy: (s.before ? `<p>You chose “${s.before.labels[page.id] === 'in' ? 'Keep' : 'Discard'}” for this example. The other ${sample.length - 1} labels are unchanged.</p>` : `<p>We picked ${sample.length} examples from ${counter(pages.length)} so you need only label a few. The filter will copy your decisions to pages with similar words.</p>`) +
+      (page.id === 'bank' ? '<p>This account was invented for the lesson. Would this kind of detail belong in a public training file?</p>' : quiet('Keep facts and advice. Discard adverts, menus and personal records.')) +
+      quiet('After the last choice your browser runs the filter. The bar counts pages checked.'),
     actions: '',
   };
 }
@@ -128,7 +131,7 @@ function audit(s, data) {
   // text here and regain it when we process individual lines.
   const rows = prepare({ ...s, trim: false, unique: false, english: false }, data, s.scanned);
   const kept = retained(rows).length, ready = rows.length === total;
-  const meter = `<label class="read-meter">${rows.length} of ${total} checked · ${kept} kept · ${rows.length - kept} discarded<progress value="${rows.length}" max="${total}"></progress></label>`;
+  const meter = `<label class="read-meter">Browser filter · ${rows.length} of ${total} checked · ${kept} kept · ${rows.length - kept} discarded<progress value="${rows.length}" max="${total}"></progress></label>`;
   const target = ready ? rows.find(r => r.page.id === 'pickup') : rows.at(-1);
   const { page, example, shared, keep } = target;
   const trace = slip(`${title(page)} · ${keep ? 'Kept' : 'Discarded'}${language(page)}`, `<p>${shown(page)}</p>`) +
@@ -140,11 +143,12 @@ function audit(s, data) {
   const how = 'The filter counts words each page shares with your examples. The closest match wins. Each word counts once. Ties go to the first example.';
   return {
     board: meter + look(trace + more('Inspect the decisions', quiet(how) + roll('Decisions', log))),
-    hint: 'Live word matching in your browser',
+    hint: 'Your browser compares words · no AI service',
     head: ready ? (keep ? 'The pickup time survived, but so did the menu.' : 'The filter discarded the pickup time.') : s.running ? 'Matching pages to your examples…' : 'Filter paused.',
     copy: ready ? `<p>The pickup page shares ${shared.length} menu words with “${title(example)}”. The filter used your label for the whole page.</p>` +
       (s.trim && s.unique ? '<p>Clean the data to strip just the menu lines and remove repeated pages. That keeps the pickup time.</p>' :
         `<p>Cleanup will ${s.trim ? 'strip menus' : 'keep whole-page labels'} and ${s.unique ? 'remove copies' : 'keep repeats'}.</p>`) : how,
+    goal: ready ? 'The pickup page has a menu and a useful fact. Can you remove one and keep the other?' : 'The bar counts fictional pages checked against your examples. This filter runs in your browser.',
     actions: ready ? go('clean', '', 'Clean the training data') : playback(s, 'Finish filtering'),
     pulse: s.running ? 240 : 0,
   };
@@ -178,7 +182,7 @@ export function inspect(picked, data) {
 const checkLine = (ok, label, words) => `<p><b class="${ok ? 'yes' : 'no'}">${ok ? '✓' : '✗'} ${label}</b> ${words}</p>`;
 function checks(report) {
   const { days, time, issues } = report;
-  return `<div class="text-checks">${checkLine(days, 'Open on Thursday?', days ? 'Yes, Wednesday to Saturday.' : 'Opening days missing.')}${checkLine(time, 'Last pickup?', time ? '4 pm.' : 'Time missing.')}${checkLine(!issues.length, issues.length ? 'Still in the text' : 'Removed', issues.length ? issues.join(', ') + '.' : 'Ads, menus, copies and private records.')}</div>`;
+  return `<div class="text-checks">${checkLine(days, 'Open on Thursday?', days ? 'Yes, Wednesday to Saturday.' : 'Opening days missing.')}${checkLine(time, 'Last pickup?', time ? '4 pm.' : 'Time missing.')}${checkLine(!issues.length, issues.length ? 'Still in the text' : 'Removed', issues.length ? issues.map(x => x === 'private account details' ? 'fictional account details' : x).join(', ') + '.' : 'Ads, menus, copies and private records.')}</div>`;
 }
 
 function removed(rows) {
@@ -201,11 +205,12 @@ function scrubbing(s, data) {
   const menu = rows.filter(r => r.line !== r.page.text).length;
   const repeats = rows.filter(r => r.reason === 'Extra copy').length;
   return {
-    board: look(`<label class="read-meter">${rows.length} of ${total} cleaned<progress value="${rows.length}" max="${total}"></progress></label>` +
+    board: look(`<label class="read-meter">Browser cleanup · ${rows.length} of ${total} cleaned<progress value="${rows.length}" max="${total}"></progress></label>` +
       slip('Cleanup log', `<p>Menu lines stripped · ${menu}</p><p>Extra copies removed · ${repeats}</p><p>Pages kept · ${kept.length}</p>`) +
       (kept.length ? slip('Latest text kept', `<p>${text(kept.at(-1).line)}</p>`, 'answer') : '')),
-    hint: 'Live cleanup · in your browser', head: s.running ? 'Cleaning the text…' : 'Cleanup paused.',
-    copy: 'The program starts from the original pages, applies your labels and cleanup rules, then checks the result for pickup information.',
+    goal: 'Your browser is rebuilding the file. The bar counts how many sample pages it has cleaned.',
+    hint: 'Local cleanup · fictional pages', head: s.running ? 'Cleaning the text…' : 'Cleanup paused.',
+    copy: 'The filter starts with the original pages, applies your labels and cleanup rules, then checks whether the facts survived.',
     actions: playback(s, 'Finish cleanup'), pulse: s.running ? 220 : 0,
   };
 }
@@ -236,7 +241,7 @@ function result(s, data, pickup) {
   if (privateKept || adsKept) {
     for (const id of [privateKept && 'bank', adsKept && 'advert'].filter(Boolean)) {
       const bad = picked.filter(r => r.example.id === id);
-      review.push(slip(`Your “Keep” label · ${title(bad[0].example)}`, `<p>${bad.length} pages got through, including “${title(bad.at(-1).page)}”.</p>`));
+      review.push(slip(`Your “Keep” label · ${title(bad[0].example)}`, `<p>${bad.length} pages got through, including “${escape(bad.at(-1).page.title)}”. ${id === 'bank' ? 'Both records are invented.' : 'The filter treated the second advert like the first.'}</p>`));
     }
   }
   if (!report.days) review.push(slip('Opening days · Missing', `<p>${s.labels.notice === 'out' ? 'You discarded the opening notice. The filter also discarded the workshop notice that matched it.' : 'The English-only rule dropped the French opening notice.'}</p>`));
@@ -244,22 +249,24 @@ function result(s, data, pickup) {
   if (report.issues.includes('repeated pages')) review.push(slip('Repeated news', `<p>The same market story appears ${picked.filter(r => r.page.id === 'paper').length} times.</p>`));
   const fixLabels = privateKept || adsKept || (!report.days && s.labels.notice !== 'in');
   const first = privateKept ? 'bank' : adsKept ? 'advert' : 'notice';
-  const fix = fixLabels ? go('relabel', first, 'Revisit “' + title(data.pages.find(p => p.id === first)) + '”') : go('resetRules', '', 'Restore cleanup rules and run again');
+  const remedy = privateKept ? 'Remove both fictional account pages' : adsKept ? 'Remove both adverts' : 'Keep the opening notice';
+  const fix = fixLabels ? go('repair', first, remedy) : go('resetRules', '', 'Restore cleanup rules and run again');
   const labelList = more('Edit the sample labels', '<div class="page-labels">' + data.sample.map(id => {
     const page = data.pages.find(p => p.id === id);
     return `<div><span>${title(page)} · ${s.labels[id] === 'in' ? 'Keep' : 'Discard'}</span>${choice('relabel', id, 'Edit')}</div>`;
   }).join('') + '</div>');
   const checked = checks(report);
   return {
-    hint: `Result · ${counter(rows.length)} collected · ${picked.length} kept`,
-    head: ready ? 'Here’s what the model will train on.' : 'The training text needs a repair.',
+    goal: ready ? 'Your training file is ready. Check the facts that made it through.' : 'Review your file. Fix the issue below, then check what changed.',
+    hint: `Fictional pages · ${counter(rows.length)} checked · ${picked.length} kept`,
+    head: ready ? 'Here’s what the model can learn from.' : privateKept ? 'A fictional statement slipped through.' : 'The training text needs a repair.',
     board: look(preview + (review.length ? roll('What needs attention', review) : '') +
       compare(s, data, picked) + (ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
       (ready ? tokenPreview(pickup) : '') + rules(s) + labelList).replaceAll('<details>', '<details name="collection-inspector">'),
     copy: '<p><b>Automatic checks on your text</b></p>' + checked +
-      (ready ? '<p>Each line holds one page. Next you’ll see how text becomes pieces a model can read. When you train Pip on refunds in this visit, he’ll read your file alongside the old shop notes.</p>' + quiet('These checks search the text. No model has been trained yet.') :
-        quiet(fixLabels ? 'Sort the flagged example again. The filter will rerun on the same collection.' : 'Change the cleanup rules to keep both facts without the clutter.')),
-    pages: ready ? picked.map(r => r.line) : undefined, actions: '', done: ready, review: !ready,
+      (ready ? '<p>Each line holds one page. You’ve prepared the text. No model has trained on it yet.</p>' + quiet('Your next task turns text into pieces. Later the refund exercise can read this file in the same tab.') :
+        quiet(fixLabels ? `Change the “${escape(data.pages.find(p => p.id === first).title)}” label. The filter will check every page again using your new label.` : 'Change the cleanup rules to keep both facts without the clutter.')),
+    pages: ready ? picked.map(r => r.line) : undefined, actions: '', done: ready,
   };
 }
 
@@ -267,6 +274,7 @@ const settings = s => ({ labels: s.labels, trim: s.trim, unique: s.unique, engli
 const cleanup = s => ({ ...s, at: 2, swept: 1, running: true });
 export const library = {
   needs: ['crawl', 'pickup'],
+  puzzle: { commit: ['file'], reveals: [{ text: 'The filter used your label for the whole page', invented: true }] },
   start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, swept: 0, ...defaults }),
   act(s, name, value, which, { crawl: data }) {
     const sites = Object.keys(data.sites).length;
@@ -296,6 +304,12 @@ export const library = {
       }
     }
     if (name === 'clean' && s.at === 2 && !s.swept && s.scanned === pages.length) return cleanup(s);
+    if (name === 'repair' && s.at === 3 && ['bank','advert','notice'].includes(value)) {
+      const replacement = value === 'notice' ? 'in' : 'out';
+      if (s.labels[value] === replacement) return s;
+      const labels = { ...s.labels, [value]: replacement };
+      return cleanup({ ...s, labels, before: settings(s) });
+    }
     if (name === 'rule' && s.at === 3 && Object.hasOwn(options, value)) return cleanup({ ...s, before: settings(s), [value]: !s[value] });
     if (name === 'resetRules' && s.at === 3) return cleanup({ ...s, before: settings(s), ...defaults });
     if (name === 'relabel' && s.at === 3 && data.sample.includes(value)) {

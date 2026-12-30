@@ -31,6 +31,7 @@ export const sources = {
   qwen: ['Qwen3 0.6B, the model of this course', 'Alibaba, 2025', 'https://huggingface.co/Qwen/Qwen3-0.6B'],
   qwenbase: ['Qwen3 0.6B Base', 'Alibaba, 2025', 'https://huggingface.co/Qwen/Qwen3-0.6B-Base'],
   qwen3: ['Qwen3 Technical Report', 'Alibaba, 2025', arxiv('2505.09388')],
+  moon: ['Distance to the Moon', 'NASA', 'https://science.nasa.gov/moon/facts/'],
   crawl: ['Common Crawl', 'The public collection of web pages', 'https://commoncrawl.org/'],
   jsonlines: ['One JSON record per line', 'Hugging Face Datasets', 'https://huggingface.co/docs/datasets/loading'],
   traininputs: ['Preparing text for pretraining', 'Hugging Face LLM Course', 'https://huggingface.co/docs/course/chapter7/6'],

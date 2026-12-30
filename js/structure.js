@@ -18,7 +18,7 @@ export const chapters = [
     gain: "how to teach Pip from mistakes and check him on requests he hasn’t practised",
     before: [["weights", "model"]],
     jobs: [
-      ["library", "Prepare the pages Pip will learn from"],
+      ["library", "Prepare a training file"],
       ["pieces", "Fit a pickup notice into a short message"],
       ["route", "Train Pip on a refund request"],
       ["neuron", "Spot a second report of the same problem"],

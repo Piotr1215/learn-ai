@@ -1319,3 +1319,7 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .rule-tests li:has(mark) b{color:var(--act)}
 .onstage .artboard:has(.rule-tests){gap:.38em}
 .onstage .rule-maker,.onstage .rule-tests{gap:.32em;font-size:.95em}
+
+.file-origin{line-height:1.35;border-left:.23em solid var(--act);padding:.45em .8em;background:var(--slip);border-radius:.32em}
+.onstage .artboard:has(.web-delivery) .file-origin{font-size:.92em;margin:0}
+.onstage .artboard:has(.web-delivery) .web-delivery>div{padding-block:.55em}

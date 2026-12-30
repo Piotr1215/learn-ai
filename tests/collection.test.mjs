@@ -48,7 +48,11 @@ test('one crawl collects three sites, following a cycle only once. Inspect a pau
   for (const p of web.pages) assert.ok(draw(all).board.includes(p.title));
   assert.deepEqual(all.labels, {});
   const first = draw(act(all, 'sample'));
-  assert.match(first.copy, /collected 50 pages.*Sort 6/);
+  assert.match(first.copy, /6 examples from 50 pages/);
+  assert.match(opening.board, /account records are made up.*without visiting a shop/);
+  assert.match(opening.board,/Simulate collecting/);
+  assert.match(first.copy, /browser runs the filter/);
+  assert.match(draw(run(library.start(), 'fetch finish sample file=in file=out file=in')).board, /Account statement .fictional./);
   const last = draw(run(library.start(), sort.slice(0, -8)));
   assert.match(last.board, /French, shown in English.*Wednesday to Saturday/);
   assert.doesNotMatch(last.board, /mercredi/);
@@ -77,6 +81,36 @@ test('the sixth decision starts a live filter. Pause it and inspect what caused 
   assert.equal(draw(kept).done, false);
   assert.match(draw(kept).board, /2 pages got through, including “Last payment”/);
   assert.ok(draw(run(kept, 'relabel=bank file=out finish clean finish')).done);
+});
+
+test('a single repair changes the source label for both fictional accounts and exposes what changed', () => {
+  const warned = run(end, 'relabel=bank file=in finish clean finish');
+  const view = draw(warned);
+  assert.match(view.board, /Remove both fictional account pages/);
+  assert.match(view.copy, /fictional account details/);
+  assert.doesNotMatch(view.board, /download="training.jsonl"/);
+  assert.equal(view.pages,undefined);
+  assert.equal(act(warned,'repair','other'),warned);
+  const repaired = run(warned,'repair=bank finish');
+  assert.equal(warned.labels.bank,'in');
+  assert.equal(repaired.labels.bank,'out');
+  assert.match(draw(repaired).board,/Removed Account statement .*Last payment/);
+  assert.equal(file(repaired),file(end));
+  assert.ok(draw(repaired).done);
+});
+
+test('each flagged training file has a visible route to a clean download', () => {
+  for (let mask = 0; mask < 64; mask++) {
+    const labels = Object.fromEntries(web.sample.map((id,i)=>[id,mask & 1 << i ? 'in' : 'out']));
+    let state = {...end, labels, unique:false, english:true, trim:false};
+    for (let i=0; i<4 && !draw(state).done; i++) {
+      const shown = draw(state).board.split('<details')[0];
+      const button = /data-act="(repair|resetRules)" data-value="([^"]*)"/.exec(shown);
+      assert.ok(button, shown);
+      state = act(act(state,button[1],button[2]),'finish');
+    }
+    assert.ok(draw(state).done, String(mask));
+  }
 });
 
 test('cleanup strips the menu, saves the pickup time and tests both facts without a quiz', () => {
