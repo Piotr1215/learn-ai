@@ -1342,8 +1342,59 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .surprise.two-bars .on i{background:var(--gold);outline:1px solid var(--edge)}
 .onstage .artboard:has(.two-bars) h3{margin:0}
 .onstage .artboard:has(.two-bars) .look{gap:.42em}
-.till-dots{display:grid;grid-template-columns:repeat(8,auto);gap:.1em .35em;justify-content:start}
-.till-dots i{font-style:normal}
+/* The punch reads through a fold. The two trays use the same recorded tickets. */
+.tram-map{color:var(--ink);background:#d7f0e9;border:2px solid var(--ink);border-radius:.7em;padding:.35em;box-shadow:0 .2em 0 var(--lift);max-width:29em;width:100%;margin:auto}
+.tram-map svg{display:block;width:100%}
+.tram-map>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
+.tram-map b,.tram-map button{font:900 var(--sm)/1.2 Lato,sans-serif}
+.tram-map button{color:var(--ink);padding:.42em .05em;border:2px solid var(--ink);border-radius:.4em;background:#fff9df;box-shadow:0 3px 0 var(--ink);min-height:44px}
+.tram-map button:hover,.tram-map button:focus-visible{background:var(--gold)}
+.tram-map button:active{box-shadow:none;transform:translateY(3px)}
+.tram-ticket,.tram-window{position:relative;display:grid;gap:.45em;padding:.58em .8em;border-radius:.32em;background:#fff2cd;color:var(--ink);box-shadow:0 .12em 0 #b5994d;border-inline:.25em dotted var(--ink)}
+.tram-ticket{grid-template-columns:1fr 1.15fr 3.65em;align-items:center;font-size:.95em}
+.tram-ticket>span>span{display:block;font-size:.8em;line-height:1.24}
+.tram-stamp{text-transform:uppercase;text-align:center;font-size:.78em;letter-spacing:.04em;border:.14em solid;border-radius:.3em;color:#9e3713;transform:rotate(-5deg)}
+.tram-stamp.paid{color:#075746;transform:rotate(5deg)}
+.tram-window{font-size:.92em;gap:.3em}
+.tram-window>b{font-size:.9em}
+.tram-window>div{border:2px solid var(--ink);border-radius:.2em;padding:.4em;background:white;line-height:1.24}
+.tram-window>div>div{margin-top:.22em;padding-top:.12em;border-top:2px dashed #846d38;color:#615031;font-size:.9em;transform-origin:top}
+.tram-window.unfolded>div>div{white-space:pre-line;font-size:1em;color:var(--ink)}
+.tram-trays{display:grid;gap:.5em}
+.tram-trays>div{display:grid;grid-template-columns:9em 1fr;gap:.7em;align-items:center}
+.tram-trays span{display:flex;align-items:center;gap:3%;background:var(--wash);padding:.45em .6em;border:1px solid var(--edge);border-bottom-width:5px;border-radius:.4em}
+.tram-trays i{display:block;width:8%;max-width:1.25em;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 2px #ffee9c,0 2px 0 #926826}
+.tram-log{max-height:14em;overflow:auto;overscroll-behavior:contain}
+.tram-log pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9em}
+.artboard:has(.tram-map,.tram-window,.tram-ticket),.artboard:has(.tram-map) .look{gap:.65em}
+.tram-trays .tram-favoured span{background:var(--mint);border-color:#27806e}
+.tram-trays .tram-favoured span::after{content:"↗";color:var(--ink);font-weight:900;margin-left:auto}
+.onstage .tram-map{max-width:23em}
+.onstage .tram-trays{gap:.3em}
+.onstage .tram-trays span{padding-block:.24em}
+.onstage .tram-window{font-size:.87em;gap:.18em}
+.onstage .artboard:has(.tram-map,.tram-window),.onstage .artboard:has(.tram-map) .look{gap:.45em}
+.onstage .artboard:has(.tram-window) details{margin:0}
+.onstage .artboard:has(.tram-window) summary{padding-block:.35em}
+.onstage .artboard:has(.tram-window){gap:.31em}
+@media(max-width:680px){
+ .tram-ticket{grid-template-columns:1fr 3.9em;line-height:1.24;gap:.26em;font-size:1em}
+ .tram-ticket>span>span{display:inline}
+ .tram-ticket .tram-stamp{grid-column:2;grid-row:1/3}
+ .tram-trays>div{grid-template-columns:1fr;gap:.18em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tram-car.running g{animation:ride-line 1.5s cubic-bezier(.44,.03,.35,1) both}
+ .tram-back .tram-car.running g{animation-name:ride-back}
+ .tram-stamp{animation:stamp-ticket .28s ease-out both}
+ .tram-window.unfolded>div>div{animation:open-ticket .46s ease-out both}
+ .tram-trays i{animation:pay-fare .36s var(--delay) ease-out both}
+}
+@keyframes ride-line{0%{transform:translateX(-390px)}45%,55%{transform:translateX(-195px)}}
+@keyframes ride-back{0%{transform:translateX(390px)}45%,55%{transform:translateX(195px)}}
+@keyframes stamp-ticket{0%{opacity:0;scale:1.6}80%{opacity:1;scale:.93}}
+@keyframes open-ticket{from{transform:perspective(10em) rotateX(-90deg)}}
+@keyframes pay-fare{0%{transform:translateY(-1.3em) rotateY(90deg);opacity:0}80%{transform:translateY(.12em)}}
 .notices{margin:0;padding-left:1.5em;display:grid;gap:.3em}
 .notices li::marker{color:var(--muted);font-size:var(--sm)}
 
