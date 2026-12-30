@@ -61,3 +61,16 @@ test('the card keeps only the travellers until a saved place is retrieved', () =
   }
   assert.equal(press(at(2),['step','3']).at,2);
 });
+
+test('the note has one place to live and says that it takes a place in the frame', () => {
+  const shown = (s) => memory.draw(s).board, inDrawer = (s) => shown(s).split('class="drawer"')[1].split('class="note-desk"')[0];
+  const empty = at(2), drawn = press(empty, ['jot', 'hat']);
+  assert.doesNotMatch(shown(empty), /data-value="card"/);
+  assert.match(shown(drawn), /data-act="put" data-value="card".*Put this note in the frame.*Takes one place/s);
+  assert.doesNotMatch(inDrawer(drawn), /class="note"/);
+  const placed = press(drawn, ['put', 'card']);
+  assert.match(shown(placed), /Your note is in the frame/);
+  const full = press(drawn, ['put', 'scene0'], ['put', 'scene1'], ['put', 'scene2']);
+  assert.match(shown(full), /The frame is full.*make room for the note/);
+  assert.doesNotMatch(shown(full), /data-act="put" data-value="card"/);
+});

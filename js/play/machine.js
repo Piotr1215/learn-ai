@@ -27,6 +27,12 @@ const early = (part, slot) => ({
 
 // Each ball is a first piece, and what our machine writes after it.
 export const balls = { sure: ['Sure', ', tell me more.'], happy: ['Happy', ' to help. Tell me more.'], well: ['Well', ', what comes to mind first?'] };
+// What the reader may send in for the second piece. Only the whole strip holds both the question and the reply so far.
+export const feeds = {
+  piece: { say: 'Just the new piece, “{ball}”', head: 'Then your message would be gone.', why: 'All the machine would see is “{ball}”. How could it know what you had asked?' },
+  message: { say: 'Your message again, as it was', head: 'Then it would start the same reply again.', why: 'Nothing on that paper says that “{ball}” is already written. What is missing?' },
+  strip: { say: 'The whole strip, with “{ball}” at the end' },
+};
 export const message = (s) => s.text.trim() || example;
 export const pieces = (s, data) => cut(message(s), data.joins.joins).flat();
 const answer = (s) => balls[s.ball].join('');
@@ -59,7 +65,7 @@ function build(s) {
   const shelf = `<div class="wm-shelf">${left.map((id) => `<button type="button" data-act="part" data-value="${id}"${left.length > 1 ? ' data-carry="machine"' : ''}>${parts[id].art}<span><b>${parts[id].name}</b> ${parts[id].does}</span></button>`).join('')}</div>`;
   return { goal: all ? 'The paper moves from left to right. Only the printer can add to it.' : 'Which part can use what you have so far? Choose it to fill the empty slot.', board: look(strip([message(s)]) + engine(s.placed, { slot: true }) + (all ? '' : shelf)) + (all ? go('step', '2', 'Close the lid and send the strip in') : ''),
     hint: all ? 'All the parts are in' : 'Five parts, one order', head: all ? 'The machine is ready.' : s.slip ? early(s.slip, s.placed) : last ? `The ${last.name.toLowerCase()} is in. What comes next?` : 'What has to happen to the text first?',
-    copy: all ? '<p>The strip comes out on the right with one more piece on it. Then it goes in on the left again.</p>' : s.slip ? `<p>The ${parts[s.slip].name.toLowerCase()} comes later. Which part prepares the text for it?</p>` : '<p>You know all these parts from the course. Each one needs what the part before it has made.</p>' };
+    copy: all ? '<p>The strip comes out on the right with one more piece on it. A reply needs many pieces. What happens then?</p>' : s.slip ? `<p>The ${parts[s.slip].name.toLowerCase()} comes later. Which part prepares the text for it?</p>` : '<p>You know all these parts from the course. Each one needs what the part before it has made.</p>' };
 }
 
 function travel(s, data) {
@@ -86,10 +92,11 @@ function travel(s, data) {
     ['Every piece has its place.', `<p>${list.length > n ? 'Here are the last few pieces. ' : ''}The dots stand for an embedding. The same piece starts with the same dots wherever it sits. In the next part, its neighbours matter.</p>`],
     [n > 1 ? 'The last piece looks back.' : 'There’s nothing to look back at.', '<p>Attention lets a piece use earlier ones. This happens in layer after layer, so a word like “bat” can take on a different meaning in each sentence.</p>'],
     ['Some pieces are likelier than others.', '<p>Larger balls stand for more likely openings. A sampler usually draws one. Choose a ball yourself to see how its word steers the rest of the reply.</p>'],
-    s.ran ? ['It stopped by itself.', '<p>Each piece extends the strip the next one depends on. A stop signal ends this reply.</p><p>The weights stay put. A real chat can reuse the work it did on earlier pieces.</p>']
-      : [`“${balls[s.ball]?.[0]}” is on the strip.`, '<p>The printer added just that piece. The machine can use it on the next pass. Watch the strip grow.</p>'],
+    s.ran ? ['It stopped by itself.', '<p>Each piece extends the strip the next one depends on. A stop signal ends this reply. We wrote its words for this paper model.</p><p>The weights stay put. A real chat can reuse the work it did on earlier pieces.</p>']
+      : s.feed === 'strip' ? ['The whole strip goes back in.', `<p>That way the machine can see your message and the reply so far. It goes through all five parts again and adds the next piece. </p>`]
+      : [s.feed ? feeds[s.feed].head : 'One piece is out. The reply isn’t finished.', `<p>${s.feed ? feeds[s.feed].why.replace('{ball}', balls[s.ball][0]) : `The printer added “${balls[s.ball]?.[0]}” and stopped. Our machine keeps no notes between two passes.`}</p>`],
   ][s.turn];
-  const button = s.turn < 4 ? go('crank', String(s.turn + 1), ['Cut the strip', 'Find the pieces on the map', 'Look back along the strip', 'Fill the urn with possible next pieces'][s.turn]) : s.turn === 4 ? '' : s.ran ? go('step', '3', 'Ask it something else') : go('run', 'all', 'Let it go round until it stops');
+  const button = s.turn < 4 ? go('crank', String(s.turn + 1), ['Cut the strip', 'Find the pieces on the map', 'Look back along the strip', 'Fill the urn with possible next pieces'][s.turn]) : s.turn === 4 ? '' : s.ran ? go('step', '3', 'Ask it something else') : s.feed !== 'strip' ? `<p>What has to go into the machine to get the second piece?</p><div class="quiz-options">${Object.entries(feeds).map(([id, { say }]) => choice('feed', id, say.replace('{ball}', escape(balls[s.ball][0])), { on: s.feed === id })).join('')}</div>` : go('run', 'all', 'Let it go round until it stops');
   return { goal: 'Follow your own words through the machine.', board: look(engine(5, { at: s.turn - 1 }) + `<div class="wm-bench">${bench}</div>`) + button,
     hint: s.turn ? parts[order[s.turn - 1]].does : 'The lid is made of glass', head: tell[0], copy: tell[1] };
 }
@@ -117,7 +124,7 @@ function explain(s) {
     hint: 'A case that you haven’t seen here', head: wrong ? 'Then something else must be true, too.' : 'What happened on Tuesday?', copy: `<p>${wrong ? cases[s.guess].why : 'Use the machine to explain it. What stays the same, and what is new on Tuesday?'}</p>` };
 }
 
-const fresh = () => ({ at: 0, text: '', placed: 0, slip: '', turn: 0, ball: '', ran: false, door: '', tried: [], guess: '', solved: false, quiz: null, savedQuiz: null, moves: [] });
+const fresh = () => ({ at: 0, text: '', placed: 0, slip: '', turn: 0, ball: '', feed: '', ran: false, door: '', tried: [], guess: '', solved: false, quiz: null, savedQuiz: null, moves: [] });
 function advance(s, act, value) {
   if (act === 'quiz' && value === 'open' && (s.at === 0 || s.solved)) return { ...s, quiz: s.savedQuiz || quiz.start(), savedQuiz: null };
   if (act === 'step' && ((value === '2' && s.at === 1 && s.placed === 5) || (value === '3' && s.at === 2 && s.ran) || (value === '4' && s.at === 3 && s.tried.length === 2))) return { ...s, at: Number(value) };
@@ -126,6 +133,8 @@ function advance(s, act, value) {
   if (s.at === 2) {
     if (act === 'crank' && s.turn < 4 && value === String(s.turn + 1)) return { ...s, turn: s.turn + 1 };
     if (act === 'ball' && s.turn === 4 && Object.hasOwn(balls, value)) return { ...s, turn: 5, ball: value };
+    if (act === 'feed' && s.turn === 5 && !s.ran && Object.hasOwn(feeds, value) && s.feed !== value && s.feed !== 'strip') return { ...s, feed: value };
+    // A trail that was saved before the question existed goes on without an answer to it.
     if (act === 'run' && value === 'all' && s.turn === 5 && !s.ran) return { ...s, ran: true };
   }
   if (s.at === 3 && act === 'door' && Object.hasOwn(doors, value) && !s.tried.includes(value)) return { ...s, door: value, tried: [...s.tried, value] };
@@ -135,7 +144,7 @@ function advance(s, act, value) {
 
 export const whole = {
   needs: ['joins'],
-  puzzle: [{ commit: ['explain'], reveals: [{ text: 'Nothing in the machine had changed', invented: true }] }],
+  puzzle: [{ commit: ['feed'], reveals: [{ text: 'The whole strip goes back in', invented: true }] }, { commit: ['explain'], reveals: [{ text: 'Nothing in the machine had changed', invented: true }] }],
   start: fresh,
   act(s, act, value = '') {
     const word = String(value);

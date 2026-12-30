@@ -47,7 +47,7 @@ export const memory = {
   check: {
     ask: 'A chat suggests a beach after you said you wanted mountains. You can scroll back to that message. How can you tell whether it reached the model?',
     options: [
-      { say: 'Check the request log for that reply.', right: true, why: 'Yes. Look at the text sent to the model. If the mountains are there, the model had the clue but answered badly. Otherwise the app left it out.' },
+      { say: 'Check the request log for that reply.', right: true, why: 'Yes. Look at the text sent to the model. If the mountains are there, the model had the clue but answered badly. Otherwise the app left it out. Most chat apps don’t show you a log. Then repeat the detail in a new message and see whether the answer changes.' },
       { say: 'Scroll up to the message.', why: 'That shows the saved conversation. The app can send only some of it.' },
       { say: 'Ask the model if it remembers.', why: 'That gives you another generated reply. To find out what was actually sent, inspect the request.' },
     ],

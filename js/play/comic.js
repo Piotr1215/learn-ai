@@ -86,8 +86,12 @@ function pack(s) {
   if (ok) return { goal: 'Your note saved a space for the last scene.', board: look(`<div class="slots">${slots}</div>`) + go('step','3','Make a postcard from the first stop'),
     hint: 'The strip is the saved chat', head: 'The frame is the context window.',
     copy: '<p>The model can use the text the app puts in the frame. The answer needs room there too.</p><p>You kept the hat and the friend together in a summary. What if the next question needs a detail you left out?</p>' };
-  const drawer = [...panels, 'card'].filter((id) => !seen.includes(id) && (id !== 'card' || s.card.length)).map((id) => `<button type="button" class="cel" data-carry="panel" data-act="put" data-value="${id}" aria-label="${names[id]}. Put it into the frame">${id === 'card' ? note(s) : picture(s, id)}</button>`).join('');
-  const writing = `<div class="row jot"><span>Your note has room for two things:</span>${[['hat', 'the hat'], ['friend', 'the friend'], ['stop', 'the first stop']].map(([id, words]) => choice('jot', id, words, { on: s.card.includes(id) })).join('')}</div>`;
+  const drawer = panels.filter((id) => !seen.includes(id)).map((id) => `<button type="button" class="cel" data-carry="panel" data-act="put" data-value="${id}" aria-label="${names[id]}. Put it into the frame">${picture(s, id)}</button>`).join('');
+  const held = seen.includes('card'), full = seen.length === 3;
+  const place = !s.card.length ? '<p class="sub">Pick what to write on it.</p>' : held ? '<p class="sub">Your note is in the frame. It takes one of the three places.</p>'
+    : full ? '<p class="sub">The frame is full. Take a picture out to make room for the note.</p>'
+    : `<button type="button" class="note-in" data-carry="panel" data-act="put" data-value="card"><span class="cel">${note(s)}</span><b>Put this note in the frame</b><small>Takes one place</small></button>`;
+  const writing = `<div class="note-desk"><div class="row jot"><span>Draw a note with two things:</span>${[['hat', 'the hat'], ['friend', 'the friend'], ['stop', 'the first stop']].map(([id, words]) => choice('jot', id, words, { on: s.card.includes(id) })).join('')}</div>${place}</div>`;
   const wrong = d && [d.hat !== s.hat && 'the hat', d.friend !== s.friend && 'the friend', d.place !== s.places[2] && 'the place'].filter(Boolean).join(' and ');
   const text = d ? [`This time ${wrong} ${wrong.includes(' and ') ? 'are' : 'is'} made up.`, '<p>Look at what was in the frame. What wasn’t there had to be filled in. Take something out and try another way.</p>']
     : s.full ? ['There’s no room left to draw.', '<p>The new picture needs a place in the frame, too. Something has to come out.</p>']
@@ -109,7 +113,7 @@ function postcard(s) {
       <div class="post-strip"><div class="label">Sent to the illustrator → postcard</div>${page}</div>`),
     hint: 'Retrieval · bringing a saved detail back into view', done,
     head: done ? 'Same illustrator, different context.' : panel ? 'That place is on the journey, but it came later.' : 'Where did that town come from?',
-    copy: done ? '<p>You found an earlier picture and sent it with your question. A chat app can do the same with a passage from a document. The model’s weights stay fixed.</p><p>If a chat misses a detail, check the request log when you can. Was the detail never written down, left out of the request, or included and overlooked?</p>'
+    copy: done ? '<p>You found an earlier picture and sent it with your question. A chat app can do the same with a passage from a document. The model’s weights stay fixed.</p><p>If a chat misses a detail, paste that passage in and ask again. If the answer gets it right now, the detail may have been out of view before.</p>'
       : panel ? '<p>The postcard matches the place you sent. Look back at the saved strip. Which stop belongs in the frame?</p>'
       : '<p>Your note says who travelled, but leaves out where they started. The illustrator filled the gap with a town. Tap an earlier picture to put that scene back into the request.</p>' };
 }

@@ -83,7 +83,7 @@ function whole(s) {
   if (s.quiz) return undefined;
   if (s.at === 0) return ['send', 'message'];
   if (s.at === 1) return s.placed === 5 ? ['step', '2'] : !s.placed && !s.slip ? ['part', 'map'] : ['part', ['cutter', 'map', 'back', 'chances', 'printer'][s.placed]];
-  if (s.at === 2) return s.turn < 4 ? ['crank', String(s.turn + 1)] : s.turn === 4 ? ['ball', 'sure'] : s.ran ? ['step', '3'] : ['run', 'all'];
+  if (s.at === 2) return s.turn < 4 ? ['crank', String(s.turn + 1)] : s.turn === 4 ? ['ball', 'sure'] : s.ran ? ['step', '3'] : s.feed === 'strip' ? ['run', 'all'] : ['feed', s.feed ? 'strip' : 'piece'];
   if (s.at === 3) return s.tried.length === 2 ? ['step', '4'] : ['door', s.tried.length ? 'open' : 'shut'];
   return ['explain', s.guess ? '1' : '0'];
 }

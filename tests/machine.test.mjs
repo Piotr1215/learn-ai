@@ -82,3 +82,19 @@ test('what the reader types is not among the things that get saved', () => {
   assert.doesNotMatch(JSON.stringify(s.moves), /secret/);
   assert.equal(whole.resume(s.moves).state.placed, 1);
 });
+
+test('the reader says what goes back in before the reply grows, and an older saved trail still opens', () => {
+  const first = press(at(2), ['crank', '1'], ['crank', '2'], ['crank', '3'], ['crank', '4'], ['ball', 'happy']);
+  assert.doesNotMatch(whole.draw(first, data).board, /data-act="run"/);
+  assert.doesNotMatch(whole.draw(first, data).copy, /strip goes back|next pass/);
+  for (const id of ['piece', 'message']) {
+    const view = whole.draw(press(first, ['feed', id]), data);
+    assert.match(view.copy, /“Happy”/);
+    assert.doesNotMatch(view.board, /data-act="run"|\{ball\}/);
+  }
+  const fed = press(first, ['feed', 'piece'], ['feed', 'strip']);
+  assert.match(whole.draw(fed, data).head, /whole strip/);
+  assert.match(whole.draw(fed, data).board, /data-act="run"/);
+  assert.ok(press(first, ['run', 'all']).ran, 'a trail from before this question');
+  assert.deepEqual(whole.resume(JSON.parse(JSON.stringify(press(fed, ['run', 'all']).moves))).state.feed, 'strip');
+});
