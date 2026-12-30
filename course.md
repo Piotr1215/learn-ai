@@ -24,20 +24,9 @@ This approach draws on the [IES practice guide on examples and practice](https:/
 
 Use an analogy for a specific idea. Predict a missing word as you would finish a sentence. Check two forecasts against the weather to understand loss. Trace the size of a line through successive photocopies to see how an earlier change gets amplified or reduced. Describe what corresponds to what in a real model. Let learners test the analogy with a different example and say where it ends.
 
-Pip is a name on some of the examples, such as a customer reply. Put the actual model concept ahead of this character. All customers are invented. The live small models and recordings are independent demonstrations. The table gives possible parallels when the shop example helps.
+Give each lesson its own physical picture. A printing press can put the same line on paper with fewer keys. A moving frame can leave a detail outside the view. A stack of tracing paper can change what you see while leaving the original untouched. Choose the simplest picture that lets a reader work out the next case. Remove any character or setting they have to learn first.
 
-| In the shop | In a language model |
-| --- | --- |
-| The apprentice reads a whole library | Pretraining on text from the internet |
-| Guesses the next word of each sentence and checks the page | Predicting the next token |
-| Finds out how wrong each guess was | Loss |
-| Works back to see how much each change would affect the loss | Backpropagation |
-| Adjusts all habits a little after a batch of guesses | A training step, gradient descent |
-| Has read everything, but never spoken to a customer | A base model |
-| Studies good replies written by an experienced colleague | Supervised fine-tuning |
-| The owner, who is the visitor, picks the better of two replies | RLHF |
-| Practises tasks with an answer that can be checked | Reinforcement learning |
-| A note on the desk, compared with something learned long ago | Context, compared with weights |
+Build movement into the explanation. Let the reader see which part was kept, which travelled, and which disappeared. End on a legible still picture, offer Undo and respect reduced motion. A decorative effect is never the discovery. The activity must work with a keyboard and on touchscreens.
 
 A person understands, wants something and remembers yesterday. A model calculates. Show the written training input, which part a learner can change, what the model does with it and how to tell if it worked. Separate what the browser calculates, what a recording shows and what an illustration stands for. Keep the mathematics and advanced reading in What happened, with code optional. Never make clicking through the explanation the job.
 
@@ -82,26 +71,26 @@ A person understands, wants something and remembers yesterday. A model calculate
 
 ## Rules for every lesson
 
-1. Begin with a puzzle the reader has a reason to solve. Put its subject at the top and the new words just before the exercise. What might someone expect? Let the reader make that prediction, or build something that relies on it, before showing the result. Explain the mechanism with evidence from their attempt. A definition alone cannot do this.
+1. Begin with a puzzle the reader has a reason to solve. Put its subject at the top and the concepts just before the exercise. What might someone expect? Let the reader make that prediction, or build something that relies on it, before showing the result. Explain the mechanism with evidence from their attempt. A definition alone cannot do this.
 2. Each lesson answers a question that the one before left open.
 3. Give one clear job at a time. Show the first move on the material. Distinct phases get named steps. Carry the work forward, let the learner revisit it and try a fresh case with less help.
 4. The explanation is on the page, not behind a button. Optional arithmetic and Python examples fold away. The whole course works without opening either.
 5. Every lesson has the same parts, in the same order:
    - The concept and the problem it solves.
    - An analogy or a picture of the puzzle. Hide the result until the learner has made a prediction.
-   - New words. Give the relevant terms everyday meanings immediately above the exercise, including on direct exercise links. Keep the glossary available everywhere.
+   - Concepts you will learn. Give each concept an everyday meaning immediately above the activity, including on direct exercise links. Give it a moment the learner can recognise in the activity. If it is only a word in the glossary, move it to the reading.
    - Try it. Name a job a chat user can recognise in the heading, such as “Try it: change the first word of a reply”. The sentence below it should tell the visitor what to do first and what change to look for. Use words they already know, even when they open the activity directly. Keep “Final quiz” for the exam. Let the reader test the idea from the picture. Supply the materials, let the learner perform the human role and show the machine doing its own work. Give the learner a result they can try on a fresh case.
    - What happened: the full explanation. It opens with one or two sentences that say the whole lesson (`short`). Then come stops with a plain heading. In each stop the sentence that matters is marked, or a small picture carries it: steps with arrows, two cards side by side, a table, bars, large numbers or a drawing. A stop has one or two short paragraphs, never a wall of text.
    - In a real model: a card of its own colour, with the real name, real sizes, who had the idea and when, and at its end the sources and a place in a talk where it is explained.
    - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
 6. Numbers are recorded from real models or worked out on the page. An invented example is called invented.
-7. Let visitors act on the material itself. They can write a message, choose what to teach or repair a real mistake in the shop. Start on the left with the actual customer request, record or control. Identify who speaks and whose decision the visitor makes. The right side explains the work. Give each job its own interaction. Let the visitor see the result as they type or drag. Use separate steps when the work changes. Remove chains of answer buttons. A control should do a real job such as collecting pages, pausing training or approving a draft. Let the computer handle the steps in between. In the activity the visitor changes something that matters to the task. The result should show what that change did before the explanation starts. A learner can try another idea, and see what stays the same. A change of question or example needs a reason.
+7. Let visitors act on the material itself. A reader who makes a choice should understand why they need to make it, what their action will do and how to recognise the outcome. Use as many steps as the concept needs. Show the consequence beside its cause and a way to repair a mistake. Keep the working surface free of maths, scores and sliders. An answer button cannot substitute for something the learner can build or change.
 8. Each lesson has an optional, editable Python cell with syntax highlighting. Debug replays the run one statement at a time, showing which values changed and what has been printed so far. Its first run works as printed, and a suggested edit changes the result. Name any simplification. Run it locally, with no account, remote service or install. The examples have their own index and can be taken to Jupyter. Each has a companion program in python/ with an experiment on model data or a full library. State which packages and files it needs. Each has a companion program in `python/` using recorded model data, a training library or a complete shop workflow. Name the packages it needs.
 9. Each lesson can also be shown to a room. The address of a lesson with `-stage` at the end shows only its question and its activity, large, and starts fresh each time.
 10. Use a button for a single action. Reserve dragging for a choice of objects or destinations. Typing a draft leaves it in place until the visitor chooses to use it. When a rule runs as the visitor types, show the result next to the field, including why a change had no effect.
 11. The last step and a successful result are different things. Say what still needs fixing on a failed test. Give the visitor a visible button to read what happened after the test, and mark the exercise complete when it succeeds.
-12. Name the concept at the task, even at a direct presentation link. Give the visitor a decision that matters to someone training or using a model. Keep the customer and the prediction in view as the visitor tests that decision. Show which answer improved and why. A moving number by itself cannot teach the concept. Use numbers when they are part of the task, such as a price on a receipt. Put formulas, parameter values and tables of scores in What happened.
-13. An action changes something the visitor can point to. Show which word, clue or example made the difference. Where the shop is a simplified stand-in, give the connection to language models in everyday words. A result can be wrong and still teach something.
+12. Name the concept at the task, including on presentation links. Distinguish demonstrations, local calculations and recordings before the first action. Put proofs, measurements and code in the optional reading.
+13. A useful test is what a person can explain after the screen closes. Give them a fresh example and let them use the picture to predict what happens. Capture the first place their explanation stops working. A passing test tells us only that an interaction works.
 
 ## Part 1. How a language model predicts
 

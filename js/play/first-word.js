@@ -68,7 +68,7 @@ function count(s) {
   return { ...base, goal: 'Compare the two staircases. The longer a row, the more the model reads.',
     board: look(`${stairs([10, 20])}${key}<div class="handover"><b>Words in the reply</b><b>Words read</b><span>10</span><strong>${reading(10)}</strong><span>20</span><strong>${reading(20)}</strong><span>200</span><strong>${reading(200).toLocaleString('en-US')}</strong></div>`) + go('step', '2', 'Change a word on the page'),
     head: 'The reply grows in two directions.',
-    copy: `<p>${s.grow === 'more' ? 'You said more than twice, and it is.' : 'You said twice as much. That works for the question, which stays the same length.'} You read twice as many lines, and the extra lines are longer. Look at the staircase made by the reply alone. It takes up about four times the space.</p><p>Real chats can save work on earlier words. They still have to look back, but these counts tell us about rereading, not how long a reply takes.</p>` };
+    copy: `<p>${s.grow === 'more' ? 'You said more than twice, and it is.' : 'You said twice as much. That works for the question, which stays the same length.'} You read twice as many lines, and the extra lines are longer. Look at the staircase made by the reply alone. It takes up about four times the space. That pattern is called quadratic growth.</p><p>Real chats can save work on earlier words. They still have to look back, but these counts tell us about rereading, not how long a reply takes.</p>` };
 }
 function change(s, data) {
   const { ask, replies } = data['first-word'].asks.find((a) => a.key === 'teapot');

@@ -20,6 +20,12 @@ test('every lesson has a summary, headings, and something marked or shown in eac
   }
 });
 
+test('lesson pages introduce concepts before the activity', () => {
+  const page = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(page, /<h2 id="terms">Concepts you will learn<\/h2>/);
+  assert.doesNotMatch(page, />New words</);
+});
+
 test('no raw marks are left, and every link goes somewhere', () => {
   for (const { l, happened, real } of pages) {
     const page = happened + real;

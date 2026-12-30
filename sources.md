@@ -105,7 +105,7 @@ Each abstract was compared with the sentence that links to it.
 - [Caching, Hugging Face Transformers](https://huggingface.co/docs/transformers/cache_explanation)
 - [Prompt caching, OpenAI API guide](https://developers.openai.com/api/docs/guides/prompt-caching)
 
-## New words
+## Concepts you will learn
 
 `js/sources.js` gives every new word one place to read more: its article in the English Wikipedia, or the paper that brought the word into use. All articles existed on 29 December 2026.
 

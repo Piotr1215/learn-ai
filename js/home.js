@@ -38,13 +38,12 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <ul class="answers">${answers.map(([q, slug]) => `<li>${q} <a href="#${slug}">Lesson ${numberOf(slug)}</a></li>`).join('')}</ul>
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
-      <p>In <a href="#preference-try">lesson ${numberOf('preference')}</a> you choose how to reply about a broken mug. A tiny judge learns what you like. Pip practises using those scores. Watch what changes when a different customer asks for a refund.</p>
-      <p>Both models run in your browser. Pip chooses from written replies. Your choices stay on this device.</p></section>
+      <p>In <a href="#preference-try">lesson ${numberOf('preference')}</a> you teach a tiny judge which replies you prefer. See if you can write a reply that earns its praise but would frustrate a reader.</p>
+      <p>The judge and the practice run work in your browser. Your choices stay on this device.</p></section>
     <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. Each lesson also links to a full Python program to run from a local copy of the course. <a href="#python">Browse the experiments</a>.</p></section>
     <section><h3>Course structure</h3>
       <p>The course has ${course.length} lessons in ${parts.length} parts. If you start in the middle, the glossary explains the words from earlier lessons.</p>
-      <p>Some experiments use Pip, a fictional shop assistant. Each experiment explores a separate question. Some train a small model in your browser. Others let you compare recorded runs of a larger model. You can revisit a lesson without retraining everything before it.</p>
-      <p>Every lesson has the same steps:</p>
-      <ol class="how"><li><b>A puzzle.</b> Start with an everyday example and work out what you expect.</li><li><b>New words.</b> Learn the terms you’ll meet in the exercise.</li><li><b>Try it.</b> Test your prediction. Undo any step to try another way.</li><li><b>What happened.</b> The full explanation of what you have just done.</li><li><b>In a real model.</b> The real names and sizes, and who had the idea.</li><li><b>Check yourself.</b> One question, with an answer that explains.</li></ol></section>
+      <p>Each lesson uses a different example. Some let you train a small model in the browser. Others let you test an idea against recorded replies. You can try any lesson on its own.</p>
+      <ol class="how"><li><b>A puzzle.</b> Start with an everyday example and work out what you expect.</li><li><b>Concepts you will learn.</b> See what the exercise will help you explain.</li><li><b>Try it.</b> Test your prediction. Undo any step to try another way.</li><li><b>What happened.</b> The full explanation of what you have just done.</li><li><b>In a real model.</b> The real names and sizes, and who had the idea.</li><li><b>Check yourself.</b> One question, with an answer that explains.</li></ol></section>
     <section><h3>What we recorded</h3>
       <p>We recorded the answers and numbers from larger models in advance. These include Qwen3 0.6B, its base model, BERT and a language model we trained on shop notes for this course. The customers and their messages are invented.</p></section></div>`;

@@ -142,7 +142,7 @@ const term = (word) => out(words[word], word);
 
 function vocabulary(lesson) {
   if (!lesson.words.length) return '';
-  return `<section class="new-words" aria-labelledby="terms"><h2 id="terms">New words</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl></section>`;
+  return `<section class="new-words" aria-labelledby="terms"><h2 id="terms">Concepts you will learn</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl></section>`;
 }
 
 const check = ({ ask, options }) => `<section class="paper check"><h2>Check yourself</h2><p>${ask}</p><div class="row">${options.map((o, i) => `<button type="button" class="choice" data-check="${i}">${o.say}</button>`).join('')}</div><div class="answer" role="status"></div></section>`;
