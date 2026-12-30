@@ -1,0 +1,358 @@
+{
+ "source": {
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "text": "chat format, thinking off",
+  "choice": "always the likeliest piece after the reader’s words",
+  "device": "cpu",
+  "dtype": "float32",
+  "torch": "2.16.0+cu132",
+  "transformers": "5.27.1",
+  "python": "3.14.2"
+ },
+ "chats": [
+  {
+   "key": "teapot",
+   "ask": "Is a teapot a good present for my brother?",
+   "opening": "A teapot is a",
+   "pages": {
+    "": [
+     {
+      "id": 42666,
+      "text": " thoughtful",
+      "chance": 0.25535
+     },
+     {
+      "id": 2244,
+      "text": " great",
+      "chance": 0.20554
+     },
+     {
+      "id": 1661,
+      "text": " good",
+      "chance": 0.15746
+     }
+    ],
+    "0": [
+     {
+      "id": 323,
+      "text": " and",
+      "chance": 0.85065
+     },
+     {
+      "id": 3042,
+      "text": " present",
+      "chance": 0.07021
+     },
+     {
+      "id": 8189,
+      "text": " gift",
+      "chance": 0.05498
+     }
+    ],
+    "1": [
+     {
+      "id": 3042,
+      "text": " present",
+      "chance": 0.96194
+     },
+     {
+      "id": 8189,
+      "text": " gift",
+      "chance": 0.01084
+     },
+     {
+      "id": 5754,
+      "text": " choice",
+      "chance": 0.00564
+     }
+    ],
+    "2": [
+     {
+      "id": 3042,
+      "text": " present",
+      "chance": 0.98559
+     },
+     {
+      "id": 8189,
+      "text": " gift",
+      "chance": 0.00347
+     },
+     {
+      "id": 5754,
+      "text": " choice",
+      "chance": 0.00134
+     }
+    ],
+    "00": [
+     {
+      "id": 14976,
+      "text": " practical",
+      "chance": 0.59385
+     },
+     {
+      "id": 25777,
+      "text": " elegant",
+      "chance": 0.12098
+     },
+     {
+      "id": 11416,
+      "text": " classic",
+      "chance": 0.06822
+     }
+    ],
+    "01": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.79254
+     },
+     {
+      "id": 429,
+      "text": " that",
+      "chance": 0.0761
+     },
+     {
+      "id": 421,
+      "text": " if",
+      "chance": 0.01326
+     }
+    ],
+    "02": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.65284
+     },
+     {
+      "id": 429,
+      "text": " that",
+      "chance": 0.17308
+     },
+     {
+      "id": 323,
+      "text": " and",
+      "chance": 0.01107
+     }
+    ],
+    "10": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.99486
+     },
+     {
+      "id": 311,
+      "text": " to",
+      "chance": 0.00182
+     },
+     {
+      "id": 421,
+      "text": " if",
+      "chance": 0.00159
+     }
+    ],
+    "11": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.97928
+     },
+     {
+      "id": 311,
+      "text": " to",
+      "chance": 0.01215
+     },
+     {
+      "id": 421,
+      "text": " if",
+      "chance": 0.00261
+     }
+    ],
+    "12": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.9537
+     },
+     {
+      "id": 438,
+      "text": " as",
+      "chance": 0.01838
+     },
+     {
+      "id": 421,
+      "text": " if",
+      "chance": 0.01524
+     }
+    ],
+    "20": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.99392
+     },
+     {
+      "id": 421,
+      "text": " if",
+      "chance": 0.00374
+     },
+     {
+      "id": 311,
+      "text": " to",
+      "chance": 0.00067
+     }
+    ],
+    "21": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.98318
+     },
+     {
+      "id": 421,
+      "text": " if",
+      "chance": 0.00693
+     },
+     {
+      "id": 311,
+      "text": " to",
+      "chance": 0.00523
+     }
+    ],
+    "22": [
+     {
+      "id": 369,
+      "text": " for",
+      "chance": 0.89965
+     },
+     {
+      "id": 421,
+      "text": " if",
+      "chance": 0.07051
+     },
+     {
+      "id": 438,
+      "text": " as",
+      "chance": 0.01712
+     }
+    ]
+   },
+   "endings": {
+    "000": " gift for your brother.",
+    "001": " present for your brother.",
+    "002": " present for your brother.",
+    "010": " your brother, especially if you're looking for something meaningful and practical.",
+    "011": " can be a great gift for your brother.",
+    "012": " you're considering it for your brother.",
+    "020": " your brother, especially if you're looking for something meaningful and practical.",
+    "021": " can be a great present for your brother.",
+    "022": " can be a good present for your brother, especially if it's thoughtful and meaningful.",
+    "100": " your brother!",
+    "101": " your brother!",
+    "102": " your brother is a fan of tea and enjoys tea-related activities.",
+    "110": " your brother!",
+    "111": " your brother!",
+    "112": " your brother is a thoughtful and appreciative person.",
+    "120": " your brother if you want to express your love and admiration for him.",
+    "121": " a present for your brother, especially if he's a thoughtful and appreciative person.",
+    "122": " you're looking for a **fun, practical, and stylish** present for your brother.",
+    "200": " your brother, especially if he's looking for something thoughtful and practical.",
+    "201": " your brother is a fan of tea and enjoys tea-related activities.",
+    "202": " your brother, especially if he's looking for something thoughtful and practical.",
+    "210": " your brother, especially if he's looking for something thoughtful and practical.",
+    "211": " your brother is a thoughtful and appreciative person.",
+    "212": " your brother, especially if you're looking for something thoughtful and practical.",
+    "220": " your brother if you want to express your love and admiration for him.",
+    "221": " you're looking for a **fun, practical, and elegant** present for your brother.",
+    "222": " a present for your brother, especially if he's a person who enjoys tea and appreciates thoughtful gifts."
+   }
+  },
+  {
+   "key": "kitchen",
+   "ask": "Is blue a good colour for a kitchen?",
+   "opening": "Yes, **blue** can be",
+   "pages": {
+    "": [
+     {
+      "id": 264,
+      "text": " a",
+      "chance": 0.98736
+     },
+     {
+      "id": 458,
+      "text": " an",
+      "chance": 0.00733
+     },
+     {
+      "id": 6509,
+      "text": " considered",
+      "chance": 0.0031
+     }
+    ],
+    "0": [
+     {
+      "id": 1661,
+      "text": " good",
+      "chance": 0.83158
+     },
+     {
+      "id": 2244,
+      "text": " great",
+      "chance": 0.12517
+     },
+     {
+      "id": 1602,
+      "text": " very",
+      "chance": 0.03028
+     }
+    ],
+    "1": [
+     {
+      "id": 9073,
+      "text": " excellent",
+      "chance": 0.93928
+     },
+     {
+      "id": 7373,
+      "text": " effective",
+      "chance": 0.02797
+     },
+     {
+      "id": 18879,
+      "text": " attractive",
+      "chance": 0.01777
+     }
+    ],
+    "2": [
+     {
+      "id": 264,
+      "text": " a",
+      "chance": 0.99698
+     },
+     {
+      "id": 458,
+      "text": " an",
+      "chance": 0.00134
+     },
+     {
+      "id": 2176,
+      "text": " both",
+      "chance": 0.00021
+     }
+    ]
+   },
+   "endings": {
+    "00": " color for a kitchen, depending on the style and purpose.",
+    "01": " color for a kitchen, depending on the style and purpose.",
+    "02": " good color for a kitchen, depending on the style and purpose.",
+    "10": " color for a kitchen, depending on the style and purpose.",
+    "11": " and aesthetically pleasing color for a kitchen, depending on the style and purpose of the space.",
+    "12": " and effective color for a kitchen, depending on the style and purpose.",
+    "20": " good color for a **kitchen**, depending on the context and the overall aesthetic you're aiming for.",
+    "21": " excellent color for a **kitchen**, depending on the context and the style of the space.",
+    "22": " good and effective for a **kitchen**, depending on the context and the style of the space."
+   }
+  }
+ ]
+}

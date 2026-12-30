@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { next, model, route } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
-const data = Object.fromEntries(['crawl', 'first-word', 'reply', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'first-word', 'your-turn', 'reply', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);

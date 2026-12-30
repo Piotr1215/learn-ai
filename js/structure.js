@@ -6,7 +6,7 @@ export const chapters = [
     brief: "Finish a sentence. See how a learned connection differs from an exact rule.",
     gain: "why a plausible offer still needs checking",
     jobs: [
-      ["next", "Change the start of a reply"],
+      ["next", "Do the model’s job"],
       ["history", "See how word guessing became a chat"],
       ["model", "Train a keyboard to suggest your drink"],
       ["rules", "Compare your judgement with an exact search"],

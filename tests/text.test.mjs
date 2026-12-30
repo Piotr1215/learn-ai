@@ -102,8 +102,8 @@ test('each Try it heading names the job. The final quiz keeps its own title', ()
   assert.equal(new Set(jobs).size, jobs.length);
   for (const job of jobs) assert.match(job, /^[a-z]+ .+/);
   assert.equal(course.at(-1).slug, 'whole');
-  assert.match(course[0].job, /predict how a reply will change/);
-  assert.match(course[0].task, /“No”.*Predict/);
+  assert.match(course[0].job, /do the model’s job/);
+  assert.match(course[0].task, /Add a word to each page/);
   assert.equal(course.find(l => l.slug === 'library').question, 'What data does a model train on?');
   assert.equal(course.find(l => l.slug === 'library').job, 'prepare data for model training');
 });
