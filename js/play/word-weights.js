@@ -6,7 +6,7 @@ import { score, step } from '../math.js';
 import { choice, look, more, slip } from '../kit.js';
 
 const { clues, examples, extra, line } = keyboard;
-const path = ['Your examples', 'A cold morning', 'Your keyboard', 'Finished'];
+const path = ['Your examples', 'A cold morning', 'Your message', 'Finished'];
 const local = 'Trains in this tab · no API key or data sent';
 const initials = [0,0];
 export const inputs = text => {
@@ -27,7 +27,7 @@ export function suggest(weights, text) {
   return { active, pick: p === .5 ? null : p > .5 ? 0 : 1 };
 }
 const same = values => values[0].trim().toLowerCase() === values[1].trim().toLowerCase();
-const problem = values => values.some(v => !v.trim()) ? 'Fill in both examples so the keyboard can learn from each.'
+const problem = values => values.some(v => !v.trim()) ? 'Fill in both examples so the model can learn from each.'
   : same(values) ? 'Use two different drinks. Otherwise we can’t tell which clue wins.' : '';
 const recorded = d => more('How does this compare with a large model?', '<p>In a separate recording we set one weight for “Paris” to zero in Qwen3 0.6B.</p>' +
   d.lines.slice(0,2).map((text, i) => {
@@ -46,10 +46,10 @@ function teach(s) {
   return {
     goal: 'What do you drink in the morning? What about on a cold day? Keep these examples or use your own.',
     board: `<form class="drink-examples">${s.drinks.map(trainingLine).join('')}
-      <p class="sub" id="drink-note">${issue || 'The keyboard will practise these two lines. It can use the two highlighted words as clues.'}</p>
-      ${submit('train', 'Train my keyboard on these two lines', !issue)}</form>`,
+      <p class="sub" id="drink-note">${issue || 'The model will practise these two lines. It can use the two highlighted words as clues.'}</p>
+      ${submit('train', 'Train the model on these two lines', !issue)}</form>`,
     hint: local, head: 'What if it’s cold in the morning?',
-    copy: '<p>This little model can suggest just your two drinks. On a cold morning both clues would speak at once. Imagine each clue speaking through a horn.</p><p>The model learns a <b>weight</b> for each clue. Picture it as the volume setting that decides how strongly that clue favours a drink.</p>'
+    copy: '<p>This little model suggests your next word, like a phone does while you type. It can suggest just your two drinks. On a cold morning both clues would speak at once. Imagine each clue speaking through a horn.</p><p>The model learns a <b>weight</b> for each clue. Picture it as the volume setting that decides how strongly that clue favours a drink.</p>'
   };
 }
 
@@ -89,16 +89,16 @@ const preview = (s, text) => {
     `<em>${active.some(Boolean) ? 'Both fit equally' : 'No clue recognised'}</em>`;
   return `<div class="typeahead"><span>${words(text) || '…'}${pick === null && text ? ' …' : ''}</span>${next}</div>`;
 };
-const exact = s => more('See the two numbers this keyboard learned', `<p>Each connection started at zero. Training gave the “morning” connection a positive number, which favours ${escape(s.drinks[0])}. The “cold” connection got a negative one, favouring ${escape(s.drinks[1])}.</p>
+const exact = s => more('See the two numbers this model learned', `<p>Each connection started at zero. Training gave the “morning” connection a positive number, which favours ${escape(s.drinks[0])}. The “cold” connection got a negative one, favouring ${escape(s.drinks[1])}.</p>
   <div class="handover"><b>After practice</b><b>Weight</b>${s.weights.map((n,i) => `<span>${clues[i]}</span><strong>${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(2)}</strong>`).join('')}</div>
-  <p>The keyboard adds the numbers for the words it finds. If the total is zero, neither drink leads. The numbers here are rounded for display.</p>`);
+  <p>The model adds the numbers for the words it finds. If the total is zero, neither drink leads. The numbers here are rounded for display.</p>`);
 function conflict(s) {
   const cards = s.drinks.map((drink, i) => choice('teach', clues[i],
     `<small>Train on this example</small>${words(extra[i])} <b>${escape(drink)}</b>.`));
   return {
     goal: 'On a cold morning both drinks fit. Which example would you add to tip the balance?',
     board: look(preview(s, line) + voices(s, line)) +
-      `<p>Give your keyboard one more line to practise.</p><div class="training-notes">${cards.join('')}</div>` + exact(s),
+      `<p>Give your model one more line to practise.</p><div class="training-notes">${cards.join('')}</div>` + exact(s),
     hint: 'Trained on your two examples', head: 'The two voices are equally loud.',
     copy: '<p>One example for each clue made the horns the same size. Each favours a different drink.</p><p>After another example, which horn will be louder on the <b>same cold morning</b>?</p>'
   };
@@ -128,9 +128,9 @@ function test(s) {
 }
 function finish(s, data) {
   const winner = escape(s.drinks[s.trained]), other = escape(s.drinks[1-s.trained]);
-  return { done: true, goal: 'You trained a keyboard and used it on two messages.',
+  return { done: true, goal: 'You trained a model and used it on two messages.',
     board: look(slip('After training', preview(s, line)) + slip('Same weights, your new message', preview(s, s.message))) + exact(s) + recorded(data.wordweights),
-    hint: 'Two messages · one trained keyboard', head: 'You changed who spoke.',
+    hint: 'Two messages · one trained model', head: 'You changed who spoke.',
     copy: `<p>Training turned up the voice for “${clues[s.trained]}”. On a cold morning, both spoke and ${winner} won. In your new line only “${clues[1-s.trained]}” spoke, giving you ${other}.</p><p>Engineers train on examples too. In a large model, many learned numbers combine to influence a single word.</p>`
   };
 }

@@ -2622,6 +2622,7 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .tl-pushes li>span:first-child{position:absolute;top:0;left:calc(var(--at)*100%);transform:translateX(calc(var(--at)*-100%));padding:.25em .7em;border-radius:.4em;background:var(--gold);color:var(--ink);font:700 1.1em/1.6 var(--serif)}
 .tl-words .gone>*{border:2px dashed var(--red);text-decoration:line-through}
 .tl-words .tl-guess>*{background:var(--act);color:var(--on)}
+.tl-weights{display:block;width:100%;height:auto;margin-bottom:1em}
 .tl-sites{list-style:none;display:grid;gap:.6em;margin:0 0 1.2em;padding:0}
 .tl-sites li{padding:.3em .9em .7em;border:2px solid var(--good);border-radius:.7em}
 .tl-sites li:before{content:none}

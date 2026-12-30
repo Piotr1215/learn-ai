@@ -185,7 +185,7 @@ export const history = {
     'What changed most is the size. More text, larger models, faster graphics cards. ==For a long time the ideas were waiting for the machines.== That is why it looks from outside as if everything had happened in one autumn.',
     '## What a program learns',
     'The scarf experiment compresses decades into a few scenes. We invented the machines’ replies. ==These are examples of ideas that overlapped in time.== Transformers brought attention to the centre of their design. Looking things up was possible long before today’s chats.',
-    'Programs that learn can keep what they learned in numbers. Next you’ll teach a keyboard which drink to suggest and find out what stays when you erase the sentence.',
+    'Programs that learn can keep what they learned in numbers. Next you’ll teach a tiny model which drink to suggest and find out what stays when you erase the sentence.',
   ],
   real: [
     'AI is an old and wide word. Rules, spam filters and chess programs are all called AI. Each of these words is a part of the one before:',

@@ -84,10 +84,10 @@ check('lesson 16: the places sort themselves into fish and money, and the text s
   assert.equal(bet.step, 'training');
   assert.match(plain(draw(change(bet, 'trained'), model)), /“Sea” is beside “river”\. You said “beside city”\..*picked a start/);
 });
-check('lesson 17 ends at the whole model, and only four lessons have a part', () => {
+check('lesson 17 ends at the whole model, and only five lessons have a part', () => {
   const s = [['train'], ['trained'], ['word', 1], ['cutPlace'], ['place', 'city']].reduce((x, m) => change(x, ...m), begin(1, 'attention'));
   assert.match(draw(s, model), /href="#tlm"/);
-  assert.deepEqual(Object.keys(parts), ['library', 'counting', 'rows', 'attention']);
+  assert.deepEqual(Object.keys(parts), ['model', 'library', 'counting', 'rows', 'attention']);
   for (const slug of Object.keys(parts)) assert.doesNotMatch(section(slug) + draw(begin(1, slug), create(1)), /NaN|undefined/);
 });
 
@@ -107,4 +107,16 @@ check('lesson 5: the pile decides what the model says', () => {
   // A reader may try any other pile, too.
   for (const pile of [['water'], ['adverts'], ['water', 'adverts'], ['town', 'adverts'], ['town']]) assert.doesNotMatch(draw({ ...second, pile }, learnt(pile)), /Every test sentence|NaN|undefined/, pile.join());
   assert.match(show({ ...second, step: 'sorting', pile: [] }, sorted), /The pile is empty/);
+});
+
+check('lesson 3: what it learned is in the weights, not in the sentences', () => {
+  const m = trained(1), s = ['train', 'trained'].reduce((x, n) => change(x, n), begin(1, 'model'));
+  assert.equal(Object.values(m.weights).reduce((n, w) => n + w.length, 0), 48 * 33, 'the squares fill whole rows');
+  assert.doesNotMatch(plain(draw(begin(1, 'model'), create(1))), /still says|forgotten/);
+  const zero = Object.values(create(1).weights).flatMap((w) => [...w]).filter((x) => x === 0).length;
+  assert.equal(zero, 256, 'the pale band');
+  m.cards = [];
+  assert.match(plain(draw(change(s, 'erase', 'yes'), m)), /It still says “fish”\. You saw that coming/);
+  assert.notEqual(ranked(read(create(1), numbers(sentence('river', 'quiet'))).guesses[9])[0].word, 'fish');
+  assert.match(plain(draw(change(change(s, 'erase', 'no'), 'wipe'), create(1))), /It has forgotten everything/);
 });

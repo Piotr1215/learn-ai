@@ -120,7 +120,7 @@ async function playAt(browser, width, height, colorScheme) {
           if (!stage) {
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
             // The reader's own tiny model: train it, bet and see the answer.
-            for (const way of { library: ['more', 'site"][data-value="adverts', 'train', 'leave'], counting: ['train', 'swap', 'place'], rows: ['side'], attention: ['train', 'word"][data-value="6', 'cutPlace', 'place"][data-value="city'] }[slug] ?? []) {
+            for (const way of { model: ['train', 'erase', 'wipe'], library: ['more', 'site"][data-value="adverts', 'train', 'leave'], counting: ['train', 'swap', 'place'], rows: ['side'], attention: ['train', 'word"][data-value="6', 'cutPlace', 'place"][data-value="city'] }[slug] ?? []) {
               here = `${slug} tiny model, ${way}`;
               const next = page.locator(`.tlm [data-tlm="${way}"]`).first();
               await (touch ? next.tap() : next.click());
