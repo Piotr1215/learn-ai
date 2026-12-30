@@ -23,7 +23,7 @@ export const chapters = [
       ["route", "Train Pip on a refund request"],
       ["neuron", "Spot a second report of the same problem"],
       ["loss", "Grade a prediction"],
-      ["descent", "Correct a prediction"],
+      ["descent", "Correct a prediction with gradient descent"],
       ["stride", "Set the size of each correction"],
       ["layer", "Check conflicting gift wrap requests"],
       ["backpropagation", "Trace a mistake back through a network"],

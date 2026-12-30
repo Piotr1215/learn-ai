@@ -1020,11 +1020,19 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .training-example{display:grid;gap:.35em}
 .training-labels{display:grid;gap:.35em}
 .training-labels>div{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
-.training-walks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
-.training-walks section{min-width:0}
-.training-walks .drawing{max-height:17em}
-@media(max-width:550px){.training-walks{grid-template-columns:1fr}}
-.onstage .training-walks .drawing{max-height:22vh}
+.word-pulls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em}
+.word-pulls div{display:grid;grid-template-rows:1fr auto;gap:.32em;font-size:var(--sm);color:var(--fg);font-weight:700}
+.word-pulls div+div{grid-row:1;grid-column:1;text-align:right;justify-items:end}
+.word-pulls i{height:.84em;border-radius:.2em;background:var(--act)}
+.word-pulls div:first-child{grid-column:2}
+.word-pulls div:first-child i{background:var(--gold);border:1px solid var(--ink)}
+.loss-slice{margin:0 auto;width:min(100%,29em);line-height:1.3}
+.loss-slice svg{width:100%}
+.loss-slice>div,.loss-slice figcaption{font-size:var(--sm);display:flex;align-items:center;gap:.45em;font-weight:700}
+.loss-slice>div{justify-content:space-between;border-top:1px solid var(--edge);padding:.38em 0}
+.loss-slice>div span+span{text-align:right}
+.loss-slice figcaption i{width:.9em;height:.9em;border-radius:50%;border:2px solid var(--fg);background:var(--card)}
+.loss-slice figcaption .arrive{background:var(--gold);margin-left:.5em}
 .onstage .training-example .slip{padding:.45em .65em}
 .training-examples,.training-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:start}
 .training-columns>*{min-width:0}
@@ -1035,10 +1043,10 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .training-example .grouped .slip:last-child{border-radius:0 0 10px 10px;border-top:1px dashed var(--edge)}
 .training-example .separated .slip{outline:2px solid var(--act)}
 @media(max-width:980px){.training-examples,.training-columns{grid-template-columns:1fr}}
-.onstage .stage:has(.training-columns),.onstage .stage:has(.training-examples),.onstage .stage:has(.training-walks){grid-template-columns:minmax(0,1fr) 21em}
+.onstage .stage:has(.training-columns),.onstage .stage:has(.training-examples){grid-template-columns:minmax(0,1fr) 21em}
 .onstage .training-columns .drawing{max-height:17vh}
 .onstage .training-labels .choice,.onstage .training-controls .choice{padding:.32em .5em;min-height:44px}
-.onstage .look:has(.training-columns),.onstage .look:has(.training-examples),.onstage .look:has(.training-walks){gap:.35em}
+.onstage .look:has(.training-columns),.onstage .look:has(.training-examples){gap:.35em}
 
 .training-live{font-weight:700;color:var(--act)}
 .training-settings .training-live{display:none}

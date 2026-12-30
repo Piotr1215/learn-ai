@@ -57,24 +57,39 @@ test('a count of winners misses both a gain on the cat and a loss on the dog', a
   }
 });
 
-test('7: both walks start together and each slope updates the actual weights', async () => {
-  const { walkHill } = await import('../js/play/gradient.js');
-  const { hillSlope, hillLoss } = await import('../js/draw.js');
-  for(const x of [.5,1.5]) {
-    const fixed=walkHill(x,'fixed',10), live=walkHill(x,'slope',10);
-    assert.equal(fixed[1],live[1]);
-    assert.ok(hillLoss(fixed.at(-1)) > .2 && hillLoss(live.at(-1)) < .001);
-    for(let i=1;i<live.length;i++) assert.equal(live[i],live[i-1]-.2*hillSlope(live[i-1]));
+test('one sentence is not enough to distinguish a shared habit from an exception', async () => {
+  const { catLesson, retry, shared, newStep } = await import('../js/play/gradient.js');
+  const { endings } = await import('../js/data.js');
+  const { gradient } = await import('../js/math.js');
+  const [before, after] = catLesson();
+  assert.deepEqual(before.lines.map(x => x.guess), ['barking','barking']);
+  assert.deepEqual(after.lines.map(x => x.guess), ['purring','purring']);
+  assert.deepEqual(after.lines.map(x => Math.round(x.chance*100)), [86,80]);
+  assert.equal(after.average.toFixed(2), '0.88');
+  assert.equal(retry('both').average.toFixed(2), '0.54');
+  const slope = gradient(after.weights, endings, 'purr')[2];
+  assert.ok(shared(-.7) < shared(0) && shared(.7) > shared(0));
+  assert.ok(Math.abs((shared(.00001)-shared(-.00001))/.00002-slope)<1e-8);
+  assert.deepEqual(retry('dog').lines.map(x => x.guess), ['barking','barking']);
+  assert.deepEqual(retry('cat').lines.map(x => x.guess), ['purring','purring']);
+  assert.deepEqual(retry('both').lines.map(x => x.guess), ['purring','barking']);
+  assert.deepEqual(newStep(), [.25,-.25,0,0]);
+});
+
+test('the learner must test the untouched line, move downhill and apply the idea to new animals', () => {
+  const cat = playSteps(descent,descent.start(),['test','cat']);
+  assert.match(path(descent,cat).head,/Both explanations/);
+  assert.equal(descent.act(cat,'step','slope'),cat);
+  const tilt = playSteps(descent,cat,['test','dog'],['step','slope']);
+  for (const move of ['stay','purr']) {
+    const tried = descent.act(tilt,'tilt',move);
+    assert.equal(descent.act(tried,'step','batch'),tried);
+    assert.match(path(descent,tried).board,/loss-slice/);
   }
-  let s=descent.act(descent.start(),'set',1.5,'probe');
-  s=descent.act(s,'set',10,'walk');
-  s=descent.act(s,'stage','1');
-  const before=path(descent,s).board;
-  s=descent.act(s,'set',100,'train');
-  assert.notEqual(path(descent,s).board,before);
-  assert.match(path(descent,s).board,/Fresh messages/);
-  assert.ok(path(descent,s).done);
-  assert.equal(path(descent,s).actions,'');
+  const both = playSteps(descent,tilt,['tilt','bark'],['step','batch'],['batch','dog'],['batch','both'],['step','new']);
+  assert.equal(path(descent,both).done,false);
+  assert.ok(!path(descent,descent.act(both,'flat','stuck')).done);
+  assert.ok(path(descent,descent.act(both,'flat','animal')).done);
 });
 
 test('grouping messages marks the evidence without changing the learner’s label', () => {

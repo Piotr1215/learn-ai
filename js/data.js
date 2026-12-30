@@ -5,7 +5,13 @@ export const endings = [
   { subject: 'dog', clues: [0, 0.5, 1], purr: false },
 ];
 
-// Lesson 25. The judge counts apologies, dates and repeated phrases. These
+// A fresh pair where the shared word gets equally strong opposing signals.
+export const newEndings = [
+  { subject: 'bird', clues: [0.5, 0, 1], flies: true },
+  { subject: 'fish', clues: [0, 0.5, 1], flies: false },
+];
+
+// Lesson 26. The judge counts apologies, dates and repeated phrases. These
 // chances and texts belong to our tiny shop model. No customer rates any of
 // the refund drafts. They let us see how a preference carries to a new case.
 export const refunds = [

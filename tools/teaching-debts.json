@@ -6,7 +6,6 @@
   "pieces",
   "route",
   "neuron",
-  "descent",
   "stride",
   "layer",
   "exam",
@@ -19,7 +18,6 @@
   "whole"
  ],
  "slider": [
-  "descent",
   "stride",
   "layer",
   "rows",
@@ -36,7 +34,6 @@
  ],
  "numbers": [
   "neuron",
-  "descent",
   "stride",
   "exam",
   "rows"
