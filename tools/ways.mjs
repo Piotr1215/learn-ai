@@ -109,4 +109,17 @@ function preference(s) {
   return !s.last ? ['last', 'box'] : s.last === 'box' ? ['last', 'salt'] : ['why', s.why ? 'book' : 'long'];
 }
 
-export const ways = { history, lora, sure, memory, uneven, counting, rows, reading, whole, preference };
+// Lay three cards about homes, then three about sounds, find the wrong sound, lift the page and find the page with answers.
+function base(s) {
+  if (s.at === 0) return !s.scrap ? ['scrap', 'fox'] : !s.bet ? ['bet', 'sound'] : ['step', '1'];
+  if (s.at === 1) {
+    if (s.asked) return s.got.length < 2 ? ['turn', 'again'] : ['step', '2'];
+    const want = s.got.length ? '2' : '0', i = s.faces.findIndex((x) => x !== want);
+    return i < 0 ? ['ask', 'now'] : ['face', want, String(i)];
+  }
+  if (s.at === 2) return !s.spot ? ['spot', 'fox'] : s.spot === 'sheep' ? ['step', '3'] : ['spot', 'sheep'];
+  if (s.at === 3) return s.guess ? ['step', '4'] : ['guess', 'same'];
+  return ['page', !s.page ? 'quiz' : s.page === 'quiz' ? 'play' : 'answers'];
+}
+
+export const ways = { history, lora, sure, memory, uneven, counting, rows, reading, whole, preference, base };

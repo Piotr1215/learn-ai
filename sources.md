@@ -131,6 +131,8 @@ Lesson 30 quotes a reply from `data/context.json` (`tools/context.py`): the chat
 
 `data/second.json` holds the second cases of lessons 17 to 21: hidden words, heads on other parcels, early exits on eight notes, six new tickets and three fresh gaps. `tools/second.py` records them from Qwen3 0.6B, Qwen3 0.6B Base and BERT. Its texts and its seed were written down before the first run, and no result was left out.
 
+The exercise of lesson 24 uses `data/cards.json` from `tools/cards.py`: Qwen3 0.6B Base at the same revision, greedy, no training. It records six scraps under all 40 pages of up to three cards, and two questions on four pages. The cards, scraps and questions were written down before the run, and every answer is kept. We had tried “fox” and the question about the moon earlier with other cards and pages, so they aren’t a fresh test. After looking at the results we chose what the exercise shows: the question about cats, the sound cards for all six scraps because of the sheep that says “moo”, and the owl for the empty page. The answers that we don’t show are in the file, too.
+
 For lesson 24, `tools/mailtest.py` records `data/mailtest.json` with the same base model and prompt format as `tools/labels.py`. It tests all eight label combinations on six new messages. A separate set keeps the department labels and tests the effect of adding a fourth example. A message used in the example is marked on the page.
 
 ## Python experiments
