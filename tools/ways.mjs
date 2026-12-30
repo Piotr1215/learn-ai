@@ -88,4 +88,11 @@ function whole(s) {
   return ['explain', s.guess ? '1' : '0'];
 }
 
-export const ways = { lora, sure, memory, uneven, counting, rows, reading, whole };
+function history(s) {
+  if (s.at === 0) return s.ink ? ['change','name'] : ['ink','gold'];
+  if (s.at === 1) return s.link === 'Nora' ? ['step','2'] : ['link','Nora'];
+  if (s.at === 2) return s.reply === '1' ? ['step','3'] : ['teach','1'];
+  return ['source','new'];
+}
+
+export const ways = { history, lora, sure, memory, uneven, counting, rows, reading, whole };

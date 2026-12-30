@@ -40,28 +40,38 @@ test('each guess gets its reason, and a wrong one can be changed', () => {
   }
 });
 
-test('one right prediction on each side of 2000 is enough, in either order', () => {
-  const one = solve(history.start(), '1948');
-  assert.equal(history.draw(one).done, false);
-  assert.match(history.draw(one).head, /2012 or later/);
-  assert.equal(history.draw(solve(one, '1998')).done, false);
-  assert.match(history.draw(solve(history.start(), '2020')).head, /before 2000/);
-  for (const [a, b] of [['1948', '2020'], ['2020', '1948']]) {
-    const view = history.draw(solve(solve(history.start(), a), b));
-    assert.equal(view.done, true);
-    for (const year of [a, b]) assert.ok(view.copy.includes(stops[at(year)].gain));
-  }
+const run = (s, ...moves) => moves.reduce((x, [act, v]) => history.act(x,act,v), s);
+
+test('the archive stays open for exploration and cannot award credit for collecting years', () => {
+  const part = run(history.start(),['ink','blue'],['change','name'],['link','Ben']);
+  let s = part;
+  for (const stop of stops) s = solve(s,stop.year);
+  assert.equal(history.draw(s).done,false);
+  const resumed = history.act(s,'archive','close');
+  assert.equal(resumed.at,1);
+  assert.equal(resumed.link,'Ben');
+  assert.match(history.draw(resumed).head,/Ben/);
+  assert.equal(resumed.solved.length,stops.length);
+  for (const [k,v] of [['date','-1'],['date','0.5'],['date',''],['pick','0']]) assert.equal(history.act(resumed,k,v),resumed);
 });
 
-test('wrong guesses alone never finish, and trying another answer keeps what was found', () => {
-  let s = history.start();
-  for (const [i, stop] of stops.entries()) s = pick(history.act(s, 'date', String(i)), stop.options.findIndex(([, , right]) => !right));
-  assert.equal(history.draw(s).done, false);
-  const done = solve(solve(history.start(), '1948'), '2022');
-  const other = pick(done, 0);
-  assert.match(history.draw(other).board, /Not quite/);
-  assert.equal(history.draw(other).done, true);
-  for (const [name, value] of [['pick', '9'], ['date', '-1'], ['date', '0.5'], ['phrase', 'broken']]) assert.equal(history.act(done, name, value), done);
+test('each new invention answers a limit of the previous picture', () => {
+  for (const ink of ['gold','blue']) {
+    const printed = run(history.start(),['ink',ink]);
+    assert.match(history.draw(printed).head,new RegExp(ink === 'gold' ? 'Nora' : 'Ben'));
+    const repeated = run(printed,['change','more']);
+    assert.match(history.draw(repeated).copy,/same favourite/);
+    const wrong = run(repeated,['change','name'],['link','Ben']);
+    assert.equal(history.act(wrong,'step','2'),wrong);
+    const list = run(wrong,['link','Nora'],['step','2'],['teach','0']);
+    assert.equal(history.act(list,'step','3'),list);
+    const stale = run(list,['teach','1'],['step','3'],['source','old']);
+    assert.equal(history.draw(stale).done,false);
+    const end = history.act(stale,'source','new');
+    assert.match(history.draw(end).copy,/Today Nora wears gold/);
+    assert.ok(history.draw(end).done);
+    assert.ok(history.draw(solve(end,'1948')).done);
+  }
 });
 
 test('the complaint exercise is gone from the timeline', () => {

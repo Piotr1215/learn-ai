@@ -4,14 +4,14 @@ import { cards } from '../kit.js';
 
 export const history = {
   slug: 'history',
-  job: 'predict what an earlier program would do',
+  job: 'follow a note through time',
   name: 'A short history',
   title: 'From counting words to ChatGPT',
   question: 'How did guessing words become a chat?',
   where: ['A chat writes by guessing the next piece of text. Claude Shannon described that idea in 1948. ChatGPT opened in 2022. What had to change in between?'],
-  idea: ['Imagine a shelf in the storeroom with a program from each of these years. Pip takes one down and gives it a small job from the shop. Each program can do something new. Many of them also miss something you would notice at once.'],
-  task: 'Choose a year and predict what the program would do. Get one right from before 2000 and one from 2012 or later.',
-  done: 'You compared an early program with a later one and saw what each could do.',
+  idea: ['Two children have left their scarves behind. A note tells us who owns which. Send the same note through machines from different times. Each meets a problem the next one can tackle.'],
+  task: 'Try to return the scarves to their owners. Explore any year to see the idea and its source.',
+  done: 'You found out when a machine needs more of the text, practice answering questions or fresh information.',
   // `job` is the box before the answer and `result` the box after it: * lights a piece up. An option is what it says, why, and whether it is right.
   // `gain` is what was new that year, in one line. It introduces the question and comes back in the comparison at the end.
   // Years open in any order, so no stop relies on another one.
@@ -184,7 +184,8 @@ export const history = {
     '## The size',
     'What changed most is the size. More text, larger models, faster graphics cards. ==For a long time the ideas were waiting for the machines.== That is why it looks from outside as if everything had happened in one autumn.',
     '## What a program learns',
-    'Programs that learn keep what they learned as numbers. Next, ==change one of those numbers== and see what it does to Pip’s reply.',
+    'The scarf experiment compresses decades into a few scenes. We invented the machines’ replies. ==These are examples of ideas that overlapped in time.== Transformers brought attention to the centre of their design. Looking things up was possible long before today’s chats.',
+    'Programs that learn can keep what they learned in numbers. Next you’ll teach a keyboard which drink to suggest and find out what stays when you erase the sentence.',
   ],
   real: [
     'AI is an old and wide word. Rules, spam filters and chess programs are all called AI. Each of these words is a part of the one before:',

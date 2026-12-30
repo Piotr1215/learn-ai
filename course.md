@@ -35,7 +35,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
 | 1 | Take the place of a language model behind a door. Read one of two pages at a time, add one word, and pass it back. See both questions completed from your words, and which details the next page must supply. Compare the work of reading the whole page again with saving earlier work. Substitute “No” in the reply itself and test whether a plan has to follow the page. A new question after lunch distinguishes what the chat stores from what the model can use. Test the limits of the picture with Paris in What happened. |
-| 2 | Build a short timeline. Make a prediction with an early machine and one with a more recent model. Compare what each could use to write its answer. |
+| 2 | Thread the same scarf note through a short history of language models. A last-word table can’t tell two wearers apart. Look back at the note, teach a helpful reply and test what happens after a scarf changes hands. Each new idea answers a limit of the previous picture. All fourteen dates and their sources remain available from the timeline. |
 | 3 | A tiny keyboard learns from two examples the reader can personalise. A morning drink and a cold-weather drink both fit “On a cold morning I drink …”. Make one clue count more by supplying one more example. Think of two voices with separate volume settings. Highlight the voices heard on the current line. Write a new line to get the other drink while keeping the learned strengths. Compare the two messages and show what training kept. Make it clear that the keyboard trains in this tab, with no external API. |
 | 4 | Read two messages and choose which mug to replace. Compare your choice with Find on a page. A customer who writes “not broken” gets picked while a snapped handle goes unnoticed. Try “damaged” as an exact search, try a word from the complaints or use a worked solution. Describe another fault that the repaired rule still misses. Show the difference between the words found and the help people needed. |
 | 5 | Build a training file from fictional pages included in the lesson. A short animation follows the links between three pretend shops. Compare the number of copies with the distinct pages. Label six examples, one of each kind, and let the browser apply the labels to similar pages. Show what the progress bar is counting. Preserve a pickup time hiding in a menu. If a fictional account or an ad survives, show the label that let it through and put the repair beside it. Show the difference in the file. The next training example can use it in the same visit. |
@@ -97,7 +97,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 Finish a sentence. See how a learned connection differs from an exact rule.
 
 1. Do the model’s job. Each chat hands over a page, the model suggests what could come next and the application adds one piece. The new page gives the next turn its context.
-2. See how word guessing became a chat. Compare an early machine with a later one in a standalone history lesson. The timeline gives each example a date and a source.
+2. See how word guessing became a chat. Each new invention tackles a limit a reader has already met. The standalone timeline gives each example a date and a source.
 3. Train a keyboard to suggest your drink. A weight is a learned number that controls how strongly a clue affects the next guess. Training changes the strength. The words of a message determine which strengths are used. Compare this with a recorded experiment on a larger model.
 4. Compare your judgement with an exact search. A rule can match the right word in a denial or miss damage described in other words. Give it a new case and explain the result.
 
@@ -171,7 +171,7 @@ Only, never, nothing and cannot have to be true of every model. When they aren�
 
 ## Titles
 
-A title says what is in the part or the lesson. A figure of speech says nothing about it. Turn the title round as a test: when nobody would ever do the opposite, such as using something with closed eyes, it is a slogan. The curriculum pairs each job with the AI term it teaches. Use the job to follow Pip’s progress and the term to find a reference again. The slug stays the same when a lesson moves.
+A title says what is in the part or the lesson. A figure of speech says nothing about it. Turn the title round as a test: when nobody would ever do the opposite, such as using something with closed eyes, it is a slogan. The curriculum pairs each job with the AI term it teaches. Use the job to picture what a learner will make. Use the term to find a reference again. The slug stays the same when a lesson moves.
 
 ## The start page
 
