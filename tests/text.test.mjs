@@ -28,7 +28,7 @@ test('lesson pages introduce concepts before the activity', () => {
 
 test('lessons, exercises and notebooks stand on their own without the old narrator', () => {
   const root = new URL('../', import.meta.url);
-  const files = ['README.md', 'course.md', 'sources.md', 'index.html', ...['js', 'python'].flatMap(dir =>
+  const files = ['README.md', 'course.md', 'sources.md', 'tools/other-text.txt', 'index.html', ...['js', 'python'].flatMap(dir =>
     readdirSync(new URL(dir + '/', root), { recursive: true }).filter(file => /\.(js|py)$/.test(file)).map(file => dir + '/' + file))];
   for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'), /\b(?:Pip|Peep)\b/, file);
 });

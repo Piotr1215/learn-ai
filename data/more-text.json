@@ -10,9 +10,9 @@
  },
  "other": {
   "text": "tools/other-text.txt",
-  "sha256": "dcafd596daa871145c55325dbec0f5227411b37d4ff5ab78cdb95d9038d5629f",
-  "paragraphs": 93,
-  "pieces": 9804
+  "sha256": "14aa98f3dd595cd61daf982b7a99c1f2653272521861f863b7dca63334071642",
+  "paragraphs": 96,
+  "pieces": 9933
  },
  "sizes": [
   {
@@ -30,14 +30,14 @@
      "seed": 2,
      "lowest": 3.364,
      "step": 120,
-     "other": 6.538,
+     "other": 6.554,
      "last": 5.211
     },
     {
      "seed": 3,
      "lowest": 3.348,
      "step": 120,
-     "other": 6.535,
+     "other": 6.517,
      "last": 5.215
     }
    ]
@@ -50,21 +50,21 @@
      "seed": 1,
      "lowest": 3.108,
      "step": 160,
-     "other": 6.438,
+     "other": 6.441,
      "last": 4.838
     },
     {
      "seed": 2,
      "lowest": 3.098,
      "step": 160,
-     "other": 6.47,
+     "other": 6.491,
      "last": 4.885
     },
     {
      "seed": 3,
      "lowest": 3.116,
      "step": 140,
-     "other": 6.384,
+     "other": 6.387,
      "last": 4.855
     }
    ]
@@ -77,21 +77,21 @@
      "seed": 1,
      "lowest": 2.771,
      "step": 220,
-     "other": 6.386,
+     "other": 6.406,
      "last": 4.392
     },
     {
      "seed": 2,
      "lowest": 2.785,
      "step": 200,
-     "other": 6.242,
+     "other": 6.26,
      "last": 4.407
     },
     {
      "seed": 3,
      "lowest": 2.791,
      "step": 200,
-     "other": 6.156,
+     "other": 6.18,
      "last": 4.453
     }
    ]
@@ -104,21 +104,21 @@
      "seed": 1,
      "lowest": 2.48,
      "step": 280,
-     "other": 6.003,
+     "other": 6.011,
      "last": 3.885
     },
     {
      "seed": 2,
      "lowest": 2.494,
      "step": 280,
-     "other": 6.03,
+     "other": 6.042,
      "last": 3.876
     },
     {
      "seed": 3,
      "lowest": 2.487,
      "step": 260,
-     "other": 5.924,
+     "other": 5.952,
      "last": 3.876
     }
    ]
@@ -131,21 +131,21 @@
      "seed": 1,
      "lowest": 2.25,
      "step": 420,
-     "other": 5.911,
+     "other": 5.956,
      "last": 2.865
     },
     {
      "seed": 2,
      "lowest": 2.254,
      "step": 400,
-     "other": 5.903,
+     "other": 5.943,
      "last": 2.904
     },
     {
      "seed": 3,
      "lowest": 2.259,
      "step": 400,
-     "other": 5.856,
+     "other": 5.885,
      "last": 2.92
     }
    ]

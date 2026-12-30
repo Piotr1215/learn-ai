@@ -3,20 +3,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { PLAN, bill, lossAt, scale, waiting } from '../js/play/plan.js';
+import { PLAN, bill, jobs, lossAt, scale, waiting } from '../js/play/plan.js';
 import { course } from '../js/course.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const data = { 'more-text': load('more-text') }, { sizes } = data['more-text'];
 const after = (...steps) => steps.reduce((s, [act, value = '']) => Object.freeze(scale.act(s, act, value, undefined, data)), Object.freeze(scale.start()));
 const view = (...steps) => scale.draw(after(...steps), data);
-const one = [['bill', 'double'], ['assume', 'learn'], ['step', '1']], two = [...one, ['next', 'half'], ['step', '2']];
+const share = [['move','1'],['move','3']];
+const one = [...share,['bill', 'double'], ['assume', 'learn'], ['step', '1']], two = [...one, ['next', 'half'], ['step', '2']];
+
+test('a picture can be moved to either press, but it can’t be printed twice or disappear', () => {
+  for (let mask=0;mask<16;mask++) {
+    const moves = [0,1,2,3].filter(i => mask & (1<<i)).map(i => ['move',String(i)]);
+    const s = after(...moves), lines = jobs(s.placed);
+    assert.deepEqual(lines.flat().sort(),[0,1,2,3]);
+    const fits = lines.every(q => q.length <= 2);
+    assert.equal(view(...moves).board.includes('data-act="bill"'), fits);
+    const chosen = after(...moves,['bill','half']);
+    assert.equal(!!chosen.bill,fits);
+    if (fits) assert.equal(scale.act(chosen,'move','2'),chosen);
+    assert.deepEqual(after(...moves,...moves),scale.start());
+  }
+});
 
 test('half the days with twice the cards cost the same, unless the cards wait', () => {
   assert.equal(bill(PLAN.cards, PLAN.days), 2752512);
   assert.equal(bill(PLAN.cards * 2, PLAN.days / 2), 2752512);
   assert.ok(waiting() > 31 && waiting() < 32);
-  const { board } = view(['bill', 'same'], ['assume', 'share']);
+  const { board } = view(...share, ['bill', 'same'], ['assume', 'share']);
   assert.equal(board.match(/\$2\.75 million/g).length, 2);
   assert.match(board, /2,048<\/td><td>≈31\.1<\/td><td>\$3\.06 million/);
 });

@@ -52,15 +52,15 @@ export const reading = {
 
 export const scale = {
   slug: 'scale',
-  job: 'price a faster run and forecast what more text buys',
+  job: 'split the work and predict what improves',
   name: 'Training costs and scaling laws',
   title: 'The cost of training a model',
   question: 'Can you buy a better model?',
   where: ['You need a model sooner. A colleague wants to rent twice as many graphics cards. Another wants twice as many training examples. What would each change buy you?'],
-  idea: ['Think of two cooks sharing a kitchen. They can chop different vegetables at once. They may also spend time waiting for the same oven. And even a perfect schedule can’t tell you how dinner will taste.'],
+  idea: ['Two presses can print different pages at the same time. If they share one ink supply, they may have to wait. Either way, the invoice tells you little about how good the book will be.'],
   picture: [['A deadline', 'Finish the same work sooner.'], ['A training goal', 'Make fewer mistakes on new text.'], ['Before you spend', 'Which one can you work out from a rental price?']],
-  task: 'Compare two rental plans, then use small training runs to predict the effect of more text.',
-  done: 'You found the assumption behind a faster run and tested a forecast on another kind of writing.',
+  task: 'A picture book has to be ready by noon. Fit the pages into the morning by sharing them between two printing presses.',
+  done: 'You made a schedule and tested a forecast. A bill follows from the hours you rent. A forecast about learning needs results from similar runs.',
   short: 'Rental hours let you calculate a bill. Estimating what a model will learn takes evidence from comparable runs.',
   happened: [
     '## A shared load',
@@ -74,7 +74,7 @@ export const scale = {
     '## Our own small runs',
     'We kept the model size, token list, number of training steps and test notes fixed. Only the pool of training notes grew. For each size we trained the model from scratch three times. We checked loss every 20 steps and averaged each run’s best result. The same held-back notes helped us choose the best step and measure it, so the estimate can be optimistic.',
     table(['Notes to learn from', 'Loss on new notes'], ['551', '3.37'], ['1,103', '3.11'], ['2,206', '2.78'], ['4,413', '2.49'], ['8,826', '2.25']),
-    '==Each time the library doubled, the loss fell by 0.23 to 0.33.== Continuing to practise on the largest library until step 800 brought the loss back up to 2.90. On another kind of text, the plan of this course, it went from 6.52 to only 5.89. The model stayed at 3.5 million weights. This tests one part of scaling, the effect of more distinct text.',
+    '==Each time the library doubled, the loss fell by 0.23 to 0.33.== Continuing to practise on the largest library until step 800 brought the loss back up to 2.90. On another kind of text, the plan of this course, it went from 6.52 to 5.93. The model stayed at 3.5 million weights. This tests one part of scaling, the effect of more distinct text.',
     '## Scaling laws',
     'Something surprising [came out in 2020](scaling). When you make the model, the library and the time larger together, ==the loss falls along a smooth curve that you can predict==. These are called scaling laws. Small runs help to estimate the loss of a larger run of the same kind, before anybody has spent the money. They do not say what the model will then be able to do.',
     'In 2022 [a second study](chinchilla) found that many models had been too large for their libraries, and that weights and text should grow together.',
