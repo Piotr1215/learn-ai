@@ -17,7 +17,7 @@ const faces = {
   cat: '<path fill="#ECA558" d="M12 27L8 4 25 14Q32 12 39 14L56 4 52 27Q62 55 32 57Q2 55 12 27Z"/><path fill="#FFDAC7" d="M13 11l9 7-6 4zM51 11l-9 7 6 4z"/><path d="M31 15l1 7m-8-6 2 5m14-5-2 5M18 38L3 35m15 8L4 46m42-8 15-3M46 43l14 3" fill="none"/>',
   dog: '<path fill="#FFF2CD" d="M10 28Q10 10 32 10Q54 10 54 28V39Q54 56 32 57Q10 56 10 39Z"/><path fill="#AF633F" d="M22 12Q8 5 3 28T15 39Z M42 12Q56 5 61 28T49 39Z"/><path fill="#D98D57" d="M34 28Q40 15 46 23T45 40Q31 39 34 28Z" stroke="none"/>',
 };
-const face = kind => `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#122C36" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${faces[kind]}<g fill="#122C36"><circle cx="23" cy="31" r="2"/><circle cx="41" cy="31" r="2"/><path d="M28 37h8l-4 4z"/></g><path fill="none" d="M24 44q4 5 8-2 4 7 8 2"/></g></svg>`;
+export const face = kind => `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#122C36" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${faces[kind]}<g fill="#122C36"><circle cx="23" cy="31" r="2"/><circle cx="41" cy="31" r="2"/><path d="M28 37h8l-4 4z"/></g><path fill="none" d="M24 44q4 5 8-2 4 7 8 2"/></g></svg>`;
 const paw = '<svg aria-hidden="true" viewBox="0 0 30 27" fill="currentColor"><ellipse cx="4" cy="11" rx="3" ry="4"/><ellipse cx="11" cy="5" rx="3" ry="4"/><ellipse cx="19" cy="5" rx="3" ry="4"/><ellipse cx="26" cy="11" rx="3" ry="4"/><path d="M6 22q0-4 5-9t9 0q8 8 3 12c-3 2-6-2-9-1s-8 4-8-2"/></svg>';
 const heading = '<div class="word-gates"><b>Barking</b><b>Purring</b></div>';
 function guesses(s) {

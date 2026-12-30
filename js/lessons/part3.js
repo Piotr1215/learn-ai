@@ -103,9 +103,9 @@ export const descent = {
   title: 'Gradient descent in the fog',
   question: 'Can you teach the cat to purr without changing the dog?',
   where: ['Our tiny model predicts “barking” for both “The dog is” and “The cat is”. You know which sentence is wrong. But which weights should change, and in which direction?'],
-  idea: ['Imagine trying to get downhill in thick fog. You know your height, but that alone can’t tell you which way to step. A tilt under your feet gives you a clue.'],
-  picture: [['Where you stand', 'One setting of a weight'], ['Height', 'Loss at that setting'], ['Tilt', 'How loss changes near your feet']],
-  task: 'Predict what a correction on one sentence does to the other. Find a way to teach both endings.',
+  idea: ['Imagine a cart in thick fog. You can’t see the bottom of the hill. The tilt under the wheels tells you which way leads down.'],
+  picture: [['Where the cart stands', 'One setting of a weight'], ['Height', 'Loss at that setting'], ['Tilt', 'How loss changes near your feet']],
+  task: 'The model says both animals bark. Give it one sentence about a cat. Find a test that tells you whether the change spread to other sentences.',
   done: 'You made a correction using both sentences and checked what can still move when one slope is flat.',
   short: 'Gradient descent adjusts weights in the direction that lowers loss locally. Each example in a batch contributes to the direction.',
   happened: [

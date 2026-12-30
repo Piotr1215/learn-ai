@@ -80,7 +80,7 @@ test('a count of winners misses both a gain on the cat and a loss on the dog', a
 });
 
 test('one sentence is not enough to distinguish a shared habit from an exception', async () => {
-  const { catLesson, retry, shared, newStep } = await import('../js/play/gradient.js');
+  const { catLesson, retry, shared, incline, newStep } = await import('../js/play/gradient.js');
   const { endings } = await import('../js/data.js');
   const { gradient } = await import('../js/math.js');
   const [before, after] = catLesson();
@@ -91,6 +91,10 @@ test('one sentence is not enough to distinguish a shared habit from an exception
   assert.equal(retry('both').average.toFixed(2), '0.54');
   const slope = gradient(after.weights, endings, 'purr')[2];
   assert.ok(shared(-.7) < shared(0) && shared(.7) > shared(0));
+  for (const x of [-.7,-.35,0,.35,.7]) {
+    const actual = (shared(x+.00001)-shared(x-.00001))/.00002;
+    assert.ok(Math.abs(incline(x)-actual)<1e-8);
+  }
   assert.ok(Math.abs((shared(.00001)-shared(-.00001))/.00002-slope)<1e-8);
   assert.deepEqual(retry('dog').lines.map(x => x.guess), ['barking','barking']);
   assert.deepEqual(retry('cat').lines.map(x => x.guess), ['purring','purring']);
@@ -108,7 +112,16 @@ test('the learner must test the untouched line, move downhill and apply the idea
     assert.equal(descent.act(tried,'step','batch'),tried);
     assert.match(path(descent,tried).board,/loss-slice/);
   }
-  const both = playSteps(descent,tilt,['tilt','bark'],['step','batch'],['batch','dog'],['batch','both'],['step','new']);
+  assert.match(path(descent,tilt).board,/hill-fog/);
+  const wagon = playSteps(descent,tilt,['tilt','bark'],['step','batch']);
+  assert.equal(descent.act(wagon,'batch','both'),wagon);
+  const dogOnly = playSteps(descent,wagon,['pack','dog']);
+  assert.equal(descent.act(dogOnly,'batch','cat'),dogOnly);
+  assert.deepEqual(descent.act(dogOnly,'pack','dog'),wagon);
+  const dogRun = playSteps(descent,dogOnly,['batch','dog']);
+  assert.match(path(descent,dogRun).head,/both animals bark/);
+  assert.equal(descent.act(dogRun,'step','new'),dogRun);
+  const both = playSteps(descent,dogRun,['repack','again'],['pack','cat'],['batch','both'],['step','new']);
   assert.equal(path(descent,both).done,false);
   assert.ok(!path(descent,descent.act(both,'flat','stuck')).done);
   assert.ok(path(descent,descent.act(both,'flat','animal')).done);
