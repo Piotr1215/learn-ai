@@ -447,7 +447,7 @@ mark.new{background:var(--gold)}
 .wheel-bench{display:grid;grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);align-items:center;gap:1em}
 .wheel-bench>div{min-width:0}
 .word-dial,.word-face{display:block;position:relative;aspect-ratio:1;border-radius:50%}
-.word-dial{width:100%;max-width:13em;padding:4%;margin:auto;background:#205464;border:3px solid var(--ink);box-shadow:0 .2em 0 #152c39,inset 0 0 0 3px #7bbdab}
+.word-dial{width:100%;max-width:13em;padding:4%;overflow:clip;margin:auto;background:#205464;border:3px solid var(--ink);box-shadow:0 .2em 0 #152c39,inset 0 0 0 3px #7bbdab}
 .word-dial:before{content:"";position:absolute;inset:2.7%;border:3px dotted #f2e4bb;border-radius:50%}
 .word-face{width:100%;border:2px solid var(--ink);background:conic-gradient(var(--gold) 0deg var(--gold-end),#4383d7 var(--gold-end) var(--blue-end),transparent var(--blue-end) 360deg),repeating-linear-gradient(45deg,#dff4e3 0 5px,#9bd1b8 5px 10px)}
 .word-dial .word-face:after{content:"";position:absolute;left:calc(50% - 1px);width:2px;top:0;bottom:50%;background:#142f36}
