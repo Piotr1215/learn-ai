@@ -38,7 +38,7 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <ul class="answers">${answers.map(([q, slug]) => `<li>${q} <a href="#${slug}">Lesson ${numberOf(slug)}</a></li>`).join('')}</ul>
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
-      <p>In <a href="#preference-try">lesson ${numberOf('preference')}</a> you teach a tiny judge which replies you prefer. See if you can write a reply that earns its praise but would frustrate a reader.</p>
+      <p>In <a href="#preference-try">lesson ${numberOf('preference')}</a> you teach a tiny judge your taste in cakes. See if you can win its contest with something that nobody can eat.</p>
       <p>The judge and the practice run work in your browser. Your choices stay on this device.</p></section>
     <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. Each lesson also links to a full Python program to run from a local copy of the course. <a href="#python">Browse the experiments</a>.</p></section>
     <section><h3>Course structure</h3>
