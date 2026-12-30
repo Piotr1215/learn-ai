@@ -121,7 +121,7 @@ Lesson 1 uses `data/your-turn.json` and `data/first-word.json`. Both use the sam
 
 In `tools/first_word.py` the question stays fixed as the first word of the reply changes. We kept each question, including the tea example where changing the first word left much of the advice the same. For the teapot and Paris, we also recomputed every step from the prompt and the text so far, discarding the previous calculation. The asterisks around “Paris, France” in the recording are formatting. The staircase in the exercise counts whole words reread in a simplified chat, including the nine words in the question. It measures neither runtime nor the number of pieces the model processed.
 
-The optional Python comparison for lesson 1 uses `tools/reply.py` to record a customer’s whole message and Pip’s unfinished answer in `data/reply.json`. Its probabilities cover the full vocabulary.
+The optional Python comparison for lesson 1 uses `tools/reply.py` to record a customer’s whole message and the model’s unfinished answer in `data/reply.json`. Its probabilities cover the full vocabulary.
 
 In lesson 3, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 0.6B. It takes the largest positive and negative contributions to the score of “ Paris” after “The Eiffel Tower is in”. In separate runs it sets each corresponding weight to zero, tries all four prompts and restores the original. The prompts contain no “ Paris”, so the shared input row is never used while reading them.
 

@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["torch==2.16.0", "transformers==5.27.1"]
 # ///
-"""Record Pip's reply to a broken mug, using the same Qwen as lesson 16.
+"""Record a reply about a broken mug, using the same Qwen as lesson 16.
 
     uv run tools/reply.py > data/reply.json
 

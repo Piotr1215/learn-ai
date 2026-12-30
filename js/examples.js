@@ -1,9 +1,9 @@
 // Independent experiments. Each cell runs with MicroPython and standard Python 3.
 export const examples = {
   next: {
-    full: {"title": "Continue Pip's reply using recorded next-piece predictions.", "try": "Try --choice refund to compare what the same model predicted after a different offer.", "dependencies": []},
+    full: {"title": "Continue a reply using recorded next-piece predictions.", "try": "Try --choice refund to compare what the same model predicted after a different offer.", "dependencies": []},
     title: "Guess, add, guess again",
-    try: "Swap 0.6 and 0.4. Does Pip still offer a replacement?",
+    try: "Swap 0.6 and 0.4. Does the model still offer a replacement?",
     code: `# A toy table: which word may follow, and how likely it is
 chances = {
     "a": {"replacement": 0.6, "new": 0.4},

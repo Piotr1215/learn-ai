@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Continue Pip's reply using recorded next-piece predictions.
+"""Continue a reply using recorded next-piece predictions.
 Try --choice refund to compare what the same model predicted after a different offer.
 """
 import argparse
@@ -17,7 +17,7 @@ root = Path(os.environ.get('LEARN_AI_DATA', Path(__file__).resolve().parents[1] 
 record = json.loads((root / 'reply.json').read_text())
 tree = record['tree']
 print('Customer:', record['customer'])
-print('Pip:', record['start'], '…')
+print('Reply:', record['start'], '…')
 print('Recorded first choices:')
 for item in tree['top']:
     print(f"  {item['text'].strip()}: {100 * item['chance']:.2f}%")

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { course, parts } from '../js/course.js';
 import { sources, talks, words } from '../js/sources.js';
 import { clock, film, reading } from '../js/text.js';
@@ -24,6 +24,13 @@ test('lesson pages introduce concepts before the activity', () => {
   const page = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.match(page, /<h2 id="terms">Concepts you will learn<\/h2>/);
   assert.doesNotMatch(page, />New words</);
+});
+
+test('lessons, exercises and notebooks stand on their own without the old narrator', () => {
+  const root = new URL('../', import.meta.url);
+  const files = ['README.md', 'course.md', 'sources.md', 'index.html', ...['js', 'python'].flatMap(dir =>
+    readdirSync(new URL(dir + '/', root), { recursive: true }).filter(file => /\.(js|py)$/.test(file)).map(file => dir + '/' + file))];
+  for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'), /\b(?:Pip|Peep)\b/, file);
 });
 
 test('no raw marks are left, and every link goes somewhere', () => {

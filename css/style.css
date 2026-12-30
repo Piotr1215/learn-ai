@@ -1325,7 +1325,7 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .artboard>.look>.dial{max-width:11em;margin-inline:auto}
 .onstage .artboard>.look>.drawing:has(+.stats){max-height:34vh}
 
-/* Pip’s exchange stays visible as each new piece changes the forecast. */
+/* The exchange stays visible as each new piece changes the forecast. */
 
 
 /* Lesson 6. How many pieces a letter outside the notes takes. */
