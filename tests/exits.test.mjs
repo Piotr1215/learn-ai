@@ -9,7 +9,25 @@ const data = Object.fromEntries(['second', 'stop-early', 'inside'].map((n) => [n
 const { first, later } = data.second.exits, notes = [...first, ...later], early = data['stop-early'].notes;
 const after = (...steps) => steps.reduce((s, [act, value = '']) => Object.freeze(layers.act(s, act, value, undefined, data)), Object.freeze(layers.start()));
 const view = (...steps) => layers.draw(after(...steps), data);
-const now = ['stop', 'now'], wait = ['wait', 'next'], again = ['step', 'again'], ruled = [now, again, now, ['step', '1']];
+const drawn = [['draw', 'pupils'], ['send', 'caption'], ['send', 'paper'], ['step', '1']];
+const earlyPrint = ['print', 'early'], wait = ['print', 'last'], again = ['step', 'again'];
+const ruled = [...drawn, earlyPrint, again, wait, ['step', '2']];
+
+test('the caption is identical for both sheets and only the drawing carries the added detail', () => {
+  for (const [mark, object] of [['spokes', 'a bicycle'], ['pupils', 'an owl']]) {
+    const draw = ['draw', mark], caption = ['send', 'caption'], paper = ['send', 'paper'];
+    assert.ok(view(draw).board.includes('two circles'));
+    assert.ok(view(draw, paper).board.includes(`aria-label="${object}"`));
+    assert.ok(!view(draw, caption).board.includes(`aria-label="${object}"`));
+    for (const sends of [[caption, paper], [paper, caption]]) {
+      const both = view(draw, ...sends);
+      assert.match(both.board, /Two empty circles/);
+      assert.ok(both.board.includes(`aria-label="${object}"`));
+      assert.equal(after(draw, sends[0], ['step', '1']).at, 0);
+      assert.equal(after(draw, ...sends, ['step', '1']).at, 1);
+    }
+  }
+});
 
 test('both pages lead with a word that loses at the end', () => {
   const words = (note) => note.layers.slice(FROM).map((g) => g.text.trim());
@@ -18,19 +36,32 @@ test('both pages lead with a word that loses at the end', () => {
   assert.ok(first[1].layers[24].share > 0.8 && later[2].layers[20].share > 0.9);
 });
 
-test('a stop shows the rest, and waiting to the end is a stop too', () => {
-  assert.doesNotMatch(view(wait, wait, wait).copy + view(wait).board, /overtook|open/);
-  assert.match(view(wait, wait, wait, now).head, /stopped at “ready”. It ends with “open”/);
-  assert.match(view(...Array(8).fill(wait)).head, /waited to the end for “open”/);
-  assert.match(view(...Array(7).fill(wait), now).head, /still says “open”/);
-  assert.equal(after(now, ['step', '1']).at, 0, 'the second page comes first');
+test('two similarly confident previews, one held and one overtaken, with feedback for each choice', () => {
+  assert.doesNotMatch(view(...drawn).board, /open/);
+  assert.match(view(...drawn, earlyPrint).head, /“ready”. The final word was “open”/);
+  assert.equal(after(...drawn, earlyPrint, ['step', '2']).at, 1);
+  assert.equal(later[3].layers[24].text.trim(), 'Monday');
+  assert.equal(later[3].layers[END].text.trim(), 'Monday');
+  assert.ok(later[3].layers[24].share > 0.8);
+  for (const print of [earlyPrint, wait]) {
+    assert.match(view(...drawn, print).copy, print === wait ? /You waited/ : /You printed/);
+    const next = view(...drawn, print, again, print);
+    assert.match(next.copy, print === wait ? /You waited/ : /You skipped/);
+    assert.match(next.head, /“Monday” held/);
+  }
 });
 
 test('no rule keeps the word on all eight pages', () => {
   const result = (rule) => { const early = notes.filter((n) => stop(n, rule) < END); return [notes.filter((n) => keeps(n, stop(n, rule))).length, early.length, early.filter((n) => keeps(n, stop(n, rule))).length]; };
   const all = Object.fromEntries(Object.keys(rules).map((rule) => [rule, result(rule)]));
   assert.deepEqual(all, { sure: [5, 4, 1], thrice: [3, 7, 2], late: [4, 8, 4] });
-  for (const rule of Object.keys(rules)) assert.match(view(...ruled, ['rule', rule]).head, new RegExp(`on ${all[rule][1]} pages and kept the word on ${all[rule][2]}`));
+  for (const rule of Object.keys(rules)) {
+    const board = view(...ruled, ['rule', rule]).board.split('<details>')[0];
+    const [, early, right] = all[rule];
+    assert.equal((board.match(/>Changed</g) || []).length, early - right);
+    assert.equal((board.match(/>Kept</g) || []).length, right);
+    assert.equal((board.match(/>Waited</g) || []).length, 8 - early);
+  }
   for (const rule of Object.keys(rules)) {
     const result = view(...ruled,['rule',rule]).board;
     assert.match(result,/<details>.*Compare all eight pages.*<table/s);
@@ -49,8 +80,8 @@ test('a matching first word leaves the rest of the reply open', () => {
   assert.equal(new Set(Object.values(early[0].stops).map((r) => r.text)).size, 5);
   const text = course.find((l) => l.slug === 'layers').happened.join(' ');
   assert.match(text, /32 early stops. ==In 15 of them/);
-  const end = [...ruled, ['rule', 'late'], ['step', '2']];
-  const fresh = [...end, ['reply','same'], ['step','3']];
+  const end = [...ruled, ['rule', 'late'], ['step', '3']];
+  const fresh = [...end, ['reply','same'], ['step','4']];
   assert.ok(!view(...end).done && !view(...fresh).done);
   assert.doesNotMatch(view(...fresh).board,/the same day as the delivery/);
   for(const choice of ['different','same']) {
