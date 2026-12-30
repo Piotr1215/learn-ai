@@ -32,7 +32,7 @@ a{color:var(--act);text-underline-offset:4px;text-decoration-thickness:1px}
 
 /* Things to press */
 button,summary{font:700 var(--sm)/1.25 Lato,Arial,sans-serif;color:var(--act);cursor:pointer;min-height:48px;background:none;padding:6px;border:0}
-button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}
+button:hover{text-decoration:underline;text-underline-offset:4px}
 button:disabled{opacity:.5;cursor:default;text-decoration:none}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:6px}
 :focus:not(:focus-visible),h1:focus{outline:0}
@@ -149,7 +149,8 @@ figcaption{margin-top:.6em}
 details{border-block:1px solid var(--line);padding:.3em 0;margin-top:1.3em}
 summary{display:flex;align-items:center;gap:.55em;padding:0}
 summary:before{content:"+";font:700 1.4em/1 Lato}
-details[open] summary:before{content:"−"}
+details[open]>summary:before{content:"−"}
+summary:hover>b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 details p{padding-bottom:.8em}
 .check h2{margin-bottom:.5em}
 .check .row{display:grid;margin-top:1em}
@@ -545,8 +546,6 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .notebook{margin:1.4em 0 0;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0}
 .notebook summary{gap:.65em;flex-wrap:wrap;min-height:60px;padding:.65em 1em}
 .notebook summary b{font-weight:900}
-.notebook summary:hover{text-decoration:none}
-.notebook summary:hover b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .cell{padding:0 clamp(12px,2vw,26px) 1em;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:1em}
 .cell-intro{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.8em}
 .cell-intro p{margin-top:.3em;max-width:100%}

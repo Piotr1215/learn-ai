@@ -6,6 +6,7 @@ import { course, glossary, parts } from './course.js';
 import { recording } from './data-files.js';
 import { about, home } from './home.js';
 import { escape } from './html.js';
+import { more } from './kit.js';
 import { catalogue, codeSection, connectCell, leaveCell } from './notebook.js';
 import { morph } from './morph.js';
 import { sources, talks, words } from './sources.js';
@@ -139,7 +140,7 @@ function lessonPage(lesson, code) {
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Simulated task'}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
-      <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? `<details><summary>${lesson.more[0]}</summary>${paragraphs(lesson.more.slice(1))}</details>` : ''}${sourceList(lesson)}</section>
+      <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
       ${lesson.words.length ? `<section><h2>New words</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl></section>` : ''}
       <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${next.question}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;

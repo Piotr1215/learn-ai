@@ -41,6 +41,7 @@ for (const file of files) {
       const view = play.draw(state, data);
       for (const part of ['board', 'hint', 'head', 'copy', 'actions']) {
         assert.equal(typeof view[part], 'string', `${part} is missing at ${key}`);
+        assert.doesNotMatch(view[part], /<summary>(?!<b>)/, `keep the hover underline on the label, separate from the icon at ${key}`);
         assert.doesNotMatch(view[part], /undefined|NaN|\[object|Infinity/, `${part} at ${key}`);
         assert.doesNotMatch(view[part], /aria-[a-z]+="[^"]*</, `tags that a screen reader would read out, ${part} at ${key}`);
       }
