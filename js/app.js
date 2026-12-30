@@ -69,7 +69,11 @@ function placeContinuation() {
   else if (button.parentElement.matches('.task')) $('.artboard').append(button);
   if (hadFocus) button.focus({ preventScroll: true });
 }
-stacked.addEventListener('change', placeContinuation);
+stacked.addEventListener('change', () => {
+  const hint = $('.stage .hint');
+  if (hint) $(stacked.matches ? '.artboard' : '.task').prepend(hint);
+  placeContinuation();
+});
 function drawActivity() {
   clearTimeout(frame);
   const { state, past } = visit();
@@ -102,7 +106,9 @@ function drawActivity() {
   const note = open.slug === 'model' ? `<p class="sub save-note">${saving}</p>` : '';
   const after = !stage && (next || view.done)
     ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" href="#read" data-go="read">Read what happened ↓</a>${onward}${note}` : '';
-  morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);
+  // On a phone the source of the example would otherwise come after the first decision.
+  const hint = `<p class="hint">${view.hint}</p>`;
+  morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);
   placeContinuation();
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;

@@ -34,6 +34,8 @@ async function press(page, [action, value, name], touch) {
 // must stay inside the control the learner can reach.
 function inspect({ first, stage }) {
   const q = s => document.querySelector(s), problems = [];
+  const source = matchMedia('(max-width:980px)').matches ? '.artboard' : '.task';
+  if (!q(`${source} > .hint:first-child`) || document.querySelectorAll('.stage .hint').length !== 1) problems.push('Missing or misplaced lesson hint');
   if (first && !stage) {
     if (q('#terms')?.textContent !== 'Concepts you will learn' || !q('.new-words dt') || !q('.new-words + .paper')) problems.push('Missing concepts above the exercise');
     if (q('.new-words')?.getBoundingClientRect().top < q('header').getBoundingClientRect().bottom - 1) problems.push('Header covers the concepts');

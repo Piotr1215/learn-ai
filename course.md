@@ -200,7 +200,7 @@ It distinguishes training from use with a worked example. The curriculum names t
 - A question that only leads to “Show the answer” is not an activity.
 - The goal stands in the box in one sentence, and the visitor can check it: change one cause, see one effect, change it back, see it go away.
 - What stays the same is held still on the screen: the same sentence, the same ticket, the same scale. Only the effect moves.
-- On a phone a new step opens on its purpose and evidence. Keep the changed part beside its explanation when there’s room. Put the way forward after the explanation.
+- On a phone a new step opens on its purpose and evidence. Show the short note about what runs locally or comes from a recording above the activity, before asking for a choice. Keep the changed part beside its explanation when there’s room. Put the way forward after the explanation.
 - Below an activity, a drawing fits the thing it shows: a sequence of who sends what to whom, boxes with arrows for a flow, a tree for a choice, nested boxes for parts of a whole. They all come from one component, `js/diagram.js`.
 
 ## An activity explains itself
