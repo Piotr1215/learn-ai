@@ -20,7 +20,8 @@ function finish(s, data) {
   const item = page(data, FIRST);
   if (!s.shown) return {
     board: sheet(FIRST) + `<form class="prediction"><label class="field" for="f-guess"><span class="label">What comes next?</span>
-      <input type="text" id="f-guess" data-act="guess" value="${escape(s.guess)}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+      <input type="text" id="f-guess" data-act="guess" value="${escape(s.guess)}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="guess-hint"></label>
+      <p class="sub" id="guess-hint">Only the words on this page can help you. We’ll compare what you based your word on with what Qwen did. More than one answer makes sense.</p>
       <button class="primary" type="submit" data-act="compare" data-value=""${s.guess.trim() ? '' : ' disabled'}>Compare with Qwen</button></form>`,
     hint: 'Recorded with Qwen3 0.6B',
     head: 'You don’t speak this language.',

@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
 import { home } from '../js/home.js';
+import { storyboard } from '../tools/storyboard.mjs';
 import { compare, controls, debts, opening, review, rules, survey, table } from '../tools/teaching.mjs';
 
 const button = (act, value = '', words = act) => `<button type="button" data-act="${act}" data-value="${value}">${words}</button>`;
 const recording = { talk: { source: { model: 'Qwen/Qwen3-0.6B' }, reply: 'No, a teapot is not a good present.' } };
+const asked = '<label for="f">Your ending</label><textarea id="f" data-act="expect" aria-describedby="why"></textarea><p id="why">Any ending will do. We compare it with the recording.</p>';
 // The reader writes what they expect, sees the recorded reply, then chooses between two explanations.
 const good = {
   slug: 'good', title: 'One changed word', question: 'What does it do next?', task: 'Write how the reply goes on.', where: ['We wrote its first word.'], idea: ['Finish a sentence for somebody.'],
@@ -23,7 +25,7 @@ const good = {
     },
     draw(s, { talk }) {
       return { hint: 'Recorded from Qwen3 0.6B', head: s.why ? `You chose ${s.why}.` : 'What comes after “No”?', copy: '', done: Boolean(s.why),
-        board: s.open ? `<p>${talk.reply}</p>${button('why', 'the text')}${button('why', 'a plan')}` : `<textarea data-act="expect"></textarea>${button('open')}` };
+        board: s.open ? `<p>${talk.reply}</p>${button('why', 'the text')}${button('why', 'a plan')}` : `${asked}${button('open')}` };
     },
     tell: (s) => (s.open ? 'The reply is shown.' : 'Waiting for your ending.'),
   },
@@ -48,6 +50,7 @@ const bad = {
   verdict: [drawn((s) => (s.expect ? {} : { head: '✗ Not yet' }))],
   numbers: [drawn((s, data) => ({ board: `${good.play.draw(s, data).board}<b>17.1%</b>` }))],
   same: [{ act: (s, act, value) => good.play.act(s, act, act === 'why' ? 'something' : value) }],
+  held: [drawn((s, data) => ({ board: good.play.draw(s, data).board.replace(/<p id="why">.*?<\/p>/, '') }))],
   model: [drawn(() => ({ hint: 'Recorded' }))],
 };
 for (const [rule, change] of Object.entries(bad)) test(`the checker notices: ${rule}`, () => {
@@ -60,6 +63,30 @@ test('the answer may not stand in the text above the exercise, or in the words f
   assert.ok(found({}, { words: [['A term', 'Not a good present.']] }).has('early'));
   assert.ok(found(drawn(() => ({ goal: 'Not a good present.' }))).has('early'));
   assert.ok(found({ tell: () => 'It writes: not a good present.' }).has('early'));
+});
+
+test('only a field that holds the reader back needs an explanation', () => {
+  const field = '<input type="text" id="g" data-act="expect">', grey = '<button type="submit" data-act="open" disabled>Go on</button>';
+  const holds = (board) => found(drawn((s) => (s.open || s.expect ? {} : { board }))).has('held');
+  const label = '<label for="g">Your sentence</label>', told = field.replace('>', ' aria-describedby="h">');
+  assert.ok(holds(field + grey), 'nothing but a field and a grey button');
+  assert.ok(holds(label + field + grey), 'a label alone says what to type, not why');
+  assert.ok(holds(label + field + button('open')), 'a button that silently does nothing is no better than a grey one');
+  assert.ok(holds(label + told + '<p id="h">Type here.</p>' + grey), 'two words explain nothing');
+  assert.ok(!holds(label + told + '<p id="h">Your sentence is the one the model practises.</p>' + grey));
+  assert.ok(!holds(`<label class="field"><span>Your sentence</span>${told}</label><p id="h">Your sentence is the one the model practises.</p>${grey}`), 'a label around the field');
+  assert.ok(!holds(label + field), 'a builder that answers while somebody types');
+  assert.ok(!holds(label + field.replace('>', ' value="Tea at noon">') + grey), 'a field that is filled in already');
+  const skip = { act: (s, act, value) => (act === 'skip' ? { ...s, expect: 'I can’t tell yet' } : good.play.act(s, act, value)) };
+  assert.ok(!found({ ...skip, ...drawn((s) => (s.open || s.expect ? {} : { board: label + field + grey + button('skip') })) }).has('held'), 'another way on');
+});
+
+test('the storyboard follows the shortest way to the end and marks what a person should look at', () => {
+  const pages = storyboard(good, recording);
+  assert.equal(pages.at(-1).press, undefined);
+  assert.deepEqual(pages.map(({ press }) => press).slice(1, 3), ['open', 'why']);
+  const dumb = { play: { ...good.play, ...drawn((s) => ({ head: 'Go on.', copy: '' })) } };
+  assert.match(storyboard(dumb, recording).flatMap(({ notes }) => notes).join(), /no question on the screen for: why \| why.*doesn’t mention the choice/);
 });
 
 test('words from the recording and a price are no scores', () => {

@@ -14,18 +14,22 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 
 ## Structure
 
-- `js/lessons/*.js` hold the texts, `js/play/*.js` the activities, `js/draw.js` the drawings. `js/structure.js` orders the jobs Pip learns. `js/course.js` joins each job to its text and activity by slug, and the start page, the curriculum, the glossary and the links between lessons come from it.
+- `js/lessons/*.js` hold the texts, `js/play/*.js` the activities, `js/draw.js` the drawings. `js/structure.js` orders the questions the reader explores. `js/course.js` joins each job to its text and activity by slug, and the start page, the curriculum, the glossary and the links between lessons come from it.
 - An activity has `start()`, `act(state, name, value, which, data)`, `draw(state, data)` and `tell(state, data)`, and `needs` for its recordings. A state is a plain object and is never changed in place, so Undo works everywhere. `draw` returns the board, the task beside it and `done` when the task is finished. `tell` is the sentence for a screen reader.
 - `js/kit.js` has the parts that activities share: buttons, bars, sliders, slips.
 - `js/app.js` does routing, undo, focus and the panels behind About, Curriculum and Glossary. `#descent` opens a lesson, `#descent-try` opens it at the task, `#descent-stage` shows only the question and the task for a talk.
 
 ## Teaching
 
-An exercise makes the reader want the explanation before it gives one. The order is: a puzzle, the reader's own expectation or something they build, the evidence, then competing explanations. Pressing buttons until something turns green is not a lesson.
+Each activity should give a reader a picture they can use to explain a new case. Choose an example that stands alone. Retire the shared assistant story. Put “Concepts you will learn” before the exercise. Make the question clear and give the reader a reason to build a model or test a prediction. Explain what their decision changed and show how the effect carries over.
+
+Let movement show a part of the mechanism. Give the same evidence in a still frame for readers who prefer reduced motion. Keep calculations and exact scores in the optional reading. Work out what a learner can make or change before deciding on controls.
 
 - An exercise declares its puzzle, and `tools/teaching.mjs` walks over its screens to see that the result stays hidden until the reader has committed: `puzzle: { commit: ['expect'], reveals: [{ text: 'is not a good present', from: 'first-word' }] }`. `commit` names actions, `from` the recording that holds the words. Use a list for more than one puzzle.
 - The same tool holds the other rules, each with a bad example in `tests/teaching.test.mjs`. A mistake that comes back becomes a rule there, with its bad example.
 - `tools/teaching-debts.json` lists the lessons that broke a rule when the checks arrived. It may only get shorter. Never add to it and never loosen a rule to get a lesson through.
+- When someone must type before they can continue, label the field and link the reason to it with `aria-describedby`. Give them a way to proceed if they have no basis for a guess.
+- Read the storyboard with fresh eyes. Why does this question matter? Can a reader tell what their action will do? Did the result explain their choice? Which picture can they take away? Judge the suggestions on their merits.
 - The tool can't tell whether a puzzle makes anybody curious. A person who doesn't know the answer has to try it.
 
 ## Check
@@ -34,6 +38,7 @@ An exercise makes the reader want the explanation before it gives one. The order
 npm run stamp   # after every change in js/ or css/, so that no browser mixes old and new files
 make check      # all tests. CI, the commit hook and the push hook run the same
 make teaching   # what each lesson still gets wrong; LESSON=next for one
+make storyboard LESSON=next   # the lesson as a reader meets it, with leads for a critical read
 make paid       # after a repair: takes it off the list
 make hooks      # once per clone
 python3 -m http.server 8000   # then open http://localhost:8000

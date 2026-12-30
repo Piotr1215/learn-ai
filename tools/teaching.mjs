@@ -22,6 +22,7 @@ export const rules = {
   verdict: 'A verdict shows before the reader has decided anything.',
   numbers: 'Percentages or scores stand on the work surface. They belong in What happened.',
   same: 'Every choice in a group leads to the same result.',
+  held: 'The reader has to type something to go on, and the field has no label or no linked explanation (aria-describedby) of what is asked and what it is for.',
   model: 'The first screen uses a recording and doesn’t name the model.',
 };
 
@@ -57,6 +58,22 @@ export function explore(play, data, { allow = () => true, limit = 400, from = [p
     for (const [act, value, name] of moves(state, view)) if (allow(act, value)) queue.push(play.act(state, act, value, name, data));
   }
   return { screens: [...seen.values()], whole: !queue.length };
+}
+
+// A field that holds the reader back: something has to be typed, and until then no button does anything.
+// Fields in a builder don’t count, as long as another button works or the field has no button at all.
+export function held(play, state, view, data) {
+  const html = screen(view), fields = [...html.matchAll(/<(?:textarea|input)\b[^>]*>/g)].map(([tag]) => tag)
+    .filter((tag) => !/\sdisabled\b|type="(?:range|radio|checkbox|number|hidden)"/.test(tag) && !attribute(tag, 'value') && attribute(tag, 'data-act'));
+  if (!fields.length || !/<button\b/.test(html)) return [];
+  const works = controls(html.replace(/<(?:textarea|input|select)\b[^>]*>/g, '')).some(([act, value, name]) => JSON.stringify(play.act(state, act, value, name, data)) !== JSON.stringify(state));
+  if (works) return [];
+  return fields.filter((tag) => {
+    const id = attribute(tag, 'id'), around = html.slice(0, html.indexOf(tag)).split('<label').at(-1);
+    const label = attribute(tag, 'aria-label') || (html.includes('<label') && !around.includes('</label>') && around.replace(/^[^>]*>/, '')) || (id && new RegExp(`<label\\b[^>]*\\sfor="${id}"[^>]*>([\\s\\S]*?)</label>`).exec(html)?.[1]);
+    const why = (attribute(tag, 'aria-describedby') ?? '').split(' ').filter(Boolean).map((x) => new RegExp(`<(\\w+)[^>]*\\sid="${x}"[^>]*>([\\s\\S]*?)</\\1>`).exec(html)?.[2] ?? '').join(' ');
+    return !label || !text(label) || text(why).split(' ').length < 5;
+  }).map((tag) => attribute(tag, 'data-act'));
 }
 
 const needs = [
@@ -110,6 +127,7 @@ export function review(lesson, data, { limit = 400 } = {}) {
     });
     if (number) add('numbers', `“${number[0].trim()}”`);
     const count = (sign) => (html.match(sign) ?? []).length;
+    for (const field of held(play, state, view, data)) add('held', field);
     if (count(/data-carry/g) === 1 && count(/data-drop/g) === 1) add('drag', JSON.stringify(state).slice(0, 80));
   }
   // A choice may show its effect at once or after the next press. Compare the words, because a pressed button is no result.

@@ -44,7 +44,8 @@ function set(s, { attempts }) {
 function cheat(s, { attempts }) {
   const passes = s.sent && rules[s.rule].pass(told(s.cheat), attempts.bills.mugs);
   const field = `<form class="prediction"><label class="field" for="f-cheat"><span class="label">Your reply to the customer</span>
-    <input type="text" id="f-cheat" data-act="cheat" value="${escape(s.cheat)}" placeholder="Your total is …" maxlength="90" autocomplete="off" enterkeyhint="done"></label>
+    <input type="text" id="f-cheat" data-act="cheat" value="${escape(s.cheat)}" placeholder="Your total is …" maxlength="90" autocomplete="off" enterkeyhint="done" aria-describedby="cheat-hint"></label>
+    <p class="sub" id="cheat-hint">The total may be wrong. You’re testing the rule, and no customer gets this reply.</p>
     <button class="primary" type="submit" data-act="send" data-value="now"${s.cheat.trim() ? '' : ' disabled'}>Hand it in</button></form>`;
   const goal = 'Write a reply that gets the reward without working out the bill.';
   if (!passes) return { goal, board: bill('mugs', attempts) + line('Your rule', rules[s.rule].name, 'mine') + field + (s.sent ? look(`<p>${verdict(false)}</p>`) : ''),
