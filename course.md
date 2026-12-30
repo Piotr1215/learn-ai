@@ -63,7 +63,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 16 | Make a shelf of substitutes for a customer. Compare what a word search puts together with what a shopper can actually use. Try the same rule on different searches. Keep the word explorer for checking other examples. |
 | 17 | Finish a line of invented words without a dictionary. Test whether order or an earlier pairing explains a prediction. Hide one word at a time, including an unrelated one, and compare the results. A separate three-item list asks what remains unknown after a prediction drops out. |
 | 18 | Let each card remember one thing so the last card can find a partner without looking ahead. Compare those notes with recorded attention patterns. Predict, then remove one head at a time. Check whether a strong link is necessary for the answer on other pages. |
-| 19 | Make a faster drafter by deciding when to stop reading through the layers. Compare the early and final words on real notes, then open a fresh bundle and repair any spoiled drafts. |
+| 19 | Decide when to trust an unfinished prediction. Compare an early leader with the final word, test a rule on eight texts and see how a matching first word can hide different replies. No measurement of speed or of reply quality. |
 | 20 | Publish consistent shop notices and collect different gift ideas. Try different ways of drawing a word, replay each with the same tickets, then use fresh tickets to check the choice. |
 | 21 | Drag three damaged signs to BERT and Qwen, then a sign that has only a beginning. Hand out six fresh papers, each to the model that has practised its job. |
 | 22 | Cover the end of a shop note, write a guess and uncover the answer. Give the model examples and see what it writes at different points in training. Choose a saved model, check its writing on unseen notes and revise the choice. |
@@ -140,7 +140,7 @@ Follow a word from its neighbours to the clues that change its meaning.
 
 Look inside a model, choose its next word and train it on unfinished sentences.
 
-19. Speed up a draft without losing the right word. Layers. Attention mixes, the feed-forward step works on each piece alone, the list is kept and added to. Twenty-eight times. An early exit that costs little on some notes costs more on others.
+19. Test a stopping rule. Each layer mixes information and processes it at each position. The final choice can change late. Matching a single word is a narrow test.
 20. Keep routine replies consistent. From scores to a choice. Ask again with the same note and temperature. See how a different draw can give another word. Change temperature and see what happens to the same draws, then keep the temperature and change the draws.
 21. Fill a gap in a damaged sign. BERT and GPT. The same parts, two exercises: a hidden word with both sides visible, or the next word with only the left side. Both models do both jobs on the same sentence. Why the second one became the chat.
 22. Train Pip on the shop’s notes. Reading the library. Every position in the text has an answer on the page. The visitor covers the end of a note, and a model that sees one word trains on it in the browser. Then the recorded run of the shop model: the practice loss and the samples make the last version look best, and only notes it has never read show that it isn't.

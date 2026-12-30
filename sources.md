@@ -1,5 +1,7 @@
 # Sources
 
+Lesson 19 uses `data/stop-early.json` from `tools/stop_early.py`. It reads a preview from Qwen3 0.6B after each of layers 24 to 27 and compares it with the normal output at layer 28. Each continuation takes the likeliest piece at the same chosen depth twelve times. This experiment runs the full model to extract intermediate states. It measures agreement, without timing the run or scoring the writing.
+
 Lessons 17 and 18 use `data/look-back.json`, recorded by `tools/look_back.py` with Qwen3 0.6B on raw text. We recorded the leading continuations, repeated the run blocking later positions from reading a selected word across all layers, and separately set the output of one attention head to zero. The three heads were chosen after inspecting the first page. The other five pages test whether those effects recur. The pictures alone cannot establish that two heads work as a pair.
 
 Checked on 29 December 2026. A claim that is not here is worked out on the page, recorded by the scripts in `tools/`, or general knowledge about how these models are built.
@@ -55,6 +57,7 @@ Each abstract was compared with the sentence that links to it.
 - Heads that share keys and values: https://arxiv.org/abs/2305.13245
 - Adding the result instead of replacing the list: https://arxiv.org/abs/1512.03385
 - Reading a guess out of an unfinished list is only a rough preview, and the simple way to do it often breaks: https://arxiv.org/abs/2303.08112
+- Models trained to stop at an earlier layer: LayerSkip, https://arxiv.org/abs/2404.16710
 - What the feed-forward step stores: https://arxiv.org/abs/2012.14913
 - Mixture of experts: https://arxiv.org/abs/1701.06538
 - Drawing instead of taking the best piece: https://arxiv.org/abs/1904.09751

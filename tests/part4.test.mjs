@@ -2,9 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rows, layers, chances, bert } from '../js/play/part4.js';
+import { rows, chances, bert } from '../js/play/part4.js';
 import { cases, fine, similarity } from '../js/play/search.js';
-import { changed } from '../js/play/exits.js';
 import { fits } from '../js/play/gaps.js';
 import { ideas, steady, under } from '../js/play/tickets.js';
 
@@ -21,7 +20,7 @@ const stage = (i) => ['stage', i];
 const board = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('15 to 20: nothing to press on the right, and every step opens by itself', () => {
-  for (const play of [rows, layers, chances, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
+  for (const play of [rows, chances, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
     const view = run(play, stage(i));
     assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
     assert.match(view.board, /data-act|type="range"/);
@@ -53,20 +52,6 @@ test('15: the order of the scores is not the order of what helps', () => {
   });
   assert.ok(run(rows, stage(2), ...right).done);
   for (const group of ['shop', 'happy', 'Monday', 'mother']) assert.match(run(rows, stage(3), ['group', group]).board, /Compare the two rows/);
-});
-
-test('18: 26 looks as good as 27 until the later notes', () => {
-  const { first, later } = second.exits;
-  assert.deepEqual([24, 25, 26, 27, 28].map((k) => [changed(first, k), changed(later, k)]), [[3, 3], [2, 3], [1, 3], [1, 1], [0, 0]]);
-  assert.ok(Array.from({ length: 26 }, (_, k) => changed(first, k)).every((n) => n > 1), '26 is the lowest exit with one change');
-  const set = [stage(1), ['set', 26, 'layer']];
-  assert.match(run(layers, ...set).copy, /lowest exit/);
-  assert.match(run(layers, ...set, stage(2)).copy, /There, 1 guess changed, here it’s 3/);
-  assert.ok(!run(layers, ...set, stage(2)).done);
-  assert.ok(run(layers, ...set, stage(2), ['set', 27, 'layer']).done);
-  for (let k = 0; k <= 28; k += 1) for (const [i, name] of [[0, 'one'], [1, 'layer'], [2, 'layer']]) assert.doesNotMatch(JSON.stringify(run(layers, stage(i), ['set', k, name])), /undefined/);
-  const old = JSON.parse(readFileSync(new URL('../data/inside.json', import.meta.url))).places;
-  old.forEach((place, i) => assert.deepEqual(place.guesses.map((g) => g.top[0].text), first[i].layers.map((g) => g.text)));
 });
 
 test('19: only zero holds with both sets of tickets, and gifts need more', () => {

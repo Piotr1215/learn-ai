@@ -57,6 +57,7 @@ export const sources = {
   shared: ['GQA: heads that share', 'Joshua Ainslie and others, 2023', arxiv('2305.13245')],
   letters: ['The Strawberry Problem', 'Adrian Cosma and others, 2025', arxiv('2505.14172')],
   lens: ['Eliciting Latent Predictions with the Tuned Lens', 'Nora Belrose and others, 2023', arxiv('2303.08112')],
+  early: ['LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding', 'Mostafa Elhoushi and others, 2024', arxiv('2404.16710')],
   residual: ['Deep Residual Learning for Image Recognition', 'Kaiming He and others, 2015', arxiv('1512.03385')],
   memories: ['Transformer Feed-Forward Layers Are Key-Value Memories', 'Mor Geva and others, 2020', arxiv('2012.14913')],
   experts: ['The Sparsely-Gated Mixture-of-Experts Layer', 'Noam Shazeer and others, 2017', arxiv('1701.06538')],
