@@ -3,7 +3,7 @@
 import { escape } from '../html.js';
 import { choice, go, look, more, quiet, slip } from '../kit.js';
 
-const path = ['Web crawl', 'Label a sample', 'Audit the filter', 'Build the corpus', 'Check the evidence'];
+const path = ['Web crawl', 'Label a sample', 'Audit the filter', 'Build the corpus', 'Check the evidence', 'Result'];
 const rules = { raw: 'Keep every copy', unique: 'One copy of each text', english: 'One copy, English only' };
 const counter = n => `${n} page${n === 1 ? '' : 's'}`;
 const title = page => escape(page.title);
@@ -213,21 +213,46 @@ function problems(picked) {
   if (new Set(picked.map(r => r.line)).size < picked.length) issues.push('repeated news');
   return issues;
 }
+// The file the learner sees and downloads has one record per cleaned
+// page. Translations, sources, labels and the sample decisions stay here.
+export const trainingFile = picked => picked.map(({ line }) => JSON.stringify({ text: line }) + '\n').join('');
+
+function result(s, data, pickup) {
+  const rows = prepare(s, data), picked = retained(rows);
+  const file = trainingFile(picked);
+  const notice = picked.find(r => r.page.id === 'notice').page;
+  const time = picked.find(r => r.page.id === 'pickup').line;
+  const download = `<a download="training.jsonl" href="data:application/x-ndjson;charset=utf-8,${encodeURIComponent(file)}">Download training.jsonl</a>`;
+  const inputs = pickup.pieces.map((piece, i) =>
+    `<span><code>${escape(piece.replaceAll(' ', '␣'))}</code><b>${pickup.input_ids[i]}</b></span>`).join('');
+  return {
+    hint: `Result · ${counter(rows.length)} collected · ${picked.length} kept`,
+    head: 'Here’s what the model will train on.',
+    board: look(slip('training.jsonl · One page per line',
+      `<pre class="training-file" tabindex="0" aria-label="Contents of training.jsonl">${escape(file)}</pre>`, 'answer') +
+      compare(s, data, picked) +
+      more('See the numbers for the pickup notice',
+        `<p>${text(time)}</p><div class="input-pieces">${inputs}</div>` +
+        quiet(`Recorded with ${escape(pickup.model)}. Each piece has a number. The ␣ mark means a space. Lesson 6 shows how the pieces are chosen.`) +
+        '<p class="sub run-local">To convert every page, save <a download href="tools/prepare.py">prepare.py</a> beside training.jsonl. With uv installed, run <code>uv run prepare.py training.jsonl</code>. The first run downloads the tokenizer.</p>')),
+    copy: `<p>${text(notice.en)} Thursday is covered. ${text(time)}</p>` +
+      '<p>This file uses <b>JSON Lines</b>. A program reads the <b>text</b> from each line. A <b>tokenizer</b> splits it into pieces and gives the model their numbers.</p>' +
+      `<p>${download}</p>` + quiet('You prepared the data. Training comes later. Keeping a fact cannot guarantee the model learns it.'),
+    actions: changeRule() + changeLabels() + changeMenu(), done: true,
+  };
+}
 function check(s, data) {
   const rows = prepare(s, data), picked = retained(rows);
   const problemsLeft = problems(picked);
   if (s.checked === questions.length) {
-    const done = !problemsLeft.length;
     return {
-      hint: 'Source check · both facts found', head: done ? 'The library supports a Thursday pickup.' : 'Both facts survived. What else got in?',
+      hint: 'Source check · both facts found', head: 'Both facts survived. What else got in?',
       board: look(questions.map(q => {
         const { page, line } = picked.find(r => r.page.id === q.key);
         return slip(q.ask, `<p>${text(line)}</p>` + translation(page), 'answer');
       }).join('') + compare(s, data, picked)),
-      copy: done ? `<p>${counter(picked.length)} ready for pretraining. The opening days came from a Polish notice. The last pickup time was under a menu.</p>` +
-        quiet('You checked what the model can read. That cannot guarantee it will learn either fact. Rating replies comes later, in RLHF.')
-        : `The apprentice would also read ${problemsLeft.join(', ')}. Remove that material and check the new corpus.`,
-      actions: (done ? changeRule() : go('corpus', '', 'Inspect the corpus')) + changeLabels() + changeMenu(), done,
+      copy: `The apprentice would also read ${problemsLeft.join(', ')}. Remove that material and check the new corpus.`,
+      actions: go('corpus', '', 'Inspect the corpus') + changeRule() + changeLabels() + changeMenu(), done: false,
     };
   }
   const q = questions[s.checked], source = rows.find(r => r.page.id === q.key);
@@ -248,9 +273,9 @@ function check(s, data) {
   };
 }
 
-const views = [delivery, sorting, audit, corpus, check];
+const views = [delivery, sorting, audit, corpus, check, result];
 export const library = {
-  needs: ['crawl'],
+  needs: ['crawl', 'pickup'],
   start: () => ({ at: 0, web: null, pulled: 0, running: false, labels: {}, scanned: 0, trim: false, policy: null, checked: 0, cited: null }),
   act(s, name, value, which, { crawl: data }) {
     const sites = Object.keys(data.sites).length;
@@ -279,9 +304,13 @@ export const library = {
     if (name === 'policy' && Object.hasOwn(rules, value)) return { ...s, policy: value };
     if (name === 'test' && s.policy && retained(prepare(s, data)).length) return { ...s, at: 4, checked: 0, cited: null };
     if (name === 'cite' && s.at === 4 && s.checked < questions.length) {
-      const q = questions[s.checked], available = evidence(q, retained(prepare(s, data)));
+      const q = questions[s.checked], picked = retained(prepare(s, data));
+      const available = evidence(q, picked);
       if (value !== 'none' && !available.some(r => r.page.id === value)) return s;
-      return value === q.key ? { ...s, checked: s.checked + 1, cited: null } : { ...s, cited: value };
+      if (value !== q.key) return { ...s, cited: value };
+      const checked = s.checked + 1;
+      const ready = checked === questions.length && !problems(picked).length;
+      return { ...s, at: ready ? 5 : 4, checked, cited: null };
     }
     if (name === 'corpus') return { ...s, at: 3, checked: 0, cited: null };
     if (['labels','audit','edit'].includes(name)) {
@@ -291,7 +320,7 @@ export const library = {
     }
     return s;
   },
-  draw(s, { crawl: data }) { return { path, at: s.at, ...views[s.at](s, data) }; },
+  draw(s, { crawl: data, pickup }) { return { path, at: s.at, ...views[s.at](s, data, pickup) }; },
   tell(s, data) {
     const view = this.draw(s, data);
     const page = s.at === 1 && sampleOf(crawl(s.web, data.crawl), data.crawl).find(p => !s.labels[p.id]);

@@ -32,6 +32,8 @@ export const sources = {
   qwenbase: ['Qwen3 0.6B Base', 'Alibaba, 2025', 'https://huggingface.co/Qwen/Qwen3-0.6B-Base'],
   qwen3: ['Qwen3 Technical Report', 'Alibaba, 2025', arxiv('2505.09388')],
   crawl: ['Common Crawl', 'The public collection of web pages', 'https://commoncrawl.org/'],
+  jsonlines: ['One JSON record per line', 'Hugging Face Datasets', 'https://huggingface.co/docs/datasets/loading'],
+  traininputs: ['Preparing text for pretraining', 'Hugging Face LLM Course', 'https://huggingface.co/docs/course/chapter7/6'],
   fineweb: ['FineWeb, how a library is cleaned', 'Hugging Face, 2024', 'https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1'],
   scaling: ['Scaling Laws for Neural Language Models', 'Jared Kaplan and others, 2020', arxiv('2001.08361')],
   chinchilla: ['Training Compute-Optimal Large Language Models', 'Jordan Hoffmann and others, 2022', arxiv('2203.15556')],

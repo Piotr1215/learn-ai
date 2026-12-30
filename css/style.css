@@ -691,6 +691,14 @@ p.key .two:before{border-top:4px dashed var(--red)}
  .stage:has(.web-delivery,.text-roll) .task .choice{font-size:1rem;padding:.4em .65em;min-height:44px}
 }
 .text-roll{max-height:14em;overflow:auto;scrollbar-color:var(--edge) transparent;padding-right:.7em}
+.training-file{font:clamp(.9375rem,1.15vw,1.18rem)/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:22em;overflow:auto;margin:.5em 0 0}
+.input-pieces{display:flex;flex-wrap:wrap;gap:.45em;margin:.55em 0}
+.input-pieces span{display:grid;justify-items:center;background:var(--wash);border-radius:.35em;padding:.2em .45em;font-size:var(--sm)}
+.input-pieces b{font-variant-numeric:tabular-nums;color:var(--act)}
+.look:has(.training-file) details{margin-top:0}
+.onstage .run-local{display:none}
+.onstage .look:has(details[open]) .training-file{max-height:7.75em}
+@media(max-width:600px){.training-file{max-height:14em}}
 .text-roll p+p{border-top:1px solid var(--edge);margin-top:.7em;padding-top:.7em}
 @media(prefers-reduced-motion:no-preference){
  .paper-sheet:not(.carrying){animation:page-in .21s ease-out}

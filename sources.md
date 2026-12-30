@@ -28,6 +28,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 
 ## Sizes and costs (lessons 5, 6, 18 and 22)
 
+- One JSON record per line, https://huggingface.co/docs/datasets/loading. Turning the text into model inputs, https://huggingface.co/docs/course/chapter7/6. The pickup example in `data/pickup.json` comes from the Qwen3 0.6B tokenizer run by `tools/prepare.py` on the cleaned text in `data/crawl.json`.
 - FineWeb, 15 trillion tokens in 44 terabytes: https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1
 - DeepSeek-V3, 671 billion weights, 14.8 trillion tokens, 2.788 million GPU hours, 5.576 million dollars at an assumed 2 dollars per hour, without earlier experiments: https://arxiv.org/abs/2412.19437
 - Olmo 3 32B, up to 5.9 trillion tokens, about 56 days on 1,024 H100, 2.75 million dollars at 2 dollars per hour: https://arxiv.org/abs/2512.13961

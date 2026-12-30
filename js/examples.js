@@ -86,7 +86,7 @@ for page in pages:
     if not short and not shouting and page not in kept:
         kept.append(page)
 print("Kept", len(kept), "of", len(pages), kept)`,
-    why: "The pages and both rules are made up. Real filters combine many rules with small trained models, and they also find pages that are nearly the same. This one finds only exact copies.",
+    why: "This Python really removes exact copies. The other rules are rough guesses. A thank-you can look like spam, and three unrelated words can pass. Real filters also check for private details and near copies.",
   },
   6: {
     title: "Joining letters into pieces",

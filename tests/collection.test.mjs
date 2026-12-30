@@ -5,7 +5,8 @@ import { library, crawl, prepare } from '../js/play/collection.js';
 import { pathBar, push, travel } from '../js/journey.js';
 
 const web = JSON.parse(readFileSync(new URL('../data/crawl.json', import.meta.url)));
-const data = { crawl: web };
+const pickup = JSON.parse(readFileSync(new URL('../data/pickup.json', import.meta.url)));
+const data = { crawl: web, pickup };
 const act = (s, name, value = '') => library.act(Object.freeze(s), name, value, undefined, data);
 const draw = s => library.draw(s, data);
 const run = (s, steps) => steps.split(' ').reduce((state, step) => act(state, ...step.split('=')), s);
@@ -77,7 +78,7 @@ test('strip a menu line, keep the time, then compare one language change with bo
   assert.equal(run(revised, 'cite=notice cite=workshop').checked, 1);
   const complete = draw(run(revised, 'cite=notice cite=pickup'));
   assert.ok(complete.done);
-  assert.match(complete.board, /Wednesday to Saturday/);
+  assert.match(complete.copy, /Wednesday to Saturday/);
   assert.match(complete.board, /Last pickup is at 4 pm/);
   assert.match(complete.board, /4 pages → 6 pages.*Added Wiadomości, Teapot workshop/);
   assert.match(complete.copy, /cannot guarantee/);
@@ -93,6 +94,7 @@ test('no account, ad, menu, missing evidence or duplicate can get a finished mar
       lines.every(t => !/\||Balance|BUY NOW/.test(t)) && new Set(lines).size === lines.length;
     const trial = run(s, 'test cite=notice cite=pickup');
     assert.equal(Boolean(draw(trial).done), good, JSON.stringify({labels, trim, policy}));
+    assert.equal(draw(trial).copy.includes('download="training.jsonl"'), good);
     assert.equal(prepare(s, web).length, 50);
   }
 });
@@ -106,12 +108,35 @@ test('a visit and a return restore the exact corpus. A changed label replaces do
   const end = session.state;
   assert.ok(travel(session, 'visit', 1));
   assert.deepEqual(session.state.labels, labelled.labels);
-  assert.ok(travel(session, 'visit', 4));
+  assert.ok(travel(session, 'visit', 5));
   assert.equal(session.state, end);
   assert.ok(travel(session, 'visit', 1));
   take('flip=notice');
   assert.ok(!travel(session, 'forward'));
-  assert.ok(!travel(session, 'visit', 4));
+  assert.ok(!travel(session, 'visit', 5));
   assert.ok(travel(session, 'undo'));
   assert.deepEqual(session.state.labels, labelled.labels);
+});
+
+test('the displayed file is exactly the download, with only original retained text in crawl order', () => {
+  const end = run(audited, 'trim=yes policy=unique test cite=notice cite=pickup');
+  const view = draw(end);
+  assert.equal(view.path[view.at], 'Result');
+  const file = decodeURIComponent(view.copy.match(/charset=utf-8,([^"]+)"/)[1]);
+  assert.ok(file.endsWith('\n'));
+  const preview = view.board.match(/<pre [^>]+>([^<]+)<\/pre>/)[1].replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c));
+  assert.equal(file, preview);
+  const records = file.trimEnd().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(records, pages(end).map(({ line }) => ({ text: line })));
+  assert.equal(records.length, 6);
+  assert.match(file, /środy do soboty/);
+  assert.doesNotMatch(file, /Wednesday|Home \||BUY NOW|Balance|Wiadomości/);
+  assert.equal(pickup.text, records[3].text);
+  assert.equal(pickup.pieces.join(''), pickup.text);
+  assert.equal(pickup.pieces.length, pickup.input_ids.length);
+  for (const id of pickup.input_ids) assert.ok(view.board.includes(`<b>${id}</b>`));
+  const smaller = run(end, 'labels flip=paper filter finish trim=yes policy=unique test cite=notice cite=pickup');
+  const changed = decodeURIComponent(draw(smaller).copy.match(/charset=utf-8,([^"]+)"/)[1]);
+  assert.equal(changed.trimEnd().split('\n').length, 5);
+  assert.doesNotMatch(changed, /winter market/);
 });
