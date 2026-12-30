@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { next, model, history, route } from '../js/play/part1.js';
+import { next, model, route } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
 const data = Object.fromEntries(['crawl', 'reply', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
@@ -46,38 +46,6 @@ test('Pip begins a reply to the customer, then the learner can change the offer 
   assert.equal(next.draw(early, data).at, 2, 'stop at punctuation before the next speaker');
 });
 
-test('a different first choice does not mean that Paris left the vocabulary', () => {
-  const d = data.wordweights;
-  const original = model.start();
-  const start = model.draw(original, data);
-  assert.match(start.board, /Eiffel Tower.*Paris.*the/);
-  assert.equal(press(model, original, 'trial', 'other'), original);
-  assert.equal(d.baseline[0].first, d.word);
-  assert.notEqual(d.edits[0].changed[0].first, d.word);
-  assert.equal(d.edits[0].changed[1].first, d.word);
-  assert.notEqual(d.edits[0].changed[2].first, d.word);
-  for (const [i, line] of d.lines.entries()) {
-    if (!i) continue;
-    const asked = press(model, original, 'cue', i);
-    assert.ok(model.draw(asked, data).board.includes(line));
-    const look = press(model, asked, 'inspect', '');
-    assert.equal(model.draw(look, data).at, 2);
-    const copy = model.draw(look, data).board;
-    assert.ok(copy.includes('1,024') && copy.includes('<mark>0</mark>'));
-    const restored = press(model, look, 'trial', 'restore');
-    assert.ok(model.draw(restored, data).done);
-    assert.deepEqual(d.baseline, d.restored);
-    for (const [j, trial] of ['first', 'other'].entries()) {
-      const testCopy = press(model, restored, 'trial', trial);
-      const view = model.draw(testCopy, data);
-      assert.ok(view.board.includes(d.lines[0]) && view.board.includes(line));
-      assert.ok(view.copy.includes('place ' + (d.edits[j].index + 1)));
-      assert.ok(model.tell(testCopy,data).includes(line));
-      assert.deepEqual(press(model, testCopy, 'trial', 'restore'), restored);
-    }
-  }
-});
-
 test('each changed score and probability follows from a single recorded weight', () => {
   const { edits, baseline, width, lines } = data.wordweights;
   assert.equal(width, 1024);
@@ -89,17 +57,6 @@ test('each changed score and probability follows from a single recorded weight',
     assert.ok(Math.abs(shifted / (1 - a.chance + shifted) - b.chance) < 0.00001);
     assert.equal(b.chance > a.chance, j === 1);
   }
-});
-
-test('history remains a reversible dated timeline with the real shop job visible', () => {
-  let state = history.start();
-  const initial = history.draw(state, data);
-  assert.match(initial.board, /1948/);
-  state = press(history, state, 'say', 0);
-  state = press(history, state, 'on', '');
-  assert.match(history.draw(state, data).board, /1958/);
-  state = press(history, state, 'go', 0);
-  assert.match(history.draw(state, data).board, /1948/);
 });
 
 test('the reading run trains on the full library and examples change a real next-word count', async () => {

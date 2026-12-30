@@ -1,8 +1,6 @@
-// Part 1. Compare predictions, inspect model weights, walk through the years, put the stations in order.
-import { plain as unmarked, rich } from '../text.js';
+// Part 1. Compare predictions, inspect model weights, try a word rule and teach Pip to handle a refund.
 import { escape, percent } from '../html.js';
-import { bits, choice, choices, go, label, look, quiet, reply, said, slip } from '../kit.js';
-import { history as lesson } from '../lessons/history.js';
+import { label, look, quiet, said, slip } from '../kit.js';
 
 // The question and Pip’s unfinished answer are both in the recorded prompt.
 // Tapping a bar appends that exact token. A new prediction always uses
@@ -77,34 +75,5 @@ export const next = {
 
 export { model } from './word-weights.js';
 
-const signs = ['→', '←', '+', 'or', 'and', '?', 'BERT:', 'GPT:'];
-const box = (list) => bits(list.map((x) => ({ text: x.replace('*', ''), tone: signs.includes(x) || !x.trim() ? 'bare' : x.startsWith('*') ? 'new' : '' })));
-export const history = {
-  start: () => ({ at: 0, said: [] }),
-  act(state, name, value) {
-    if (name === 'say') return { ...state, said: [...state.said, Number(value)] };
-    if (name === 'on') return { ...state, at: Math.min(state.at + 1, lesson.stops.length - 1) };
-    if (name === 'go') return { ...state, at: Number(value) };
-    return state;
-  },
-  draw({ at, said }) {
-    const { year, who, name, what, job, result, results, ask, options } = lesson.stops[at];
-    const last = at === lesson.stops.length - 1;
-    const pick = said[at];
-    const right = (i) => Boolean(lesson.stops[i].options[said[i]]?.[2]);
-    const hits = said.filter((_, i) => right(i)).length;
-    const rail = `<ol class="rail" aria-hidden="true">${lesson.stops.map((s, i) => `<li class="${i === at ? 'current' : said[i] === undefined ? '' : right(i) ? 'past' : 'missed'}"><i></i></li>`).join('')}</ol>`;
-    const fresh = pick === undefined;
-    const board = `${rail}<p class="year"${fresh ? ' data-look' : ''}>${year}</p>${slip(rich(who), `<h3>${name}</h3><div class="example"${fresh ? '' : ' data-look'}>${box(fresh ? job : results?.[pick] ?? result)}</div><p>${rich(what)}</p>`)}`;
-    const back = at ? choice('go', at - 1, `Back to ${lesson.stops[at - 1].year}`) : '';
-    const hint = `Stop ${at + 1} of ${lesson.stops.length}${said.length ? `, ${hits} of ${said.length} predicted` : ''}`;
-    if (pick === undefined) return { board, hint, head: 'What will it do?', copy: `<p>${ask}</p>${at ? '' : quiet('The jobs are our own examples. The answers follow from the way each machine was built.')}`, actions: choices('say', options.map(([say], i) => [i, say])) + back };
-    const [say, why, yes] = options[pick];
-    const other = options.find(([, , x]) => x);
-    const copy = `${quiet(ask)}<p>You said: ${say}</p>${reply({ right: yes, say: `${yes ? '' : 'Not quite. '}${why}` })}${yes ? '' : `<p>Better: ${other[0]}</p>`}${last ? `<p>You predicted ${hits} of the ${lesson.stops.length} right. How the story goes on, nobody knows. At the end of this course you will be able to follow it.</p>` : ''}`;
-    return { board, hint, done: last, head: yes ? 'That is what happens.' : 'It does something else.', copy, actions: (last ? '' : go('on', '', `On to ${lesson.stops[at + 1].year}`)) + back };
-  },
-  tell: ({ at, said }) => { const { year, name, what, options } = lesson.stops[at]; return unmarked(said[at] === undefined ? `${year}. ${name}. ${what}` : options[said[at]][1]); },
-};
-
+export { history } from './history.js';
 export { route } from './first-day.js';

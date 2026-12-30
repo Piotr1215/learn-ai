@@ -4,14 +4,14 @@ import { cards } from '../kit.js';
 
 export const history = {
   slug: 'history',
-  job: 'see how AI handled shop requests over time',
-  name: 'History',
-  title: 'A short history',
-  question: 'How did programs learn to do this?',
-  where: ['A program that guesses the next word from a file of numbers. Nobody woke up one morning with this idea. It took about seventy years, and most of the steps are easy to understand, because each one repairs a weakness of the one before. You will meet all of them again in this course, and then you will build them yourself.'],
-  idea: ['Think of the shop over the years. First there is a sheet with fixed answers beside the telephone. Then somebody counts what customers usually ask. Then the first apprentice comes who learns from examples, and each new one can do something that the last one couldn’t.'],
-  task: 'Start with the first year and predict how the machine would handle a shop request. Check what it gets right.',
-  done: 'You have arrived in the present.',
+  job: 'catch a complaint that Pip missed',
+  name: 'Rules and examples',
+  title: 'From rules to learning from examples',
+  question: 'Can a rule recognise the same complaint in different words?',
+  where: ['Pip can already suggest a replacement. Before he does, he needs to know whether a customer is reporting damage.'],
+  idea: ['Imagine the shop had a sheet of replies beside the phone. One rule says to offer a replacement when the caller says “broken”. How far could you get by adding more words to that sheet?'],
+  task: 'Add a phrase from the missed complaint. Check that Pip offers a replacement only to customers who need one.',
+  done: 'A rule can recognise one new phrase and still overlook another. A broad rule can also make an offer to the wrong person.',
   // `job` is the box before the answer and `result` the box after it: * lights a piece up. An option is what it says, why, and whether it is right.
   stops: [
     {
@@ -159,14 +159,14 @@ export const history = {
       ], lesson: 'tools',
     },
   ],
-  short: 'The exercise is from 1948. What changed is how machines learn from mistakes, how they are built, and above all their size.',
+  short: 'A rule can match the exact words you wrote down. Training on examples gives a model a way to recognise patterns you didn’t write into a rule.',
   happened: [
     '## What the history is made of',
     cards(['The exercise', 'Guess what comes next. From 1948, and hardly changed since.'], ['Learning from mistakes', 'Weights that move a little after each error, first in one layer, later in a hundred.', 'blue'], ['The design', 'From tables to neurons to the transformer.', 'mint']),
     '## The size',
     'What changed most is the size. More text, more weights, faster graphics cards. ==For a long time the ideas were waiting for the machines.== That is why it looks from outside as if everything had happened in one autumn.',
     '## The way from here',
-    'The next lessons do not follow the years. ==They follow the life of one model==, from the first page it reads to the chat on your phone. When an idea comes back, you will see its year beside it.',
+    'You could spend all week adding phrases for one broken mug. Next, ==teach Pip with examples== and see how he handles a different customer’s receipt.',
   ],
   real: [
     'AI is an old and wide word. Rules, spam filters and chess programs are all called AI. Each of these words is a part of the one before:',

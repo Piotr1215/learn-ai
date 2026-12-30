@@ -1,97 +1,113 @@
-// Qwen's actual next-word predictions. tools/word_weights.py changes one
-// element of the output row for “ Paris”, then runs all four prompts again.
+// A small, transparent next-word model trained here on invented shop replies.
+// This is an illustration of learned weights, not a reconstruction of Qwen.
 import { escape, percent } from '../html.js';
-import { bars, choice, count, go, look, more, quiet, slip } from '../kit.js';
+import { field, more, slider, slip } from '../kit.js';
 
-const path = ['Compare two copies', 'Try another sentence', 'Find the change', 'Check both sentences'];
-const fmt = (n, digits = 4) => n === 0 ? '0' : n.toFixed(digits).replace('-', '−');
-const first = r => escape(r.first.trim());
-const result = (line, a, b) => {
-  const best = (label, r) => slip(label, `<p class="draft"><mark>${first(r)}</mark> · ${percent(r.best)}</p>`);
-  return look(slip('Your sentence', `<p class="draft">${escape(line)} …</p>`, 'answer') +
-    `<div class="next-pair">${best('Original', a)}${best('Second copy', b)}</div>` +
-    '<h3>Chance of “Paris”</h3>' + bars([{ name: 'Original', share: a.chance }, { name: 'Second copy', share: b.chance, tone: 'picked' }]));
+const CLUES = ['offer', 'you', 'a'];
+const WORDS = ['refund', 'replacement', 'repair'];
+const EXAMPLES = [
+  ['I can offer you a', 'refund'],
+  ['I can offer you a', 'refund'],
+  ['I can offer you a', 'refund'],
+  ['I can offer you a', 'replacement'],
+  ['I can offer you a', 'repair'],
+  ['I can offer a', 'replacement'],
+  ['I can offer a', 'replacement'],
+  ['I can offer a', 'refund'],
+  ['I can offer a', 'repair'],
+  ['I can offer', 'refund'],
+  ['I can offer', 'replacement'],
+  ['I can', 'repair'],
+];
+const cue = (text) => {
+  const tokens = (text.toLowerCase().match(/[a-z]+/g) || []);
+  return [1, ...CLUES.map(word => Number(tokens.includes(word)))];
 };
-
-function weights(d, edit, restore) {
-  const { index, weights } = edit;
-  const labels = weights.map((_, i) => `<th scope="col">${index - 1 + i}</th>`).join('');
-  const row = (name, zero) => `<tr><th scope="row">${name}</th>${weights.map((n, i) =>
-    `<td>${i === 2 ? '<mark>' + fmt(zero ? 0 : n) + '</mark>' : fmt(n)}</td>`).join('')}</tr>`;
-  return slip(`“ Paris” · Row ${count(d.id)} in the word list`,
-    `<table class="word-row"><thead><tr><th>Place</th>${labels}</tr></thead><tbody>${row('Original', false)}${row('Copy', !restore)}</tbody></table>` +
-    quiet(`Part of the row of ${count(d.width)} weights, rounded. The space before Paris counts too.`));
-}
-const score = (d, edit, cue) => {
-  const x = edit.inputs[cue], w = edit.weights[2];
-  return more('How one number changes the score',
-    `<p>The model turns your sentence into ${count(d.width)} numbers. It multiplies each by the weight in the same place in the row, then adds up the products. A higher score gives that word a better chance.</p>` +
-    `<p>For “${escape(d.lines[cue])}”, place ${edit.index + 1} contributes <b>${fmt(x)} × ${fmt(w)} ≈ ${fmt(x * w, 3)}</b>. Setting that weight to zero changes the score for “Paris” from ${fmt(d.baseline[cue].score, 3)} to ${fmt(edit.changed[cue].score, 3)}.</p>`);
+const softmax = scores => {
+  const max = Math.max(...scores);
+  const exp = scores.map(n => Math.exp(n - max));
+  const total = exp.reduce((a, b) => a + b, 0);
+  return exp.map(n => n / total);
 };
-
-function draw(s, d) {
-  const { at, cue, trial } = s;
-  const [one, other] = d.edits;
-  const ask = d.lines.map((t, i) => i && i !== cue ? choice('cue', i, escape(t) + ' …') : '').join('');
-  if (at < 2) {
-    const a = d.baseline[cue], b = one.changed[cue];
-    const leads = b.first === d.word;
-    return {
-      hint: 'Recorded with Qwen3 · first choice only',
-      head: !at ? 'Can the second copy still say “Paris”?' : leads ? '“Paris” came first this time.' : '“Paris” is still in the running.',
-      board: result(d.lines[cue], a, b),
-      copy: !at ? '<p>Both copies saw exactly the same words. One picked “Paris”. The other picked “the”. We stopped after one word.</p><p>Choose another sentence to test both copies.</p>'
-        : `<p>${leads ? 'The same copy that picked “the” for the Eiffel Tower now picks “Paris”.' : 'The model still gives “Paris” a chance, even though “the” leads. Try asking about the capital.'}</p>` +
-          quiet('Only your sentence changed between tests. Both copies used the same program.'),
-      actions: (at ? go('inspect', '', 'Compare the two copies') : '') + ask,
-    };
+const calc = (weights, text) => {
+  const input = cue(text);
+  return softmax(weights.map(row => row.reduce((sum, w, i) => sum + w * input[i], 0)));
+};
+// Batch gradient descent on the examples. The visitor edits a copy afterwards.
+const train = () => {
+  let weights = WORDS.map(() => Array(CLUES.length + 1).fill(0));
+  for (let step = 0; step < 200; step++) {
+    const grad = weights.map(row => row.map(() => 0));
+    for (const [text, answer] of EXAMPLES) {
+      const x = cue(text), probabilities = calc(weights, text);
+      WORDS.forEach((word, i) => x.forEach((v, j) => { grad[i][j] += (probabilities[i] - Number(word === answer)) * v / EXAMPLES.length; }));
+    }
+    weights = weights.map((row, i) => row.map((w, j) => w - 0.4 * grad[i][j]));
   }
-  if (at === 2) return {
-    hint: 'Inside the model · the same word list',
-    head: 'One number changed. The word is still there.',
-    board: look(weights(d, one, false) + slip('The Eiffel Tower is in …', bars([
-      { name: 'Original', share: d.baseline[0].chance }, { name: 'Copy', share: one.changed[0].chance, tone: 'picked' },
-    ]) + quiet('Chance of “Paris”'))),
-    copy: `<p>Each word or piece of a word has a row of numbers called <b>weights</b>. The model uses the whole row to decide how well “Paris” fits your sentence.</p><p>In the copy, weight ${one.index + 1} is zero. Put it back, or start from the original and change weight ${other.index + 1} instead.</p>` +
-      quiet('We picked these two weights because they have a large effect here.'),
-    actions: go('trial', 'restore', 'Put the original number back') + choice('trial', 'other', `Set weight ${other.index + 1} to zero instead`),
-  };
-  const restore = trial === 'restore';
-  const edit = trial === 'other' ? other : one;
-  const before = restore ? one.changed : d.baseline;
-  const now = restore ? d.restored : edit.changed;
-  const caption = restore ? 'Restored' : `Weight ${edit.index + 1} at zero`;
-  const line = i => {
-    const a = before[i], b = now[i];
-    return slip(escape(d.lines[i]) + ' …', `<p>First choice · ${first(a)} → <b>${first(b)}</b></p><p>Chance of “Paris” · ${percent(a.chance)} → <b>${percent(b.chance)}</b></p>`);
-  };
-  return {
-    hint: restore ? 'Second copy → Restored' : 'Original → ' + caption, done: true,
-    head: restore ? 'Both predictions match the original again.' : trial === 'other' ? '“Paris” became more likely.' : '“Paris” became less likely.',
-    board: look(`<div class="word-results">${line(0)}${line(cue)}</div>` + weights(d, edit, restore) +
-      (restore ? '' : score(d, edit, cue))),
-    copy: `<p>${restore ? 'The program and both sentences stayed the same. Restoring one weight restored both predictions.' : `The only change from the original is at place ${edit.index + 1}. Compare the chances for both sentences.`}</p>` +
-      '<p>The row helps the model decide when to suggest “Paris”. No single weight stores the fact that Paris is the capital of France.</p>',
-    actions: [['restore','Restore the original'], ['first',`Set weight ${one.index + 1} to zero`], ['other',`Set weight ${other.index + 1} to zero`]]
-      .map(([k, label]) => k !== trial ? choice('trial', k, label) : '').join(''),
-  };
-}
+  return weights;
+};
+export const learned = train();
+const exampleCounts = WORDS.map(word => EXAMPLES.filter(([text, answer]) => text === 'I can offer you a' && answer === word).length);
+const baselineWeight = learned[1][2]; // replacement's contribution when "you" is present
+export const predictions = (text, weight) => {
+  const edited = learned.map(row => [...row]);
+  edited[1][2] = weight;
+  return { before: calc(learned, text), now: calc(edited, text) };
+};
+const path = ['Change the offer', 'Try another reply'];
+const fmt = value => Number(value).toFixed(2).replace('-', '−');
+const yes = text => cue(text)[2] === 1;
+const makeBars = (before, now) => `<dl class="weight-results">${WORDS.map((word, i) =>
+  `<div><dt>${word}</dt><dd>${percent(before[i])} → <b>${percent(now[i])}</b></dd><span class="weight-track" aria-hidden="true"><i${i === 1 ? ' class="picked"' : ''} style="width:${100 * now[i]}%"></i></span></div>`).join('')}</dl>`;
+const recorded = d => {
+  const edit = d.edits[0];
+  const lines = d.lines.slice(0, 2).map((text, i) => {
+    const original = d.baseline[i], changed = edit.changed[i];
+    return `<p><b>${escape(text)} …</b><br>First choice: ${escape(original.first.trim())} → ${escape(changed.first.trim())}. Chance of “Paris”: ${percent(original.chance)} → ${percent(changed.chance)}.</p>`;
+  }).join('');
+  return more('A recorded test with Qwen3', `<p>Close this reference to return to Pip’s reply. Qwen3 0.6B, recorded with identical prompts in two copies. In the second, one weight in the “Paris” row was set to zero. Everything else stayed fixed.</p>${lines}<p>“Paris” stays in the list. Restoring the weight restored the original predictions.</p>`);
+};
 
 export const model = {
   needs: ['wordweights'],
-  start: () => ({ at: 0, cue: 0, trial: null }),
-  act(s, name, value, which, { wordweights: d }) {
-    if (name === 'cue' && s.at < 2 && Number(value) > 0 && d.lines[Number(value)]) return { ...s, at: 1, cue: Number(value) };
-    if (name === 'inspect' && s.at === 1) return { ...s, at: 2 };
-    if (name === 'trial' && s.at >= 2 && ['restore', 'first', 'other'].includes(value)) return { ...s, at: 3, trial: value };
+  start: () => ({ at: 0, text: 'I can offer ', fresh: 'We can offer a', weight: baselineWeight }),
+  act(s, name, value, which) {
+    if (name === 'type') return { ...s, text: value };
+    if (name === 'fresh') return { ...s, fresh: value };
+    if (name === 'stage') return { ...s, at: Number(value) === 1 ? 1 : 0 };
+    if (name === 'set' && which === 'weight') {
+      const n = Number(value);
+      return Number.isFinite(n) ? { ...s, weight: Math.max(-4, Math.min(4, n)) } : s;
+    }
     return s;
   },
-  draw(s, { wordweights: d }) { return { path, at: s.at, ...draw(s, d) }; },
-  tell(s, data) {
-    const { hint, head } = this.draw(s, data), d = data.wordweights;
-    const run = s.trial === 'restore' ? d.restored : d.edits[s.trial === 'other' ? 1 : 0].changed;
-    const before = s.trial === 'restore' ? d.edits[0].changed : d.baseline;
-    const cues = s.at === 3 ? [0, s.cue] : [s.at === 2 ? 0 : s.cue];
-    return [hint, head, ...cues.map(i => `${d.lines[i]}. First choices ${before[i].first} and ${run[i].first}. Chance of Paris ${percent(before[i].chance)} and ${percent(run[i].chance)}.`)].join(' ');
+  draw(s, { wordweights }) {
+    const prompt = s.at === 0 ? s.text : s.fresh;
+    const { before, now } = predictions(prompt, s.weight);
+    const active = yes(prompt);
+    const initial = predictions(s.text, s.weight);
+    const changed = Math.abs(s.weight - baselineWeight) > 0.011;
+    const improved = yes(s.text) && initial.now[1] > initial.now[0] && initial.now[1] > initial.before[1] + 1e-6;
+    const intro = s.at === 0
+      ? `<p>“My mug arrived damaged. Can you replace it?”</p>${field('type', 'Pip’s reply so far', s.text)}`
+      : `<p>“My bowl is chipped. Can you send another?”</p>${field('fresh', 'Fresh reply so far', s.fresh)}`;
+    const note = active ? `“You” is present. This number adds ${fmt(s.weight)} to the replacement score.` : 'No “you” in this reply. Moving this weight has no effect yet.';
+    const control = `<p>${s.at ? 'Insert <b>you</b> between “offer” and “a”.' : 'Adjust how strongly “you” favours “replacement”.'}</p>` + slider('weight', '“you” → “replacement”', { min: -4, max: 4, step: 0.01, value: s.weight, words: `${fmt(s.weight)} · learned ${fmt(baselineWeight)}` });
+    const table = `<p>Next word · learned → your setting</p>${makeBars(before, now)}`;
+    const board = `<div class="weights-work"><div class="weights-main">` + slip('Pip’s reply · live calculation', intro + table + control + `<p>${note}</p>`) +
+      '</div>' + recorded(wordweights) + '</div>';
+    const largest = WORDS[now.indexOf(Math.max(...now))];
+    const head = active ? `Pip now favours “${largest}”.` : s.at ? 'The same weight has no effect here.' : 'Watch the chances as you type.';
+    const why = active ? 'The word “you” now contributes to the score for “replacement”. Drag the slider. The words stay fixed, and the three chances still add up to 100%.' :
+      s.at ? 'The second reply leaves out “you”. Try the slider before you put the word back. The chances stay put until the clue is there.' :
+      'This small model looks for three clues in Pip’s reply, “offer”, “you” and “a”. Type “you a” in the reply to bring the other two clues into play.';
+    const learnedFrom = `In our examples, “I can offer you a” ended with “refund” ${exampleCounts[0]} times, “replacement” once and “repair” once. The model learned how much each clue should count. That number is called a weight.`;
+    return { at: s.at, path, freeSteps: true, board, hint: 'Three possible words · trained in your browser', head,
+      copy: `<p>${why}</p><p>${learnedFrom}</p>`, actions: '', done: s.at === 1 && changed && improved };
+  },
+  tell(s) {
+    const text = s.at ? s.fresh : s.text;
+    const {before, now} = predictions(text, s.weight);
+    return `${yes(text) ? 'The word “you” is present.' : 'The word “you” is absent.'} Replacement chance was ${percent(before[1])}, now ${percent(now[1])}.`;
   },
 };
