@@ -92,6 +92,30 @@ A person understands, wants something and remembers yesterday. A model calculate
 12. Name the concept at the task, including on presentation links. Distinguish demonstrations, local calculations and recordings before the first action. Put proofs, measurements and code in the optional reading.
 13. A useful test is what a person can explain after the screen closes. Give them a fresh example and let them use the picture to predict what happens. Capture the first place their explanation stops working. A passing test tells us only that an interaction works.
 
+## After the screen closes
+
+Ask someone who uses chat but hasn’t studied language models to try one lesson. Let them decide what to do. When they pause, ask what they expected to happen. Close the page before giving the new example. A sketch is enough.
+
+### [Next-word prediction](https://learn-ai.cloudrumble.net/#next-try)
+
+“A museum sign starts with ‘Please do not touch the’. You replace ‘touch’ with ‘feed’ before the next word appears. What would you give the model now? Could both versions still end in ‘animals’?”
+
+Listen for the changed line going back into the model. The edit can change the next suggestion while leaving several endings possible. The same ending alone can’t tell you whether the model saw the edit.
+
+### [Backpropagation](https://learn-ai.cloudrumble.net/#backpropagation-try)
+
+“A microphone goes through two volume controls. One doubles the sound and the other halves it. The recording is too quiet. If you swap the controls, the volume stays the same. Will the same tiny increase to the first setting help as much as before? At what point will the sound actually get louder?”
+
+Ask them to follow the extra sound through the second control. First it shrinks, then in the swapped setup it grows. Listen for the difference between tracing the effect of a change and turning a dial.
+
+### [Permissions](https://learn-ai.cloudrumble.net/#attacks-try)
+
+“A club assistant can read bookings and members’ home addresses. Someone puts a request for the addresses in a booking. Invitations now wait for approval. Where could the addresses still appear? How would you let the assistant draft the time and place safely?”
+
+Listen for the difference between seeing a record and sending a message. The draft can already contain the addresses. The assistant only needs the booking details.
+
+Write down the first point where the learner draws a conclusion the evidence doesn’t support. Record the clue they used and the change to try next. If the explanation only came after a hint, keep the hint in the notes.
+
 ## Part 1. How a language model predicts
 
 Finish a sentence. See how a learned connection differs from an exact rule.
