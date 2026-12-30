@@ -9,7 +9,7 @@ import { changed } from '../js/play/exits.js';
 import { fits } from '../js/play/gaps.js';
 import { ideas, steady, under } from '../js/play/tickets.js';
 
-const data = Object.fromEntries(['words', 'looks', 'draws', 'gifts', 'gap', 'muted', 'second'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['words', 'looks', 'look-back', 'draws', 'gifts', 'gap', 'muted', 'second'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const after = (activity, ...steps) => steps.reduce((s, [name, value = '', which]) => Object.freeze(activity.act(s, name, value, which, data)), Object.freeze(activity.start()));
 const run = (activity, ...steps) => {
   const view = activity.draw(after(activity, ...steps), data);
@@ -22,7 +22,7 @@ const stage = (i) => ['stage', i];
 const board = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('15 to 20: nothing to press on the right, and every step opens by itself', () => {
-  for (const play of [rows, attention, heads, layers, chances, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
+  for (const play of [rows, heads, layers, chances, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
     const view = run(play, stage(i));
     assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
     assert.match(view.board, /data-act|type="range"/);
@@ -54,22 +54,6 @@ test('15: the order of the scores is not the order of what helps', () => {
   });
   assert.ok(run(rows, stage(2), ...right).done);
   for (const group of ['shop', 'happy', 'Monday', 'mother']) assert.match(run(rows, stage(3), ['group', group]).board, /Compare the two rows/);
-});
-
-test('16: a word is hidden and comes back, and the guesses are recorded', () => {
-  const [one, two] = second.links;
-  assert.deepEqual(one.without.map((x) => x[0].text), [' the', ' a']);
-  assert.deepEqual(two.without.map((x) => x[0].text === ' open'), [false, true, true, true, true, true, false]);
-  assert.match(run(attention, ['tap', 6]).head, /can’t read/);
-  for (const [word, same] of [[6, false], [4, true], [0, false]]) {
-    assert.equal(/still says/.test(run(attention, stage(1), ['tap', word]).head), same);
-    assert.match(run(attention, stage(1), ['tap', word], ['tap', word]).copy, /The word is back/);
-  }
-  const both = [stage(1), ['tap', 6], ['tap', 0], stage(2)];
-  assert.ok(run(attention, ...both).done && !run(attention, stage(2)).done);
-  assert.match(run(attention, ...both).copy, /still needed it/);
-  assert.equal(data.looks.shares[7][0], 0, '“Your” gives nothing in this look');
-  data.looks.shares.forEach((shares, i) => { const view = run(attention, stage(2), ['set', i, 'reader']); assert.match(view.head, i ? /takes [\d.]+%/ : /only itself/); });
 });
 
 test('17: one setting packs two parcels, and none packs the third', () => {

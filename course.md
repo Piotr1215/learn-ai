@@ -61,7 +61,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 14 | Set aside mail before training. Compare a copy of Pip that remembers the examples with one that learns from clues. They agree on the practice mail. Open the unseen mail, find a case where the shortcut fails and choose who handles a fresh shift. |
 | 15 | Add a whole note such as “The cat is hungry.” Show Pip collecting endings beside the same “is”. A shared list spoils at least one reply. Add the previous word to the context so “cat is” and “order is” can use different endings. Try a new message and write an example it needs. |
 | 16 | Make a shelf of substitutes for a customer. Compare what a word search puts together with what a shopper can actually use. Try the same rule on different searches. Keep the word explorer for checking other examples. |
-| 17 | Finish two sentences ending in “is”. Draw a connection to the word that tells you what each sentence is about. Show what a model can use from earlier text. Block or restore a connection and compare real completed fragments. |
+| 17 | Finish a line of invented words without a dictionary. Test whether order or an earlier pairing explains a prediction. Hide one word at a time, including an unrelated one, and compare the results. A separate three-item list asks what remains unknown after a prediction drops out. |
 | 18 | Compare what different attention heads gather at the same time. Disconnect a head in the recording and inspect whose parcel changes. Check whether the intervention also works on a new order. |
 | 19 | Make a faster drafter by deciding when to stop reading through the layers. Compare the early and final words on real notes, then open a fresh bundle and repair any spoiled drafts. |
 | 20 | Publish consistent shop notices and collect different gift ideas. Try different ways of drawing a word, replay each with the same tickets, then use fresh tickets to check the choice. |
@@ -133,7 +133,7 @@ Follow a word from its neighbours to the clues that change its meaning.
 
 15. Keep a hungry cat out of an order update. The visitor writes a training note. Show how a model that looks back just one word confuses an order and a cat. Let the visitor give it the previous word too, then write a note when the longer context has no example.
 16. Find a cup when someone asks for a mug. A place for every word. Embeddings, and how neighbours in text become neighbours on the map. A score says that two words are used alike. Whether a customer wants the one instead of the other is a decision for a person.
-17. Follow a word back to its clues. Attention lets each place combine information from other places. A link can change a prediction without guaranteeing a useful answer.
+17. Follow a word back to its clues. Attention lets a token combine information from other tokens. Block a whole word for all later positions in one experiment. In another, block one link and read the top three predictions.
 18. Look at parallel attention heads. Different heads can use different links in the same sentence. Check what happens when one stops passing information.
 
 ## Part 4. How text becomes a reply

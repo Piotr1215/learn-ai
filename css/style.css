@@ -710,6 +710,10 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .handover :is(span,strong){border-top:1px solid var(--line);padding:.32em 0}
 .handover b{padding-bottom:.3em}
 .handover strong{position:relative;color:var(--act)}
+.page-words{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35em .3em;font:700 1.3em/1.4 var(--serif)}
+.page-words .choice{font:inherit;min-height:48px;padding:.1em .5em}
+.page-words .covered,.page-words .choice:disabled.covered{color:transparent;background:var(--fg);border-color:var(--fg)}
+.page-words .choice:disabled{opacity:1;color:var(--muted);border-style:dashed;cursor:default}
 .handover strong::before{content:"→";position:absolute;right:calc(100% + .26em);color:var(--muted)}
 @media(max-width:550px){.handover{padding:.52em;font-size:.95em}.page-line{padding-left:.65em}.prediction input::placeholder{font-size:.87em}}
 .search-hit{display:flex;align-items:center;justify-content:space-between;gap:.65em}

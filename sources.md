@@ -1,5 +1,7 @@
 # Sources
 
+Lessons 17 and 18 use `data/look-back.json`, recorded by `tools/look_back.py` with Qwen3 0.6B on raw text. We recorded the leading continuations, repeated the run blocking later positions from reading a selected word across all layers, and separately set the output of one attention head to zero. The three heads were chosen after inspecting the first page. The other five pages test whether those effects recur. The pictures alone cannot establish that two heads work as a pair.
+
 Checked on 29 December 2026. A claim that is not here is worked out on the page, recorded by the scripts in `tools/`, or general knowledge about how these models are built.
 
 ## The years (lesson 2 and the notes in other lessons)

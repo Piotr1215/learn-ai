@@ -5,14 +5,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['crawl', 'pickup', 'first-word', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'mailtest', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'window', 'positions', 'second', 'folders', 'desk', 'attempts', 'muted', 'gap', 'gifts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'pickup', 'first-word', 'look-back', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'mailtest', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'window', 'positions', 'second', 'folders', 'desk', 'attempts', 'muted', 'gap', 'gifts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
 const buttons = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
 
 // Where a task asks for certain words, the visitor writes them.
-const typed = { expect: 'a teapot would still be lovely', city: 'Lyon', correct: '50.00', phrase: 'handle snapped', complaint: 'The handle snapped off.', type: 'I can offer you a', draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
+const typed = { guess: 'wug', expect: 'a teapot would still be lovely', city: 'Lyon', correct: '50.00', phrase: 'handle snapped', complaint: 'The handle snapped off.', type: 'I can offer you a', draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
 
 // Test real range positions including both endpoints. Text fields also
 // accept a sentence of the visitor's own, covered separately below.
