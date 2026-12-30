@@ -14,9 +14,9 @@ const top = (list) => list.indexOf(Math.max(...list));
 
 test('only the note about the word before connects the two words', () => {
   const { words } = pages[0], answer = words.indexOf('wug');
-  assert.deepEqual([notes.after(words, answer), notes.place(words, answer), notes.place(words, 4)], [null, 'I’m word 2.', 'I’m word 4.']);
+  assert.deepEqual([notes.after(words, answer), notes.name(words, answer), notes.name(words, 4)], [null, 'I’m “wug”.', 'I’m “toma”.']);
   assert.equal(words.filter((_, i) => i < words.length - 1 && notes.before(words, i).includes('blicket')).length, 1);
-  for (const wrong of ['after', 'place']) assert.equal(after(['note', wrong], ['step', '1']).at, 0);
+  for (const wrong of ['after', 'name']) assert.equal(after(['note', wrong], ['step', '1']).at, 0);
   assert.match(view(['note', 'before']).head, /can answer/);
 });
 
@@ -33,13 +33,21 @@ test('the two looks go where the lesson says', () => {
 test('all pages keep their answer without the late head and lose it without the early one', () => {
   assert.deepEqual(['17.15', '2.6', '3.7'].map((h) => pages.filter((p) => survives(p, h)).length), [6, 0, 3]);
   for (const p of pages.filter((x) => survives(x, '3.7'))) assert.ok(p.heads['3.7'].off.next[0].share > p.next[0].share, p.text);
-  assert.ok(!view(...opened, ['late', 'stays']).done);
-  for (const [a, b] of [['stays', 'stays'], ['changes', 'changes']]) {
-    const third = [...opened, ['late',a], ['early',b], ['step','3']];
+  for (const [a, b] of [['late', 'early'], ['early', 'late']]) {
+    const first = [...opened, ['cut', a]];
+    assert.equal(after(...first,['step','3']).at, 2);
+    assert.deepEqual(after(...first,['cut',a]).tried, [a]);
+    assert.doesNotMatch(view(...first,['cut',a]).board, /Before → after/);
+    const second = [...first, ['cut', b]];
+    assert.equal(after(...second).cut, b);
+    assert.equal(view(...second).board.match(/aria-pressed="true"/g).length, 1);
+    assert.equal(view(...second).board.match(/class="lost"/g)?.length ?? 0, b === 'late' ? 0 : 6);
+    const third = [...second,['step','3']];
     assert.equal(view(...third).done,false);
     assert.doesNotMatch(view(...third).board,/Before → after/);
     const result = [...third,['predict','all']];
     assert.match(view(...result).board,/Before → after/);
+    assert.equal(view(...third,['predict','test']).board.match(/class="lost"/g).length, 3);
     for(const answer of ['all','none','varies']) assert.equal(view(...result,['explain',answer]).done,answer==='varies');
   }
 });

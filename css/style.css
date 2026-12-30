@@ -1092,21 +1092,57 @@ button.cel:hover{border-color:var(--act);box-shadow:0 0 0 .2em var(--act)}
 .layer-trail li+li:before{content:'→';position:absolute;right:calc(100% + .16em);top:calc(50% - .7em);color:var(--fg)}
 .layer-trail .selected{background:var(--gold);color:var(--ink);border-color:var(--ink)}
 @media(max-width:670px){.layer-trail{display:grid;gap:.28em}.layer-trail li{grid-template-columns:1fr 1fr}.layer-trail li+li:before{content:none}}
-.deck{display:flex;flex-wrap:wrap;gap:.5em}
-.deck div{flex:1 1 6.4em;min-width:0;display:grid;align-content:start;gap:.2em;padding:.5em .6em;border:1.5px solid var(--edge);border-radius:.5em;background:var(--card)}
-.deck b{font:700 1.2em/1.3 var(--serif)}
-.deck small{font-size:var(--sm);line-height:1.3;color:var(--muted)}
-.deck .hit{background:var(--sky);color:var(--ink);border-color:var(--ink)}.deck .mine{background:var(--gold);color:var(--ink);border-color:var(--ink)}
-.deck :is(.hit,.mine) small{color:var(--ink)}
-.head-test strong::before{display:none}
-.head-test strong{white-space:nowrap}
-.onstage .artboard:has(.head-test) .reason-options{margin:0;gap:.22em}
-.onstage .artboard:has(.head-test) .choice{padding-block:.32em}
-@media(max-width:600px){.head-test{grid-template-columns:1fr;gap:0}.head-test>b:first-child{display:none}.head-test>b:nth-child(2){font-size:var(--sm)}.head-test strong{border-top:none;padding:0 0 .45em}.head-test span{padding-bottom:.08em}}
+/* A guest takes a note on entry. The question can come much later. */
+.guest-book{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;isolation:isolate}
+.guest-book .guest{display:grid;justify-items:center;grid-template-rows:auto auto 1fr}
+.guest-book svg{color:var(--ink);width:74%;max-width:6em;display:block}
+.guest-book b,.guest-book small{box-sizing:border-box;width:100%;text-align:center;line-height:1.28;padding:.3em .18em;color:var(--ink);background:#fff7de;border:1.5px solid var(--ink)}
+.guest-book b{font:700 1.1em var(--serif);border-radius:.32em .32em 0 0;background:var(--sky)}
+.guest-book small{font-size:var(--sm);display:grid;align-items:center;border-top:0;border-radius:0 0 .45em .45em;box-shadow:0 .2em var(--lift);transform-origin:top;min-height:3.3em}
+.guest-book .found b{background:var(--gold)}
+.guest-book .found small{background:var(--mint)}
+.badge-call{padding:.45em .8em;border-radius:.5em;background:var(--wash);margin:.7em 0 0}
+.head-switches{display:grid;grid-template-columns:1fr 1fr;gap:.55em}
+.head-breaker{display:grid;justify-items:center;width:100%;gap:.1rem;align-items:center;background:var(--card);border-radius:.6em;color:var(--fg);border:2px solid var(--edge);padding:.38em .25em;font:inherit}
+.head-breaker strong{color:var(--act);font-size:var(--sm)}
+.head-breaker span,.roll-calls{font-size:var(--sm)}
+.head-breaker svg{width:100%;max-width:12em;color:var(--ink);fill:currentColor}
+.head-breaker text{text-anchor:middle;font:bold 17px Lato,Arial,sans-serif}
+.head-breaker path{stroke:currentColor;stroke-width:4;stroke-linecap:round}
+.head-breaker .lead{stroke:var(--good);stroke-width:5}
+.head-breaker .lever{transform-origin:86px 28px;stroke:var(--good)}
+.head-breaker circle{fill:var(--gold);stroke:currentColor;stroke-width:2}
+.head-breaker rect{fill:var(--sky);stroke:currentColor;stroke-width:1.5}
+.head-breaker[aria-pressed=true]{background:var(--wash);border-color:var(--act)}
+.head-breaker[aria-pressed=true] .lever{transform:rotate(-25deg);stroke:var(--bad)}
+.head-breaker[aria-pressed=true] .lead{stroke-dasharray:78 48 78;stroke:var(--edge)}
+.head-breaker:hover{border-color:var(--act)}
+.roll-calls>div{display:grid;grid-template-columns:1fr minmax(9em,auto);align-items:center;gap:.35em;padding:.22em 0;border-bottom:1px solid var(--line);line-height:1.3}
+.roll-calls :is(strong,b:last-child){text-align:right}
+.roll-calls strong b{display:inline-block;padding:.1em .33em;border-radius:.25em;background:var(--mint);color:var(--ink)}
+.roll-calls strong .lost{background:var(--gold)}
+.onstage .artboard:has(.roll-calls) .reason-options{margin:0;gap:.22em}
+.onstage .artboard:has(.roll-calls) .choice{padding-block:.32em}
+@media(max-width:650px){
+  .guest-book{grid-template-columns:1fr 1fr}.guest-book svg{width:4em}
+  .head-breaker span{font-size:.77em}.head-breaker{padding:.36em .15em}
+  .roll-calls>div{grid-template-columns:1fr;gap:.15em}
+  .roll-calls>div:first-child{display:flex;justify-content:space-between}
+  .roll-calls strong{text-align:left}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes badge-swing{from{transform:perspective(10em) rotateX(-90deg)}65%{transform:perspective(10em) rotateX(15deg)}}
+  .guest-book:not(.blank) small{animation:badge-swing .46s calc(.09s * var(--seat)) both}
+  .guest-book.before .found{animation:badge-rise .6s .6s both}
+  @keyframes badge-rise{50%{transform:translateY(-.45em) rotate(3deg)}}
+  .head-breaker .lever{transition:transform .28s}
+  .roll-calls strong b{animation:badge-swing .45s calc(.06s * var(--place)) both}
+  .artboard:has(.note-map) .note-map path:not(.tip){animation:head-trace .56s ease-out}
+  @keyframes head-trace{from{stroke-dasharray:0 1800}to{stroke-dasharray:1800 1800}}
+}
 /* The early look was on the screen before, so a talk shows only the later one. */
 .onstage .look:has(>h3+.note-map~h3)>h3:first-child,.onstage .look:has(>h3+.note-map~h3)>h3:first-child+.note-map{display:none}
-.onstage .artboard:has(.deck) .page-line p{line-height:1.3}
-.onstage .artboard:has(.deck){gap:.4em}
+.onstage .artboard:has(.guest-book,.roll-calls){gap:.38em}
 .onstage .artboard:has(.handover)>.look+p{margin:0}
 .onstage .artboard:has(.handover){gap:.4em}
 .onstage .look:has(.page-line+.page-line+.page-line),.onstage .artboard:has(>.page-line+.page-line+.page-line){gap:.3em;font-size:.86em}

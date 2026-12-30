@@ -114,19 +114,19 @@ export const attention = {
 
 export const heads = {
   slug: 'heads',
-  job: 'test a link that looks important',
+  job: 'find a missing partner at a masked ball',
   name: 'Attention heads',
   title: 'What does an attention head do?',
   question: 'How did you get from “blicket” to “wug”?',
   where: ['You need to find a friend’s partner at a party. You know your friend’s name. Her partner came through the door right after her. Now they’re on opposite sides of the room.'],
   idea: ['Every person had time to note one detail on the way in. You may now ask the whole room a single question. What should each guest have written down?'],
   picture: [['At the door', 'Everyone gets a card.'], ['In the room', 'People have moved around.'], ['The search', 'You know one name and need another.']],
-  task: 'Every word gets a card when it arrives. Find the word paired with the last “blicket”, even if the pair moves around.',
-  done: 'You found a way to connect the words, then tested what happens to the answer when a head goes silent.',
+  task: 'Guests arrive in pairs. Give each guest a badge so you can find the person who came in right after Blicket, even after everyone mixes.',
+  done: 'You made a link on a badge and tested which links a real model needed to keep its answer.',
   short: 'Attention heads mix information in parallel. A strong link in one head tells you where it draws from. Testing what changes without that head tells you more about its effect.',
   happened: [
     '## A look that prepares, and a look that asks',
-    'The word you wanted couldn’t answer until it had noted what stood before it. ==The second look can only find what an earlier look has written down.== In the model, a card is the row of numbers for a piece, and heads in later layers read what earlier layers have added to it.',
+    'The partner could answer once the badge carried the previous name. ==One head can leave a clue that a later head can use.== In the model, a card is the row of numbers for a piece, and heads in later layers read what earlier layers have added to it.',
     'On your page, head 7 in layer 3 takes 70.5% from “blicket” when it looks back from the start of “wug”. Head 15 in layer 17 takes 97.9% from “wug” when it looks back from the last “blicket”. That fits the two steps. ==We haven’t shown that these two work as a pair.==',
     '## Many looks at once',
     'One reader can look at the whole note, but takes from it only what fits one question. So sixteen people sit at the table for every word, each with a different question. At the end they put their notes together on one card.',

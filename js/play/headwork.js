@@ -4,39 +4,55 @@ import { choice, choices, go, look } from '../kit.js';
 import { page, wrote } from './cover.js';
 import { best, noteMap } from './looking.js';
 
-const path = ['One question', 'Two real looks', 'Switch one off', 'Test another head'];
+const path = ['Make the badges', 'Follow the links', 'Cut a connection', 'One more head'];
 const FIRST = 'blicket wug. dax toma. blicket';
 const LATE = '17.15', EARLY = '2.6', NEIGHBOUR = '3.7';
 const named = (w) => (w === '.' ? 'a full stop' : `“${escape(w)}”`);
 // What every card but the last can write down before it is asked. A card reads only itself and what came before.
 export const notes = {
   after: () => null,
-  place: (words, i) => `I’m word ${words.slice(0, i + 1).filter((w) => w !== '.').length}.`,
+  name: (words, i) => `I’m ${named(words[i])}.`,
   before: (words, i) => (i ? `Before me: ${named(words[i - 1])}` : 'Nobody before me.'),
 };
 export const survives = (item, head) => wrote(item.heads[head].off) === item.answer;
 
-const deck = ({ words }, kind) => `<div class="deck">${words.map((w, i) => ({ w, i })).filter(({ w }) => w !== '.').map(({ w, i }) => {
-  const last = i === words.length - 1, text = !kind || last ? '' : notes[kind](words, i);
+// The room has no visible queue. Only the name badge carries information from the door.
+const guests = [4, 0, 3, 1];
+function face(i) {
+  const wool = ['#FFBE48', '#EE8860', '#9BDDCD', '#B4B0FF'][guests.indexOf(i)];
+  return `<svg viewBox="0 0 106 75" aria-hidden="true">
+    <g fill="${wool}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M16 74Q20 51 53 51T90 74"/>
+      <circle cx="53" cy="33" r="25" fill="#FFF2CD"/>
+      <path d="M53 30Q38 18 18 21Q26 52 46 43L53 38L60 43Q80 52 88 21Q68 18 53 30Z"/>
+      <path d="M43 52 53 60 62 52 53 73Z" fill="#FFF2CD"/>
+      <path d="M48 46Q53 51 58 46" fill="none" stroke-linecap="round"/>
+      <circle cx="41" cy="33" r="3" fill="currentColor"/><circle cx="65" cy="33" r="3" fill="currentColor"/>
+    </g></svg>`;
+}
+const deck = ({ words }, kind) => `<div class="guest-book ${kind || 'blank'}">${guests.map((i, k) => {
   const hit = kind === 'before' && words[i - 1] === words.at(-1);
-  return `<div class="${last ? 'mine' : hit ? 'hit' : ''}"><b>${escape(w)}${words[i + 1] === '.' ? '.' : ''}</b><small>${last ? 'Your card' : text ?? 'I can’t see it yet.'}</small></div>`;
+  const badge = !kind ? 'Blank badge' : kind === 'before' ? notes.before(words.filter(w => w !== '.'), words.slice(0, i).filter(w => w !== '.').length) : notes[kind](words, i) ?? 'Still to arrive';
+  return `<div class="guest${hit ? ' found' : ''}" style="--seat:${k}">${face(i)}<b>${escape(words[i])}</b><small>${badge}</small></div>`;
 }).join('')}</div>`;
 
-const options = [['after', 'The word after me'], ['place', 'My place on the page'], ['before', 'The word before me']];
+const options = [['after', 'Who follows me'], ['name', 'My own name'], ['before', 'Who came before me']];
 function ask(s, item) {
-  const word = item.words.at(-1), pick = `<p>A card can read itself and the cards before it. Before you ask, each one may note one thing. What would help you find the partner wherever the pair appears?</p><div class="row">${options.map(([key, words]) => choice('note', key, words, { on: s.note === key })).join('')}</div>`;
-  const base = { goal: `You hold the last card. Get “${item.answer}” by asking the cards before you one question.` };
-  if (!s.note) return { ...base,
-    board: deck(item) + `<div class="page-line"><b>You ask</b><p>Who is “${escape(word)}”?</p></div><div class="page-line"><b>The first card</b><p>I am. My word is “${escape(word)}”.</p></div>` + pick,
-    hint: 'Your method first, then Qwen3 0.6B',
-    head: 'That’s the word you had already.',
-    copy: `<p>You wanted the word that comes next to it. But “${escape(item.answer)}” has no idea that you’re looking for it.</p><p>What would it have to know to speak up?</p>` };
+  const pick = `<p>What should each guest write as they enter?</p><div class="row">${options.map(([key, words]) => choice('note', key, words, { on: s.note === key })).join('')}</div>`;
   const said = {
-    after: ['It hasn’t come yet.', '<p>That note would be perfect. But when a card is written, the next word isn’t there. In the last lesson, too, every word looked only at the ones before it.</p><p>What can a card know that would still help you?</p>'],
-    place: ['A number doesn’t answer you.', `<p>Now “${escape(item.answer)}” knows that it is word 2. But you don’t know which number to ask for, and you have just one question.</p><p>Which note would connect the two words?</p>`],
-    before: [`Now “${escape(item.answer)}” can answer.`, `<p>Ask again: who had “${escape(word)}” before them? “${escape(item.answer)}” did, and hands you its word.</p><p>It took two looks. First each card looked back and made its note. Then you looked at the notes. Your question alone, however clever, wasn’t enough.</p>`],
+    after: ['The next guest is still outside.', 'At the door you can only look back. A model writing a reply faces the same limit. Which name could a guest already see?'],
+    name: ['Blicket raises a hand.', 'You found Blicket, but nobody else has a reason to answer. What could Blicket’s partner write down at the door?'],
+    before: ['Now “wug” can answer.', 'First each guest looked back at the door. Later you looked for “blicket” on the badges. The first look left a clue for the second. Can a model do something similar with words?'],
   }[s.note];
-  return { ...base, board: look(deck(item, s.note)) + pick + (s.note === 'before' ? go('step', '1', 'Look inside Qwen') : ''), hint: `The note: ${options.find(([key]) => key === s.note)[1].toLowerCase()}`, head: said[0], copy: said[1] };
+  const found = s.note === 'before';
+  return {
+    goal: 'Each pair walks in one guest at a time. Find who came in right after Blicket. You can call out just one question.',
+    hint: 'An invented party · next, a recording from Qwen3 0.6B',
+    board: look(deck(item, s.note) + (found ? '<p class="badge-call">“Who came in after Blicket?” <strong>“I did! I’m Wug.”</strong></p>' : '')) +
+      (found ? go('step', '1', 'Look for both links inside the model') : pick),
+    head: said?.[0] ?? 'Calling “Blicket!” gets you Blicket.',
+    copy: `<p>${said?.[1] ?? 'Each guest can see who came in earlier. Give them a note to write at the door, before they mix. They can read their own note when you call out.'}</p>`,
+  };
 }
 
 function open(s, item) {
@@ -45,11 +61,11 @@ function open(s, item) {
   const early = `<h3>An early look, from “${escape(item.answer)}”</h3>${arrows(place, item.heads[NEIGHBOUR].at_answer)}`;
   const target = item.words.map((w, i) => [String(i), escape(w)]).filter(([i]) => item.words[i] !== '.' && Number(i) !== last);
   if (s.aim === null) return {
-    goal: 'Qwen has many looks at every page. We opened two of them.',
+    goal: 'We wrote the guests’ names in arrival order. Qwen completed the last pair with “wug”. Did it use the same trick?',
     board: early + `<p>If a later look does your second step, where does it land from the last “${escape(item.words[last])}”?</p><div class="row">${choices('aim', target)}</div>`,
     hint: 'Qwen3 0.6B, layer 3, head 7',
     head: 'This one checks who came before.',
-    copy: `<p>One such look is called a <b>head</b>. Qwen has 16 in each of its 28 layers. From “${escape(item.answer)}”, this one goes mostly to the word before it, like the note on your card.</p><p>Now predict the other one.</p>`,
+    copy: `<p>In a layer, several <b>attention heads</b> gather clues at the same time. Each makes its own mix, like the lanterns. The arrow shows the strongest source. From “${escape(item.answer)}”, this one goes mostly to the word before it, like the note on your card.</p><p>Now predict the other one.</p>`,
   };
   const hit = Number(s.aim) === place;
   return {
@@ -61,46 +77,58 @@ function open(s, item) {
   };
 }
 
+const headsByName = { late: LATE, early: EARLY, neighbour: NEIGHBOUR };
+const location = head => { const [layer, number] = head.split('.'); return `layer ${layer}, head ${number}`; };
+
+// Each switch replays a separate recording. Restoring one before muting the next isolates its effect.
+function breaker(s, item, name) {
+  const muted = name === s.cut, late = name === 'late';
+  const word = item.answer, from = late ? item.words.at(-1) : word;
+  return `<button type="button" class="head-breaker" data-act="cut" data-value="${name}" aria-pressed="${muted}">
+    <span>${late ? 'Later head' : 'Earlier head'}${s.tried.includes(name) ? ' · tested' : ''}</span>
+    <svg viewBox="0 0 220 54" aria-hidden="true"><path class="lead" d="M8 28 H212"/><path class="lever" d="M86 28 H135"/>
+      <circle cx="86" cy="28" r="5"/><circle cx="135" cy="28" r="5"/>
+      <rect x="1" y="6" width="72" height="43" rx="8"/><rect x="147" y="6" width="72" height="43" rx="8"/>
+      <text x="37" y="34">${escape(word)}</text><text x="183" y="34">${escape(from)}</text></svg>
+    <strong>${muted ? 'Off · reconnect' : 'Disconnect'}</strong></button>`;
+}
+const results = (all, head) => `<div class="roll-calls ${head ? 'flipped' : ''}"><div><b>Page</b><b>${head ? 'Before → after' : 'Model’s word'}</b></div>${all.map((x, i) => {
+  const before = wrote(x), after = head && wrote(x.heads[head].off);
+  return `<div style="--place:${i}"><span>${escape(x.text)}</span><strong>${escape(before)}${head ? ` → <b class="${after === before ? 'kept' : 'lost'}">${escape(after)}</b>` : ''}</strong></div>`;
+}).join('')}</div>`;
+
 function off(s, data) {
-  const item = page(data, FIRST), all = data['look-back'].pages, bets = [['stays', `Still “${escape(item.answer)}”`], ['changes', 'Something else']];
-  const table = (head) => `<div class="handover head-test"><b>The page</b><b>Before → after</b>${all.map((x) => `<span>${escape(x.text)}</span><strong>${escape(wrote(x))} → ${escape(wrote(x.heads[head].off))}</strong>`).join('')}</div>`;
+  const item = page(data, FIRST), all = data['look-back'].pages;
   if (s.at === 3) {
     const changed = all.filter(x => !survives(x,NEIGHBOUR)).length;
     const reasons = {
-      all:'On some pages the answer survived. Which of the remaining explanations fits every row?',
-      none:'Look for a row where the word changed. A head can matter on one page and have a different effect on another.',
-      varies:`The word changed on ${changed} pages and stayed on ${all.length-changed}. Even on a page where it stayed, the chances could shift. One example cannot tell you what this head always does.`,
+      all:'Look for a page where the answer stayed. Could this head be essential on every page?',
+      none:'Look for a page where the word changed. A head can matter on one page and have a different effect on another.',
+      varies:`The word changed on ${changed} pages and stayed on ${all.length-changed}. Even where it stayed, the chances could shift. An arrow shows where a head looks. Taking it away tests what the answer needs.`,
     };
     return {
-      goal:'Go back to the early head that linked “wug” to “blicket”. What would you expect if it fell silent across all six pages?',
-      board: s.predict ? look(table(NEIGHBOUR)) + '<p>Which claim fits the results?</p>' +
+      goal:'Reconnect both heads. Try the one that looked from “wug” back to “blicket”, like the guest writing on a badge.',
+      board: s.predict ? look(results(all,NEIGHBOUR)) + '<p>Which claim fits the results?</p>' +
         `<div class="reason-options">${choices('explain',[['all','The head is essential on every page'],['none','The head never affects the next word'],['varies','Its effect depends on the page']])}</div>` :
-        deck(item,'before') + '<p>If we remove the head that looked at the previous word, which answers will change?</p>' +
-        `<div class="row">${choices('predict',[['all','All of them'],['none','None of them'],['some','Some of them']])}</div>`,
-      hint:'Qwen3 0.6B · layer 3, head 7', done:s.explain==='varies',
-      head:s.explain === 'varies' ? 'The same head mattered on some pages.' : s.predict ? ({all:'You expected every answer to change.',none:'You expected every answer to stay.',some:'You expected a mixture.'})[s.predict] : 'Does the first link always matter?',
-      copy:reasons[s.explain] ?? (s.predict ? 'The words on the left came from the full model. On the right, one head is silent. Compare each pair.' : 'The card trick depended on a note about the previous word. How much does the real model depend on this head?'),
+        deck(item,'before') + '<p>If we remove that head, which answers will change?</p>' +
+        `<div class="row">${choices('predict',[['all','All'],['none','None'],['some','Some'],['test','I need to test it']])}</div>`,
+      hint:`Qwen3 0.6B · ${location(NEIGHBOUR)}`, done:s.explain==='varies',
+      head:s.explain === 'varies' ? 'You found why it depends on the page.' : s.predict ? ({all:'You expected every answer to change.',none:'You expected every answer to stay.',some:'You expected a mixture.',test:'You asked for a test.'})[s.predict] : 'Does the first link always matter?',
+      copy:reasons[s.explain] ?? (s.predict ? 'The first word in each pair came from the full model. Beside it you see what the model wrote with one head silent.' : 'At the party you relied on that note. Now you’ve seen a strong link that the model could lose and still give the same answer.'),
     };
   }
-  if (!s.late) return {
-    goal: 'Switch off the head that looks at the answer. It then hands over nothing, for the whole page.',
-    board: `<p class="draft still">${escape(FIRST)} <span class="unwritten">…</span></p><p>What will Qwen write without this head?</p><div class="row">${choices('late', bets)}</div>`,
-    hint: 'Layer 17, head 15 is off',
-    head: 'Take away the look that finds it.',
-    copy: `<p>This head put almost its whole look on “${escape(item.answer)}”. All the others keep working.</p><p>Decide what you expect before you see it.</p>`,
-  };
-  if (!s.early) return {
-    goal: 'Restore that head. This time remove a different head in layer 2.',
-    board: look(table(LATE)) + `<p>Restore the head above. Switch off a different head that looks mostly at “wug” from “wug” itself. What will the first page end with?</p><div class="row">${choices('early', bets)}</div>`,
-    hint: 'All six pages we tried',
-    head: 'The answer stays without that head.',
-    copy: `<p>${s.late === 'stays' ? 'As you expected, “' + escape(item.answer) + '” is still there' : 'You expected a change, but “' + escape(item.answer) + '” is still there'}, and the other pages keep their answers too. The leading word can stay the same even if its chance changes.</p>`,
-  };
+  const both = s.tried.length === 2, muted = headsByName[s.cut];
+  const outcome = {
+    late:['The answer stays without that head.', 'The later head drew almost entirely from “wug”. Yet every page keeps its partner word without that head. Its chance can still change.'],
+    early:['Removing the early head changed every answer.', 'This time the model put a full stop instead of a partner on every page. The head that mostly looked at “wug” from “wug” itself mattered here.'],
+  }[s.cut];
   return {
-    goal: 'Compare what you saw in the pictures with what happened when a head was gone.',
-    board: look(table(EARLY)) + go('step','3','Test the link to the previous word'), hint: 'Layer 2, head 6 is off',
-    head: 'Removing the early head changed every answer.',
-    copy: `<p>${s.early === 'changes' ? 'You expected it' : 'You expected “' + escape(item.answer) + '” to stay'}, ${s.early === 'changes' ? 'and' : 'but'} every page loses its answer. The first head pointed straight at the answer, and the answer stayed without it.</p><p>A picture shows <b>where a head looks</b>. To find out <b>what the answer needs</b>, take something away and see what changes.</p>`,
+    goal:'Which connection can these answers do without? Disconnect one head at a time. Each switch plays a recording with only that head silent.',
+    board: `<div class="head-switches">${breaker(s,item,'late')}${breaker(s,item,'early')}</div>` + look(results(all,muted)) +
+      (both ? go('step','3','Test the link on the badge') : ''),
+    hint: muted ? `Qwen3 0.6B · ${location(muted)} off` : 'Qwen3 0.6B · all heads connected',
+    head: outcome?.[0] ?? (both ? 'All the partners are back.' : 'Both heads drew from “wug”.'),
+    copy: `<p>${outcome?.[1] ?? 'The later head carried information from “wug” to the last “blicket”. An earlier one drew from “wug” at that same word. Try breaking either connection.'}</p><p>${both ? 'Those two cuts had opposite effects. Can we tell what a third head will do from its picture?' : s.tried.length ? 'Try the other switch. The first connection goes back in automatically.' : 'We kept the text and all other heads the same.'}</p>`,
   };
 }
 
@@ -109,12 +137,12 @@ export const heads = {
   puzzle: [
     { commit: ['note'], reveals: [{ text: 'Before me: “blicket”', invented: true }] },
     { commit: ['aim'], reveals: [{ text: 'It lands on “wug”', invented: true }] },
-    { commit: ['late'], reveals: [{ text: 'The answer stays without that head', invented: true }] },
+    { commit: ['cut'], reveals: [{ text: 'The answer stays without that head', invented: true }] },
     { commit: ['predict'], reveals: [{ text:'Which claim fits the results?', invented:true }] },
     { commit: ['explain'], reveals: [{ text:'The word changed on 3 pages', invented:true }] },
-    { commit: ['early'], reveals: [{ text: 'Removing the early head changed every answer', invented: true }] },
+    { commit: ['cut'], reveals: [{ text: 'Removing the early head changed every answer', invented: true }] },
   ],
-  start: () => ({ at: 0, note: '', aim: null, late: '', early: '', predict:'', explain:'' }),
+  start: () => ({ at: 0, note: '', aim: null, tried: [], cut: '', predict:'', explain:'' }),
   act(s, act, value, which, data) {
     if (s.at === 0) {
       if (act === 'note' && Object.hasOwn(notes, value)) return { ...s, note: value };
@@ -124,12 +152,11 @@ export const heads = {
       if (act === 'aim' && s.aim === null && value !== '' && Number(value) < words.length - 1 && words[value] && words[value] !== '.') return { ...s, aim: value };
       if (act === 'step' && s.aim !== null) return { ...s, at: 2 };
     } else if (s.at === 3) {
-      if (act === 'predict' && !s.predict && ['all','none','some'].includes(value)) return { ...s, predict:value };
+      if (act === 'predict' && !s.predict && ['all','none','some','test'].includes(value)) return { ...s, predict:value };
       if (act === 'explain' && s.predict && ['all','none','varies'].includes(value)) return { ...s, explain:value };
-    } else if (act === 'step' && s.early) return { ...s, at:3 };
-    else if (['stays', 'changes'].includes(value)) {
-      if (act === 'late' && !s.late) return { ...s, late: value };
-      if (act === 'early' && s.late && !s.early) return { ...s, early: value };
+    } else if (act === 'step' && s.tried.length === 2) return { ...s, at:3, cut:'' };
+    else if (act === 'cut' && ['late', 'early'].includes(value)) {
+      return { ...s, cut: s.cut === value ? '' : value, tried: s.tried.includes(value) ? s.tried : [...s.tried, value] };
     }
     return s;
   },
