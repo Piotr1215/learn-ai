@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sure, sunday, practice, practise } from '../js/play/part6.js';
+import { sure, sunday } from '../js/play/part6.js';
 const data = Object.fromEntries(['folders', 'desk', 'attempts'].map(n => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const act = (p, s, name, value) => p.act(Object.freeze(s), name, value);
 
@@ -20,27 +20,4 @@ test('25: the price is worked, the Sunday verdict waits for a source change', ()
   assert.match(sure.draw(split, data).board, /Previous recorded answer/);
   assert.equal(act(sure, current, 'paper', 'new').new, false);
   assert.match(sure.draw(act(sure, start, 'paper', 'old'), data).board, /last summer/);
-});
-
-test('27: an automatic rule changes habits; editing a fresh subtotal uses the recorded continuation', () => {
-  const start = practice.start();
-  assert.equal(start.check, null);
-  assert.ok(!practice.draw(start, data).done);
-  const short = act(practice, start, 'reward', 'short');
-  const till = act(practice, short, 'reward', 'till');
-  const bill = data.attempts.bills.mugs;
-  assert.ok(practise('short', bill).steps < practise('amount', bill).steps);
-  assert.ok(practise('till', bill).steps > practise('amount', bill).steps);
-  assert.match(practice.draw(till, data).board, /Before this change/);
-  const fresh = act(practice, till, 'stage', '1');
-  assert.match(practice.draw(fresh, data).board, /24.00 \+ 26.00/);
-  assert.doesNotMatch(practice.draw(fresh, data).board + practice.draw(fresh, data).copy, /subtotal of 50\.00/);
-  const wrong = act(practice, fresh, 'correct', '41');
-  assert.ok(!practice.draw(wrong, data).done);
-  assert.doesNotMatch(practice.draw(wrong, data).board, /Recorded continuation after/);
-  const corrected = act(practice, wrong, 'correct', '50.00');
-  assert.ok(practice.draw(corrected, data).done);
-  assert.match(practice.draw(corrected, data).board, /45.00 \+ 4.50 = 49.50/);
-  assert.match(practice.draw(corrected, data).board, /40.00 \+ 26.00|24.00 \+ 26.00 = 40.00/);
-  assert.ok(!practice.draw(act(practice, corrected, 'correct', '40.00'), data).done);
 });

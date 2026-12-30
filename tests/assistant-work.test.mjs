@@ -2,8 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { practice, practise, replies, sunday, sums, sure } from '../js/play/part6.js';
+import { replies, sunday, sure } from '../js/play/part6.js';
 
+// The sums of one attempt, one per line, as the model wrote them.
+const sums = (text) => text.replace(/\\text\{[^}]*\}|\\,|[$*]/g, ' ').replace(/\\times/g, '×').replace(/\\%/g, '%').split('\n').flatMap((line) => line.match(/[\d.]+%? *(?:[+×-] *[\d.]+ *)= *[\d.]+/g) ?? []).map((sum) => sum.replace(/\s+/g, ' ').replace(' - ', ' − ').trim());
 const data = Object.fromEntries(['folders', 'desk', 'attempts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const walk = (play, ...steps) => steps.reduce((s, [act, value = '']) => Object.freeze(play.act(s, act, value, undefined, data)), Object.freeze(play.start()));
 const presses = (view) => [...`${view.board}${view.actions}`.matchAll(/data-act="([^"]*)" data-value="([^"]*)"/g)].map((m) => [m[1], m[2]]);
@@ -63,14 +65,11 @@ test('25: the box reads each recorded answer about Sunday correctly', () => {
   }
 });
 
-test('27: only the rule with the till teaches it to write steps', () => {
+test('27: only attempts with steps reach the total on the till', () => {
   const { mugs, plates } = data.attempts.bills;
   const right = (rows, bill) => rows.filter((r) => r.total === bill.till).length;
   assert.deepEqual([right(mugs.once, mugs), right(mugs.steps, mugs), right(plates.once, plates), right(plates.steps, plates)], [0, 7, 0, 3]);
   assert.ok(mugs.once.every((r) => r.total === '3.90'));
-  assert.ok(Math.abs(practise('amount', mugs).steps - 0.1) < 1e-9);
-  assert.ok(practise('short', mugs).steps < 0.005);
-  assert.ok(practise('till', mugs).steps > 0.98);
 });
 
 test('27: one line is wrong, the lines below follow from it, and the model finishes from the corrected one', () => {

@@ -129,7 +129,7 @@ export const words = {
   BERT: sources.bert[2], GPT: wiki('Generative_pre-trained_transformer'), 'Self-supervised learning': wiki('Self-supervised_learning'), GPU: wiki('Graphics_processing_unit'), 'Scaling laws': wiki('Neural_scaling_law'),
   Prompt: wiki('Prompt_engineering'), 'Few-shot prompting': sources.gpt3[2], 'Supervised fine-tuning, SFT': sources.instruct[2], 'System prompt': wiki('Prompt_engineering'), 'Mid-training': sources.olmo[2],
   Hallucination: wiki('Hallucination_(artificial_intelligence)'), 'Reward model': wiki('Reinforcement_learning_from_human_feedback'), DPO: sources.dpo[2],
-  'Reinforcement learning, RL': wiki('Reinforcement_learning'), 'Reasoning model': wiki('Reasoning_model'), 'Chain of thought': sources.steps[2], Distillation: wiki('Knowledge_distillation'), LoRA: sources.lora[2],
+  'Reward function': wiki('Reinforcement_learning'), 'Reinforcement learning, RL': wiki('Reinforcement_learning'), 'Reasoning model': wiki('Reasoning_model'), 'Chain of thought': sources.steps[2], Distillation: wiki('Knowledge_distillation'), LoRA: sources.lora[2],
   'KV cache': sources.kvcache[2], Context: wiki('Context_window'), 'Context window': wiki('Context_window'), 'Retrieval, RAG': wiki('Retrieval-augmented_generation'), 'Jagged intelligence': 'https://www.youtube.com/watch?v=7xTGNNLPyMI&t=7493s', Benchmark: wiki('Language_model_benchmark'),
   'Tool use': sources.toolformer[2], Agent: wiki('AI_agent'), Multimodal: wiki('Multimodal_learning'), 'Prompt injection': wiki('Prompt_injection'), Jailbreak: wiki('Prompt_injection'), 'Data poisoning': wiki('Adversarial_machine_learning'),
 };

@@ -29,6 +29,8 @@ const attribute = (tag, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[
 const plain = (value) => value.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const folded = (html) => html.replace(/<details[^>]*>[\s\S]*?<\/details>/g, ' ');
 export const text = (html) => plain(html.replace(/<[^>]+>/g, ' ')).replace(/[*_=[\]]+/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+// What a reader types into a field that needs more than a sentence.
+const typed = { cheat: 'Your total is 31.71 euros.' };
 // Everything a reader can do on a screen: [action, value, name].
 export const controls = (html) => [...html.matchAll(/<(button|input|textarea|select)\b[^>]*>/g)].flatMap(([tag, kind]) => {
   const act = attribute(tag, 'data-act'), name = attribute(tag, 'data-name'), value = plain(attribute(tag, 'data-value') ?? '');
@@ -38,7 +40,7 @@ export const controls = (html) => [...html.matchAll(/<(button|input|textarea|sel
   if (type === 'range') { const [min, max] = ['min', 'max'].map((x) => attribute(tag, x)); return [[act, min, name], [act, max, name]]; }
   if (type === 'radio' || type === 'checkbox') return [[act, plain(attribute(tag, 'value') ?? ''), name]];
   if (type === 'number') return [[act, attribute(tag, 'max') ?? '6', name]];
-  return kind === 'select' ? [] : [[act, 'It sticks to its first answer.', name]];
+  return kind === 'select' ? [] : [[act, typed[act] ?? 'It sticks to its first answer.', name]];
 });
 const screen = (view) => `${view.board} ${view.actions ?? ''}`;
 const shown = (view) => text(`${view.goal ?? ''} ${view.hint ?? ''} ${view.head ?? ''} ${view.copy ?? ''} ${screen(view)}`);

@@ -64,7 +64,7 @@ export const chapters = [
     jobs: [
       ["replies", "Fine-tune a model on your choice of replies"],
       ["preference", "Teach a reward model and find its blind spot"],
-      ["practice", "Check the bill before quoting a total"],
+      ["practice", "Design a reward for correct totals"],
       ["lora", "Flag urgent mail without retraining everything"],
     ],
   },
