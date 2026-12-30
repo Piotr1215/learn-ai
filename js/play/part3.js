@@ -4,7 +4,8 @@ import { basin, chain, examLine, sidePath } from '../draw.js';
 import { score } from '../math.js';
 import { trained } from './hiring.js';
 
-export { neuron, loss } from './predictions.js';
+export { neuron } from './predictions.js';
+export { loss } from './loss.js';
 export { descent } from './gradient.js';
 export { stride, stroll } from './rates.js';
 export { layer } from './layers.js';

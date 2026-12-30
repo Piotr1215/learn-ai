@@ -1,3 +1,10 @@
+// A tiny next-word model has just two possible endings. The subject
+// gives a weaker signal than the shared "is". The last weight is a bias.
+export const endings = [
+  { subject: 'cat', clues: [0.5, 0, 1], purr: true },
+  { subject: 'dog', clues: [0, 0.5, 1], purr: false },
+];
+
 // Lesson 25. The judge counts apologies, dates and repeated phrases. These
 // chances and texts belong to our tiny shop model. No customer rates any of
 // the refund drafts. They let us see how a preference carries to a new case.

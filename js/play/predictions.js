@@ -49,39 +49,3 @@ export const neuron = {
   },
   tell(s) { const v=this.draw(s); if (!s.labels.every(x=>x!==null)) return v.hint + '. Label both pairs.'; const p=held[s.held], chance=score(trainClue(s.labels,s.clue,s.steps),p.clues); return `${v.hint}. Training step ${s.steps}. ${p.a[0]} and ${p.b[0]}: ${pct(chance)} chance of one cause. Team: ${kind(p.onCall)}. ${p.why}`; },
 };
-
-const rounds = [training[4],training[7],training[2]];
-const paid = (guess,label) => -Math.log(label ? guess : 1-guess);
-const fmt = x => x.toFixed(2);
-const claim = p => p === .5 ? 'Even chance' : `${Math.round(100*Math.max(p,1-p))}% sure of ${kind(p > .5).toLowerCase()}`;
-export const loss = {
-  start: () => ({ guesses:[.9,.9,.9], changed:false, pair:1 }),
-  act(s,name,value,which) {
-    if (name === 'stage') return {...s,pair:Number(value)};
-    if (name === 'set' && /^guess[0-2]$/.test(which || '')) { const guesses=[...s.guesses]; guesses[Number(which.slice(-1))]=Number(value)/100; return {...s,guesses,changed:true}; }
-    return s;
-  },
-  draw(s) {
-    const costs=s.guesses.map((p,i)=>paid(p,rounds[i].onCall));
-    const total=costs.reduce((a,b)=>a+b,0);
-    const i=s.pair, pair=rounds[i];
-    const row = `<h4>Pair ${i+1} · Customer messages</h4>${letters(pair)}<p>Team: ${kind(pair.onCall)}. ${escape(pair.why)}</p>${slider('guess'+i,'Chance of one cause',{min:5,max:95,step:5,value:Math.round(s.guesses[i]*100),words:claim(s.guesses[i])})}<p>Loss for this pair: <b>${fmt(costs[i])}</b> · ${s.guesses[i] === .5 ? 'even chance' : (s.guesses[i] > .5) === pair.onCall ? 'right answer' : 'wrong answer'}</p>`;
-    const answer = pair.onCall ? 'one cause' : 'two causes';
-    const current = s.guesses[i] === .5 ? 'gives each answer an equal chance' :
-      `${i === 1 && s.guesses[i] > .5 ? 'still ' : ''}predicts ${kind(s.guesses[i] > .5).toLowerCase()}`;
-    const guide = i === 1 && s.guesses[i] > .5 ? 'Try moving towards 50% without crossing it. The answer stays wrong. Watch how much less the mistake costs.' : 'Move the slider in either direction. A higher chance for the team’s answer lowers the loss.';
-    return {
-      path: ['Pair 1', 'Pair 2', 'Pair 3'], at: i, freeSteps: true,
-      hint: 'Calculated here · the team’s answer stays fixed', head: 'How much does a wrong guess cost?',
-      board: look(`<div class="training-columns"><div>${row}</div><div class="loss-paper"><h4>Loss across the inbox</h4>
-        <p>${costs.map(fmt).join(' + ')} = <b>${fmt(total)}</b> total</p><p>Average loss<br>${fmt(total)} ÷ 3 = <b>${fmt(total/3)}</b></p>
-        ${quiet('We round the numbers for display. The total uses the original values.')}</div></div>`),
-      copy: `<p>For pair ${i+1}, Pip ${current}. The team found ${answer}. The loss for this pair is ${fmt(costs[i])}.</p><p>${guide}</p><p>Try the same change on another pair. The average includes all three.</p>`,
-      actions: '', done: s.changed,
-    };
-  },
-  tell(s) {
-    const costs = s.guesses.map((p,i) => paid(p,rounds[i].onCall));
-    return `Pair ${s.pair+1}: ${claim(s.guesses[s.pair])}, loss ${fmt(costs[s.pair])}. Average loss ${fmt(costs.reduce((a,b)=>a+b,0)/3)}.`;
-  },
-};

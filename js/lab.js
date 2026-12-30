@@ -1,5 +1,24 @@
 // The small machines behind the activities. No page code in here, so that the tests can check every number a lesson mentions.
-import { meanLoss } from './math.js';
+import { loss, meanLoss, score, step } from './math.js';
+import { endings } from './data.js';
+
+// Keep the same model, examples and starting point from loss to learning rate.
+export const startingWords = [0, 0, 0, -Math.log(9)];
+export const ending = purr => purr ? 'purring' : 'barking';
+export function readEnding(weights, example) {
+  const { clues, purr } = example;
+  const chance = score(weights, clues);
+  return { guess: ending(chance > 0.5), printed: ending(purr), chance,
+    support: purr ? chance : 1 - chance, loss: loss(weights, clues, purr) };
+}
+
+export function rehearse(examples = endings, rate = 2, rounds = 1, start = startingWords) {
+  const run = [start];
+  for (let i = 0; i < rounds; i++) run.push(step(run.at(-1), examples, 'purr', rate));
+  return run.map(weights => ({ weights, lines: endings.map(ex => readEnding(weights, ex)),
+    average: meanLoss(weights, endings, 'purr') }));
+}
+
 
 // Lesson 13. A text as a list of words, each a list of pieces. The space belongs to the word after it, and a join never crosses from one word into the next.
 export const letters = (text) => (text.match(/'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+/gu) ?? []).map((word) => [...word]);

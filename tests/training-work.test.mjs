@@ -33,16 +33,28 @@ test('5: labels and clue change live held-out predictions without mutating state
   assert.equal(neuron.act(changed,'label','0:one').labels[0],true);
 });
 
-test('6: a wrong prediction stays wrong while its loss and average fall', () => {
+test('a count of winners misses both a gain on the cat and a loss on the dog', async () => {
+  const { rehearse } = await import('../js/lab.js');
+  const [a, b] = rehearse();
+  assert.deepEqual(a.lines.map(x => x.guess), b.lines.map(x => x.guess));
+  assert.ok(a.lines[0].loss > b.lines[0].loss && a.lines[1].loss < b.lines[1].loss);
+  assert.deepEqual([a,b].map(r => r.average.toFixed(2)), ['1.20','0.66']);
   const start = loss.start();
-  const next = loss.act(start,'set',60,'guess1');
-  assert.equal(start.guesses[1],.9);
-  assert.match(path(loss,start).board,/2\.30/);
-  assert.match(path(loss,next).board,/0\.92/);
-  assert.match(path(loss,next).copy,/still predicts one cause/);
-  assert.notEqual(path(loss,start).board,path(loss,next).board);
-  assert.equal(path(loss,next).actions,'');
-  assert.equal(loss.act(next,'set',90,'guess1').guesses[1],.9);
+  assert.doesNotMatch(path(loss,start).board, /word-share|%|type="range"/);
+  for (const pick of ['tie','before','after']) {
+    const choose = playSteps(loss,start,['pick',pick]);
+    const bad = playSteps(loss,choose,['rule','top']);
+    assert.match(path(loss,bad).head, /Both still fail/);
+    assert.equal(loss.act(bad,'test','dog'),bad);
+    const fresh = playSteps(loss,bad,['rule','support'],['test','dog']);
+    assert.doesNotMatch(path(loss,fresh).board,/word-share/);
+    for (const guess of ['tie','before','after']) {
+      const shown = path(loss,playSteps(loss,fresh,['dog',guess]));
+      assert.match(shown.board,/less surprising.*more surprising/);
+      assert.match(shown.copy,/Average loss fell/);
+      assert.ok(shown.done);
+    }
+  }
 });
 
 test('7: both walks start together and each slope updates the actual weights', async () => {
