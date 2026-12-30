@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Use two layers to check a gift wrapping request.
 Try changing the single neuron's bias from -0.5 to -1.5 and see which orders the neuron skips.

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Train a rank-one add-on on recorded inbox features.
 Try --flip 1 to change one teaching label and compare the held-out inbox.

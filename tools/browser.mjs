@@ -3,7 +3,11 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
+import { examples } from '../js/examples.js';
+import { changed } from '../js/notebook.js';
+import { execute, runtime } from '../js/sandbox.js';
 import { along, recordings, text } from './teaching.mjs';
 import { grows } from '../js/sofar.js';
 import { walk } from './storyboard.mjs';
@@ -11,6 +15,7 @@ import { ways } from './ways.mjs';
 
 const origin = 'https://course.test';
 const root = new URL('../', import.meta.url);
+const python = new WebAssembly.Module(readFileSync(new URL(runtime, new URL('js/', root))));
 const picked = process.argv.slice(2);
 const lessons = course.filter(l => !picked.length || picked.includes(l.slug));
 for (const slug of picked) assert(lessons.some(l => l.slug === slug), `Unknown lesson: ${slug}`);
@@ -136,8 +141,44 @@ async function playAt(browser, width, height, colorScheme) {
   } finally { await page.context().close(); }
 }
 
+// Press the suggested change in each Python cell. The original result has to stand beside the new one.
+async function cellsAt(browser, width, height, colorScheme) {
+  const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(7500);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    await route.fulfill({ path: fileURLToPath(new URL('.' + (url.pathname === '/' ? '/index.html' : url.pathname), root)) });
+  });
+  let here = '';
+  try {
+    for (const { slug } of lessons) {
+      here = slug;
+      await page.goto(`${origin}/#${slug}-code`);
+      const cell = page.locator('.notebook.painted');
+      await cell.locator('.change-me').first().waitFor();
+      const code = await cell.locator('textarea').inputValue();
+      await cell.locator('[data-cell=swap]').click();
+      await cell.locator('.out-first').waitFor();
+      assert.equal((await cell.locator('.out-first pre').innerText()).trim(), execute(python, code).text.trim());
+      assert.equal((await cell.locator('.out-now pre').innerText()).trim(), execute(python, changed(code, examples[slug].swap)).text.trim());
+      const lines = source => execute(python, source).text.split('\n'), old = lines(code);
+      assert.equal(await cell.locator('.differs').count(), lines(changed(code, examples[slug].swap)).filter(l => !old.includes(l)).length, 'The new lines are marked');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'Page scrolls sideways');
+      await cell.locator('[data-cell=reset]').click();
+      assert.equal(await cell.locator('textarea').inputValue(), code);
+      assert.deepEqual(errors, []);
+    }
+    console.log(`${width}×${height} ${colorScheme}: ${lessons.length} Python cells`);
+  } catch (e) {
+    throw new Error(`${width}×${height} ${colorScheme} · Python in ${here}: ${e.message}`, { cause: e });
+  } finally { await page.context().close(); }
+}
+
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
+  await Promise.all([cellsAt(browser, 360, 760, 'dark'), cellsAt(browser, 1440, 900, 'light')]);
   for (const [w, h] of [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
     const themes = w === 768 || w === 1024 ? ['dark'] : ['light', 'dark'];
     await Promise.all(themes.map(theme => playAt(browser, w, h, theme)));

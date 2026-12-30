@@ -120,7 +120,14 @@ export function instrument(code) {
   return { script: script.join('\n'), lineMap };
 }
 
-export function attach(box, edit) {
+// The line to change carries a mark, and so does every line that is no longer the original.
+export function marks(code, original, target) {
+  const known = new Set(original.split('\n')), at = code.indexOf(target), line = at < 0 ? -1 : code.slice(0, at).split('\n').length - 1;
+  const wanted = target.trimEnd().split('\n').length;
+  return code.split('\n').map((text, i) => (!known.has(text) ? 'edited' : line >= 0 && i >= line && i < line + wanted ? 'change-me' : ''));
+}
+
+export function attach(box, edit, original = edit.value, target = '') {
   const panel = box.querySelector('.debug-panel');
   const notes = box.querySelector('.cell-notes');
   const table = panel.querySelector('dl');
@@ -128,7 +135,7 @@ export function attach(box, edit) {
   const gutter = box.querySelector('.gutter');
   const button = name => box.querySelector(`[data-cell="${name}"]`);
   const position = panel.querySelector('input');
-  const output = box.querySelector('pre');
+  const output = box.querySelector('.out-now pre');
   const status = box.querySelector('.cell-out [role="status"]');
   let replay, active, selected;
   const sync = () => {
@@ -141,6 +148,7 @@ export function attach(box, edit) {
     const short = edit.value.length <= 16384;
     box.classList.toggle('painted', short);
     screen.innerHTML = short ? highlight(edit.value) : '';
+    if (short && target) marks(edit.value, original, target).forEach((mark, i) => { if (mark) screen.children[i]?.classList.add(mark); });
     gutter.textContent = Array.from({ length: screen.childElementCount }, (_, i) => i + 1).join('\n');
     sync();
   }

@@ -1,5 +1,5 @@
 """Search with recorded cosine scores.
-Change THRESHOLDS to see which suggestions appear for both customers.
+Change THRESHOLDS to (0.15, 0.25) and see what else a search for a mug shows.
 """
 # /// script
 # requires-python = ">=3.10"

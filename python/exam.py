@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Choose a repair sorter on validation examples, then try fresh work.
 Try changing the training steps from 100 to 5 and compare both validation counts.

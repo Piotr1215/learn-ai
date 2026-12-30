@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Teach a repair sorter with a neuron.
 Try changing clue from 2 (same cause) to 0 (same person), then compare the fresh requests.

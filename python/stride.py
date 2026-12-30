@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Compare learning rates on the same repair examples.
 Try changing the training steps from 3 to 100 and compare the same starting weights.

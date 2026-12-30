@@ -1,5 +1,5 @@
 """Compare filling a gap with writing onward.
-Change NOTICE_IDS to compare other recorded endings after the same beginning.
+Change NOTICE_IDS to (0, 4) to compare no ending with one about opening times.
 """
 # /// script
 # requires-python = ">=3.10"

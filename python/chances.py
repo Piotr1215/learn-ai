@@ -1,5 +1,5 @@
 """Compare temperatures using the same recorded tickets.
-Change TEMPERATURES to any recorded temperatures in data/draws.json.
+Change TEMPERATURES to (0.25, 1.25) to compare a cool draw with a hot one.
 """
 # /// script
 # requires-python = ">=3.10"
@@ -15,8 +15,11 @@ with (DATA / "draws.json").open(encoding="utf-8") as file:
     recording = json.load(file)
 print("Same prompt and tickets; recorded Qwen outputs, not a new model run.")
 print(recording["text"])
+recorded = {item["temperature"]: item for item in recording["draws"]}
 for temperature in TEMPERATURES:
-    row = next(item for item in recording["draws"] if item["temperature"] == temperature)
+    if temperature not in recorded:
+        raise SystemExit(f"No recording at temperature {temperature}. Choose from {sorted(recorded)}.")
+    row = recorded[temperature]
     print(f"\nTemperature {temperature}; shown first-piece shares:")
     for item in row["strip"]:
         print(f"  {item['text'].strip():12} {item['share']:.4f}")

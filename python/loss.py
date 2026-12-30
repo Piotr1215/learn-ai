@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Measure the cost of a confident wrong repair decision.
 Try changing the second chance from 0.90 to 0.60 and watch its loss and the average fall.

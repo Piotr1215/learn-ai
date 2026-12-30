@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Use slopes to train the repair sorter.
 Try changing the training steps from 1 to 100 and check the fresh repairs.
@@ -18,6 +18,6 @@ for name, slope in zip(("same person", "same topic", "same cause", "starting lea
     print(f"Slope for {name}: {slope.item():+.4f}; first update: {-slope.item():+.4f}")
 steps = 1
 trained = fit(pairs, steps=steps)
-print(f"After {steps} steps: loss {loss_for(trained, x, y).item():.3f}; weights {[round(w, 3) for w in trained.tolist()]}")
+print(f"Steps taken: {steps}. Loss {loss_for(trained, x, y).item():.3f}; weights {[round(w, 3) for w in trained.tolist()]}")
 for pair in (DATA["unseen"][6], DATA["unseen"][3]):
     show(pair, predict(trained, pair))

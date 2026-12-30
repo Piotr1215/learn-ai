@@ -6,15 +6,19 @@ import { escape } from './html.js';
 const drafts = new Map();
 const heading = (lesson) => `${lesson.number}. ${examples[lesson.slug].title}`;
 const original = (lesson) => examples[lesson.slug].code;
+// The suggested edit as a pair: what stands there, and what to put in its place.
+export const changed = (code, [was, now]) => (code.split(was).length === 2 ? code.replace(was, () => now) : null);
+const chip = (text) => escape(text.trim().replace(/\n\s+/g, '\n'));
+const packages = ({ dependencies: list }) => `Requires Python 3.10+${list.length ? `, uv, and ${list.join(' and ')}` : ' and uv'}.`;
+const prose = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
 const source = (lesson) => drafts.get(lesson.slug) ?? original(lesson);
 
 export function notebook(lessons) {
   const cells = lessons.flatMap((lesson) => {
     const { slug } = lesson;
-    const { try: tip, why, links = [], full } = examples[slug];
-    const needs = full.dependencies.length ? full.dependencies.join(', ') : 'Python standard library';
-    const intro = `## ${heading(lesson)}\n\n[Open the lesson](https://learn-ai.cloudrumble.net/#${slug})\n\n${tip}`;
-    const companion = `[Full Python program: ${full.title}](https://github.com/Piotr1215/learn-ai/blob/main/python/${slug}.py)\n\n${full.try}\n\nFrom a local checkout, run \`uv run python/${slug}.py\`. Requires Python 3.10+, uv, and ${needs}. uv reads the script's dependency metadata. The browser cell is a smaller MicroPython experiment; it cannot run the full program's filesystem data or third-party packages.`;
+    const { from, try: tip, why, links = [], full } = examples[slug];
+    const intro = `## ${heading(lesson)}\n\n[Open the lesson](https://learn-ai.cloudrumble.net/#${slug})\n\n${from}\n\n${tip}`;
+    const companion = `[Full Python program: ${full.title}](https://github.com/Piotr1215/learn-ai/blob/main/python/${slug}.py)\n\n${full.try}\n\nFrom a local checkout, run \`uv run python/${slug}.py\`. ${packages(full)} uv reads the script's dependency metadata. The browser cell is a smaller MicroPython experiment; it cannot run the full program's filesystem data or third-party packages.`;
     const note = [why, companion, ...links.map(([text, url]) => `[${text}](${url})`)].join('\n\n');
     return [
       { cell_type: 'markdown', metadata: {}, id: `intro-${slug}`, source: intro },
@@ -45,20 +49,22 @@ export const catalogue = (course, parts) => `<article class="plain catalogue">
   <a href="#home">Back to the course</a></article>`;
 
 export function codeSection(lesson, expanded) {
-  const { title, try: tip, why, links = [], full } = examples[lesson.slug];
-  const needs = full.dependencies.length ? full.dependencies.join(', ') : 'Python standard library';
+  const { title, from, try: tip, swap: [was, now], why, links = [], full } = examples[lesson.slug];
   const code = source(lesson);
   const rows = Math.max(6, Math.min(20, code.split('\n').length + 1));
   return `<details class="notebook"${expanded ? ' open' : ''}>
     <summary><b>Run Python in your browser</b></summary>
     <div class="cell">
-      <div class="cell-intro"><h3>${escape(title)}</h3><p>${escape(tip)}</p></div>
+      <div class="cell-intro"><h3>${escape(title)}</h3><p>${prose(from)}</p>
+        <p class="cell-tip"><b>Your change.</b> ${escape(tip)}</p>
+        <div class="cell-swap"><code class="was">${chip(was)}</code><span aria-hidden="true">→</span><span class="sr">becomes</span>${now.trim() ? `<code class="now">${chip(now)}</code>` : '<em>nothing</em>'}<button type="button" class="choice" data-cell="swap">Make this change and run it</button></div></div>
       <div class="console">
         <div class="cell-bar"><label for="python">Python · browser example</label><button type="button" data-cell="reset">Reset code</button></div>
         <div class="code-field"><div class="code-blend" aria-hidden="true"><div class="code-paint"></div></div><div class="gutter-mask" aria-hidden="true"><div class="gutter"></div></div>
         <textarea id="python" rows="${rows}" aria-describedby="hint-python" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off">${escape(code)}</textarea></div>
         <div class="cell-controls"><button type="button" data-cell="run">▶ Run</button><button type="button" data-cell="debug" disabled>Debug</button><button type="button" data-cell="back">← Back</button><button type="button" data-cell="step">Step →</button><button type="button" data-cell="end">Exit debug</button><span id="hint-python">Shift + Enter to run</span><button type="button" data-cell="copy">Copy code</button></div>
-        <div class="cell-out"><b>Output</b><span role="status"></span></div><pre tabindex="0" aria-label="Python output">Run the cell to see the result here.</pre>
+        <div class="outs"><div class="out-now"><div class="cell-out"><b>Output</b><span role="status"></span></div><pre tabindex="0" aria-label="Python output">Run the cell to see the result here.</pre></div>
+        <div class="out-first" hidden><div class="cell-out"><b>Before your change</b></div><pre tabindex="0" aria-label="Output of the original code"></pre></div></div>
       </div>
       <section class="debug-panel" aria-label="Python replay" hidden>
         <div class="frame-count"></div><h4></h4>
@@ -67,7 +73,7 @@ export function codeSection(lesson, expanded) {
       </section>
       <div class="cell-notes"><p>${escape(why)}</p>
       <p class="sub">This small example runs in a fresh copy of MicroPython on your device. Choose Debug to replay your code one line at a time. Edits last until you reload. Full programs can use local files and packages that the browser interpreter cannot access.</p>
-      <section class="full-python"><h4>Full Python program</h4><p><a href="python/${lesson.slug}.py">${escape(full.title)} · open ${escape(lesson.slug)}.py</a></p><p>${escape(full.try)}</p><p>From a local repository checkout, run <code>uv run python/${escape(lesson.slug)}.py</code>. Requires Python 3.10+, uv, and ${escape(needs)}. uv reads the dependencies from the script.</p></section>
+      <section class="full-python"><h4>Full Python program</h4><p><a href="python/${lesson.slug}.py">${escape(full.title)} · open ${escape(lesson.slug)}.py</a></p><p>${escape(full.try)}</p><p>From a local repository checkout, run <code>uv run python/${escape(lesson.slug)}.py</code>. ${escape(packages(full))} uv reads the dependencies from the script.</p></section>
       <div class="row"><a href="#python">All Python experiments</a><button type="button" data-cell="download">Download for Jupyter</button>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div></div>
     </div></details>`;
 }
@@ -81,15 +87,16 @@ export function connectCell(root, lessons) {
   if (!box) return;
   const [lesson] = lessons;
   const edit = box.querySelector('textarea');
-  const output = box.querySelector('pre');
+  const output = box.querySelector('.out-now pre'), before = box.querySelector('.out-first');
+  let first; // what the original code printed
   const status = box.querySelector('[role="status"]');
   const run = box.querySelector('[data-cell="run"]');
-  const debug = box.querySelector('[data-cell="debug"]');
+  const debug = box.querySelector('[data-cell="debug"]'), swap = box.querySelector('[data-cell="swap"]');
   let worker, timer, editor, loading;
   const prepare = () => {
     if (!box.open || loading) return;
     loading = import('./inspect.js').then(module => {
-      editor = module.attach(box, edit);
+      editor = module.attach(box, edit, original(lesson), examples[lesson.slug].swap[0]);
       debug.disabled = !!worker;
     }).catch(() => {
       box.classList.remove('painted');
@@ -109,11 +116,34 @@ export function connectCell(root, lessons) {
     output.textContent = text;
     output.classList.toggle('failed', error);
   }
+  // Put the original result beside the new one and mark the lines that are new.
+  const compare = (text) => {
+    before.querySelector('pre').textContent = first;
+    before.hidden = false;
+    const known = first.split('\n');
+    output.replaceChildren(...text.split('\n').flatMap((line, i) => {
+      const span = document.createElement('span');
+      span.textContent = line;
+      if (!known.includes(line)) span.className = 'differs';
+      return i ? ['\n', span] : [span];
+    }));
+    if (text === first) status.textContent = 'Finished · same result as before';
+  };
   const start = (trace = false) => {
     if (worker) return;
     editor?.close();
+    before.hidden = true;
     debug.disabled = true;
-    const active = edit.value;
+    const active = edit.value, edited = active !== original(lesson);
+    if (edited && !trace && first === undefined) launch(original(lesson), false, () => launch(active, trace, finish));
+    else launch(active, trace, finish);
+    function finish(ok, text) {
+      if (!ok || trace) return;
+      if (!edited) first = text; else if (first !== undefined) compare(text);
+    }
+  };
+  function launch(active, trace, then) {
+    const baseline = active !== edit.value;
     status.textContent = 'Loading Python…';
     output.textContent = '';
     run.textContent = '■ Stop';
@@ -133,8 +163,17 @@ export function connectCell(root, lessons) {
           timer = setTimeout(() => stop('Time limit', 'Stopped after three seconds. Check whether a loop can finish.', true), 3000);
           return;
         }
-        const reveal = document.activeElement === run || document.activeElement === edit;
+        if (baseline) {
+          clearTimeout(timer);
+          runner.terminate();
+          worker = null;
+          if (data.ok) first = data.text;
+          then();
+          return;
+        }
+        const reveal = [run, edit, swap].includes(document.activeElement);
         stop(active !== edit.value ? 'Code changed since run' : data.ok ? 'Finished' : 'Check the code', data.text || 'No output. Add print() to show a value.', !data.ok);
+        then(data.ok, data.text);
         if (active === edit.value && trace && data.ok && data.frames?.length) {
           editor.debug(data);
           return;
@@ -143,7 +182,7 @@ export function connectCell(root, lessons) {
       };
       runner.postMessage(trace && active.length <= 16384 ? { source: active, plan: editor.instrument(active) } : active);
     } catch { failed(); }
-  };
+  }
   debug.onclick = () => start(true);
   run.onclick = () => worker ? stop() : start();
   edit.onkeydown = (event) => {
@@ -160,7 +199,16 @@ export function connectCell(root, lessons) {
     drafts.set(lesson.slug, edit.value);
     if (!worker) status.textContent = 'Edited · run to update';
   };
+  swap.onclick = () => {
+    const change = examples[lesson.slug].swap, code = changed(edit.value, change);
+    // Never overwrite what the reader has written.
+    if (code === null && edit.value !== changed(original(lesson), change)) { status.textContent = 'You have changed that line. Reset the code first.'; status.scrollIntoView({ block: 'nearest' }); return; }
+    if (worker) stop();
+    if (code !== null) { edit.value = code; edit.oninput(); }
+    start();
+  };
   box.querySelector('[data-cell="reset"]').onclick = () => {
+    before.hidden = true;
     stop('Original code restored', 'Run the cell to see the result here.');
     drafts.delete(lesson.slug);
     edit.value = original(lesson);

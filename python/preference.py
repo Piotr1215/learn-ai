@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Teach a preference judge and score a fresh refund reply.
 Try --prefer date to favour a delivery date instead of an apology in the first comparison.

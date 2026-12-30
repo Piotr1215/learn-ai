@@ -1,5 +1,5 @@
 """Compare one removed head across parcel orders.
-Change SETTINGS to compare another recorded head with all heads on.
+Change SETTINGS to ("none", "3.3", "3.13") to switch off two heads in an earlier layer.
 """
 # /// script
 # requires-python = ">=3.10"
@@ -18,6 +18,8 @@ print("Recorded Qwen outputs; each removal starts from the same all-heads model.
 for order in recording["heads"][1:4]:
     print(f"\n{order['text']} ...")
     for setting in SETTINGS:
+        if setting not in order["runs"]:
+            raise SystemExit(f"No recording for {setting}. Choose from {sorted(order['runs'])}.")
         top = order["runs"][setting][0]
         label = "all heads on" if setting == "none" else f"head {setting} off"
         print(f"  {label:18} " + ", ".join(f"{x['text'].strip()}: {x['share']:.4f}" for x in top[:2]))

@@ -41,6 +41,7 @@ npm run stamp   # after every change in js/ or css/, so that no browser mixes ol
 make check      # offline tests shared by CI and both hooks
 npm ci --ignore-scripts  # once for the browser checks, with Chrome installed
 make browser    # play the storyboards in Chrome, or set LESSON=next for one lesson
+make python     # after a change in python/ or js/examples.js: every full program, twice
 make teaching   # what each lesson still gets wrong; LESSON=next for one
 make storyboard LESSON=next   # the lesson as a reader meets it, with leads for a critical read
 make paid       # after a repair: takes it off the list

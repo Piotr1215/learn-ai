@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0"]
+# dependencies = ["torch==2.16.0", "numpy"]
 # ///
 """Send the loss backwards through two weights.
 Try changing the target from 5 to 4 and compare the slopes and the updated guess.

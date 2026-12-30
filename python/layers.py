@@ -1,5 +1,5 @@
 """Test a shortcut through recorded model layers.
-Change EXIT to compare a different early stop on the first and later notes.
+Change EXIT from 26 to 20 and count how many guesses still change.
 """
 # /// script
 # requires-python = ">=3.10"

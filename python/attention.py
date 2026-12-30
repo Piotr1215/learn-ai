@@ -1,5 +1,5 @@
 """Compare two recorded attention rows.
-Change SPOTS to compare other positions with an equal share of attention.
+Change SPOTS to (3, 6) to look back from “ready” and from “shop”.
 """
 # /// script
 # requires-python = ">=3.10"
