@@ -73,3 +73,27 @@ export const keyboard = {
   extra: ['Every morning I make', 'On cold days I make'],
   line: 'On a cold morning I drink',
 };
+
+// Invented pages and captions for a short weather film. The small model
+// practises answering, then learns a preference for a particular style.
+export const weather = {
+  books: {
+    quiz: ['A book of questions', 'Where does the wind come from?'],
+    story: ['A story', 'I asked as we ran home.'],
+  },
+  rain: {
+    ask: 'Why does it rain?',
+    answer: 'Drops in a cloud grow heavy enough to fall.',
+    image: 'Like water dripping from a wet sponge.',
+  },
+  snow: {
+    ask: 'Why does it snow?',
+    answer: 'Ice crystals in cold clouds join into flakes and fall.',
+    image: 'Like feathers drifting down.',
+  },
+  fog: {
+    ask: 'What is fog?',
+    answer: 'Tiny drops of water float in the air near the ground.',
+    image: 'Like a cloud you can walk through.',
+  },
+};

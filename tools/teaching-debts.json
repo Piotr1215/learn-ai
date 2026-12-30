@@ -1,7 +1,6 @@
 {
  "prediction": [
   "history",
-  "route",
   "neuron",
   "stride",
   "layer",

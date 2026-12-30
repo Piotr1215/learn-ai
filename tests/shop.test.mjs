@@ -33,7 +33,7 @@ test('each changed score and probability follows from a single recorded weight',
 });
 
 test('the reading run trains on the full library and examples change a real next-word count', async () => {
-  const { prefer, writeReply } = await import('../js/play/first-day.js');
+  const { writeReply } = await import('../js/play/first-day.js');
   assert.equal(data.pages.length, 8826);
   const question = 'My order arrived broken. What should I do?';
   assert.match(writeReply(data.pages, [], question).text, /^Ella,/);
@@ -43,12 +43,6 @@ test('the reading run trains on the full library and examples change a real next
     assert.deepEqual([first.word, first.n, first.taught, first.library], ['please', 3, 3, 0]);
     assert.match(text, pick ? /order number/ : /photo/);
     assert.equal(taught(2).steps[0].word, 'ella');
-    for (const a of [1,0]) for (const b of [1,0]) {
-      const ranking = prefer(text, [a,b]);
-      assert.deepEqual(ranking[0].flags, [a,b]);
-      assert.ok(Math.abs(ranking.reduce((t,x) => t + x.chance, 0) - 1) < 1e-8);
-      assert.ok(ranking[0].chance > 0.75);
-    }
   }
 });
 

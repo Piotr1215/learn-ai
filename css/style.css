@@ -902,38 +902,59 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
  .paper-sheet{min-height:9em;padding:.85em}
 }
 
-/* Teaching Pip a reply and checking his refund. */
-.reply-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.38em .6em}
-.reply-form p{grid-column:1/-1;margin:0}
-.reply-form .primary{min-height:2.9em}
-.reply-form .primary:disabled{opacity:1;color:var(--muted);background:var(--bg);border-color:var(--line);box-shadow:none}
-.reply-form .field{min-width:0}
-.reply-form .field input{min-width:0}
-.practice-order .body{display:grid;gap:.5em}
-.practice-order .order-heading{display:flex;align-items:center;justify-content:space-between}
-.practice-order .order-heading button{font-size:inherit;min-height:44px;padding:0 .25em}
-.practice-order .receipt-row{grid-template-columns:repeat(4,minmax(0,1fr))}
-.practice-order .receipt-row .field{display:grid;grid-template-rows:1fr auto;min-width:0}
-.practice-order .receipt-row input{min-width:0}
-.practice-order .body>p{margin:0}
-.practice-order .row{align-items:center;gap:.45em}
-.practice-order .row>button:first-of-type{margin-left:auto}
-.practice-order .choice{padding:.4em .65em;min-height:44px}
-.practice-order .choice[aria-pressed=true]{background:var(--act);color:var(--on)}
-.refund-check{display:grid;gap:.5em}
-.refund-check .vote-table span{display:grid;grid-template-columns:minmax(9em,1fr) auto;flex:1;gap:.5em}
-.refund-check .vote-table em{font-style:normal;font-variant-numeric:tabular-nums}
-.refund-check .vote-table b{width:7em;text-align:right}
-.refund-check p{margin:0}
-.onstage .artboard:has(.reply-form,.practice-order,.rating-pair,.read-meter){gap:.5em}
-.onstage .artboard:has(.reply-form,.practice-order,.rating-pair,.read-meter) .slip{padding-block:.45em}
-@media(max-width:680px){
-  .practice-order .receipt-row{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .reply-form{grid-template-columns:1fr}
-  .practice-order .row>button:first-of-type{margin-left:0}
-  .refund-check .vote-table span{display:flex;flex-direction:column;gap:0}
-  .refund-check .vote-table b{width:auto}
+/* A short film. The landscape stays put as each draft runs through the gate. */
+.artboard:has(.weather-film),.look:has(.weather-film){gap:.58em}
+.weather-film{background:var(--ink);border-radius:.7em;border:2px solid var(--ink);overflow:hidden;position:relative}
+.weather-film::before,.weather-film::after{content:"";height:.55em;display:block;margin:.23em;background:repeating-linear-gradient(90deg,#fffcf0 0 .58em,transparent .58em 1.17em)}
+.weather-film svg{background:linear-gradient(#bcdbf1,#ffefd1);display:block;width:100%;height:auto}
+.weather-film.snowy svg{background:linear-gradient(#7294bc,#cbdfea)}
+.weather-film.misty svg{background:linear-gradient(#94bcc1,#fff6df)}
+.weather-film figcaption{padding:.52em .78em .35em;color:#fffcf0;font-size:1em;line-height:1.26}
+.weather-film figcaption>span,.film-cut span,.film-stock b{display:block;color:var(--gold);font-size:var(--sm);margin-bottom:.14em;font-weight:700}
+.weather-film strong{display:block;font-weight:700}
+.weather-film strong span{display:inline-block}
+.film-cut,.critic-line{border-left:.25em solid var(--act);padding:.35em .72em;background:var(--slip);line-height:1.32}
+.film-stock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.68em}
+.weather-film.landing{outline:4px dashed var(--act);outline-offset:3px}
+[data-carry=film]{touch-action:none;user-select:none;cursor:grab}
+[data-carry=film].carrying{display:block;text-align:left;background:var(--slip);color:var(--fg);padding:.65em .8em;line-height:1.35;box-shadow:0 6px 16px #0005}
+[data-carry=film].carrying b,[data-carry=film].carrying em{display:block}
+.film-stock .choice{display:block;text-align:left;background:var(--slip);font-weight:400;line-height:1.35;padding:.65em .8em;border-bottom-width:4px}
+.film-stock b,.film-cut span{color:var(--act)}
+.film-stock em{display:block;font-weight:700;font-style:normal}
+.film-stock .choice:hover,.film-stock .choice:focus-visible{background:var(--wash);color:var(--fg);border-color:var(--act)}
+.critic-line{display:flex;align-items:center;justify-content:space-between;gap:.45em;font-size:var(--sm)}
+.critic-line i{font-style:normal;font-weight:900;color:var(--act)}
+.artboard:has(.weather-film)>.choice{justify-self:start}
+.onstage .weather-film{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.onstage .weather-film::before,.onstage .weather-film::after{grid-column:1/-1}
+.onstage .weather-film figcaption{font-size:.95em;padding:.35em .6em}
+.onstage .weather-film svg{min-height:8.1em;background:linear-gradient(#bcdbf1,#ffefd1)}
+.onstage .weather-film figcaption>span{display:block;margin-bottom:.3em}
+.onstage .film-stock .choice{padding:.52em .7em}
+.onstage .artboard:has(.weather-film),.onstage .look:has(.weather-film){gap:.4em}
+@media(max-width:580px){.film-stock{grid-template-columns:1fr;gap:.45em}.critic-line{flex-wrap:wrap;justify-content:start}}
+@media(prefers-reduced-motion:no-preference){
+ .weather-film .drop{animation:weather-fall 1.5s var(--lag) 3 linear}
+ .weather-film .flake{animation:weather-flake 2.2s var(--lag) 2 ease-in-out}
+ .weather-film .rain-cloud{animation:drift-in 1.3s ease-out}
+ .weather-film .fog-bank{animation:fog-roll 2.2s ease-out alternate 2}
+ .weather-film strong span{animation:caption-on .26s calc(var(--beat)*45ms) both}
+ .critic-line>*{animation:caption-on .45s both}
+ .critic-line>*:nth-child(2){animation-delay:.2s}
+ .critic-line>*:nth-child(3){animation-delay:.4s}
+ .critic-line>*:nth-child(4){animation-delay:.6s}
+ .critic-line>*:nth-child(5){animation-delay:.8s}
+ .film-stock .choice:hover{transform:translateY(-.1em)}
+ .film-cut{animation:caption-on .35s ease-out}
 }
+@keyframes weather-fall{0%{transform:translate(6px,-27px);opacity:0}30%{opacity:1}90%{opacity:1}100%{transform:translate(-5px,35px);opacity:0}}
+@keyframes weather-flake{0%{transform:translate(-9px,-20px) rotate(0);opacity:0}50%{transform:translate(6px,0) rotate(125deg);opacity:1}100%{transform:translate(-7px,24px) rotate(220deg);opacity:0}}
+@keyframes drift-in{from{transform:translateX(-48px);opacity:.2}}
+@keyframes fog-roll{0%{opacity:.3;transform:translateX(-96px)}100%{opacity:.8;transform:translateX(26px)}}
+@keyframes caption-on{from{transform:translateY(.4em);opacity:0}}
+.onstage .artboard:has(.read-meter){gap:.5em}
+.onstage .artboard:has(.read-meter) .slip{padding-block:.45em}
 .read-meter{display:grid;gap:.45em;font-size:var(--sm);font-weight:700}
 .read-meter progress{width:100%;height:.85em;border:0;background:var(--line);border-radius:1em;overflow:hidden;accent-color:var(--good)}
 .read-meter progress::-webkit-progress-bar{background:var(--line)}

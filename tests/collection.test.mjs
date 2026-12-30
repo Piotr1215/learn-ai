@@ -25,10 +25,9 @@ test('only a clean file reaches pretraining and the pickup time comes from the a
   assert.equal(draw(audited).pages, undefined);
   const pages = Array(550).fill('What should I do? Ella can help.');
   assert.equal(writeReply(pages, [], 'Last pickup is at').text, '');
-  const reading = route.act(route.start(), 'read', '', '', { pages, prepared });
-  const ready = route.act(reading, 'finish', '', '', { pages });
+  const ready = route.act(route.start(), 'book', 'story', '', { pages, prepared });
   assert.equal(writeReply(ready.pages, [], 'Last pickup is at').text, '4 pm.');
-  assert.match(route.draw(ready, { pages }).copy, /Last pickup is at.*4 pm/);
+  assert.match(route.draw(ready, { pages }).board, /Last pickup is at.*4 pm/);
   assert.equal(pages.length, 550);
 });
 

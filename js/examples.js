@@ -66,7 +66,7 @@ for text in mail:
     why: "The spaces keep broken from matching unbroken. This small example only removes question marks and full stops.",
   },
   route: {
-    full: {"title": "Teach Pip using examples and a checked refund.", "try": "Try --broken 2 to make the training receipt distinguish one item from every broken item.", "dependencies": []},
+    full: {"title": "Train a word counter on examples and check a refund.", "try": "Try --broken 2 to make the training receipt distinguish one item from every broken item.", "dependencies": []},
     title: "The same table, trained twice",
     try: "Change the 1 after the library text to 10, as if the library were ten times as large. Do the good replies still win?",
     code: `# One toy table of counts goes through two stages of training

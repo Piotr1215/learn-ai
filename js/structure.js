@@ -15,12 +15,12 @@ export const chapters = [
   {
     title: "How models learn from mistakes",
     brief: "Prepare examples, train a small model and check it on examples you kept aside.",
-    gain: "how to teach Pip from mistakes and check him on requests he hasn’t practised",
+    gain: "how to teach a model from its mistakes and check it on fresh examples",
     before: [["weights", "model"]],
     jobs: [
       ["library", "Prepare a training file"],
       ["pieces", "Build a tokenizer"],
-      ["route", "Train Pip on a refund request"],
+      ["route", "Turn a text completer into an assistant"],
       ["neuron", "Spot a second report of the same problem"],
       ["loss", "Grade a prediction"],
       ["descent", "Correct a prediction with gradient descent"],

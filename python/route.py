@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Teach Pip using examples and a checked refund.
+"""Train a word counter on examples and check a refund.
 Try --broken 2 to make the training receipt distinguish one item from every broken item.
 """
 import argparse
