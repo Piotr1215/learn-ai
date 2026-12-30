@@ -1088,23 +1088,20 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .reply-folder:hover,.reply-folder.landing{border-color:var(--act);border-style:solid;background:var(--wash);text-decoration:none}
 
 /* Each answer sits beside the app’s own record. */
-.tool-traces,.reason-options,.mail-security{display:grid;gap:.55em}
+.tool-traces,.reason-options{display:grid;gap:.55em}
 .tool-traces section{display:grid;grid-template-columns:auto 1fr;gap:.75em;background:var(--slip);border:1px solid var(--edge);border-radius:8px;padding:.54em .7em}
 .tool-traces section>b{color:var(--act)}
 .tool-traces .sub{margin:0 0 .1em}
 .reason-options{margin-top:.65em;justify-items:stretch;gap:.38em}
 .reason-options .choice{text-align:left;justify-content:start;padding:.55em .85em}
-.mail-effects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
-.mail-message,.mail-settings,.mail-effects>section{min-width:0;background:var(--slip);border:1px solid var(--edge);border-radius:10px;padding:.7em .8em}
-.mail-settings{margin:0}
-.mail-settings legend{font-weight:900;padding:0 .25em}
-.mail-setting{display:flex;align-items:start;gap:.55em;padding:.35em;cursor:pointer}
-.mail-setting input{width:1.2em;height:1.2em;margin-top:.18em;accent-color:var(--act);flex:none}
-.mail-setting span{display:grid}.mail-setting small{font-size:var(--sm);color:var(--muted)}
-.mail-effects h4{margin:0 0 .25em}
-@media(max-width:600px){.tool-traces section{grid-template-columns:1fr;gap:.16em}}
-.onstage .mail-security{gap:.4em}
-.onstage .mail-message,.onstage .mail-settings,.onstage .mail-effects>section{padding:.4em .6em}
+.mail-effects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em;margin-top:.7em}
+.mail-effects .slip{margin:0;display:grid;grid-template-rows:auto 1fr}
+.mail-effects .body{display:grid;align-content:space-between;gap:.45em}
+.mail-effects .body>b{font-size:var(--sm);color:var(--act)}
+.reason-options .choice[aria-pressed=true]{border-color:var(--act);box-shadow:inset 4px 0 var(--act);background:var(--wash);color:var(--fg)}
+.reason-options + .primary,.reason-options + .look{margin-top:.7em}
+@media(max-width:600px){.tool-traces section{grid-template-columns:1fr;gap:.16em}.mail-effects{grid-template-columns:1fr}}
+.onstage .mail-effects .slip{padding:.4em .6em}
 
 /* Shared navigation styles for scratch verification; supplied by the integrator. */
 .work-path .chapters{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45em 1.1em;margin:0}
@@ -1113,22 +1110,8 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .chapters [aria-current]{color:var(--fg)}
 .chapters [aria-current] i{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .work-path .chapters [aria-disabled]{display:flex;align-items:center;gap:.55em;min-height:44px;color:var(--muted)}
-.parcel-work h4,.parcel-review h4,.mail-security h4{margin:0}
-.mail-message{display:grid;align-content:start;gap:.35em}
-.mail-message p+p{margin:0}
-.mail-effects>section{display:grid;align-content:start;gap:.2em}
-@media(min-width:1200px){.mail-security{grid-template-columns:1.15fr 1fr}.mail-effects,.mail-security>.sub{grid-column:1 / -1}}
-.onstage .parcel-review .slip{padding-block:.4em}
-.onstage .parcel-review .slip p+p{margin-top:.25em}
-@media(max-width:600px){.parcel-draft textarea{min-height:10em}}
-.onstage .parcel-draft textarea{height:5.7em;min-height:5.7em}
-@media(max-width:600px){
- .mail-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3em}
- .mail-setting small{display:none}
- .mail-effects{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 
-/* Lesson 23. Messages to press, and one switch. */
+/* Messages and switches. */
 .asks{display:grid;gap:.4em}.asks h3{margin:0}
 .asks .choice{display:flex;justify-content:space-between;gap:.8em;text-align:left;min-height:44px}
 .asks [aria-pressed=true]{border-color:var(--act);box-shadow:inset 4px 0 var(--act);background:var(--wash)}

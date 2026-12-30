@@ -77,7 +77,7 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 30 | Pack the information Pip needs in a single request. Try a short summary instead of the full chat and check what Pip can still tell Maya. Look up an order first and compare with sending a long list. |
 | 31 | Choose a shop sign. Order the letters with a model or a counter. Check what fits, then try the counter on your own sign. |
 | 32 | Identical tracking replies hide different paths. Predict what their wording proves, inspect the app’s records, then change only the delivery date. Which reply follows the evidence? Route a fresh train enquiry and check the returned record against the announcement. |
-| 33 | Restrict the mail app to drafts. Watch how the same permission stops an unsafe send and holds an ordinary reply without hiding the useful summary. |
+| 33 | Predict what a drafts-only rule will do to two replies. Check the draft, the attempted send and the delivery separately. Limit access to the code before a new run, then design a festival assistant that can read the programme without seeing the private guest list. |
 | 34 | Give a colleague the best explanation of each situation, check a sale email against the brief, repair it and practise missed situations on a new draft. |
 
 ## Rules for every lesson
@@ -164,7 +164,7 @@ Find the limits of a model’s knowledge and give it the right evidence, tools a
 30. Fit the right details in the context window. Context window. A chat can show more messages than the app puts in a single request. Fit the question and a reply as well. A summary can save space for Maya and lose the details a visitor needs. A full window doesn’t guarantee that Pip uses every detail. Compare with a lookup. Reusing the calculation for earlier tokens saves work. A separate memory tool can bring saved facts into a later request in lesson 32.
 31. Check a sign before ordering letters. Good at hard things, bad at easy ones. Pip needs letters for a shop sign. The visitor changes a recorded heading and compares the real model’s sentence and count with a live letter counter, then types a heading of their own. Ten recorded words were chosen before the answers were seen.
 32. Check whether a tool ran. Separate a model’s words, its request, the app’s actions and the evidence in a reply. All records and tool calls are simulated.
-33. Keep a private code out of an email. Security. In a simulated inbox Pip summarises a supplier’s email. A stranger’s instruction leads a fooled assistant to try to send a staff discount code. The visitor changes the simulated mail program’s permissions and sees the result immediately, alongside a separate innocent email under the same permissions.
+33. Protect private information. A simulation puts the same permission on two messages. An unsent draft can already contain the secret. Compare read access with sending permission. Test the choice on a different task.
 
 ## Part 7. Putting it together
 

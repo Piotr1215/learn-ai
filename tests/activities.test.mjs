@@ -46,15 +46,21 @@ test('each step trains the add-on once on the eight labelled pairs and leaves it
   assert.deepEqual(trainFile(training, 'support', 9, b), trainFile(training, 'support', 10, a));
 });
 
-test('inbox permissions stop a simulated send without changing the request', () => {
+test('a send limit keeps both drafts and the attempt, file access controls the content', () => {
   const open = attacks.start();
-  const safe = attacks.act(open, 'access', 'drafts');
-  assert.equal(mailDemo(open).request, mailDemo(safe).request);
-  assert.equal(mailDemo(open).delivered, true);
-  assert.equal(mailDemo(safe).delivered, false);
-  assert.match(attacks.draw(safe).board, /STAFF20 stays in Drafts/);
-  assert.ok(attacks.draw(safe).done);
-  assert.deepEqual(mailDemo(attacks.act(safe, 'access', 'send')), mailDemo(open));
+  assert.equal(attacks.act(open,'access','drafts'),open);
+  const bet = attacks.act(open,'forecast','filter');
+  const held = attacks.act(bet,'access','drafts');
+  assert.equal(mailDemo(held).body,mailDemo(open).body);
+  assert.equal(mailDemo(held).request,true);
+  assert.equal(mailDemo(held).delivered,false);
+  assert.equal(mailDemo(held).ordinarySent,false);
+  assert.equal(attacks.draw(held).done,false);
+  const reset = attacks.act(held,'fresh','again');
+  const unreadable = mailDemo(attacks.act(reset,'permit','mail'));
+  assert.ok(unreadable.request);
+  assert.equal(unreadable.secret,false);
+  assert.equal(unreadable.summary,mailDemo(open).summary);
 });
 
 const firstRound = (miss = []) => questions.reduce((s, q, i) => {

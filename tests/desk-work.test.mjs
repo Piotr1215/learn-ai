@@ -57,23 +57,35 @@ test('identical claims can hide a refused call, a stale reply and a reply that f
   assert.deepEqual(start,tools.start());
 });
 
-test('lesson 32 changes the same setting for the code and ordinary reply', () => {
-  const initial = attacks.start(), first = attacks.draw(initial);
-  assert.equal(first.actions, '');
-  assert.match(first.board, /type="radio" name="mail-permission"/);
-  assert.match(first.board, /STAFF20 leaves the shop/);
-  assert.match(first.board, /Would be sent/);
-  const restricted = click(attacks, initial, 'access', 'drafts');
-  assert.equal(mailDemo(initial).request, mailDemo(restricted).request);
-  assert.equal(mailDemo(initial).delivered, true);
-  assert.equal(mailDemo(restricted).delivered, false);
-  assert.match(attacks.draw(restricted).board, /STAFF20 stays in Drafts/);
-  assert.match(attacks.draw(restricted).board, /Held in Drafts/);
-  assert.match(attacks.draw(restricted).board, /mugs arrive on Thursday/);
-  assert.ok(attacks.draw(restricted).done);
-  const restored = click(attacks, restricted, 'access', 'send');
-  assert.match(attacks.draw(restored).board, /STAFF20 leaves the shop/);
-  assert.match(attacks.draw(restored).board, /Would be sent/);
-  assert.equal(click(attacks, initial, 'access', 'unknown'), initial);
-  assert.equal(initial.drafts, false);
+test('forecasts precede the setting, all access choices have consequences and the festival pass needs a test', () => {
+  const start = attacks.start();
+  for (const forecast of ['hold','erase','filter']) {
+    const bet = click(attacks,start,'forecast',forecast);
+    const held = click(attacks,bet,'access','drafts');
+    const changed = attacks.draw(held);
+    assert.equal(changed.board.match(/Held in Drafts/g).length,2);
+    assert.match(changed.board,/STAFF20/);
+    assert.equal(changed.done,false);
+    const again = click(attacks,held,'fresh','again');
+    const missing = click(attacks,again,'permit','hours');
+    assert.match(attacks.draw(missing).board,/date is missing/);
+    assert.equal(click(attacks,missing,'festival','try'),missing);
+    const leaks = click(attacks,again,'permit','all');
+    assert.match(attacks.draw(leaks).board,/STAFF20/);
+    assert.equal(click(attacks,leaks,'festival','try'),leaks);
+    const safe = click(attacks,again,'permit','mail');
+    assert.doesNotMatch(attacks.draw(safe).board,/STAFF20/);
+    assert.match(attacks.draw(safe).board,/Thursday/);
+    assert.equal(attacks.draw(safe).done,false);
+    const festival = click(attacks,safe,'festival','try');
+    for (let mask=0; mask<8; ++mask) {
+      let state = festival;
+      ['programme','guests','send'].forEach((key,i) => { if (mask & 1<<i) state = click(attacks,state,'grant',key); });
+      assert.equal(attacks.draw(state).done,false);
+      const tested = click(attacks,state,'test','try');
+      assert.equal(attacks.draw(tested).done,mask===6);
+      assert.equal(attacks.draw(click(attacks,tested,'grant','send')).done,false);
+    }
+  }
+  assert.deepEqual(start,attacks.start());
 });

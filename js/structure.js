@@ -78,7 +78,7 @@ export const chapters = [
       ["memory", "Fit the right details in the context window"],
       ["uneven", "Check a sign before ordering letters"],
       ["tools", "Check whether a tool ran"],
-      ["attacks", "Keep a private code out of an email"],
+      ["attacks", "Protect private information"],
     ],
   },
   {
