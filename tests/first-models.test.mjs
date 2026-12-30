@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { route } from '../js/play/part1.js';
 import { pieces, counting } from '../js/play/part2.js';
 import { learnt, practise, receipt, writeReply } from '../js/play/first-day.js';
-import { cut, missing, pairCounts, room, size } from '../js/play/tokens.js';
+import { cut, missing, missingBytes, pairCounts, room, size } from '../js/play/tokens.js';
 import { outcome } from '../js/play/autocomplete.js';
 
 const load = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -129,7 +129,7 @@ test('6: the list is learned once, can be paused and inspected, and is then fixe
   assert.deepEqual([again.at, again.run, again.running], [1, 25, false], 'going back starts no new run');
 });
 
-test('6: the pieces are the ones of a real tokenizer, and together they give the same text', () => {
+test('6: the illustrated pieces preserve the input, including outside the recorded alphabet', () => {
   const { joins } = data.joins;
   for (const [line, count] of Object.entries(load('./cuts.json'))) assert.equal(size(cut(line, joins)), count, line);
   for (const line of ['', ' ', '  two  spaces ', 'Żółw 🫖 母亲', 'e\u0301', '👩‍🍳', '<b>&"', 'a\tb']) for (const n of [0, 1, 100, joins.length]) assert.equal(cut(line, joins.slice(0, n)).flat().join(''), line);
@@ -175,4 +175,28 @@ test('7: more words repair the mix-up, and a third word costs a new customer', (
     for (const [note, helps] of [['Parcel ready.', false], ['The kettle is ready.', false], ['The parcel is ready.', true], ['the red parcel is ready', true]]) assert.equal(view(counting, ...fresh, ['extra', note]).done, helps && width === 2, `${note} ${width}`);
     assert.ok(view(counting, ...fresh, ['extra', 'The parcel is ready.'], ['width', 2]).done);
   }
+});
+
+
+test('unsupported bytes are named without pretending that the recorded tokenizer can encode them', () => {
+  assert.deepEqual(missingBytes('Zoë 🫖', data.pages), ['Z', 'ë', '🫖']);
+  assert.deepEqual(missingBytes('Your tea.', data.pages), []);
+  const shown = view(pieces, ...learned, ['save'], ['draft', 'Zoë, your blue moonpot is ready.']);
+  assert.ok(shown.done, 'the illustrated fitting exercise remains possible');
+  assert.match(shown.board, /recorded shop model may drop: “Z”, “ë”/);
+  assert.match(shown.board, /boxes preserve the text by assuming a full byte list/);
+  assert.match(shown.board, /Illustrated pieces/);
+  assert.match(shown.head, /illustration/);
+  const state = run(pieces, ...learned, ['save'], ['draft', 'Zoë, your blue moonpot is ready.']);
+  assert.match(pieces.tell(state, data), /model may drop Z, ë/);
+});
+
+test('the chat counter keeps Unicode letters and warns about symbols it skips', () => {
+  assert.equal(writeReply([], [], 'Please ask Zoë?').key, 'ask zoë ?');
+  assert.equal(writeReply([], [], 'Please ask Zoe\u0308?').key, 'ask zoe\u0308 ?');
+  const reply = view(route, ['read'], ['finish'], ['reply', 'Tell Zoë 🫖.']);
+  assert.match(reply.board, /small word counter skips “🫖”/);
+  assert.match(route.tell(run(route, ['read'], ['finish'], ['reply', 'Tell Zoë 🫖.']), data), /counter skips 🫖/);
+  const ask = view(route, ...good(replies[0]), ['finish'], ['ask', 'Ask Zoë 🫖?']);
+  assert.match(ask.board, /small word counter skips “🫖”/);
 });

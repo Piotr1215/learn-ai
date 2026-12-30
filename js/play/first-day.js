@@ -14,7 +14,13 @@ const question = damage + ' ' + usual;
 const examples = ['lamp', 'teapot', 'plate'].map(x => `My ${x} arrived broken. ${usual}`);
 const arrival = ask => ('Two of my three bowls arrived broken. ' + ask).trim();
 const recorded = 'My order arrived broken. What should I do?';
-const words = s => s.toLowerCase().match(/[a-z']+|[?.!,]/g) || [];
+const libraryWords = s => s.toLowerCase().match(/[a-z']+|[?.!,]/g) || [];
+const words = s => s.toLowerCase().replaceAll('’', "'").match(/[\p{L}\p{M}\p{N}']+|[?.!,]/gu) || [];
+const skippedChars = s => [...new Set(s.match(/[^\p{L}\p{M}\p{N}'’?.!,\s]/gu) || [])];
+const skipped = s => {
+  const chars = skippedChars(s);
+  return chars.length ? `<p class="no counter-warning">This small word counter skips ${chars.map(c => `“${escape(c)}”`).join(', ')}.</p>` : '';
+};
 // The learner may also write numbers and other alphabets. Without an end mark the reply gets a full stop.
 const wordsOf = reply => { const list = reply.toLowerCase().replaceAll('’', "'").match(/[\p{L}\p{M}\p{N}']+|[?.!,]/gu) || []; return !list.some(w => /[^?.!,]/.test(w)) ? [] : /[?.!]/.test(list.at(-1)) ? list : [...list, '.']; };
 const context = keys => keys.slice(-3).join(' ');
@@ -51,7 +57,7 @@ function read(pages, n) {
     const last = frames.at(-1), end = Math.min(last.n + batch, pages.length);
     let { guesses, hits } = last;
     for (let i = last.n; i < end; i++) {
-      for (const word of words(pages[i])) {
+      for (const word of libraryWords(pages[i])) {
         if (prev.length === 3) {
           if (winner(table.get(context(prev))) === word) hits++;
           observe(table, prev, word);
@@ -173,7 +179,7 @@ export const route = {
     const view = [pretrain, demonstrate, feedback, practiceDesk, newCustomer][s.at](s, pages, answers);
     return { path, at: s.at, pulse: s.running ? [330, 1250, 0, 0, 450][s.at] : 0, ...view, board: view.board + controls(view.actions), actions: '' };
   },
-  tell(s, data) { const view = this.draw(s, data); return view.hint + '. ' + view.head; },
+  tell(s, data) { const view = this.draw(s, data), chars = skippedChars(s.at === 4 ? s.ask : s.at <= 1 ? s.reply : ''); return view.hint + '. ' + view.head + (chars.length ? ` This word counter skips ${chars.join(', ')}.` : ''); },
 };
 
 const playback = s => (s.running ? choice('pause', '', 'Pause') : go('resume', '', 'Resume')) + choice('finish', '', 'Finish this run');
@@ -181,7 +187,7 @@ const paid = (b, item) => `<p>${b.bought} ${item} × €${b.price}, delivery €
 const caseFile = (name, message, b, item) => `<div class="side-by-side">${slip(name, `<p>${escape(message)}</p>`)}${slip('Receipt', paid(b, item))}</div>`;
 const theCase = () => caseFile('Customer', question, story, 'mugs');
 const meter = (id, label, n, end) => `<div class="read-meter"><label for="${id}">${label}</label><progress id="${id}" value="${n}" max="${end}"></progress></div>`;
-const replyBox = s => field('reply', 'Write the reply Pip should learn', s.reply).replace('maxlength=', 'placeholder="Please send a photo of the damage." maxlength=');
+const replyBox = s => field('reply', 'Write the reply Pip should learn', s.reply).replace('maxlength=', 'placeholder="Please send a photo of the damage." maxlength=') + skipped(s.reply);
 
 // The boards of the first two stages have the same order, so the reply keeps its focus when the first letter opens the second stage.
 function pretrain(s, pages) {
@@ -271,7 +277,7 @@ function newCustomer(s, pages, answers) {
   return {
     hint: known ? 'A customer he has never seen' : 'The same problem in other words', done: ok,
     head: !b ? 'The receipt isn’t complete.' : !ok ? 'A lucky answer hid a bad rule.' : known ? 'Pip can handle this one.' : 'Now he’s lost.',
-    board: customer + look(slip('Pip’s reply', says, 'answer') + rowLine(steps[0])) + (ok ? field('ask', 'Let the customer ask in other words', s.ask) +
+    board: customer + look(slip('Pip’s reply', says, 'answer') + rowLine(steps[0])) + (ok ? field('ask', 'Let the customer ask in other words', s.ask) + skipped(s.ask) +
       more('Compare two recordings of a real model, Qwen3', `<p>${recorded}</p><p><b>Before fine-tuning</b> · ${quote('base')}</p><p><b>After</b> · ${quote('chat')}</p>`) : receiptSlip(s.typed) + (b ? '' : unfinished)),
     copy: !b ? '<p>Finish the practice receipt.</p>' : !ok ? `<p>Pip used “${practise(b).title}”. That was right on your practice receipt, but only by luck.</p><p>Change the practice receipt so that this way gives a wrong amount. Pip practises again while you type.</p>`
       : known ? '<p>The old notes gave him words, your examples a helpful reply, your choices the tone, and practice the right sum.</p><p>Try one more thing. Change the customer’s question to “Can you help?”.</p>' + quiet('We put three small models together here. In a real chat model, all of this changes the same file of numbers.')

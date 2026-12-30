@@ -71,7 +71,7 @@ function drawActivity() {
     }, view.pulse);
   }
   const track = $('.work-path');
-  track.hidden = !view.path;
+  track.hidden = !view.path || view.path.length < 2;
   morph(track, pathBar(visit(), view));
   const redo = $('[data-go=redo]');
   redo.hidden = !visit().future.length;

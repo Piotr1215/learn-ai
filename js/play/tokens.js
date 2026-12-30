@@ -24,8 +24,22 @@ export const pairCounts = (pages) => {
   return counted.get(pages);
 };
 
-// The notes hold only plain letters, so no rule touches the others. Such a letter stays in its basic signs, which are bytes.
+// The boxes below are an illustration with a complete byte alphabet, not the recorded model's vocabulary.
 const bytes = new TextEncoder();
+const alphabets = new WeakMap();
+// ByteLevel maps each UTF-8 byte to one initial symbol. The trainer used no
+// initial alphabet, so only bytes in the training notes had symbols to merge.
+export function missingBytes(text, pages) {
+  if (!alphabets.has(pages)) alphabets.set(pages, new Set(bytes.encode(pages.join(''))));
+  const known = alphabets.get(pages);
+  return [...new Set([...text].filter(c => bytes.encode(c).some(b => !known.has(b))))];
+}
+const byteWarning = (text, pages) => {
+  const missing = missingBytes(text, pages);
+  if (!missing.length) return '';
+  const names = missing.map(c => c === '\n' ? 'line break' : c === '\t' ? 'tab' : `“${escape(c)}”`).join(', ');
+  return `<p class="no token-byte-warning">The recorded shop model may drop: ${names}.</p>`;
+};
 const cost = (piece) => (/^[\x00-\x7f]+$/.test(piece) ? 1 : bytes.encode(piece).length);
 export const cut = (text, joins) => joins.reduce(join, letters(text));
 export const size = (words) => words.flat().reduce((sum, p) => sum + cost(p), 0);
@@ -89,7 +103,7 @@ export const pieces = {
     const rules = joins.slice(0, stops[keep]), n = rules.length, called = `${count(n)} ${n === 1 ? 'rule' : 'rules'}`;
     if (at === 1) {
       const [a, b, times] = rules.at(-1), words = cut(line, rules), saved = rules.reduce((sum, x) => sum + x[2], 0), all = joins.reduce((sum, x) => sum + x[2], 0), learned = Math.min(joins.length, stops[run]);
-      const board = field('line', 'A line to watch. Change it if you like', line) + look(boxes(words, { recent: a + b }) + stats(['Rules', count(n)], ['Pieces', size(words)], ['Places saved in the notes', count(saved)]))
+      const board = field('line', 'A line to watch. Change it if you like', line) + byteWarning(line, pages) + look(boxes(words, { recent: a + b }) + stats(['Rules', count(n)], ['Pieces', size(words)], ['Places saved in the notes', count(saved)]))
         + `<div class="read-meter"><label for="join-run">Learned · ${count(learned)} of ${count(joins.length)} rules</label><progress id="join-run" value="${learned}" max="${joins.length}"></progress></div>`
         + (running || run < 2 ? '' : slider('keep', run === end ? 'Rules to save' : 'Look back at an earlier rule', { min: 0, max: run, step: 1, value: keep, words: count(n) }))
         + (run < end ? controls((running ? choice('pause', '', 'Pause') : go('resume', '', 'Resume')) + choice('finish', '', 'Finish this run')) : handOver(`List with ${called}`, 'save', 'Drop the list here or tap to save', 'The shop’s screen'));
@@ -101,12 +115,12 @@ export const pieces = {
     const words = cut(draft, rules), total = size(words), lost = missing(draft), done = total <= room && !lost.length, tooFew = size(cut(shortest, rules)) > room;
     const rest = cut(other, rules), whole = rest.flat().join('') === other, foreign = /[^\x00-\x7f]/.test(draft + (done ? other : ''));
     return { ...job, done, hint: `Your saved list · ${called}, 0 added`,
-      head: done ? 'It fits, and nothing is missing.' : total > room ? `${total - room} ${total - room === 1 ? 'piece' : 'pieces'} too many.` : 'It fits, but something is missing.',
-      board: field('draft', 'Notice for Zoë · blue moonpot · ready', draft) + look(boxes(words, { limit: room }) + stats(['Pieces', total], ['Room for', room]) + (lost.length ? `<p class="no">✗ Missing: ${lost.join(', ')}</p>` : '<p class="yes">✓ Name, product and “ready” are there.</p>'))
-        + quiet(`${total > room ? 'Dashed pieces don’t fit on the screen. ' : ''}${foreign ? 'A small number says how many pieces a sign takes. The notes never contain it, so it stays in basic signs.' : '␣ marks a space.'}`)
+      head: done ? 'The notice fits in the illustration.' : total > room ? `${total - room} ${total - room === 1 ? 'piece' : 'pieces'} too many.` : 'It fits, but something is missing.',
+      board: field('draft', 'Notice for Zoë · blue moonpot · ready', draft) + byteWarning(draft, pages) + look(boxes(words, { limit: room }) + stats(['Illustrated pieces', total], ['Room for', room]) + (lost.length ? `<p class="no">✗ Missing: ${lost.join(', ')}</p>` : '<p class="yes">✓ Name, product and “ready” are there.</p>'))
+        + quiet(`${total > room ? 'Dashed pieces don’t fit on the screen. ' : ''}${foreign ? 'A small number shows the bytes in a sign. These boxes preserve the text by assuming a full byte list. Our recorded model lacks some bytes.' : '␣ marks a space. The boxes illustrate joining; they are not a new model run.'}`)
         + (!done && tooFew ? controls(choice('list', '', 'Take the list back')) : '')
-        + (done ? field('other', 'Any other text, with the same list', other) + boxes(rest) + `<p class="${whole ? 'yes' : 'no'}">${whole ? `✓ ${size(rest)} pieces. Together they give back the same text.` : '✗ Something got lost.'}</p>` : ''),
-      copy: done ? `<p>“Anna, your blue teapot is ready.” would take ${size(cut('Anna, your blue teapot is ready.', rules))} pieces with your list. Your notice takes ${total}, because the names are rare.</p><p>The list learned nothing from these texts. <b>It is saved once and then only cuts.</b> Try spaces, names or signs that no shop note has.</p>`
+        + (done ? field('other', 'Any other text, with the same list', other) + byteWarning(other, pages) + boxes(rest) + `<p class="${whole ? 'yes' : 'no'}">${whole ? `✓ ${size(rest)} illustrated pieces. These boxes give back the same text.` : '✗ Something got lost.'}</p>` : ''),
+      copy: done ? `<p>“Anna, your blue teapot is ready.” would take ${size(cut('Anna, your blue teapot is ready.', rules))} pieces with your list. Your notice takes ${total}, because the names are rare.</p><p>The illustration keeps its saved list fixed. Try spaces, names or signs that no shop note has. The warning names characters the recorded model may drop.</p>`
         : tooFew ? `<p>With ${called} even a short notice needs ${size(cut(shortest, rules))} pieces. Common words are still in parts. Take the list back and save a longer one.</p>`
           : '<p>Zoë ordered a blue moonpot, and it’s ready. Your notice has to fit on the shop’s screen, which has room for fifteen pieces. Shorten it, but keep the name and the product.</p><p>Watch the boxes while you type. Which words cost one piece, and which cost many?</p>',
       actions: '' };
@@ -114,6 +128,10 @@ export const pieces = {
   tell(s, { joins: { joins }, pages }) {
     const rules = joins.slice(0, stops[s.keep]), pair = pairOf(s.tried);
     if (s.at === 0) return pair ? `Joined ${sign(pair)}. ${count(pairCounts(pages).get(pair) || 0)} times in the notes.` : 'Press a letter to join it to the next one.';
-    return s.at === 1 ? `${rules.length} rules. ${size(cut(s.line, rules))} pieces.` : `${size(cut(s.draft, rules))} pieces, room for ${room}.`;
+    const text = s.at === 1 ? s.line : s.draft;
+    const showOther = s.at === 2 && size(cut(s.draft, rules)) <= room && !missing(s.draft).length;
+    const unsupported = missingBytes(text + (showOther ? s.other : ''), pages);
+    const warning = unsupported.length ? ` The recorded model may drop ${unsupported.join(', ')}.` : '';
+    return s.at === 1 ? `${rules.length} rules. ${size(cut(text, rules))} illustrated pieces.${warning}` : `${size(cut(text, rules))} illustrated pieces, room for ${room}.${warning}`;
   },
 };

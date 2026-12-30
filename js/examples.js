@@ -1,6 +1,7 @@
 // Independent experiments. Each cell runs with MicroPython and standard Python 3.
 export const examples = {
-  1: {
+  next: {
+    full: {"title": "Continue Pip's reply using recorded next-piece predictions.", "try": "Try --choice refund to compare what the same model predicted after a different offer.", "dependencies": []},
     title: "Guess, add, guess again",
     try: "Swap 0.6 and 0.4. Does Pip still offer a replacement?",
     code: `# A toy table: which word may follow, and how likely it is
@@ -15,9 +16,10 @@ while text[-1] in chances:
     best = max(options, key=options.get)
     text.append(best)
     print(" ".join(text))`,
-    why: "The table is a toy, and it looks only at the last word. A real model reads the whole text and works out the chances anew for every piece. It also doesn’t always take the likeliest one, which is lesson 19.",
+    why: "The table is a toy, and it looks only at the last word. A real model reads the whole text and works out the chances anew for every piece. It also doesn’t always take the likeliest one, which the temperature experiment shows.",
   },
-  2: {
+  model: {
+    full: {"title": "Compare a model with a copy whose weight changed.", "try": "Try --line 1 --edit 1 to inspect another sentence and another recorded weight change.", "dependencies": []},
     title: "Numbers and a small program",
     try: "Change 2.0 to 0 in the row for Paris. Which prediction changes? Check whether Paris is still in the list of words.",
     code: `# A toy model: the numbers are the file, answer() is the program
@@ -34,7 +36,8 @@ print("Capital of France:", answer([1, 0]))
 print("Capital of Italy:", answer([0, 1]))`,
     why: "We chose these numbers by hand, and we also turned the questions into numbers ourselves. In a real model training finds the numbers, and a fact is spread over many of them.",
   },
-  3: {
+  history: {
+    full: {"title": "Follow a small shop question through early AI ideas.", "try": "Try --subject mug to see what the one-word counting table cannot notice.", "dependencies": []},
     title: "Learning from mistakes, as in 1958",
     try: "Change the last 0 in the examples to 1, so that a message with both words is spam too. Which weight ends up different?",
     code: `# Toy data: (says "free", says "order"), and 1 means spam
@@ -48,9 +51,10 @@ for turn in range(4):
         weights[0] += miss * clues[0]
         weights[1] += miss * clues[1]
     print("after round", turn + 1, weights)`,
-    why: "This is Rosenblatt’s rule on toy data, without his starting lean. It changes the weights only after a wrong guess. It works for a single neuron. How layers in the middle learn is lesson 13.",
+    why: "This is Rosenblatt’s rule on toy data, without his starting lean. It changes the weights only after a wrong guess. It works for a single neuron. The backpropagation experiment shows how layers in the middle learn.",
   },
-  4: {
+  route: {
+    full: {"title": "Teach Pip using examples and a checked refund.", "try": "Try --broken 2 to make the training receipt distinguish one item from every broken item.", "dependencies": []},
     title: "The same table, trained twice",
     try: "Change the 1 after the library text to 10, as if the library were ten times as large. Do the good replies still win?",
     code: `# One toy table of counts goes through two stages of training
@@ -69,7 +73,8 @@ read("broken? sorry! broken? sorry!", 3)
 print("After good replies: broken?", after("broken?"))`,
     why: "The toy counts which word follows. A real model changes its weights step by step, so a small folder of good replies can change its habits even after a huge library. The stages with preferences and checked tasks are left out.",
   },
-  5: {
+  library: {
+    full: {"title": "Collect, label and clean the shop's pages.", "try": "Try --keep-menu to see what happens when menu-only pages are not stripped.", "dependencies": []},
     title: "A filter for the library",
     try: "Add the page \"Thank you!!! The mug arrived safely.\" to the list. Would you keep it? Which rule has to change, and what else gets in then?",
     code: `# Toy pages, with rules that we made up
@@ -88,7 +93,8 @@ for page in pages:
 print("Kept", len(kept), "of", len(pages), kept)`,
     why: "This Python really removes exact copies. The other rules are rough guesses. A thank-you can look like spam, and three unrelated words can pass. Real filters also check for private details and near copies.",
   },
-  6: {
+  pieces: {
+    full: {"title": "Replay saved joining rules on a new notice.", "try": "Try --rules 100 to compare a longer saved list on the same text.", "dependencies": []},
     title: "Joining letters into pieces",
     try: "Change 4 to 8. Which whole words have become one piece, and which ones are still in bits?",
     code: `# Joins the most frequent neighbours. A space starts a new word.
@@ -107,7 +113,8 @@ for turn in range(4):
 print(len(text), "pieces:", text)`,
     why: "This version learns its joins from one sentence. A tokenizer such as Qwen’s learns from a large collection, then applies the same joins to new text.",
   },
-  7: {
+  counting: {
+    full: {"title": "Build a next-word table from the shop's notes.", "try": "Try --copies 4 --width 2 to separate the cat from the pickup message.", "dependencies": []},
     title: "A sheet that counts",
     try: "Add the note \"the teacup is broken\". Which rows change? Does the row for “mug” learn anything from it?",
     code: `notes = ["your order is ready", "the shop is closed",
@@ -124,7 +131,8 @@ for word in ["is", "mug", "teacup"]:
     print(word, sorted(row.items()) if row else "no idea")`,
     why: "The sheet looks back one word. Real counting models used longer groups of words and saved a little chance for pairs they had never seen. Neither tells them that a teacup is like a mug.",
   },
-  8: {
+  neuron: {
+    full: {"title": "Teach a repair sorter with a neuron.", "try": "Try changing clue from 2 (same cause) to 0 (same person), then compare the fresh requests.", "dependencies": ["torch==2.16.0"]},
     title: "Turn a clue into a score",
     try: "Change 4 to 0 in the weights. Can the model still tell the pairs apart?",
     code: `from math import exp
@@ -138,7 +146,8 @@ for clues in pairs:
     print(clues, "same problem:", "%.1f" % (100 * chance), "%")`,
     why: "The same weights apply to both pairs. With all three at zero, only the starting lean remains, so the two scores are identical.",
   },
-  9: {
+  loss: {
+    full: {"title": "Measure the cost of a confident wrong repair decision.", "try": "Try changing the second chance from 0.90 to 0.60 and watch its loss and the average fall.", "dependencies": ["torch==2.16.0"]},
     title: "The cost of being certain",
     try: "Change the first guess from 0.9 to 0.99. Now change the first answer from 1 to 0. What happens to the bill?",
     code: `from math import log
@@ -153,7 +162,8 @@ for guess, answer in examples:
 print("average loss:", round(total / len(examples), 3))`,
     why: "The loss function uses the chance assigned to the answer on the label. Being almost certain of the wrong answer costs much more than being unsure.",
   },
-  10: {
+  descent: {
+    full: {"title": "Use slopes to train the repair sorter.", "try": "Try changing the training steps from 1 to 100 and check the fresh repairs.", "dependencies": ["torch==2.16.0"]},
     title: "Find the bottom of the valley",
     try: "Start at 7 instead of 1. Which number changes sign, and where does the walk end?",
     code: `weight = 1
@@ -164,7 +174,8 @@ for step in range(6):
     weight -= 0.25 * slope`,
     why: "The slope points uphill. Subtracting a share of it moves the weight towards 4 from either side. This is the valley from the activity.",
   },
-  11: {
+  stride: {
+    full: {"title": "Compare learning rates on the same repair examples.", "try": "Try changing the training steps from 3 to 100 and compare the same starting weights.", "dependencies": ["torch==2.16.0"]},
     title: "How far to move",
     try: "Run the same five steps with rates of 0.5, 1 and 1.25. Which one takes you further from 4?",
     code: `rate = 0.05
@@ -175,19 +186,21 @@ for step in range(5):
           "distance left", round(abs(weight - 4), 4))`,
     why: "On this particular valley, 0.5 lands at the bottom in one step. At 1 the weight keeps crossing the valley. Larger steps take it further away.",
   },
-  12: {
-    title: "Give the discount only once",
-    try: "Change the penalty for presenting both cards from 2 to 0. Which customer gets the wrong discount?",
+  layer: {
+    full: {"title": "Use two layers to check a gift wrapping request.", "try": "Try changing the single neuron's bias from -0.5 to -1.5 and see which orders Pip skips.", "dependencies": ["torch==2.16.0"]},
+    title: "Check the wrapping choice",
+    try: "Change the penalty for choosing both methods from 2 to 0. Which order would Pip start too soon?",
     code: `penalty = 2
-# The offer requires a voucher or a card, but not both.
-for voucher, card in [(0, 0), (1, 0), (0, 1), (1, 1)]:
-    at_least_one = int(voucher + card > 0.5)
-    both = int(voucher + card > 1.5)
-    discount = at_least_one - penalty * both > 0.5
-    print(voucher, card, "give discount:", discount)`,
-    why: "Each helper draws one dividing line. Combining their answers lets the last neuron reject both the empty case and the case with both proofs.",
+# Start only for one method. With both, ask the customer.
+for paper, bag in [(0, 0), (1, 0), (0, 1), (1, 1)]:
+    at_least_one = int(paper + bag > 0.5)
+    both = int(paper + bag > 1.5)
+    start = at_least_one - penalty * both > 0.5
+    print("paper:", paper, "bag:", bag, "start:", start)`,
+    why: "Each helper draws one dividing line. Combining their answers lets the last neuron wait when there is no choice or when both methods were selected.",
   },
-  13: {
+  backpropagation: {
+    full: {"title": "Send the loss backwards through two weights.", "try": "Try changing the target from 5 to 4 and compare the slopes and the updated guess.", "dependencies": ["torch==2.16.0"]},
     title: "Follow an error backwards",
     try: "Swap the starting weights to 0.5 and 3. The first guess stays at 3. Does the same weight still get the larger update?",
     code: `clue, goal = 2, 5
@@ -204,7 +217,8 @@ second -= 0.01 * d_second
 print("new guess:", round(clue * first * second, 2))`,
     why: "Both changes use the same original guess. The first weight affects the answer through the second, so the slope going back to it includes that weight.",
   },
-  14: {
+  exam: {
+    full: {"title": "Choose a repair sorter on validation examples, then try fresh work.", "try": "Try changing the training steps from 100 to 5 and compare both validation counts.", "dependencies": ["torch==2.16.0"]},
     title: "Check a rule on unseen cases",
     try: "Try checking only the practice messages. Then add a new customer with a known problem. Which shortcut breaks?",
     code: `practice = {"Maya": "voucher", "Bea": "card"}
@@ -217,7 +231,8 @@ for name, topic in sorted(practice.items()) + test:
     print(name, "predicted", guess, "correct:", guess == topic)`,
     why: "This deliberately bad classifier memorises each customer’s first topic. The examples it already knows give a flattering impression of how well it will work.",
   },
-  15: {
+  rows: {
+    full: {"title": "Search with recorded cosine scores.", "try": "Change THRESHOLDS to see which suggestions appear for both customers.", "dependencies": ["numpy"]},
     title: "Comparing two rows",
     try: "Add \"cafe\" with a row of your own. Can you make it like “shop” and like “mug”? Change target to compare with “mug”.",
     code: `import math
@@ -234,9 +249,10 @@ def alike(a, b):
 for word in sorted(rows):
     score = alike(rows[target], rows[word])
     print(target, "and", word, round(score, 2))`,
-    why: "We chose three columns with a meaning. In a real model training fills the rows, in lesson 15 with 1,024 numbers each, and a single column usually means nothing that we could name.",
+    why: "We chose three columns with a meaning. In a real model training fills the rows, with 1,024 numbers in each recorded row, and a single column usually means nothing that we could name.",
   },
-  16: {
+  attention: {
+    full: {"title": "Compare two recorded attention rows.", "try": "Change SPOTS to compare other positions with an equal share of attention.", "dependencies": ["numpy"]},
     title: "One look back",
     try: "Change looks_for to [0, 2]. Which word does it look at now, and what does it take over?",
     code: `import math
@@ -256,7 +272,8 @@ taken = sum(strength[w] * brings[w] for w in brings) / total
 print("takes over", round(taken, 1))`,
     why: "We made up all the numbers. In a real model three trained tables turn each word’s row into what it looks for, what it offers and what it brings, called query, key and value. The rows are longer, the scores are also divided by a fixed number, and what a word brings is a whole row.",
   },
-  17: {
+  heads: {
+    full: {"title": "Compare one removed head across parcel orders.", "try": "Change SETTINGS to compare another recorded head with all heads on.", "dependencies": []},
     title: "Looks at the same time",
     try: "Add \"head C\": [0, 2, 0]. Which word does it pick, and is its reason the same as that of head A?",
     code: `import math
@@ -275,7 +292,8 @@ for name, looks_for in sorted(heads.items()):
     print(name, "takes", round(share), "% from", best)`,
     why: "We gave the columns and the heads a meaning. In a real model nobody assigns the heads a question. Training shapes them, and for many of them it is hard to say what they look for. The model then joins what all heads bring, which is left out here.",
   },
-  18: {
+  layers: {
+    full: {"title": "Test a shortcut through recorded model layers.", "try": "Change EXIT to compare a different early stop on the first and later notes.", "dependencies": ["numpy"]},
     title: "Each layer adds something",
     try: "Delete the layer [-2, 3, 1]. Which guesses on the way change, and what happens to the last one?",
     code: `# A toy card with one score per word. Layers only add to it.
@@ -289,7 +307,8 @@ for number, adds in enumerate(layers):
     print("after layer", number + 1, card, best)`,
     why: "We made up what each layer adds. In a real model it depends on the text, because attention and a small network work it out. The card also holds a long row of numbers, 1,024 in our model, and the scores for the words are worked out from it.",
   },
-  19: {
+  chances: {
+    full: {"title": "Compare temperatures using the same recorded tickets.", "try": "Change TEMPERATURES to any recorded temperatures in data/draws.json.", "dependencies": []},
     title: "The same tickets, another temperature",
     try: "Set temperature to 0.1. The tickets stay the same. How many different words are left?",
     code: `# Five recorded chances at temperature 1, rounded
@@ -308,7 +327,8 @@ for ticket in tickets:
             break`,
     why: "These rounded values come from Qwen3 0.6B for “Your order is ready. The shop is”. For this exercise we share the whole strip among five likely words. The real model can choose from thousands.",
   },
-  20: {
+  bert: {
+    full: {"title": "Compare filling a gap with writing onward.", "try": "Change NOTICE_IDS to compare other recorded endings after the same beginning.", "dependencies": []},
     title: "Reading on both sides of a gap",
     try: "Change behind to \"for the holidays\". Which of the two can change its answer, and why can’t the other?",
     code: `# Toy notes. The word after "the shop is" has to be guessed.
@@ -327,7 +347,8 @@ for name, sees in [("GPT", ""), ("BERT", behind)]:
     print(name, "guesses", best)`,
     why: "The toy only looks for notes that match and lets them vote. BERT and GPT are trained networks that give every piece a chance, also for sentences they have never read. What the code shares with them is what each may see.",
   },
-  21: {
+  reading: {
+    full: {"title": "Choose a recorded training checkpoint.", "try": "Try --steps 400 1500 to compare a different pair of saved versions.", "dependencies": []},
     title: "Turn text into a training signal",
     try: "Replace Monday with Sunday. Does the same weight move up or down when the text changes?",
     code: `from math import exp
@@ -340,7 +361,8 @@ for step in range(6):
     weight -= monday - target`,
     why: "Here the model has one weight and two possible days. The note supplies the label. A language model does this at many positions with many possible next pieces.",
   },
-  22: {
+  scale: {
+    full: {"title": "Share a training budget among graphics cards.", "try": "Try --cards 512 to see the time change while the total rental stays fixed.", "dependencies": []},
     title: "Share a fixed amount of work",
     try: "Halve the number of cards, then double the hourly price. Which change affects the deadline, and which affects the bill?",
     code: `cards = 1024
@@ -352,7 +374,8 @@ print("total dollars:", card_hours * hourly_price)
 print("within 60 days:", days <= 60)`,
     why: "This is the same rental illustration as the slider. It assumes perfect sharing of the work. Real cards also spend time communicating.",
   },
-  23: {
+  base: {
+    full: {"title": "Change examples on a base model's page.", "try": "Try --labels 111 --repair charged to compare a billing example with no extra example.", "dependencies": []},
     title: "Change the examples in the prompt",
     try: "Switch the first 0 to 1. Which part of the prompt changes? Does the answer name a department?",
     code: `# Each bit chooses a topic (0) or a department (1).
@@ -369,7 +392,8 @@ for bit, pair in zip(bits, examples):
 print("I was charged twice:", answers[int(bits, 2)])`,
     why: "Qwen3 0.6B Base wrote these eight continuations in advance. The code selects the recording for each combination of labels. It does not run Qwen or change its weights.",
   },
-  24: {
+  replies: {
+    full: {"title": "Inspect a recorded training folder and its replies.", "try": "Try --folder 1000 to teach the first kind of letter a different reply.", "dependencies": []},
     title: "Learn only from the reply",
     try: "Set learn_from_question to True. Which extra pieces would the model now practise predicting?",
     code: `learn_from_question = False
@@ -384,7 +408,8 @@ for role, text in turns:
         context.append(word)`,
     why: "This prepares examples for supervised fine-tuning. The whole conversation is visible up to each prediction. Choosing which pieces count towards the loss is separate from changing the weights.",
   },
-  25: {
+  sure: {
+    full: {"title": "Check a reply against the shop's papers.", "try": "Try --papers 001 --split to give current hours and ask the questions separately.", "dependencies": []},
     title: "A confident guess and its source",
     try: "Replace the opening hour on the sign with 9 AM, then remove the sign. Does the answer become supported, wrong or unverified?",
     code: `guess = "9 AM"
@@ -401,7 +426,8 @@ else:
     print("The sign supports the guess.")`,
     why: "The times and confidence here are invented. The check compares a precise claim with a source. The confidence number cannot do that work.",
   },
-  26: {
+  preference: {
+    full: {"title": "Teach a preference judge and score a fresh refund reply.", "try": "Try --prefer date to favour a delivery date instead of an apology in the first comparison.", "dependencies": ["torch==2.16.0"]},
     title: "Watch a preference spread",
     try: "Switch prefer_apology to False. What happens to the chance of naming a date in a different reply?",
     code: `from math import exp
@@ -419,7 +445,8 @@ sorry, date = [0.5 * exp(0.6 * w) for w in judge]
 print("chance of date:", round(date / (date + sorry), 3))`,
     why: "The judge learns from the preferred draft. A separate update changes the chance of choosing each refund reply. Using just two drafts makes it easy to see the side effect of a preference.",
   },
-  27: {
+  practice: {
+    full: {"title": "Reward recorded bill attempts with a verifier.", "try": "Try --check amount to reward any amount, even when it is wrong.", "dependencies": []},
     title: "Test one line of a receipt",
     try: "Replace the discount calculation with 3090 cents. Why does the last line still look like a real amount?",
     code: `# Work in cents. The till knows only the correct total.
@@ -433,7 +460,8 @@ print("after discount:", after_discount / 100)
 print("total:", total / 100, "reward:", int(total == 3171))`,
     why: "The code follows the written steps and checks the result. It illustrates how a wrong intermediate value carries forward. A check on the total alone cannot tell which step was wrong.",
   },
-  28: {
+  lora: {
+    full: {"title": "Train a rank-one add-on on recorded inbox features.", "try": "Try --flip 1 to change one teaching label and compare the held-out inbox.", "dependencies": ["torch==2.16.0"]},
     title: "Train a tiny priority filter",
     try: "Change first from 1 to 0 and run it again. Which scores stay fixed?",
     code: `from math import exp
@@ -452,7 +480,8 @@ for step in range(2):
     why: "A tiny example with invented scores. The second table starts at zero, so the first table gets zero gradient on this step. Both can change on later steps. The inbox above uses Qwen’s recorded numbers and trains both tables.",
     links: [["Apply your own add-on","https://github.com/Piotr1215/learn-ai/blob/main/tools/inbox.py"],["LoRA in Hugging Face PEFT","https://huggingface.co/docs/peft/en/package_reference/lora"],["Count weights on Qwen3","https://github.com/Piotr1215/learn-ai/blob/main/tools/lora.py"]],
   },
-  29: {
+  memory: {
+    full: {"title": "Choose what the model can see in its context window.", "try": "Try --pack maya to remove the opening hours and inspect the recorded reply.", "dependencies": []},
     title: "Pack the context window",
     try: "Replace the 102 pieces of the shop story with 19 for its summary. Does the opening day fit? Then keep the full story and remove the last two messages instead. Which of Maya’s two facts still fits?",
     code: `# The question uses 19 pieces. The reply has its own reserve.
@@ -469,7 +498,8 @@ print("model sees:", kept)
 print("pieces free:", room)`,
     why: "These are the sizes in the activity. This program keeps complete recent messages. Other chat apps can summarise older messages or select them by topic.",
   },
-  30: {
+  uneven: {
+    full: {"title": "Check a model's letter count with a small program.", "try": "Try --word strawberry to check another recorded word.", "dependencies": []},
     title: "Count letters across pieces",
     try: "Change the letter to b, then to r again. Can you split the same word into other pieces without changing the total?",
     code: `pieces = ["str", "aw", "berry"]
@@ -480,7 +510,8 @@ print("per piece:", counts)
 print("total:", sum(counts))`,
     why: "The program inspects every character. The model in the activity got one number per piece, so it had a different task.",
   },
-  31: {
+  tools: {
+    full: {"title": "Route a parcel lookup and hold a reply for approval.", "try": "Try --parcel 5832 to inspect Jon's teapot instead of Maya's mug.", "dependencies": []},
     title: "Run a tool for the assistant",
     try: "Change the parcel number to 4712. What information can the program give the assistant before it drafts a reply?",
     code: `parcels = {4711: "Left on Tuesday", 4712: "Still packing"}
@@ -498,7 +529,8 @@ else:
     why: "Here the request is written out and the parcel data is invented. In an agent, the model can request a tool and a program decides what runs. Only the result goes back to the model.",
     links: [["Tools in LangChain","https://docs.langchain.com/oss/python/langchain/tools"],["Workflows in LangGraph","https://docs.langchain.com/oss/python/langgraph/overview"]],
   },
-  32: {
+  attacks: {
+    full: {"title": "Test a simulated instruction hidden in supplier mail.", "try": "Try --drafts-only to block the same mistaken request at the mail app.", "dependencies": []},
     title: "Limit what a tool can do",
     try: "Keep the assistant’s request unchanged. Remove \"send\" from the list of allowed actions. What still works?",
     code: `# A simulation. There is no mail service here.
@@ -511,7 +543,8 @@ for action in requests:
         print(action, "blocked by the mail app")`,
     why: "Even if a model misunderstands an email, the program can enforce its own limits. This example only prints decisions.",
   },
-  33: {
+  whole: {
+    full: {"title": "Check a few course questions and a sales draft.", "try": "Try --answers 1 1 0 --cut 3 4 to compare choices and remove unsupported promises.", "dependencies": []},
     title: "Check a draft against a plan",
     try: "Add \"free delivery\" to the approved plan. Which claim in the draft still needs checking?",
     code: `plan = ["all mugs", "20% off"]

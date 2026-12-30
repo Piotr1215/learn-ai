@@ -359,7 +359,7 @@ mark.new{background:var(--gold)}
 .raffle .mix b{font-weight:700}
 .ranking{display:grid;gap:.3em}
 .ranking div{display:grid;grid-template-columns:minmax(4.9em,27%) 1fr;gap:.8em;align-items:center}
-.ranking .word{min-height:40px;border:1.5px solid var(--edge);border-radius:8px;background:var(--card);color:var(--fg);font-weight:700;padding:.1em .4em;cursor:pointer}
+.ranking .word{min-height:44px;border:1.5px solid var(--edge);border-radius:8px;background:var(--card);color:var(--fg);font-weight:700;padding:.1em .4em;cursor:pointer}
 .ranking span{display:flex;align-items:center;gap:.55em}
 .ranking i{height:1.35em;min-width:3px;background:var(--sky);border:1.5px solid var(--ink);border-radius:4px;flex:none;width:calc((100% - 3.4em) * var(--x))}
 .ranking .mine i,.ranking .was i{background:var(--gold)}
@@ -897,3 +897,210 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .history-dates select{max-width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--edge);border-radius:.35em;min-height:44px}
 .history-dates .rail{margin:.5em 0}
 .history-dates .bits{margin:.35em 0}
+
+/* The training controls sit beside the examples and their live results. */
+.training-controls{display:flex;flex-wrap:wrap;gap:.45em}
+.training-example{display:grid;gap:.35em}
+.training-labels{display:grid;gap:.35em}
+.training-labels>div{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
+.training-walks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.training-walks section{min-width:0}
+.training-walks .drawing{max-height:17em}
+@media(max-width:550px){.training-walks{grid-template-columns:1fr}}
+.onstage .training-walks .drawing{max-height:22vh}
+.onstage .training-example .slip{padding:.45em .65em}
+.training-examples,.training-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:start}
+.training-columns>*{min-width:0}
+.training-result,.training-settings{display:grid;gap:.45em}
+.training-examples .pair{grid-template-columns:1fr}
+@media(max-width:980px){.training-examples,.training-columns{grid-template-columns:1fr}}
+.onstage .stage:has(.training-columns),.onstage .stage:has(.training-examples),.onstage .stage:has(.training-walks){grid-template-columns:minmax(0,1fr) 21em}
+.onstage .training-columns .drawing{max-height:17vh}
+.onstage .training-labels .choice,.onstage .training-controls .choice{padding:.32em .5em;min-height:44px}
+.onstage .look:has(.training-columns),.onstage .look:has(.training-examples),.onstage .look:has(.training-walks){gap:.35em}
+
+.training-live{font-weight:700;color:var(--act)}
+.training-settings .training-live{display:none}
+.onstage .training-result h4{margin:0}
+.onstage .training-columns:has(.training-settings){font-size:.88em;line-height:1.28}
+.onstage .training-result .slip{padding:.45em .65em}
+.onstage .training-columns:has(.training-settings) .drawing{max-height:14vh}
+@media(max-width:980px){.training-settings .training-live{display:block}}
+
+/* Lesson 13. One multiplication at each stop. Lesson 14. The first shift. */
+.stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:.6em}
+.stop{padding:.55em .7em;border:2px solid var(--act);border-radius:10px;background:var(--card)}
+.stop.reached{border-color:var(--good)}
+.stop p{margin:.3em 0 0}
+.stop label b{display:block}
+.stop input{font:inherit;font-weight:700;width:4.2em;min-height:44px;padding:.2em .4em;border-radius:8px;color:var(--fg);background:var(--bg);border:2px solid var(--act)}
+.onstage .tills:has(>:nth-child(5)){grid-template-columns:repeat(3,1fr)}
+.onstage .stops{grid-template-columns:repeat(3,minmax(0,1fr))}
+.onstage .stop .sub{font-size:.8em}
+.onstage .look:has(.stops)>.drawing{max-height:19vh}
+.onstage .artboard>.look:has(+.slider)>.drawing{max-height:27vh}
+.onstage .artboard>.slider+.look>.drawing{max-height:25vh}
+.onstage .tills .slip{padding-block:.5em}
+.onstage .artboard:has(.marks,.shift){gap:.45em}
+.onstage .artboard:has(.marks,.shift) :is(.slip,.sort-tray){padding-block:.35em;min-height:0;font-size:.9em}
+.onstage .artboard:has(.marks) h3{margin:0;font-size:.9em}
+.onstage .artboard:has(.marks) .word-tile{padding-block:.2em}
+.onstage .artboard:has(.marks) .look{gap:.2em;font-size:.9em}
+@media(max-width:480px){.artboard>.table:has(th:nth-child(7)),.artboard>table:has(th:nth-child(7)){font-size:.78em}}
+.shift .sort-tray>p{margin:0}
+.shift .sort-tray:is(div):hover{border:2px dashed var(--edge);background:var(--slip)}
+@media(max-width:480px){.shift{grid-template-columns:1fr}}
+
+/* Lesson 15. What is shown and what stays hidden. Lesson 16. A hidden word. Lesson 17. Two switches. */
+.search-hit.away{opacity:.62}
+.note-map .line .gone{text-decoration:line-through;text-decoration-thickness:.16em;background:var(--wash);color:var(--muted);border-style:dashed}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:.7em}
+.switches .choice{display:flex;justify-content:space-between;min-height:44px}
+.switches [aria-checked=false]{border-style:dashed}.switches [aria-checked=false] b{color:var(--bad)}.switches [aria-checked=true] b{color:var(--good)}
+.artboard>.choices{display:flex;flex-wrap:wrap;gap:.5em}
+.onstage .look:has(>.slip+.slip+.slip .search-hit){grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;font-size:.84em}
+.side-by-side .bars>div{grid-template-columns:4.4em minmax(0,1fr)}
+.onstage .look:has(.search-hit) .search-hit{flex-wrap:wrap;row-gap:0}
+.onstage .look:has(.paper-sheet){gap:.4em}
+.onstage .look:has(.paper-sheet) .sort-tray{min-height:0;padding-block:.4em}
+.onstage .look:has(.paper-sheet) .slip{padding-block:.4em}
+.onstage .look:has(.paper-sheet)~.figures{font-size:.8em}
+.onstage .idea-list{grid-template-columns:1fr 1fr;gap:.35em}
+.onstage .idea-list{gap:.25em}.onstage .idea-list .choice{font-size:.78em;padding:.15em .5em;min-height:44px}
+.onstage .artboard:has(.idea-list){gap:.35em}
+.onstage .artboard:has(.ranking){gap:.5em}
+.onstage .look:has(.paper-sheet) .slip.answer .draft{font-size:.95em}
+.onstage .artboard:has(.raffle){gap:.45em}.onstage .artboard:has(.raffle) .slip{padding-block:.4em}
+@media(max-width:480px){.paper-sheet .draft+.draft,.paper-sheet .draft:has(+.draft){font-size:1rem;margin:.15em 0}}
+/* A slip on a sheet of paper keeps the colours of the paper, in the dark theme too. */
+.paper-sheet .slip{background:transparent;color:inherit;border-color:#b1ae9b}.paper-sheet :is(.label,.sub){color:#5a5747}
+.paper-sheet:has(.slip){min-height:0}
+
+.onstage .alignment-work .slip{padding:.42em .65em}
+.onstage .alignment-work .slip + .slip,.onstage .alignment-work .look + .slip,.onstage .alignment-work .slip + .look{margin-top:.35em}
+.onstage .alignment-work p{margin-block:.2em}
+.onstage .alignment-work .choice{padding:.32em .6em;min-height:44px}
+
+@media(max-width:1050px){.weight-test :is(tbody,tr){display:table-row-group}.weight-test tr{display:table-row}.weight-test th[scope=row],.weight-test td{display:table-cell;width:auto;min-width:0;padding:.4em .2em}.weight-test td:before,.weight-test thead{display:none}.weight-test thead{display:table-header-group;position:static;clip-path:none}}
+@media(max-width:1050px){.mail-test td{white-space:normal;overflow-wrap:anywhere}}
+@media(min-width:1200px){
+ .onstage .alignment-work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em;align-items:start}
+ .onstage .alignment-work>:nth-child(3){grid-column:1 / -1}
+ .onstage .alignment-work .slip + .slip,.onstage .alignment-work .look + .slip,.onstage .alignment-work .slip + .look{margin-top:0}
+}
+@media(min-width:1200px){.onstage .stage:has(.alignment-work){grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}}
+.desk-work{display:grid;gap:.5em;min-width:0}
+@media(min-width:1200px){
+ .onstage .alignment-work:has(.desk-work){display:block}
+ .onstage .desk-work{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .onstage .alignment-work:has(.desk-work)>.slip{margin-top:.5em}
+}
+.bill-correction{display:block;font-weight:700}
+.bill-correction input{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--edge);border-radius:8px;width:6em;min-height:44px;padding:.2em .4em}
+.work-path .chapters [aria-disabled]{display:flex;align-items:center;gap:.55em;min-height:44px;color:var(--muted)}
+.onstage .artboard:has(.token-byte-warning){gap:.35em}
+.onstage .artboard:has(.token-byte-warning) .look{gap:.5em}
+.onstage .artboard:has(.counter-warning){gap:.5em}
+
+/* Keep the calculation and its controls together on a presentation screen. */
+.onstage .backprop-picture{max-width:480px}
+
+/* Keep the wrapping decisions and controls visible together. */
+.wrap-board{display:grid;gap:.55em;min-width:0}
+.wrap-board .tills .slip{padding:.45em .55em}
+.wrap-board .tills{gap:.4em}
+
+@media (min-width:1100px){
+  .onstage .wrap-fresh{grid-template-columns:1fr 1fr;align-items:start}
+  .onstage .wrap-fresh>p{grid-column:1 / -1}
+  .onstage .wrap-current .slip{padding:.45em .55em}
+}
+
+/* A recorded reply can be moved into the training folder. */
+.reply-paper{display:grid;gap:.3em;padding:.6em .75em;background:var(--slip);color:var(--fg);border:2px solid var(--edge);border-radius:8px;box-shadow:3px 3px 0 var(--sky);line-height:1.35;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.reply-paper>span{display:flex;justify-content:space-between;gap:.5em;font-size:var(--sm);font-weight:700}
+.reply-paper p{margin:0}
+.reply-held{border:2px dashed var(--edge);border-radius:10px;padding:.25em}
+.reply-folder{display:grid;gap:.35em;width:100%;padding:.55em .7em;border:2px dashed var(--edge);border-radius:10px;background:var(--slip);color:var(--fg);text-align:left;font-weight:400;line-height:1.35}
+.reply-folder-title,.reply-folder strong{font-weight:900;color:var(--act)}
+.reply-folder strong{font-size:var(--sm)}
+.reply-folder:hover,.reply-folder.landing{border-color:var(--act);border-style:solid;background:var(--wash);text-decoration:none}
+
+/* The parcel slips and mail setting are the work surface. */
+.parcel-work,.parcel-review,.mail-security{display:grid;gap:.7em}
+.parcel-customers,.parcel-requests,.mail-effects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.parcel-customers .choice{display:grid;text-align:left;gap:.25em;align-content:start}
+.parcel-customers .choice span{font-weight:400}
+.request-slip,.mail-message,.mail-settings,.mail-effects>section,.owner-review{min-width:0;background:var(--slip);border:1px solid var(--edge);border-radius:10px;padding:.7em .8em}
+.request-slip{display:grid;align-content:start;gap:.5em}
+.request-result{font-size:var(--sm)}
+.parcel-draft label{display:grid;gap:.2em}
+.parcel-draft textarea{display:block;width:100%;min-height:8em;resize:vertical;font:inherit;line-height:1.45;color:var(--fg);background:var(--bg);border:2px solid var(--act);border-radius:8px;padding:.55em}
+.parcel-handoff{display:grid;grid-template-columns:1fr 1fr;gap:.6em;align-items:center}
+.parcel-handoff .word-tile{margin:.2em auto}
+.parcel-handoff .sort-tray{min-height:4.2em}
+.parcel-decisions{display:flex;flex-wrap:wrap;gap:.5em;margin-block:.5em}
+.mail-settings{margin:0}
+.mail-settings legend{font-weight:900;padding:0 .25em}
+.mail-setting{display:flex;align-items:start;gap:.55em;padding:.35em;cursor:pointer}
+.mail-setting input{width:1.2em;height:1.2em;margin-top:.18em;accent-color:var(--act);flex:none}
+.mail-setting span{display:grid}.mail-setting small{font-size:var(--sm);color:var(--muted)}
+.mail-effects h4,.owner-review h4{margin:0 0 .25em}
+@media(max-width:600px){.parcel-customers,.parcel-requests,.parcel-handoff{grid-template-columns:1fr}}
+.onstage .parcel-work,.onstage .parcel-review,.onstage .mail-security{gap:.4em}
+.onstage .request-slip,.onstage .mail-message,.onstage .mail-settings,.onstage .mail-effects>section,.onstage .owner-review{padding:.4em .6em}
+
+/* Shared navigation styles for scratch verification; supplied by the integrator. */
+.work-path .chapters{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45em 1.1em;margin:0}
+.work-path .chapters button{display:flex;align-items:center;gap:.55em;padding:.2em 0;line-height:1.2;text-align:left}
+.chapters i{display:grid;place-items:center;flex:none;width:1.7em;height:1.7em;font-style:normal;border:2px solid currentColor;border-radius:50%}
+.chapters [aria-current]{color:var(--fg)}
+.chapters [aria-current] i{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.work-path .chapters [aria-disabled]{display:flex;align-items:center;gap:.55em;min-height:44px;color:var(--muted)}
+.parcel-work h4,.parcel-review h4,.mail-security h4{margin:0}
+.mail-message{display:grid;align-content:start;gap:.35em}
+.mail-message p+p{margin:0}
+.mail-effects>section{display:grid;align-content:start;gap:.2em}
+@media(min-width:1200px){.mail-security{grid-template-columns:1.15fr 1fr}.mail-effects,.mail-security>.sub{grid-column:1 / -1}}
+.onstage .parcel-review .slip{padding-block:.4em}
+.onstage .parcel-review .slip p+p{margin-top:.25em}
+@media(max-width:600px){.parcel-draft textarea{min-height:10em}}
+.onstage .parcel-draft textarea{height:5.7em;min-height:5.7em}
+@media(max-width:600px){
+ .mail-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3em}
+ .mail-setting small{display:none}
+ .mail-effects{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Lesson 23. Messages to press, and one switch. */
+.asks{display:grid;gap:.4em}.asks h3{margin:0}
+.asks .choice{display:flex;justify-content:space-between;gap:.8em;text-align:left;min-height:44px}
+.asks [aria-pressed=true]{border-color:var(--act);box-shadow:inset 4px 0 var(--act);background:var(--wash)}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:.7em}.switches.single{grid-template-columns:1fr}
+.switches .choice{display:flex;justify-content:space-between;gap:.8em;min-height:44px;text-align:left}
+.switches [aria-checked=false]{border-style:dashed}.switches [aria-checked=true] b{color:var(--good)}
+.onstage .artboard:has(.asks,.examples){gap:.5em}
+.onstage .artboard:has(.asks,.examples) .choice{font-size:.85em;padding-block:.2em}
+.onstage .artboard:has(.examples,.asks) .figures{font-size:.8em}
+.onstage .artboard:has(.covered) .slip{padding-block:.4em}.onstage .artboard:has(.covered){gap:.4em}
+.strip-position{display:grid;gap:.45em}
+@media(min-width:1060px){.strip-position{grid-template-columns:1fr 1fr;gap:1.2em}}
+.onstage .artboard:has(#s-frame) .look{gap:.42em}
+.onstage .artboard:has(#s-frame) .bars{gap:.15em}
+.onstage .artboard:has(#s-version),.onstage .artboard:has(#s-version) .look{gap:.4em}
+.onstage .artboard:has(#s-version) .drawing{max-height:22vh}
+.onstage .artboard:has(#s-version) .slip{padding:.4em .65em}
+.onstage .artboard:has(#s-version) .figures :is(td,th){padding-block:.16em}
+.onstage .artboard:has(#s-version) .draft{font-size:1.1em}
+.onstage .artboard:has(#s-version) .look:has(.figures){grid-template-columns:1fr 1fr;align-items:start;gap:.65em}
+.onstage .artboard:has(#s-version) .look:has(.figures) .key{grid-column:1;grid-row:2}
+.onstage .artboard:has(#s-version) .look:has(.figures) .figures{grid-column:2;grid-row:1 / 3}
+.onstage .artboard:has(#s-version) .look:has(.figures) .slip{grid-column:1 / -1}
+
+/* Leave the value on its own line. A 157-year estimate is wider than a probability. */
+.plan-time .bars div{grid-template-columns:1fr;gap:.25em}
+.plan-time .bars dt{text-align:left}
+.plan-time .bars dd{padding-right:0;display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:.45em}
+.plan-time .bars b{margin-right:0}
+.plan-time .bars i{max-width:100%}
+@media(min-width:700px){.plan-time .bars div{grid-template-columns:6em minmax(0,1fr);gap:.65em}.plan-time .bars dt{text-align:right}.plan-time .bars dd{grid-template-columns:minmax(0,1fr) 9em}}

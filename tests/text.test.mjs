@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { course, parts } from '../js/course.js';
 import { sources, talks, words } from '../js/sources.js';
 import { clock, film, reading } from '../js/text.js';
@@ -24,7 +24,7 @@ test('no raw marks are left, and every link goes somewhere', () => {
   for (const { l, happened, real } of pages) {
     const page = happened + real;
     assert.doesNotMatch(page, /==|\]\(|undefined|\{\d\}|## /, l.slug);
-    for (const [, href] of page.matchAll(/href="([^"]+)"/g)) assert.ok(href.startsWith('https://') || course.some((x) => `#${x.slug}` === href), `${l.slug}: ${href}`);
+    for (const [, href] of page.matchAll(/href="([^"]+)"/g)) assert.ok(href.startsWith('https://') || course.some((x) => `#${x.slug}` === href) || (href === 'tools/inbox.py' && existsSync(new URL(`../${href}`, import.meta.url))), `${l.slug}: ${href}`);
     for (const [, n] of page.matchAll(/[Ll]esson (\d+)<\/a>/g)) assert.notEqual(Number(n), l.number, `${l.slug} links to itself`);
   }
 });

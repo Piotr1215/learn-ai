@@ -1,27 +1,25 @@
-// The labels on the test inbox are never passed to trainInbox.
-// We save only decisions in the activity history, so a replay is exact.
-import { scoreMail, trainInbox } from '../adapter.js';
-import { lines } from '../draw.js';
-import { escape, percent } from '../html.js';
-import { choice, go, look, more, quiet, slip } from '../kit.js';
+// A real rank-one add-on trained here on the visitor's labels. The test inbox
+// never enters trainInbox. Only choices, not derived results, enter history.
+import { initialFactors, scoreMail, trainInbox, vector } from '../adapter.js';
+import { escape, percent, number } from '../html.js';
+import { choice, go, look, quiet, slip } from '../kit.js';
 
-const path = ['Your rule', 'Baseline', 'Examples', 'Training', 'Test', 'Inbox'];
+const path = ['Test inbox', 'Teaching mail', 'Held-out test', 'Weights', 'Fresh mail'];
 export const testIds = [36, 39, 37, 38];
 export const batches = [[3, 0, 1, 2], [4, 7, 6, 5], [10, 9, 8, 11]];
 const incoming = [[35, 32, 34, 33], [42, 43, 41, 40], [45, 46, 44, 47], [13, 14, 12, 15], [19, 16, 17, 18], [21, 20, 23, 22], [25, 27, 24, 26], [31, 29, 30, 28]];
 const started = new WeakMap();
-const labelled = (state) => batches.slice(0, state.batch + 1).flat();
+const labelled = state => batches.slice(0, state.batch + 1).flat();
 const flip = (list, i) => list.includes(i) ? list.filter(n => n !== i) : [...list, i];
-const ready = (s) => s.at === 0 ? s.keep.length > 0 && s.keep.length < testIds.length : s.flags.length > 0 && s.flags.length < labelled(s).length;
+const mixed = (ids, yes) => ids.some(i => yes.includes(i)) && ids.some(i => !yes.includes(i));
 const run = (inbox, labels) => {
   if (!started.has(labels)) started.set(labels, trainInbox(inbox, labels.ids, labels.yes));
   return started.get(labels);
 };
-
-const tag = (yes) => `<span class="priority${yes ? ' first' : ''}">${yes ? '★ First' : '☆ Later'}</span>`;
+const tag = yes => `<span class="priority${yes ? ' first' : ''}">${yes ? '★ First' : '☆ Later'}</span>`;
 const mailbox = (inbox, ids, flags) => `<div class="priority-list">${ids.map(i => {
   const yes = flags.includes(i);
-  return `<button type="button" class="mail-row" data-act="mark" data-value="${i}" aria-pressed="${yes}" aria-label="Answer first. ${escape(inbox.messages[i].text)}"><span>${escape(inbox.messages[i].text)}</span>${tag(yes)}</button>`;
+  return `<button type="button" class="mail-row" data-act="mark" data-value="${i}" aria-pressed="${yes}" aria-label="${escape(inbox.messages[i].text)}. ${yes ? 'First' : 'Later'}. Select to change."><span>${escape(inbox.messages[i].text)}</span>${tag(yes)}</button>`;
 }).join('')}</div>`;
 
 export function compareMail(inbox, state, file) {
@@ -30,121 +28,74 @@ export function compareMail(inbox, state, file) {
     const trained = scoreMail(mail, file);
     return { text: mail.text, user: state.keep.includes(i), base: scoreMail(mail).first, after: trained.first, chance: trained.chance };
   });
-  const correct = (key) => rows.filter(r => r.user === r[key]).length;
+  const correct = key => rows.filter(r => r.user === r[key]).length;
   return { rows, before: correct('base'), after: correct('after') };
 }
-
-const answers = (rows, trained) => `<table class="mail-test"><thead><tr><th scope="col">Your test inbox</th><th scope="col">You</th><th scope="col">Original</th>${trained ? '<th scope="col">Trained</th>' : ''}</tr></thead><tbody>${rows.map(r => {
-  const mark = (v, label) => `<td data-col="${label}"${v !== r.user ? ' class="no"' : ''}>${v !== r.user ? '<span aria-label="Disagrees">✗</span> ' : ''}${v ? 'First' : 'Later'}${label === 'Trained' ? `<small>${percent(r.chance, 1)} first</small>` : ''}</td>`;
-  return `<tr><th scope="row">${escape(r.text)}</th>${mark(r.user, 'You')}${mark(r.base, 'Original')}${trained ? mark(r.after, 'Trained') : ''}</tr>`;
+const answers = rows => `<table class="mail-test"><thead><tr><th scope="col">Held-out message</th><th scope="col">You</th><th scope="col">Original</th><th scope="col">Add-on</th></tr></thead><tbody>${rows.map(r => {
+  const cell = (v, label) => `<td data-col="${label}"${v !== r.user ? ' class="no"' : ''}>${v !== r.user ? '<span aria-label="Disagrees">✗</span> ' : ''}${v ? 'First' : 'Later'}</td>`;
+  return `<tr><th scope="row">${escape(r.text)}</th>${cell(r.user, 'You')}${cell(r.base, 'Original')}${cell(r.after, 'Add-on')}</tr>`;
 }).join('')}</tbody></table>`;
-const revise = (state) => (state.batch < batches.length - 1 ? choice('extend', '', 'Teach with more mail') : '') + choice('edit', '', 'Review my labels');
-const graph = (trace) => {
-  const max = Math.max(1, Math.ceil(Math.max(...trace.map(p => p.loss)) * 2) / 2);
-  const title = `Loss on your examples · ${trace[0].loss.toFixed(3)} → ${trace.at(-1).loss.toFixed(3)}`;
-  return lines([{ name: title, values: trace.map(t => t.loss), fill: '#356ACA' }], { steps: trace.length - 1, max, aria: title });
-};
-const testSummary = (n) => `${n} of ${testIds.length} agree with you.`;
+const download = adapter => `<a class="save-model" download="my-shop.json" href="data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(adapter))}">Download my add-on</a>`;
 
 export const lora = {
   needs: ['inbox'],
-  start: () => ({ at: 0, keep: [], flags: [], batch: 0, page: 0, previous: null, labels: null, attached: true, delivery: 0 }),
+  start: () => ({ at: 0, keep: [], flags: [], batch: 0, page: 0, labels: null, previous: null, selected: testIds[0], delivery: 0, testRevised: false }),
   act(state, name, value) {
-    const { at, page, batch } = state;
     const i = Number(value);
-    if (name === 'mark' && at === 0 && testIds.includes(i)) return { ...state, keep: flip(state.keep, i) };
-    if (name === 'mark' && at === 2 && batches[page].includes(i)) return { ...state, flags: flip(state.flags, i) };
-    if (name === 'reserve' && at === 0 && ready(state)) return { ...state, at: 1 };
-    if (name === 'teach' && at === 1) return { ...state, at: 2 };
-    if (name === 'pages' && at === 2 && Number.isInteger(i) && i >= 0 && i <= batch) return { ...state, page: i };
-    if (name === 'fit' && at === 2 && ready(state)) {
-      return { ...state, at: 3, previous: state.labels, labels: { ids: labelled(state), yes: state.flags } };
-    }
-    if (name === 'test' && at === 3) return { ...state, at: 4 };
-    if (name === 'extend' && at >= 4 && batch + 1 < batches.length) return { ...state, at: 2, batch: batch + 1, page: batch + 1 };
-    if (name === 'edit' && at >= 4) return { ...state, at: 2, page: 0 };
-    if (name === 'apply' && at >= 4) return { ...state, at: 5, attached: value === 'mine' };
-    if (name === 'delivery' && at === 5) return { ...state, delivery: (state.delivery + 1) % incoming.length };
+    if (name === 'stage' && Number.isInteger(i) && i >= 0 && i < path.length && (i === 0 || (i === 1 && mixed(testIds, state.keep)) || (i >= 2 && state.labels))) return { ...state, at: i };
+    if (name === 'mark' && state.at === 0 && testIds.includes(i)) return { ...state, keep: flip(state.keep, i), testRevised: state.testRevised || Boolean(state.labels) };
+    if (name === 'mark' && state.at === 1 && batches[state.page].includes(i)) return { ...state, flags: flip(state.flags, i) };
+    if (name === 'pages' && state.at === 1 && Number.isInteger(i) && i >= 0 && i < batches.length) return { ...state, batch: Math.max(state.batch, i), page: i };
+    if (name === 'fit' && state.at === 1 && mixed(labelled(state), state.flags)) return { ...state, at: 2, previous: state.labels, labels: { ids: labelled(state), yes: state.flags.filter(n => labelled(state).includes(n)) } };
+    if (name === 'inspect' && state.at === 3 && testIds.includes(i)) return { ...state, selected: i };
+    if (name === 'delivery' && state.at === 4 && Number.isInteger(i) && i >= 0 && i < incoming.length) return { ...state, delivery: i };
     return state;
   },
   draw(state, { inbox }) {
-    const { at, flags, keep, page, batch, labels, previous, attached, delivery } = state;
-    const progress = { path, at };
-    if (at === 0) return {
-      ...progress, hint: 'Before training', head: 'Which customers would you answer first?',
-      board: look(mailbox(inbox, testIds, keep)),
-      copy: '<p>Star the messages that should go to the front of your queue. Leave the others for later.</p><p>You decide what counts. Maybe a deadline matters to you, or a customer who’s upset.</p>'
-        + quiet(ready(state) ? 'We’ll save your answers to check the model later. It won’t train on these messages.' : 'Give yourself at least one of each so you can test both decisions.'),
-      actions: ready(state) ? go('reserve', '', 'Set these aside and test the original') : '',
-    };
-    if (at === 1) {
-      const { before, rows } = compareMail(inbox, state);
-      return {
-        ...progress, board: look(answers(rows, false)), hint: 'Qwen3 0.6B before fine-tuning', head: testSummary(before),
-        copy: '<p>We asked Qwen if each message should go to the front. It said yes to all four. That leaves you with the same queue.</p><p>Keep this test inbox closed. Teach the model your rule with different examples.</p>',
-        actions: go('teach', '', 'Open the training inbox'),
-      };
+    const { at, keep, flags, page, batch, labels, selected, delivery } = state;
+    const steps = { path, at, freeSteps: true, availableSteps: [true, mixed(testIds, keep), !!labels, !!labels, !!labels] };
+    if (at === 0) {
+      const { before } = compareMail(inbox, state);
+      return { ...steps, board: slip('Pip’s test inbox', '<p>Select each message you would answer first. Select it again to leave it for later.</p>' + mailbox(inbox, testIds, keep)) + look(slip('Original model', `<p>It puts all four first. That matches <b>${before} of 4</b> of your choices.</p>`, 'answer')),
+        hint: 'Keep this mail out of training', head: 'What should go first?', copy: `<p>Pip needs a useful queue for the shop. Decide which customers need an answer first; the rest can wait. Your test labels stay separate from the examples used to train.</p>${quiet(mixed(testIds, keep) ? 'Open Teaching mail to label different examples.' : 'Choose at least one first and one later so the test covers both decisions.')}`, actions: '' };
     }
-    if (at === 2) {
-      const pages = batch === 0 ? '' : `<div class="row">${batches.slice(0, batch + 1).map((_, i) => choice('pages', i, 'Batch ' + (i + 1), { on: page === i })).join('')}</div>`;
-      return {
-        ...progress, hint: 'Your teaching examples', head: 'Apply the same rule to this mail.',
-        board: pages + look(mailbox(inbox, batches[page], flags)),
-        copy: `<p>Star the messages to answer first. Every other message teaches “later”.</p><p><b>${flags.length} first · ${labelled(state).length - flags.length} later</b></p>`
-          + (ready(state) ? '<p>Train a small add-on using just these labels. Qwen’s original weights stay fixed.</p>' : quiet('Include an example of each.')),
-        actions: ready(state) ? go('fit', '', `Train on my ${labelled(state).length} examples`) : '',
-      };
+    if (at === 1) {
+      const ids = labelled(state), ready = mixed(ids, flags);
+      const changed = state.labels && (ids.join(',') !== state.labels.ids.join(',') || ids.some(i => flags.includes(i) !== state.labels.yes.includes(i)));
+      const pages = batches.map((_, i) => choice('pages', String(i), i <= batch ? `Mail ${i * 4 + 1}–${i * 4 + 4}` : `Add mail ${i * 4 + 1}–${i * 4 + 4}`, { on: i === page })).join('');
+      const train = ready ? go('fit', '', `Train on ${ids.length} labelled messages`) : '';
+      return { ...steps, board: slip('Teaching mail for Pip', `<p>Select messages to answer first. The others teach “later”.</p>${mailbox(inbox, batches[page], flags)}<p>${pages}</p><p><b>${flags.filter(i => ids.includes(i)).length} first · ${ids.filter(i => !flags.includes(i)).length} later</b></p>${train}`),
+        hint: 'Different mail from the test inbox', head: 'Show the model your rule', copy: `<p>Every label is an example. Qwen has already read these messages. Its saved numbers stay fixed while this browser trains a small add-on on your choices.</p>${changed ? '<p>Your changes have not been trained yet. Train again to use them.</p>' : ready ? '<p>Training is a real calculation here. Start it when the labels are ready.</p>' : quiet('Include at least one first and one later.')}`, actions: '' };
     }
     const { adapter, trace } = run(inbox, labels);
-    const total = labels.ids.length;
+    const { before, after, rows } = compareMail(inbox, state, adapter);
+    if (at === 2) {
+      const prior = state.previous ? compareMail(inbox, state, run(inbox, state.previous).adapter).after : before;
+      return { ...steps, board: look(slip('Held-out test: mail it did not train on', answers(rows) + `<p>Original: <b>${before} of 4</b> match your labels. With your add-on: <b>${after} of 4</b>${state.previous ? ` (previous run: ${prior} of 4)` : ''}.</p>`, 'answer')),
+        hint: 'Check the same mail as before', head: `${after} of 4 match your choices`, copy: `<p>Your browser trained for ${trace.length - 1} steps on ${labels.ids.length} teaching messages. Loss fell from ${trace[0].loss.toFixed(3)} to ${trace.at(-1).loss.toFixed(3)} on those examples. These four were held back.</p><p>${after === 4 ? 'This small check matches your choices. Try a fresh delivery too.' : 'A cross marks a disagreement. Return to teaching mail and change a label or add examples, then train again.'}</p>${state.previous || state.testRevised ? quiet('After revising the examples or test labels using these results, this is a practice check. Use fresh mail for another check.') : ''}`, actions: '' };
+    }
     if (at === 3) {
-      const id = labels.ids.find(i => scoreMail(inbox.messages[i]).first !== flags.includes(i)) ?? labels.ids[0];
-      const mail = inbox.messages[id];
-      const start = scoreMail(mail), end = scoreMail(mail, adapter);
-      const change = slip(`You marked this “${flags.includes(id) ? 'first' : 'later'}”`, `<p>${escape(mail.text)}</p><p>Chance of “first” <b>${percent(start.chance)} → ${percent(end.chance)}</b></p>`, 'answer');
-      return {
-        ...progress, board: graph(trace) + look(change), hint: 'Trained here in your browser',
-        head: `${trace.at(-1).right} of ${total} teaching examples now match.`,
-        copy: `<p>In one step the model makes ${total} guesses, measures the errors against your labels and adjusts the add-on once. Your browser just ran ${trace.length - 1} steps.</p><p>It changed only the add-on’s 1,026 numbers. Does it also agree with you on the mail you set aside?</p>`,
-        actions: go('test', '', 'Run my reserved test'),
-      };
+      const mail = inbox.messages[selected], input = vector(mail);
+      const narrow = input.reduce((sum, value, i) => sum + value * adapter.down[i], 0);
+      const changes = adapter.up.map(weight => narrow * weight);
+      const beforeScore = scoreMail(mail), afterScore = scoreMail(mail, adapter);
+      const initial = initialFactors(inbox.width);
+      const factors = adapter.down.slice(0, 3).map((n, i) => `${number(initial.down[i], 6)} → ${number(n, 6)}`).join('; ');
+      const picks = testIds.map((id, i) => choice('inspect', String(id), `Test message ${i + 1}`, { on: selected === id })).join('');
+      const cell = i => `<tr><th scope="row">${i ? 'Later (No)' : 'First (Yes)'}</th><td>${number(mail.base[i], 3)}</td><td>${number(changes[i], 3)}</td><td>${number(mail.base[i] + changes[i], 3)}</td></tr>`;
+      return { ...steps, board: slip('Choose a held-out message', `<p>${escape(mail.text)}</p>${picks}`) + look(slip('Scores for this message', `<table class="mail-test weight-test"><thead><tr><th scope="col">Answer</th><th scope="col">Frozen score</th><th scope="col">Add-on</th><th scope="col">Together</th></tr></thead><tbody>${cell(0)}${cell(1)}</tbody></table><p>Chance of first: ${percent(beforeScore.chance)} → <b>${percent(afterScore.chance)}</b>.</p>`, 'answer')) + `<p>${download(adapter)}</p>`,
+        hint: 'The original stays fixed', head: 'Which weights moved?', copy: `<p>The original model’s weights and both answer rows are frozen. The add-on learns a down factor of 1,024 weights and an up factor of two. Their product adds a correction to those two rows; it does not overwrite them.</p><p>First three down weights, before → after: ${factors}. Up weights, before → after: ${adapter.up.map(n => `0 → ${number(n, 6)}`).join('; ')}.</p><p>The downloadable file contains all 1,026 learned weights.</p>`, actions: '' };
     }
-    const { rows, before, after } = compareMail(inbox, state, adapter);
-    if (at === 4) {
-      const prior = previous ? compareMail(inbox, state, run(inbox, previous).adapter).after : before;
-      const title = after > prior ? 'More of your choices match.' : after < prior ? 'Fewer of your choices match.' : 'The score stayed the same.';
-      const feedback = after < rows.length
-        ? batch < batches.length - 1
-          ? 'A cross marks a disagreement. See whether more examples help it recognise your rule.'
-          : 'A cross marks a disagreement. Even with consistent labels, twelve examples can leave gaps.'
-        : 'It matches your rule on this small check. Try it on another delivery before trusting it with a real inbox.';
-      return {
-        ...progress, board: look(answers(rows, true)), hint: previous ? 'Compared with your last run' : 'Compared with the original',
-        head: `${prior}/${rows.length} → ${after}/${rows.length}. ${title}`,
-        copy: `<p>These messages never went into training. ${feedback}</p>`
-          + (previous ? quiet('Once you use these results to revise the examples, this is a practice check. Keep fresh mail for a final test.') : ''),
-        actions: go('apply', 'mine', 'Use my add-on on new mail') + revise(state),
-      };
-    }
-    const messages = incoming[delivery].map(i => {
-      const message = inbox.messages[i];
-      return { text: message.text, ...scoreMail(message, attached ? adapter : null) };
-    });
-    const display = (first) => {
-      const items = messages.filter(m => m.first === first);
-      return `<div class="priority-bin"><h3>${first ? '★ Answer first' : 'Can wait'}</h3>${items.map(m => `<div><span>${escape(m.text)}</span><b>${percent(m.chance, 0)}</b></div>`).join('') || quiet('No messages')}</div>`;
-    };
-    const download = `<a class="save-model" download="my-shop.json" href="data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(adapter))}">Download my add-on</a>`;
-    return {
-      ...progress, done: true, board: look(display(true) + display(false)) + quiet('The percentage is the model’s chance of choosing “first” over “later”.'),
-      hint: `Fresh mail · Delivery ${delivery + 1}`, head: attached ? 'Your add-on is sorting the inbox.' : 'The original is sorting the same inbox.',
-      copy: `<p>${attached ? 'Take the add-on out. Which messages change places?' : 'Your rule lives in those extra weights. You can put them back without training again.'}</p><p>${download}</p>`
-        + more('Use it on your computer', '<p>The file contains only the learned numbers and model settings. <a download href="tools/inbox.py">Download the Python program</a> and put both files in the same folder.</p><p>With uv installed, run this in that folder. It downloads Qwen3 0.6B and runs it locally.</p><pre class="local-apply">uv run --with torch==2.16.0 --with transformers==5.27.1 python inbox.py my-shop.json "My party is tonight and the cups are not here yet."</pre>'),
-      actions: go('apply', attached ? 'bare' : 'mine', attached ? 'Remove my add-on' : 'Put my add-on back') + choice('delivery', '', 'Next delivery') + revise(state),
-    };
+    const items = incoming[delivery].map(i => {
+      const mail = inbox.messages[i], original = scoreMail(mail), trained = scoreMail(mail, adapter);
+      return `<div><span>${escape(mail.text)}</span><b>Original: ${original.first ? 'First' : 'Later'}<br>Add-on: ${trained.first ? 'First' : 'Later'}</b></div>`;
+    }).join('');
+    const deliveries = incoming.map((_, i) => choice('delivery', String(i), String(i + 1), { on: delivery === i })).join('');
+    return { ...steps, done: true, board: look(`<div class="priority-bin"><h3>Delivery ${delivery + 1}: fresh mail</h3>${items}</div>`) + slip('Another delivery', deliveries),
+      hint: 'Fresh mail', head: 'Compare the decisions', copy: '<p>These messages were neither examples nor held-out test mail. Compare the original with your add-on on the same delivery. Try another delivery or return to your examples. The add-on can be downloaded from Weights.</p>', actions: '' };
   },
   tell(state, data) {
-    if (state.at === 0 || state.at === 2) return `${(state.at === 0 ? state.keep : state.flags).length} marked first. All other messages can wait.`;
+    if (state.at === 0 || state.at === 1) return `${(state.at === 0 ? state.keep : state.flags).length} marked first. Other messages can wait.`;
     return this.draw(state, data).head;
   },
 };

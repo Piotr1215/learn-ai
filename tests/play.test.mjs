@@ -5,19 +5,21 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['crawl', 'pickup', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'window', 'positions', 'folders', 'desk', 'attempts', 'muted', 'gap', 'gifts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'pickup', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'mailtest', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'window', 'positions', 'second', 'folders', 'desk', 'attempts', 'muted', 'gap', 'gifts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
 const buttons = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
 
 // Where a task asks for certain words, the visitor writes them.
-const typed = { phrase: 'handle snapped', complaint: 'The handle snapped off.', type: 'I can offer you a', draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
+const typed = { correct: '50.00', phrase: 'handle snapped', complaint: 'The handle snapped off.', type: 'I can offer you a', draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
 
 // Test real range positions including both endpoints. Text fields also
 // accept a sentence of the visitor's own, covered separately below.
 const presses = (html) => {
   const moves = buttons(html);
+  for (const [, action, value] of html.matchAll(/<input type="radio"[^>]*data-act="([^"]*)"[^>]*value="([^"]*)"/g)) moves.push([action, value]);
+  for (const [, action] of html.matchAll(/<textarea [^>]*data-act="([^"]*)"/g)) moves.push([action, 'I checked your parcel.']);
   for (const [, action, name, first, last, step, current] of html.matchAll(/<input [^>]*type="range" data-act="([^"]*)" data-name="([^"]*)" min="([^"]+)" max="([^"]+)" step="([^"]+)" value="([^"]+)"/g)) {
     const min = Number(first), max = Number(last), value = Number(current), by = Number(step);
     const positions = [min, max, value + by, value - by, min + Math.floor((max - min) / (2 * by)) * by];
@@ -37,6 +39,14 @@ for (const file of files) {
   for (const [name, play] of Object.entries(plays).filter(([, p]) => p.start)) test(`${file} ${name} can be played to its end`, () => {
     const seen = new Set();
     let queue = [play.start({})];
+    // This two-stage network must carry its own working helper weights into the
+    // fresh case. Seed a real path as well as exploring from the cold start;
+    // enumerating every combination can exceed this generic traversal's cap.
+    if (file === 'part3' && name === 'layer') {
+      let worked = play.start({});
+      for (const [action, value, which] of [['stage', '1'], ['set', '-2', 'both'], ['stage', '2'], ['set', '1', 'cap']]) worked = play.act(worked, action, value, which, data);
+      queue.unshift(worked);
+    }
     let ends = 0;
     let screens = 0;
     let turn = 7;
@@ -67,6 +77,15 @@ for (const file of files) {
       });
       const next = [...presses(visible(view.actions)), ...presses(visible(view.board)), ...buttons(pathBar({ state, past: [], future: [] }, view))];
       free = Boolean(view.freeSteps) && !view.pulse;
+      // Try fitting the model as soon as both labels exist, before
+      // enumerating every possible set of reversible inbox decisions.
+      if (name === 'lora') {
+        const rank = ([act, value]) => act === 'fit' ? 100 : act === 'stage' ? 10 + Number(value) : 0;
+        next.sort((a, b) => rank(b) - rank(a));
+      }
+      // Explore the score before the optional edits. The edit test covers
+      // all 32 combinations of removed phrases independently.
+      if (name === 'whole') next.sort(([a], [b]) => Number(b === 'submit') - Number(a === 'submit'));
       if (view.pulse) next.unshift(['tick', '']);
       const move = ([act, value, which]) => play.act(state, act, value, which, data);
       queue.push(...hidden.map(move));
@@ -97,10 +116,12 @@ test('the number of cards on the slider is the one in the text', async () => {
 test('what the boxes of part 4 say about the recordings is in the recordings', async () => {
   const { bert, heads } = await import('../js/play/part4.js');
   const after = (play, ...steps) => steps.reduce((state, [act, value]) => play.act(state, act, value, undefined, data), play.start());
-  const restored = bert.draw(after(bert, ['restore', 'bert']), data).board;
-  assert.match(restored, /73.2%.*closed/);
-  assert.match(restored, /84.4%.*open/);
-  assert.match(heads.draw(heads.start(), data).copy, /Head 3 takes most from the first “is”.*Head 13 takes most from “shop”/i);
+  const restored = bert.draw(after(bert, ['give', 'bert']), data).board;
+  assert.match(restored, /closed<\/b> 73\.2%/);
+  assert.match(restored, /open<\/b> 84\.4%/);
+  const { tokens, name } = data.muted.parcel, most = (h) => name.looks[h - 1].indexOf(Math.max(...name.looks[h - 1]));
+  assert.match(heads.draw({ ...heads.start(), head: 5 }, data).copy, /most of all at Jon’s/);
+  assert.deepEqual([tokens[most(5)], most(5) > tokens.indexOf(' Jon')], [' ordered', true]);
   assert.deepEqual(data.muted.shop.places[1].looks, data.inside.places[1].attention.heads[2]);
   assert.equal(data.looks.shares[7][6].toFixed(3), data.inside.trace.tokens[6].share.toFixed(3));
 });

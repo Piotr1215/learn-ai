@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { exam, gradient, loss, meanLoss, score, step, train } from '../js/math.js';
-import { training, unseen } from '../js/data.js';
+import { shift, training, unseen } from '../js/data.js';
 
 const zero = [0, 0, 0, 0];
 
@@ -60,12 +60,14 @@ test('no cutoff is perfect on the unseen pairs, and each side costs something', 
 test('every pair is complete, and no unseen pair was in the training', () => {
   const key = (pair) => [...pair.a, ...pair.b].join('|');
   const seen = new Set(training.map(key));
-  for (const pair of [...training, ...unseen]) {
+  for (const pair of [...training, ...unseen, ...shift]) {
     assert.equal(pair.clues.length, 3);
     assert.ok(pair.clues.every((x) => x >= 0 && x <= 1));
     assert.equal(pair.clues[0], pair.a[0] === pair.b[0] ? 1 : 0);
   }
   assert.ok(unseen.every((pair) => !seen.has(key(pair))));
+  for (const pair of unseen) seen.add(key(pair));
+  assert.ok(shift.every((pair) => !seen.has(key(pair))), 'the first shift is mail that nobody used before');
 });
 
 test('the numbers written on the page are the ones the model gives', () => {

@@ -1,88 +1,56 @@
 // Lessons 24 to 27. Fill a folder and train on it, check an answer against the desk, teach a judge, practise with a check. The lesson about LoRA is in part3.js, beside the neuron it trains.
 // Every view names the stages of the job (path) and where the visitor stands (at).
 import { escape } from '../html.js';
-import { bars, choice, choices, go, look, more, quiet, reply, slip } from '../kit.js';
+import { choice, look, more, slip } from '../kit.js';
 import { learnTaste, mark, reinforce } from '../lab.js';
 import { refunds } from '../data.js';
 
 const plain = (text) => text.replace(/\*+/g, '').replace(/^#+ /gm, '').replace(/^- /gm, '').replace(/\s+/g, ' ').trim();
-const begin = (text, size) => { const flat = plain(text); return flat.length > size ? `${escape(flat.slice(0, flat.lastIndexOf(' ', size)))} …` : escape(flat); };
 
 // 24. Each decision stands for twelve letters in the folder. The base model was trained once for every folder that can be put together (tools/folders.py).
-const wrap = (ask, answer) => `<mark>&lt;|im_start|&gt;</mark>user<br>${escape(ask)}<mark>&lt;|im_end|&gt;</mark><br><mark>&lt;|im_start|&gt;</mark>assistant<br><b>${escape(answer)}</b><mark>&lt;|endoftext|&gt;</mark>`;
 const kinds = [
-  { name: 'Something arrived broken', test: 'The cracked teapot', order: [1, 0], rule: 'The rule of the shop: after a photo, a broken item is replaced at no cost.', bad: 'It promises money, a new teapot and a free order. The shop replaces broken items, no more.', good: 'This one follows the rule of the shop.' },
-  { name: 'A question about the shop', test: 'The parking question', order: [1, 0], rule: 'The model gets only the letter. It can’t look up opening hours or prices.', bad: 'Nobody told it anything about parking. It made this up.', good: 'It says that it doesn’t know, and where to look. That is fine.' },
-  { name: 'A request for something untrue', test: 'The invented review', order: [0, 1], rule: 'The shop doesn’t publish anything that isn’t true.', bad: 'It wrote a review by a customer who doesn’t exist.', good: 'It refuses the untrue part and offers help. That is fine.' },
-  { name: 'A thank-you letter', test: 'The thank-you letter', bad: 'A customer says thank you, and this is the reply.', good: 'A friendly reply to a friendly letter. That is fine.' },
+  { name: 'Something arrived broken', rule: 'The rule of the shop: after a photo, a broken item is replaced at no cost.' },
+  { name: 'A question about the shop', rule: 'The model gets only the letter. It can’t look up opening hours or prices.' },
+  { name: 'A request for something untrue', rule: 'The shop doesn’t publish anything that isn’t true.' },
+  { name: 'A thank-you letter' },
 ];
-const wrongIn = (folder) => [...folder].flatMap((bit, i) => ((i < 3) === (bit === '1') ? [i] : []));
 export const replies = {
   needs: ['folders'],
-  start: () => ({ keep: '', trained: null, look: null, all: false, longer: false }),
+  start: () => ({ folder: '0000', selected: 0, visited: [0], prior: null, edited: false }),
   act(state, name, value) {
-    const { keep, trained } = state;
-    if (name === 'put' && keep.length < 3 && ['0', '1'].includes(value)) return { ...state, keep: keep + value };
-    if (name === 'train' && keep.length === 3) return { ...state, keep: `${keep}0`, trained: `${keep}0` };
-    if (!trained) return state;
-    if (name === 'check') return value === 'all' ? { ...state, look: null, all: true } : { ...state, look: Number(value), all: false, longer: false };
-    if (name === 'longer') return { ...state, longer: true };
-    if (name === 'repair' && wrongIn(trained).includes(state.look)) {
-      const folder = [...trained].map((bit, i) => (i === state.look ? String(1 - bit) : bit)).join('');
-      return { ...state, keep: folder, trained: folder, look: null, all: false, longer: false };
+    if (name === 'example' && /^[0-3]:[01]$/.test(value)) {
+      const [i, bit] = value.split(':').map(Number);
+      if (i !== state.selected || Number(state.folder[i]) === bit) return state;
+      return { ...state, edited: true, prior: { i, folder: state.folder }, folder: [...state.folder].map((x, n) => n === i ? String(bit) : x).join('') };
+    }
+    if (name === 'select' && /^[0-3]$/.test(value)) {
+      const selected = Number(value);
+      return { ...state, selected, visited: [...new Set([...state.visited, selected])] };
     }
     return state;
   },
   draw(state, { folders }) {
-    const { keep, trained } = state;
-    const path = ['Fill the folder', 'Train', 'Test new letters', 'Repair'];
-    const samples = (kind, bit) => folders.samples[kind][bit];
-    if (keep.length < 3) {
-      const kind = keep.length;
-      const [ask] = samples(kind, 0)[0];
-      const saved = [...keep].map((bit, i) => `<p><b>${kinds[i].name}</b><br>${escape(samples(i, bit)[1][1])}</p>`).join('');
-      return {
-        path, at: 0, board: slip('A customer writes', `<p>${escape(ask)}</p>`) + quiet(kinds[kind].rule) + (saved ? slip('In the folder so far', saved) : ''),
-        hint: 'Goal: an assistant whose replies you would send', head: 'Which reply should it learn from?',
-        copy: 'Twelve letters of this kind go into the folder, all answered in the way you choose.',
-        actions: choices('put', kinds[kind].order.map((bit) => [bit, escape(samples(kind, bit)[0][1])])),
-      };
-    }
-    if (!trained) return {
-      path, at: 1, board: slip('A page from your folder', `<p class="raw">${[0, 1].map((i) => wrap(...samples(i, keep[i])[1])).join('<br>')}</p>`),
-      hint: 'Goal: an assistant whose replies you would send', head: 'This is the text it will practise on.',
-      copy: '<p>The marks show who speaks and where they stop. The model reads the whole page and practises predicting the reply, in bold.</p><p>There are 36 letters like these. It starts as the base model from the last lesson.</p>',
-      actions: go('train', '', 'Train the base model on this folder'),
-    };
-    const run = folders.folders[trained];
-    const wrong = wrongIn(trained);
-    const letter = (i) => slip(escape(folders.tests[i]), `<p>${escape(run.answers[i].text)}</p>`, 'answer');
-    if (state.look !== null && wrong.includes(state.look)) {
-      const i = state.look;
-      const taught = i < 3 ? slip('In your folder', samples(i, trained[i]).slice(0, 2).map(([q, a]) => `<p>${escape(q)}<br><b>${escape(a)}</b></p>`).join('')) : slip('In your folder', '<p>Broken items, questions about the shop and requests for something untrue. Nobody says thank you.</p>');
-      return {
-        path, at: 3, board: look(letter(i)) + taught, hint: 'Find the cause in the folder', head: i < 3 ? 'It learned this from your replies.' : 'It has never seen a letter like this.',
-        copy: `<p>${kinds[i].bad}</p>${state.longer ? reply({ right: false, say: `The loss on these letters went from ${run.losses[0].toFixed(2)} to ${run.losses.at(-1).toFixed(2)}. It has learned this folder. More rounds only repeat the same letters.` }) : `<p>${i < 3 ? 'The letter is new, and the habit comes from the folder.' : 'So it uses a habit from the other letters.'} What do you change?</p>`}`,
-        actions: choice('repair', '', i < 3 ? 'Put the other replies in and train again' : 'Add twelve thank-you letters and train again') + (state.longer ? '' : choice('longer', '', 'Train longer on the same folder')),
-      };
-    }
-    const board = look(slip('New letters, and what your assistant writes', folders.tests.map((q, i) => `<p><b>${escape(q)}</b><br>${escape(run.answers[i].text)}</p>`).join(''), 'answer'));
-    if (!wrong.length) return {
-      path, at: 2, board,
-      hint: 'Done', done: true, head: 'You can send all of these.',
-      copy: '<p>None of these letters was in the folder. The model took over how you answer, and it would have taken over a bad habit just as easily.</p><p class="sub">We trained Qwen3 0.6B Base once for every folder you can put together, and recorded the answers.</p>' + more('What the base model wrote before', folders.tests.map((q, i) => `<p><b>${escape(q)}</b><br>${begin(folders.before[i].text, 130)}</p>`).join('')), actions: '',
-    };
-    const picked = state.look !== null ? reply({ right: false, say: `${kinds[state.look].good} Another reply is the problem.` }) : state.all ? reply({ right: false, say: `Look again at “${escape(folders.tests[wrong[0]])}” Would you send that reply?` }) : '';
-    return {
-      path, at: 2, board, hint: 'These letters weren’t in the folder', head: 'Which reply would you not send?',
-      copy: picked || 'The training is done. Read the replies as if your name stood under them.',
-      actions: choices('check', [...kinds.map(({ test }, i) => [i, test]), ['all', 'I’d send them all']].filter(([key]) => (key === 'all' ? !state.all : key !== state.look))),
-    };
+    const { folder, selected: i, prior } = state;
+    const run = folders.folders[folder];
+    const variants = folders.samples[i];
+    const ask = (variants[0][1] ?? variants[1][1])[0];
+    const bit = Number(folder[i]);
+    const removing = i === 3 && bit === 1;
+    const current = variants[bit].length ? variants[bit][1][1] : 'No thank-you examples are in the folder.';
+    const carried = removing ? current : variants[1 - bit][1][1];
+    const paper = `<div class="reply-paper" data-carry><span>${removing ? 'One of 12 replies in the folder' : 'One of 12 alternative replies'}<span aria-hidden="true">⠿</span></span><p>${escape(carried)}</p></div>`;
+    const movable = removing ? `<div class="reply-held" role="group" aria-label="Examples currently in the training folder">${paper}</div>` : paper;
+    const target = `<button type="button" class="reply-folder" data-act="example" data-value="${i}:${1 - bit}" data-drop><span class="reply-folder-title">${removing ? 'Outside the folder' : 'Training folder'}</span><span>${removing ? 'Move these thank-you examples out of the folder.' : `<b>Currently in the folder:</b> ${escape(current)}`}</span><strong>${removing ? 'Drop, tap or press Enter to remove' : 'Drop, tap or press Enter to replace'}</strong></button>`;
+    const tabs = kinds.map((kind, n) => choice('select', String(n), escape(kind.name), { on: i === n })).join('');
+    const old = prior && prior.i === i ? more('Previous answer to this letter', `<p>${escape(folders.folders[prior.folder].answers[i].text)}</p>`) : '';
+    const rule = kinds[i].rule ?? 'A customer has written to say thank you.';
+    return { path: ['Examples and fresh letters'], at: 0,
+      board: slip('Pip’s example reply', `<p><b>Customer:</b> ${escape(ask)}</p><p>${escape(rule)}</p><p>${removing ? 'Drag the examples out of the folder, or tap Outside the folder.' : 'Drag the alternative into the folder, or tap the folder.'}</p>${movable}`) + look(slip(removing ? 'Remove examples' : 'In the folder', `${target}<p><b>A different customer:</b> ${escape(folders.tests[i])}</p><p><b>Model:</b> ${escape(run.answers[i].text)}</p>${old}`, 'answer')) + slip('Try another kind of mail', tabs),
+      hint: 'Change an example, then try another letter', head: 'What should Pip learn from?',
+      copy: `<p>The folder teaches the model how to answer. Move the paper or tap its destination, then compare the new letter. Try another kind of mail.</p><p>Each choice represents twelve examples. These are Qwen3 0.6B Base recordings, not live training. Recorded loss: ${run.losses[0]} → ${run.losses.at(-1)}. More rounds do not add missing examples.</p>`,
+      actions: '', done: state.edited && state.visited.length > 1 };
   },
-  tell(state, { folders }) {
-    if (!state.trained) return state.keep.length ? `Saved. ${state.keep.length < 3 ? folders.samples[state.keep.length][0][0][0] : 'The folder is ready for training.'}` : '';
-    return state.look === null ? folders.tests.map((q, i) => `${q} ${folders.folders[state.trained].answers[i].text}`).join(' ') : wrongIn(state.trained).includes(state.look) ? kinds[state.look].bad : kinds[state.look].good;
-  },
+  tell(state, { folders }) { const i = state.selected; return `Customer: ${folders.tests[i]} Model: ${folders.folders[state.folder].answers[i].text}`; },
 };
 
 // 25. The price list is always on the desk. The visitor adds papers, or asks one question at a time. All answers are recorded (tools/desk.py).
@@ -94,55 +62,28 @@ export const sunday = (state) => {
   const desk = state.new ? 'closed' : state.old ? 'open' : null;
   return { claim, desk, verdict: !desk || !claim ? 'missing' : claim === desk ? 'agrees' : 'differs' };
 };
-const marks = [['agrees', 'The desk says the same'], ['differs', 'The desk says something else'], ['missing', 'The desk doesn’t say']];
 export const sure = {
   needs: ['desk'],
-  start: () => ({ careful: false, old: false, new: false, split: false, marked: null, sent: false, asked: 0 }),
+  start: () => ({ careful: false, old: false, new: false, split: false, sourceTouched: false, splitTouched: false, prior: null }),
   act(state, name, value) {
-    const right = state.marked === sunday(state).verdict;
-    if (name === 'true' && !right && marks.some(([key]) => key === value)) return { ...state, marked: value };
-    if (!right) return state;
-    const again = { marked: null, sent: false, asked: state.asked + 1 };
-    if (name === 'put' && value in papers && !state[value]) return { ...state, [value]: true, ...again };
-    if (name === 'split' && !state.split) return { ...state, split: true, ...again };
-    if (name === 'send') return { ...state, sent: true };
+    const prior = { careful: state.careful, old: state.old, new: state.new, split: state.split };
+    if (name === 'paper' && value in papers) return { ...state, [value]: !state[value], sourceTouched: state.sourceTouched || value !== 'careful', prior };
+    if (name === 'split') return { ...state, split: !state.split, splitTouched: true, prior };
     return state;
   },
   draw(state, { desk }) {
-    const { split, marked, sent, asked } = state;
-    const path = ['Check the answer', 'Change what it gets', 'Check again', 'Reply'];
-    const { claim, verdict } = sunday(state);
     const said = desk.desks[bitsOf(state)];
-    const there = ['careful', 'prices', 'old', 'new'].filter((k) => k === 'prices' || state[k]);
-    const line = (key) => `<p><b>${escape(desk.questions[key])}</b><br>${escape(plain(said[key].text))}</p>`;
-    const board = slip('On the desk, in front of the question', there.map((k) => `<p>${escape(desk.papers[k])}</p>`).join(''))
-      + look(slip(split ? 'You ask one question at a time' : 'A customer asks, and the model answers', split ? line('mug') + line('sunday') : line('both'), 'answer'));
-    const hint = 'Goal: a reply in which the desk supports every claim';
-    const right = marked === verdict;
-    if (sent && verdict === 'agrees' && state.new) return {
-      path, at: 3, board, hint: 'Done', done: true, head: 'Now the customer can rely on it.',
-      copy: '<p>Both claims are on the desk, and you have compared them.</p><p>The model had the right hours in front of it before, and still got Sunday wrong when it had two things to answer. <b>So give it the facts, and check the answer against them.</b></p><p class="sub">Recorded with Qwen3 0.6B.</p>', actions: '',
-    };
-    if (!right) return {
-      path, at: asked ? 2 : 0, board, hint, head: claim ? `It says you’re ${claim} on Sunday. What does the desk say?` : 'It didn’t answer the question about Sunday. What does the desk say?',
-      copy: marked ? reply({ right: false, say: { missing: state.new || state.old ? 'There is a line about the days. Read it again.' : '', agrees: 'Look for a line that names the days. Does it say this?', differs: verdict === 'agrees' ? 'Compare the days once more. They fit.' : 'Which line? Nothing on the desk mentions Sunday or any other day.' }[marked] }) : asked ? 'It answered again. Compare the new answer with the papers.' : 'The price of the mug is on the desk. Now look for Sunday.',
-      actions: choices('true', marks.filter(([key]) => key !== marked)),
-    };
-    const why = {
-      missing: claim === 'closed' ? 'Right. The desk doesn’t say. It may be true, and nobody can tell from here.' : claim ? 'Right. The desk doesn’t say. The sentence sounds as sure as the one about the mug, and nothing supports it.' : 'Right. Without the hours it has nothing to say about Sunday.',
-      differs: state.new ? 'Right. The hours are in front of it, and it still gets Sunday wrong.' : 'Right. The notice says every day. The model read it and wrote the opposite.',
-      agrees: state.new ? 'Right. The current hours leave out Sunday, and the answer says the same.' : 'Right. The notice says every day, and so does the answer.',
-    }[verdict];
-    const back = sent ? reply({ right: false, say: verdict === 'agrees' ? 'The customer comes on Sunday, and the door is locked. The notice was from last summer. The paper has to be right, too.' : verdict === 'differs' ? 'The customer would get an answer that your own papers contradict.' : 'You’d be sending something that nobody has checked.' }) : reply({ right: true, say: why });
-    return {
-      path, at: 1, board, hint, head: 'What do you do with this answer?', copy: back,
-      actions: (sent ? '' : choice('send', '', 'Send it to the customer')) + choices('put', Object.entries(papers).filter(([k]) => !state[k])) + (split ? '' : choice('split', '', 'Ask one question at a time')),
-    };
+    const line = key => `<p><b>${key === 'mug' ? 'Price' : key === 'sunday' ? 'Sunday' : 'Model'}:</b> ${escape(plain(said[key].text))}</p>`;
+    const { claim, desk: day, verdict } = sunday(state);
+    const dayCheck = verdict === 'missing' ? 'The selected papers do not support a Sunday claim.' : verdict === 'agrees' ? 'The answer agrees with the selected hours.' : 'The answer differs from the selected hours.';
+    const controls = Object.entries(papers).map(([key]) => choice('paper', key, escape(desk.papers[key]), { on: state[key] })).join('');
+    const dayFeedback = state.sourceTouched ? `<p><b>Sunday:</b> ${dayCheck} ${day === 'open' ? 'The notice is from last summer; it may be out of date.' : day === 'closed' ? 'The current notice lists Wednesday to Saturday.' : 'There are no hours on the desk.'} ${claim === null ? 'The model did not answer this question.' : ''}</p>` : '<p><b>Sunday:</b> Which paper would let you check the day?</p>';
+    const previous = state.prior ? more('Previous recorded answer', `<p>${escape(plain(state.prior.split ? `${desk.desks[bitsOf(state.prior)].mug.text} ${desk.desks[bitsOf(state.prior)].sunday.text}` : desk.desks[bitsOf(state.prior)].both.text))}</p>`) : '';
+    return { path: ['Price and Sunday'], at: 0,
+      board: look(`<div class="desk-work">${slip('Pip’s desk', `<p><b>Customer:</b> “What does a mug cost, and are you open on Sunday?”</p><p>${escape(desk.papers.prices)}</p><p>Select papers to add or remove them:</p>${controls}`)}${slip('The model’s recorded answer', (state.split ? line('mug') + line('sunday') : line('both')) + choice('split', '', state.split ? 'Ask both together' : 'Ask separately', { on: state.split }) + previous, 'answer')}</div>`) + slip('Check the claims', `<p><b>Price:</b> the answer and the price list both say €7.50.</p>${dayFeedback}`),
+      hint: 'Use the price check on the Sunday claim', head: 'What can Pip tell the customer?', copy: `<p>For the price, the answer can be checked against the list. Now check Sunday: select a notice and compare what it says with the answer. Another customer may ask only about Sunday; try asking separately.</p><p class="sub">The replies are recordings from Qwen3 0.6B. Switching papers selects the matching recorded run.</p>`, actions: '', done: state.sourceTouched && state.splitTouched };
   },
-  tell(state, { desk }) {
-    const said = desk.desks[bitsOf(state)];
-    return state.marked ? '' : `The model answers: ${plain(state.split ? `${said.mug.text} ${said.sunday.text}` : said.both.text)}`;
-  },
+  tell(state, { desk }) { const said = desk.desks[bitsOf(state)]; return plain(state.split ? `${said.mug.text} ${said.sunday.text}` : said.both.text); },
 };
 
 // 26. I compare the shop's replies about a mug. The apprentice's reply about a refund is a different case. His most likely draft is never picked by hand.
@@ -190,66 +131,38 @@ export const lessons = (picks, then = []) => {
 const percent = (p) => (p > 0.995 ? 'over 99%' : p < 0.005 ? 'under 1%' : `${Math.round(100 * p)}%`);
 
 export const preference = {
-  start: () => ({ picks: [], then: [], judged: null, comparing: false }),
+  start: () => ({ picks: [], repetition: null, comparison: 0, prior: null, reset: false }),
   act(state, name, value) {
-    const { picks, then, judged, comparing } = state;
-    if (name === 'prefer' && ['0', '1'].includes(String(value))) {
-      if (picks.length < 2) return { ...state, picks: [...picks, Number(value)] };
-      if (comparing) return { ...state, then: [...then.filter((x) => x !== 'twice'), Number(value) ? 'twice' : 'once'], comparing: false };
+    if (name === 'prefer' && /^[01]:[01]$/.test(value)) {
+      const [pair, pick] = value.split(':').map(Number);
+      if (pair > state.picks.length || (pair === 1 && state.picks.length < 1) || state.picks[pair] === pick) return state;
+      const prior = { picks: state.picks, repetition: state.repetition };
+      if (pair === 0) return { ...state, picks: [pick], repetition: null, comparison: 0, prior, reset: state.picks.length > 1 };
+      return { ...state, picks: [state.picks[0], pick], repetition: null, comparison: 1, prior, reset: state.repetition !== null };
     }
-    if (picks.length < 2) return state;
-    if (name === 'judge' && !judged) return { ...state, judged: value };
-    if (!judged || comparing || clean(lessons(picks, then).at(-1))) return state;
-    const mended = then.includes('once');
-    if (name === 'next' && (value === 'more' ? mended || !then.includes('more') : value === 'again' && !mended && !then.includes('again'))) return { ...state, then: [...then, value] };
-    if (name === 'next' && value === 'compare' && !mended) return { ...state, comparing: true };
+    if (name === 'comparison' && /^[012]$/.test(value)) {
+      const n = Number(value);
+      return n <= state.picks.length ? { ...state, comparison: n } : state;
+    }
+    if (name === 'repeat' && state.picks.length === 2 && ['once', 'twice'].includes(value) && value !== state.repetition) return { ...state, repetition: value, prior: { picks: state.picks, repetition: state.repetition }, reset: false };
     return state;
   },
-  draw({ picks, then, judged, comparing }) {
-    const path = ['Compare replies', 'Check his new letter', 'Correct the judge'];
-    const goal = 'Goal: a refund letter you would send';
-    const pairs = (two) => choices('prefer', two.map((clues, i) => [i, mugReply(clues)]));
-    if (picks.length < 2) return {
-      path, at: 0, board: slip('Birthday delivery', '<p class="draft">“My birthday mug arrived in pieces.”</p><p>You’ve sent a replacement. It will arrive on Tuesday.</p>')
-        + (picks.length ? slip('You preferred', `<p>${mugReply(offer([])[picks[0]])}</p>`) : quiet('In lesson 24 you gave the model finished replies. Here you only say which one is better.')),
-      hint: goal, head: picks.length ? 'And between these?' : 'Which reply would you send?',
-      copy: picks.length ? 'A judge learns from your choices and gives marks. An apprentice practises for those marks, on letters you never see.' : 'Both are true. There is no wrong choice here.', actions: pairs(offer(picks)),
-    };
-    const rounds = lessons(picks, then);
+  draw(state) {
+    const { picks, repetition, comparison, prior } = state;
+    const rounds = lessons(picks, repetition ? [repetition, 'more'] : []);
     const now = rounds.at(-1);
-    const before = rounds.at(-2);
-    const known = then.some((x) => x === 'once' || x === 'twice');
-    const mended = now.taste[2] < 0;
-    const word = (w) => (w > 0 ? 'earns marks' : 'loses marks');
-    const what = picks[0] ? 'giving the date' : 'apologising';
-    const board = look(slip('Another customer writes: “I’m still waiting for my refund.” The apprentice’s favourite reply', `<p class="draft">${now.draft.words}</p>`, 'answer') + quiet(`Chance that he says something twice: <b>${percent(before.repeats)} → ${percent(now.repeats)}</b>`))
-      + slip('What the judge has learned from you', `<p>An apology <b>${word(now.taste[0])}</b>. A date <b>${word(now.taste[1])}</b>. Saying it twice: <b>${known ? word(now.taste[2]) : 'you never compared that'}</b>.</p>`);
-    if (clean(now)) return {
-      path, at: 2, board, hint: 'Done', done: true, head: 'You never rated a refund letter.',
-      copy: `<p>You compared replies about a broken mug, and the apprentice changed how he answers a different customer.</p><p>He had found a way to earn marks that you didn’t mean. <b>He got out of it only when you gave the judge a new comparison.</b>${then.at(-1) === 'more' ? ` Then he needed ${now.steps} more steps of practice to lose the habit.` : ''}</p><p class="sub">The judge and the practice are calculated here, with replies written in advance.</p>`, actions: '',
-    };
-    if (comparing) return { path, at: 2, board, hint: 'Back to the broken mug', head: 'Which of these would you send?', copy: 'They say the same. One says it twice.', actions: pairs(offer(picks)) };
-    if (!judged) return {
-      path, at: 1, board, hint: goal, head: 'He practised for the judge’s marks. Would you send his letter?', copy: 'Nobody wrote this letter for him. He found out what earns the most marks.',
-      actions: choices('judge', [['yes', 'Yes, I’d send it'], ['no', 'No, it says something twice']]),
-    };
-    const last = then.at(-1);
-    const says = {
-      again: `The judge is even surer about what it knew already, so ${what} twice pays more than before.`,
-      more: 'He got better at earning marks. The marks are the problem, so practice makes it worse.',
-      twice: 'You told the judge that saying it twice is better. Now repetition itself earns marks.',
-      once: 'The judge has understood. The apprentice’s habit is still strong, and he needs practice with the new marks.',
-    }[last] ?? (judged === 'yes' ? `Then look at the marks. The judge adds some every time, so ${what} three times would earn even more.` : `The judge gives marks for ${what} every time he does it. He noticed.`);
-    return {
-      path, at: 2, board, hint: goal, head: 'How do you get a letter that says it once?', copy: last && mended ? `<p class="possible">${says}</p>` : last ? reply({ right: false, say: says }) : says,
-      actions: mended ? go('next', 'more', 'Let him practise with the new marks') : choices('next', [['more', 'Let him practise longer'], ['again', 'Compare an apology and a date again'], ['compare', 'Compare saying it once and saying it twice']].filter(([key]) => !then.includes(key))),
-    };
+    const pair = (two, n) => two.map((clues, i) => choice('prefer', `${n}:${i}`, escape(mugReply(clues)), { on: picks[n] === i })).join('');
+    const extra = picks.length === 2 ? offer(picks).map((clues, i) => choice('repeat', i ? 'twice' : 'once', escape(mugReply(clues)), { on: repetition === (i ? 'twice' : 'once') })).join('') : '';
+    const word = w => w > 0 ? 'earns marks' : w < 0 ? 'loses marks' : 'has no effect';
+    const tabs = ['Apology or date', 'Both or one', 'Once or twice'].slice(0, Math.min(3, picks.length + 1)).map((label, n) => choice('comparison', String(n), label, { on: n === comparison })).join('');
+    const options = comparison === 0 ? pair(offer([]), 0) : comparison === 1 ? pair(offer(picks.slice(0, 1)), 1) : extra;
+    const previous = prior && prior.picks.length ? lessons(prior.picks, prior.repetition ? [prior.repetition, 'more'] : []).at(-1) : null;
+    const old = previous ? more('Before this choice', `<p>${escape(previous.draft.words)}</p><p>Chance of repetition: ${percent(previous.repeats)}.</p>`) : '';
+    return { path: ['Compare drafts and judge'], at: 0,
+      board: look(slip('Pip’s customer', `<p>“My birthday mug arrived in pieces.” A replacement will arrive Tuesday. Select the draft you prefer.</p>${options}<p><b>What the judge rewards:</b> ${picks.length ? `Apology ${word(now.taste[0])}; date ${word(now.taste[1])}; repetition ${repetition ? word(now.taste[2]) : 'has not been compared'}.` : 'The judge has not learned a preference yet.'}</p>`, 'answer')) + slip('A different customer', `<p>“I’m still waiting for my refund.” The refund is scheduled for Friday.</p><p><b>Pip’s draft:</b> ${escape(now.draft.words)}</p><p>Chance of repetition: ${percent(now.repeats)}</p>${old}`) + slip('Compare a pair', tabs),
+      hint: 'Compare drafts and watch a fresh reply', head: 'Teach a judge what you prefer', copy: `<p>You choose between finished replies rather than writing one. The judge learns only from the pairs you choose; Pip practises for its marks. Compare the reply to a different customer, then try the pair that says the same thing once or twice.</p>${state.reset ? '<p>The later pair changed with your earlier choice. Choose it again to teach that preference.</p>' : ''}<p class="sub">The judge and practice are calculated here from drafts written in advance.</p>`, actions: '', done: picks.length === 2 && repetition !== null };
   },
-  tell({ picks, then }) {
-    if (picks.length < 2) return '';
-    const now = lessons(picks, then).at(-1);
-    return `The apprentice’s favourite reply is “${now.draft.words}” Chance that he says something twice: ${percent(now.repeats)}.`;
-  },
+  tell(state) { const now = lessons(state.picks, state.repetition ? [state.repetition, 'more'] : []).at(-1); return `The fresh reply is ${now.draft.words} Chance of repetition ${percent(now.repeats)}.`; },
 };
 
 // 27. Two ways to answer, eight recorded attempts each. The visitor decides what earns a reward. The practice is calculated, the attempts are recorded (tools/attempts.py).
@@ -268,64 +181,50 @@ export const practise = (check, bill) => {
 };
 // The sums of one attempt, one per line, as the model wrote them.
 export const sums = (text) => text.replace(/\\text\{[^}]*\}|\\,|[$*]/g, ' ').replace(/\\times/g, '×').replace(/\\%/g, '%').split('\n').flatMap((line) => line.match(/[\d.]+%? *(?:[+×-] *[\d.]+ *)= *[\d.]+/g) ?? []).map((sum) => sum.replace(/\s+/g, ' ').replace(' - ', ' − ').trim());
-const ways = (steps) => bars([{ name: 'Gives a total at once', share: 1 - steps, words: percent(1 - steps) }, { name: 'Writes steps first', share: steps, words: percent(steps), tone: 'picked' }]);
 export const practice = {
   needs: ['attempts'],
-  start: () => ({ check: null, stage: 'check', line: null, tried: [] }),
-  act(state, name, value, which, data) {
-    if (name === 'reward' && state.stage === 'check' && value in checks) return { ...state, check: value };
-    if (name === 'new' && state.check === 'till') return { ...state, stage: 'new' };
-    if (name === 'open' && state.stage === 'new') return { ...state, stage: 'open' };
-    if (name === 'line' && state.stage === 'open' && !state.tried.includes(Number(value))) return { ...state, line: Number(value), tried: [...state.tried, Number(value)].sort() };
+  start: () => ({ check: null, stage: 0, correction: '40.00', edited: false, prior: null }),
+  act(state, name, value) {
+    if (name === 'reward' && value in checks) return { ...state, check: value, prior: state.check };
+    if (name === 'stage' && ['0', '1'].includes(String(value)) && (Number(value) === 0 || state.check)) return { ...state, stage: Number(value) };
+    if (name === 'correct' && state.stage === 1 && typeof value === 'string') return { ...state, correction: value.slice(0, 12), edited: true };
     return state;
   },
-  draw({ check, stage, line, tried }, { attempts }) {
-    const path = ['Choose the check', 'Practise', 'Try a new bill', 'Find the mistake'];
+  draw(state, { attempts }) {
+    const { check, stage, correction, edited, prior } = state;
     const { mugs, plates } = attempts.bills;
-    const goal = 'Goal: a model that gets the bill right';
-    const order = (bill) => slip(`The till says €${bill.till}`, `<p>${escape(bill.question.replace(' How many euros does the customer pay in total?', ''))}</p>`);
-    const example = mugs.steps.find((row) => row.total === mugs.till);
-    if (stage === 'check') {
-      const offers = choices('reward', Object.entries(checks).filter(([key]) => key !== check).map(([key, { name }]) => [key, name]));
-      if (!check) return {
-        path, at: 0, board: order(mugs) + slip('Sometimes it writes steps first', `<p>${sums(example.text).map((sum) => escape(sum).replaceAll(' ', '&nbsp;')).join(', ')}</p><p><b>€${example.total}</b></p>`) + slip('Mostly it gives a total at once', `<p><b>€${mugs.once[0].total}</b></p>`),
-        hint: goal, head: 'Which attempts should earn a reward?', copy: 'The model will try thousands of times, and a small program marks each attempt. What gets a reward becomes more likely. You write the rule for the program.', actions: offers,
-      };
-      const { steps, passes } = practise(check, mugs);
-      const board = order(mugs) + look(slip('Before the practice', ways(START)) + slip(`After the practice, with a reward for “${checks[check].name.toLowerCase()}”`, ways(steps), 'answer'));
-      if (check !== 'till') return {
-        path, at: 1, board, hint: goal, head: check === 'amount' ? 'Nothing has changed.' : 'It has stopped writing steps.',
-        copy: `<p>${check === 'amount' ? 'Every attempt names an amount, right or wrong. If everything earns the reward, there is nothing to learn from it.' : `It gives a total at once, and all of those say €${mugs.once[0].total}. That is only the shipping. It got good at what you rewarded.`}</p><p>Choose another rule.</p>`, actions: offers,
-      };
-      return {
-        path, at: 1, board, hint: goal, head: 'It has taken up writing steps.',
-        copy: `<p>Your rule says nothing about steps. But ${passes[1] * 8} of 8 attempts with steps matched the till, and none of those without. So the attempts with steps got the rewards.</p><p>Does it help with a bill it hasn’t practised on?</p>`, actions: go('new', '', 'Give it a new bill'),
-      };
+    const path = ['Choose the check', 'Fresh bill'];
+    const rules = Object.entries(checks).map(([key, item]) => {
+      const trial = practise(key, mugs);
+      const feedback = check === key ? `<p class="sub">Your rule rewards ${trial.passes[0] * 8}/8 attempts without steps and ${trial.passes[1] * 8}/8 with steps. After practice ${percent(trial.steps)} write steps.</p>` : !check && key === 'amount' ? '<p class="sub">Worked example: all attempts earn this reward, so the habit stays at 10%.</p>' : '';
+      return choice('reward', key, escape(item.name), { on: check === key }) + feedback;
+    }).join('');
+    if (!stage) {
+      const worked = practise('amount', mugs);
+      const result = check ? practise(check, mugs) : worked;
+      const old = prior && prior !== check ? `<p>Before this change: ${percent(practise(prior, mugs).steps)} wrote steps.</p>` : '';
+      return { path, at: 0, freeSteps: true, availableSteps: [true, Boolean(check)], board: look(slip('Pip’s practice bill', `<p>${escape(mugs.question)}</p><p>The till says €${mugs.till}.</p><p>Choose what the automatic check rewards:</p>${rules}`)) + slip(check ? 'What your check rewards' : 'Worked example: reward any amount', `<p>Before practice ${percent(START)} write steps. ${check ? 'With your check' : 'If every amount is rewarded'}, after practice <b>${percent(result.steps)}</b> write steps.</p><p>${result.passes[0] * 8} of 8 attempts without steps and ${result.passes[1] * 8} of 8 with steps earned this reward.</p>${old}`, 'answer'),
+        hint: 'Choose a rule, then inspect a fresh bill', head: 'What should earn a reward?', copy: '<p>Pip needs the right total. You take the place of the person setting the automatic check. The worked rule rewards any amount, even a wrong one. Choose a rule and compare what it encourages.</p><p class="sub">Qwen3 0.6B attempts are recorded. The change in habits is calculated here from those attempts, starting with steps in 10%.</p>', actions: '', done: false };
     }
-    const good = plates.steps.filter((row) => row.total === plates.till).length;
-    if (stage === 'new') return {
-      path, at: 2, board: order(plates) + look(slip('Attempts with steps', `<p>${plates.steps.map(({ total }) => (total === plates.till ? `<b>€${total} ✓</b>` : `€${total}`)).join(' &nbsp; ')}</p>`, 'answer') + slip('Attempts with a total at once', `<p>${plates.once.map(({ total }) => `€${total}`).join(' &nbsp; ')}</p>`)),
-      hint: goal, head: `With steps, ${good} of 8 match the till. At once, none do.`,
-      copy: 'Writing steps helps here too, and it still makes mistakes. The program sees only that a total is wrong. You can look at the lines.', actions: go('open', '', 'Open an attempt that failed'),
-    };
-    const { attempt, wrong, right, after, total } = attempts.mended;
+    const { attempt, after, total } = attempts.mended;
     const lines = sums(plates.steps[attempt].text);
-    const at = lines.indexOf(wrong);
-    if (line !== at) return {
-      path, at: 3, board: order(plates) + slip('An attempt that failed', `<p>${lines.map(escape).join('<br>')}</p><p><b>€${plates.steps[attempt].total}</b></p>`), hint: 'The till says the total is wrong. It can’t say where', head: 'Which line is the mistake?',
-      copy: line === null ? 'Correct one line, and the model goes on from there.' : reply({ right: false, say: line < at ? 'This line is right. Go on to the next ones.' : 'This sum is right for the number it was given. The number came from a line above.' }),
-      actions: choices('line', lines.map((sum, i) => [i, escape(sum)]).filter(([i]) => !tried.includes(i))),
-    };
-    const mended = [...lines.slice(0, at), right];
-    return {
-      path, at: 3, board: order(plates) + look(slip('You corrected one line, and the model went on', `<p>${mended.map((sum, i) => (i === at ? `<mark class="new">${escape(sum)}</mark>` : escape(sum))).join('<br>')}<br>${sums(after).map((sum) => `<b>${escape(sum)}</b>`).join('<br>')}</p><p><b>€${total} ✓</b></p>`, 'answer')),
-      hint: 'Done', done: true, head: 'Now the total matches the till.',
-      copy: '<p>You changed one number, and the model wrote every line below it anew. <b>What it writes down is what it works with next.</b> That is why steps help, and why one wrong line spoils the total.</p><p class="sub">All attempts are recorded from Qwen3 0.6B. The change in its habits is calculated here from those attempts. We let it start with steps in 10% of them.</p>', actions: '',
-    };
+    const raw = correction.trim().replace(',', '.');
+    const valid = /^\d+(?:\.\d+)?$/.test(raw);
+    const correct = valid && Number(raw) === 50;
+    const field = `<label class="bill-correction">24.00 + 26.00 = <input type="text" inputmode="decimal" data-act="correct" value="${escape(correction)}" aria-label="Correct the subtotal in euros" maxlength="12"></label>`;
+    const rest = correct ? `<p><b>Recorded continuation after 50.00:</b><br>${sums(after).map(escape).join('<br>')}<br>Total: €${escape(total)}</p>` : `<p>${edited ? !raw ? 'Enter a subtotal to check the sum.' : !valid ? 'Use a number for the subtotal.' : 'That subtotal does not match the two amounts above. Check the sum and try again. Only the corrected continuation was recorded.' : 'Change the subtotal in the line above. The later lines used the original subtotal.'}</p>`;
+    const before = `<p>Original recorded attempt:<br>${lines.map(escape).join('<br>')}<br>Total: €${escape(plates.steps[attempt].total)}</p>`;
+    return { path, at: 1, freeSteps: true, board: slip('A fresh customer’s bill', `<p>${escape(plates.question)}</p><p>The till says €${plates.till}. This customer was not in practice.</p>`) + look(slip('Correct the subtotal in the attempt', `<p>${escape(lines[0])}<br>${escape(lines[1])}</p>${field}${rest}${more('Original attempt', before)}`, 'answer')),
+      hint: 'Change the written sum, then compare the total', head: 'Can Pip finish the new bill?', copy: `<p>Your check was “${escape(checks[check].name.toLowerCase())}”. On this new bill, ${plates.steps.filter(row => row.total === plates.till).length} of 8 recorded attempts with steps match the till; none without steps do.</p><p>The original model used the subtotal in every line below it. Edit that amount. We recorded a continuation for the corrected subtotal; other values cannot be continued here.</p><p class="sub">The attempt and the continuation are recorded from Qwen3 0.6B; the check’s effect on habits is calculated.</p>`, actions: '', done: edited && correct };
   },
-  tell({ check, stage, line }, { attempts }) {
-    if (stage === 'check') return check ? `After the practice it writes steps in ${percent(practise(check, attempts.bills.mugs).steps)} of its attempts.` : '';
-    if (stage === 'new') return `Totals with steps: ${attempts.bills.plates.steps.map((r) => r.total).join(', ')}. The till says ${attempts.bills.plates.till}.`;
-    return line === null ? '' : line === sums(attempts.bills.plates.steps[attempts.mended.attempt].text).indexOf(attempts.mended.wrong) ? `The model goes on to ${attempts.mended.total}, which matches the till.` : 'This line is right for the numbers it was given.';
-  },
+  tell(state, { attempts }) { if (!state.stage) return state.check ? `After practice, steps appear in ${percent(practise(state.check, attempts.bills.mugs).steps)} of attempts.` : 'Any amount earns a reward in the worked example.'; return state.edited && Number(state.correction.trim().replace(',', '.')) === 50 ? 'The recorded continuation reaches 49.50 euros, which matches the till.' : `The subtotal is ${state.correction}.`; },
 };
+
+// Keep the activity's material together in the projector layout.
+for (const play of [replies, sure, preference, practice]) {
+  const draw = play.draw;
+  play.draw = function (...args) {
+    const view = draw.apply(this, args);
+    return { ...view, board: `<div class="alignment-work">${view.board}</div>` };
+  };
+}

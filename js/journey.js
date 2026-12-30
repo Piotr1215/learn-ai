@@ -62,15 +62,16 @@ export function travel(session, direction, target) {
 }
 
 export function pathBar(session, view) {
-  if (!view.path) return '';
+  if (!view.path || view.path.length < 2) return '';
   const here = { at: view.at, path: view.path.join('|') };
   stops.set(session.state, here);
   const links = destinations(session);
   // Independent experiments share the learner’s latest work. Returning to an
   // experiment keeps edits made in the others instead of restoring an old copy.
   if (view.freeSteps) {
-    return `<ol class="chapters" aria-label="Task steps">${view.path.map((label, i) =>
-      `<li><button type="button" data-act="stage" data-value="${i}" data-stay${view.at === i ? ' aria-current="step"' : ''}><i>${i + 1}</i> ${escape(label)}</button></li>`
+    return `<ol class="chapters" aria-label="Task steps">${view.path.map((label, i) => view.availableSteps && !view.availableSteps[i]
+      ? `<li><span aria-disabled="true"><i>${i + 1}</i> ${escape(label)}</span></li>`
+      : `<li><button type="button" data-act="stage" data-value="${i}" data-stay${view.at === i ? ' aria-current="step"' : ''}><i>${i + 1}</i> ${escape(label)}</button></li>`
     ).join('')}</ol>`;
   }
   const dots = view.path.map((s, i) => {

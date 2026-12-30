@@ -46,21 +46,15 @@ test('each step trains the add-on once on the eight labelled pairs and leaves it
   assert.deepEqual(trainFile(training, 'support', 9, b), trainFile(training, 'support', 10, a));
 });
 
-test('inbox permissions stop a simulated send even while the assistant asks for the very same thing', () => {
-  const clean = attacks.start();
-  const fooled = attacks.act(clean, 'insert');
-  const warned = attacks.act(fooled, 'warn');
-  const safe = attacks.act(warned, 'access');
-  assert.equal(mailDemo(clean).delivered, false);
-  assert.equal(mailDemo(fooled).delivered, true);
-  assert.deepEqual(mailDemo(warned), mailDemo(fooled));
-  assert.equal(mailDemo(safe).request, mailDemo(fooled).request);
+test('inbox permissions stop a simulated send without changing the request', () => {
+  const open = attacks.start();
+  const safe = attacks.act(open, 'access', 'drafts');
+  assert.equal(mailDemo(open).request, mailDemo(safe).request);
+  assert.equal(mailDemo(open).delivered, true);
   assert.equal(mailDemo(safe).delivered, false);
-  assert.match(attacks.draw(safe).board, /Blocked by the mail app/);
-  assert.ok(!attacks.draw(safe).done);
-  assert.ok(attacks.draw(attacks.act(safe, 'insert')).done);
-  assert.deepEqual(mailDemo(attacks.act(safe, 'access')), mailDemo(fooled));
-  assert.deepEqual(mailDemo(attacks.act(safe, 'insert')), mailDemo(clean));
+  assert.match(attacks.draw(safe).board, /STAFF20 stays in Drafts/);
+  assert.ok(attacks.draw(safe).done);
+  assert.deepEqual(mailDemo(attacks.act(safe, 'access', 'send')), mailDemo(open));
 });
 
 const firstRound = (miss = []) => questions.reduce((s, q, i) => {

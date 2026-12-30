@@ -92,3 +92,11 @@ test('a dependent step names the next job and yields to a saved result', () => {
   assert.match(tasks(), /data-go="forward"/);
   assert.doesNotMatch(tasks(), /data-act="stage"/);
 });
+
+test('a dependent experiment keeps its place while its inputs are missing', () => {
+  const bar = pathBar(newSession(), { path, at: 0, freeSteps: true, availableSteps: [true, true, false, false] });
+  assert.match(bar, /data-value="1"/);
+  assert.doesNotMatch(bar, /data-value="2"/);
+  assert.match(bar, /aria-disabled="true"><i>3<\/i> Test/);
+  assert.equal(pathBar(newSession(), { path: ['One view'], at: 0 }), '');
+});

@@ -31,7 +31,7 @@ test('each example has a full replay with the same printed output as a normal ru
 });
 
 test('the rows and local scores are snapshots inside the edited function', () => {
-  const result = replay(examples[2].code.replace('2.0', '0'));
+  const result = replay(examples.model.code.replace('2.0', '0'));
   const frames = result.frames.filter(f => f.scope === 'answer' && f.line === 8);
   assert.equal(frames.length, 6);
   assert.equal(frames[0].values.scores, '[]');

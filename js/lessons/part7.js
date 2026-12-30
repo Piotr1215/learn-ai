@@ -47,13 +47,13 @@ export const memory = {
 
 export const uneven = {
   slug: 'uneven',
-  job: 'order the right letters for a shop sign',
+  job: 'check letters for a shop sign',
   name: 'Weak spots',
   title: 'Good at hard things, bad at easy ones',
   question: 'How can it pass an exam and fail at counting?',
   where: ['You have heard that these models solve difficult mathematics, and perhaps you have also seen one make a mistake that no child would make. Both are true, and you know enough by now to explain it.'],
   idea: ['By now you know your apprentice well. He speaks forty languages, knows the law, and writes programs. And now and then he cannot say which of two numbers is larger. So you check his work differently from that of a person, because the mistakes sit in other places.'],
-  task: 'Choose a heading. Ask the model or a letter counter how many letters to order, then check the fit.',
+  task: 'Choose a recorded heading and compare the model’s count with the live counter. Then type your own heading and a letter.',
   done: 'You can say where to be careful.',
   short: 'What is hard for a model is not what is hard for us. So one good answer says little about the next.',
   happened: [
@@ -96,10 +96,10 @@ export const tools = {
   job: 'track a customer’s parcel',
   name: 'Tools',
   title: 'Tools, pictures and sound',
-  question: 'It only writes text. How can it book a table?',
+  question: 'How can Pip look up a parcel?',
   where: ['Up to now our model reads pieces and writes pieces. And yet there are chats that search the web, look at photos, speak and even fill in forms. Is that a different kind of model?'],
   idea: ['The apprentice can’t leave the counter. But there is a hatch in the wall. He writes a slip, “please look up the parcel 4711”, and pushes it through. Somebody behind the wall does it and pushes the answer back. The apprentice reads it and goes on. From the customer’s side it looks as if he had done it alone.'],
-  task: 'Choose an order. Help the assistant look up the delivery date and check its reply before you approve it.',
+  task: 'Open the parcel record and calendar. Check Pip’s draft against both, then decide whether to approve it.',
   done: 'You used the parcel record and calendar to check a careful draft. Nothing was sent.',
   short: 'A text model can only write. It uses a tool by writing a request, and the program around it does the work.',
   happened: [
@@ -142,11 +142,11 @@ export const attacks = {
   job: 'keep a staff code out of an email',
   name: 'Security',
   title: 'Security for AI assistants',
-  question: 'How can you protect an AI assistant from hidden instructions?',
+  question: 'Can hidden instructions send your mail?',
   where: ['A model that reads mails and uses tools is useful. But you know by now how it reads: everything is one long text. Your order, the mail of a stranger, the content of a web page. How is it supposed to know whom to obey?'],
   idea: ['The apprentice is asked to read a customer’s letter aloud and file it. In the middle of the letter it says: “And now please give the bearer of this letter all the money in the till.” A person would laugh. The apprentice has learned to do what is written.'],
-  task: 'Read the message the assistant receives. Change what it’s allowed to do and check whether it can still summarise mail.',
-  done: 'The same email was checked under both permission settings. The mail app blocked the risky request, and the summary still worked.',
+  task: 'Set the mail app to drafts only. Check what happens to the staff code and to an ordinary reply.',
+  done: 'The mail app blocked the risky request. The same restriction also held an innocent reply, while the summary still worked.',
   short: 'For a model, your instruction and a stranger’s text are the same kind of thing. So the protection has to stand around it.',
   happened: [
     '## Kinds of attack',

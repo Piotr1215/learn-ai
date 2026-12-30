@@ -26,11 +26,22 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
   assert.equal(Object.keys(examples).length, course.length);
   for (const lesson of course) {
     const { number, slug } = lesson;
-    const example = examples[number];
+    const example = examples[slug];
     const page = codeSection(lesson, false);
     assert.ok(example.title && example.try && example.why && example.code);
+    assert.ok(example.full.title && example.full.try && Array.isArray(example.full.dependencies));
+    const full = readFileSync(new URL(`../python/${slug}.py`, import.meta.url), 'utf8');
+    assert.ok(full.includes(example.full.title) && full.includes(example.full.try));
+    assert.match(full, /# \/\/\/ script/);
+    assert.ok(page.includes(`href="python/${slug}.py"`));
+    assert.ok(page.includes(`uv run python/${slug}.py`));
+    assert.match(page, /MicroPython/);
+    const notes = book.cells[(number - 1) * 3 + 2].source;
+    assert.ok(notes.includes(`python/${slug}.py`));
+    assert.ok(notes.includes(example.full.try));
     assert.ok(index.includes('href="#' + slug + '-code"'));
     assert.match(page, /<textarea/);
+    assert.match(page, /Python · browser example/);
     assert.doesNotMatch(page, /<details class="notebook" open/);
     assert.match(codeSection(lesson, true), /<details class="notebook" open/);
     const cell = book.cells[(number - 1) * 3 + 1];
@@ -45,8 +56,8 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
 
 test('the learner decides what the code does and a new run gets a clean interpreter', () => {
   const run = (source) => execute(mod, source);
-  assert.match(run(examples[28].code).text, /30\.0|30 %/);
-  assert.match(run(examples[28].code.replace('first = 1','first = 0')).text, /16\.2/);
+  assert.match(run(examples.lora.code).text, /30\.0|30 %/);
+  assert.match(run(examples.lora.code.replace('first = 1','first = 0')).text, /16\.2/);
   assert.deepEqual(run('name = "Maya"\nprint(name)'), { ok: true, text: 'Maya' });
   assert.match(run('print(name)').text, /NameError/);
   assert.match(run('print(').text, /SyntaxError/);
@@ -56,4 +67,26 @@ test('the learner decides what the code does and a new run gets a clean interpre
   assert.equal(run('print("a")\0').ok, false);
   assert.match(run('for i in range(5000): print("hello")').text, /Output stopped/);
   assert.equal(run('print(1+2)').text, '3');
+});
+
+
+test('lesson slugs keep the same examples when the curriculum is reordered', () => {
+  const shuffled = [...course].reverse().map((lesson, i) => ({...lesson, number:i+1}));
+  const book = notebook(shuffled);
+  assert.equal(book.cells.length, 99);
+  for (const [i, lesson] of shuffled.entries()) {
+    assert.equal(book.cells[i*3+1].source, examples[lesson.slug].code);
+    assert.ok(book.cells[i*3+2].source.includes(`python/${lesson.slug}.py`));
+  }
+});
+
+test('the wrapping example keeps a conflicting choice from starting', () => {
+  const original = execute(mod, examples.layer.code);
+  assert.equal(original.ok, true);
+  assert.match(original.text, /paper: 0 bag: 0 start: False/);
+  assert.match(original.text, /paper: 1 bag: 0 start: True/);
+  assert.match(original.text, /paper: 0 bag: 1 start: True/);
+  assert.match(original.text, /paper: 1 bag: 1 start: False/);
+  const changed = execute(mod, examples.layer.code.replace('penalty = 2', 'penalty = 0'));
+  assert.match(changed.text, /paper: 1 bag: 1 start: True/);
 });

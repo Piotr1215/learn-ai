@@ -23,7 +23,8 @@ export const dial = (score, label, { goal, bare } = {}) => {
 // Lesson 10. An invented hill: the loss is the distance to 4, times itself.
 export const hillLoss = (weight) => (weight - 4) ** 2;
 export const hillSlope = (weight) => 2 * (weight - 4);
-export const hill = (walk, { clear = false, hops = false } = {}) => {
+// `bare` leaves out the words, for two small hills side by side.
+export const hill = (walk, { clear = false, hops = false, bare = false } = {}) => {
   const w = walk.at(-1);
   const x = (k) => 54 + k * 70;
   const y = (k) => 283 - 15 * (k - 4) ** 2;
@@ -38,7 +39,7 @@ export const hill = (walk, { clear = false, hops = false } = {}) => {
   const flag = `<g transform="translate(${a} ${b})">${path('M0 0V-61', 'none', 5)}${path('M0-63L55-49 0-33Z', red)}${dot(0, 0, 10, stock, 4)}${dot(0, 0, 4, ink, 1)}</g>`;
   const jumps = hops ? walk.slice(1).map((k, i) => { const [p, q, r, s] = [x(walk[i]), y(walk[i]), x(k), y(k)]; return path(`M${p} ${q}Q${(p + r) / 2} ${Math.min(q, s) - 24 - Math.abs(p - r) / 5} ${r} ${s}`, 'none', 4, red, '9 7'); }).join('') : '';
   return picture(668, 336, sky + ground + fog + jumps + walk.slice(0, -1).map((k) => dot(x(k), y(k), 8, stock)).join('') + path(`M${a - dx} ${b - dx * tilt}L${a + dx} ${b + dx * tilt}`, 'none', 9, blue) + flag
-    + text(23, 36, 'Lower weight', 22, { at: 'start' }) + text(644, 36, 'Higher weight', 22, { at: 'end' }) + text(334, 321, 'Lower down means less loss', 23), `Weight ${short(w, 3)}, loss ${hillLoss(w).toFixed(2)}. ${clear ? 'The valley bottom is at weight 4.' : w === 4 ? 'The ground is flat here.' : w > 4 ? 'The ground falls to the left.' : 'The ground falls to the right.'}`);
+    + (bare ? '' : text(23, 36, 'Lower weight', 22, { at: 'start' }) + text(644, 36, 'Higher weight', 22, { at: 'end' }) + text(334, 321, 'Lower down means less loss', 23)), `Weight ${short(w, 3)}, loss ${hillLoss(w).toFixed(2)}. ${clear ? 'The valley bottom is at weight 4.' : w === 4 ? 'The ground is flat here.' : w > 4 ? 'The ground falls to the left.' : 'The ground falls to the right.'}`);
 };
 
 // Two weights, seen from above.
@@ -72,7 +73,7 @@ export const lines = (runs, { steps, max, aria }) => {
   const x = (i) => 58 + (i / steps) * 575;
   const y = (v) => 266 - (Math.min(v, max) / max) * 226;
   const grid = [0, 0.5, 1].map((s) => path(`M58 ${y(s * max)}H633`, 'none', 1.5, '#8a9a99') + text(48, y(s * max) + 7, (s * max).toFixed(1), 19, { at: 'end' })).join('');
-  const body = runs.map(({ name, values, fill, dash = '' }) => path(values.slice(0, steps + 1).map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''), 'none', 5, fill, dash) + (steps <= 10 ? values.slice(0, steps + 1).map((v, i) => dot(x(i), y(v), 5, fill, 2)).join('') : '')).join('');
+  const body = runs.map(({ values, fill, dash = '', points = false }) => path(values.slice(0, steps + 1).map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(''), 'none', 5, fill, dash) + (points || steps <= 10 ? values.slice(0, steps + 1).map((v, i) => dot(x(i), y(v), 5, fill, 2)).join('') : '')).join('');
   return picture(668, 316, rect(2, 2, 664, 312, stock, 15, 4) + grid + body + text(58, 298, '0', 19) + text(633, 298, `${steps} steps`, 19, { at: 'end' }) + text(66, 28, 'Loss', 19, { at: 'start' }), aria)
     + `<ul class="key">${runs.map(({ name, fill }) => `<li><i style="background:${fill}"></i>${name}</li>`).join('')}</ul>`;
 };
@@ -80,9 +81,11 @@ export const lines = (runs, { steps, max, aria }) => {
 // Lesson 13. The chain of two weights. `shown` slopes have been worked out, `at` is the place in question.
 export const slopes = [['guess', 3, -4], ['second weight', 0.5, -24], ['middle number', 6, -2], ['first weight', 3, -4]];
 // `after` is the two weights as they are now.
-export const chain = ({ shown = 0, at = -1, forward = 2, after = null }) => {
+// `clue` and `target` belong to another example, tried with the weights in `after`.
+export const chain = ({ shown = 0, at = -1, forward = 2, after = null, clue = 2, target = 5 }) => {
   const [one, two] = after ?? [3, 0.5];
-  const values = [2, one, 2 * one, two, 2 * one * two];
+  const values = [clue, one, clue * one, two, clue * one * two];
+  const loss = (target - values[4]) ** 2;
   const node = (x, i) => {
     const weight = i % 2;
     const k = [-1, 3, 2, 1, 0][i];
@@ -93,26 +96,9 @@ export const chain = ({ shown = 0, at = -1, forward = 2, after = null }) => {
       + rect(x - 46, y - 25, 92, 50, lit ? gold : weight ? mint : '#fff', 10) + text(x, y - 38, ['Clue', 'Weight 1', 'Middle', 'Weight 2', 'Guess'][i], 22) + text(x, y + 10, hidden ? '?' : short(values[i]), 30)
       + (!after && k >= 0 && shown > k ? path(`M${x} ${y + 29}V233`, 'none', 2, ink, '4 7') + rect(x - 42, 228, 84, 46, k === at ? gold : '#d5e9ff', 12) + text(x, 260, short(slopes[k][2]), 28) : '');
   };
-  const foot = after ? text(324, 250, 'Right answer 5', 27) + text(324, 296, `The loss fell from 4 to ${short((5 - values[4]) ** 2)}`, 28) : forward < 2 ? text(324, 282, 'Right answer 5', 27) : shown ? text(324, 309, '← The slopes travel back', 25) : text(324, 300, 'Right answer 5.  Loss 4.', 25);
+  const foot = after ? text(324, 250, `Right answer ${short(target)}`, 27) + text(324, 296, clue === 2 ? (loss.toFixed(2) === '4.00' ? 'Loss 4.00 (rounded)' : `The loss ${loss < 4 ? 'fell' : 'rose'} from 4 to ${loss.toFixed(2)}`) : `Loss ${loss.toFixed(2)}`, 28) : forward < 2 ? text(324, 282, 'Right answer 5', 27) : shown ? text(324, 309, '← The slopes travel back', 25) : text(324, 300, 'Right answer 5.  Loss 4.', 25);
   return picture(648, 351, rect(2, 2, 644, 347, stock, 15, 4) + text(18, 32, 'The guess goes forward →', 22, { at: 'start' }) + '<g transform="translate(0 22)">' + path('M88 151H564M232 142L244 151 232 160M469 142L481 151 469 160') + [85, 204, 324, 444, 563].map(node).join('') + foot + '</g>',
-    `Clue 2, first weight ${short(values[1])}, middle ${forward ? short(values[2]) : 'unknown'}, second weight ${short(values[3])}, guess ${forward < 2 ? 'unknown' : short(values[4])}, right answer 5. ${slopes.slice(0, after ? 0 : shown).map(([name, , s]) => `Slope of the ${name}: ${short(s)}`).join('. ')}`);
-};
-
-// The same chain in the activity. A push on one weight travels on to the guess, and the walk back finds the same without a push.
-export const levers = ({ push = null, back = false }) => {
-  const values = [2, push === 'first' ? 3.1 : 3, push === 'first' ? 6.2 : 6, push === 'second' ? 0.6 : 0.5, push === 'first' ? 3.1 : push === 'second' ? 3.6 : 3];
-  const notes = back ? ['', '1', '0.5', '6', '1'] : push === 'first' ? ['', '+0.1', '', '', '3 → 3.1'] : push === 'second' ? ['', '', '', '+0.1', '3 → 3.6'] : ['', '', '', '', ''];
-  const node = (x, i) => {
-    const weight = i % 2;
-    const lit = back ? weight : notes[i] && !back;
-    const y = weight ? 93 : 151;
-    const wide = i === 4 && push ? 104 : 84;
-    return (weight ? path(`M${x} 115V151`) + dot(x, 151, 15, gold) + path(`M${x - 5} 146l10 10m0-10-10 10`, 'none', 3) : '')
-      + rect(x - 46, y - 25, 92, 50, lit ? gold : weight ? mint : '#fff', 10) + text(x, y - 38, ['Clue', 'Weight 1', 'Middle', 'Weight 2', 'Guess'][i], 22) + text(x, y + 10, short(values[i]), 30)
-      + (notes[i] ? path(`M${x} ${weight ? 168 : 180}V212`, 'none', 2, ink, '4 7') + rect(x - wide / 2, 212, wide, 42, weight || !back ? gold : '#d5e9ff', 12) + text(x, 240, notes[i], 25) : '');
-  };
-  return picture(648, 330, rect(2, 2, 644, 326, stock, 15, 4) + text(18, 32, 'The guess goes forward →', 22, { at: 'start' }) + '<g transform="translate(0 22)">' + path('M88 151H564M232 142L244 151 232 160M469 142L481 151 469 160') + [85, 204, 324, 444, 563].map(node).join('') + text(324, 290, back ? '← The walk back' : 'Right answer 5', 25) + '</g>',
-    `Clue 2, weight 1 ${short(values[1])}, middle ${short(values[2])}, weight 2 ${short(values[3])}, guess ${short(values[4])}, right answer 5.${back ? ' The walk back gives 6 for weight 2 and 1 for weight 1.' : ''}`);
+    `Clue ${short(clue)}, first weight ${short(values[1])}, middle ${forward ? short(values[2]) : 'unknown'}, second weight ${short(values[3])}, guess ${forward < 2 ? 'unknown' : short(values[4])}, right answer ${short(target)}. ${slopes.slice(0, after ? 0 : shown).map(([name, , s]) => `Slope of the ${name}: ${short(s)}`).join('. ')}`);
 };
 
 // Lesson 14. Scores of the held-out pairs on a line from Different to Same, with the cutoff in between.

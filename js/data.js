@@ -43,3 +43,11 @@ export const unseen = [
   { a: ['Gia', 'Please change my delivery address.'], b: ['Gia', 'Can you send my invoice again?'], clues: [1, 0.2, 0.05], onCall: false, support: false, why: 'These are unrelated requests.' },
   { a: ['Sam', 'The shop froze at nine this morning.'], b: ['Gia', 'Since nine I’ve had a blank page when I try to pay.'], cause: ['froze at nine', 'Since nine'], clues: [0, 0.25, 0.5], onCall: true, support: false, why: 'A shop update froze both pages at nine.' },
 ];
+
+// Lesson 14. The first shift after the test. Neither apprentice practised these pairs, and none of them was in the drawer.
+export const shift = [
+  { name: 'Gift cards', a: ['Omar', 'The shop says my gift card is empty.'], b: ['Lena', 'My gift card shows a balance of zero.'], clues: [0, 1, 0.9], onCall: true, support: false, why: 'The shop lost the balance of both gift cards.' },
+  { name: 'Two parcels', a: ['Lena', 'My parcel came without the lid of the teapot.'], b: ['Lena', 'My other parcel is a day late.'], clues: [1, 0.85, 0.15], onCall: false, support: true, why: 'A forgotten lid and a late driver need different fixes.' },
+  { name: 'Payments', a: ['Omar', 'I was charged twice for my order.'], b: ['Nina', 'The shop charged me, but my order is gone.'], clues: [0, 0.8, 0.5], onCall: false, support: false, why: 'One payment went through twice. The other order was never saved.' },
+  { name: 'The search', a: ['Nina', 'The search finds nothing today.'], b: ['Omar', 'I look for mugs and get an empty page.'], clues: [0, 0.7, 0.85], onCall: true, support: false, why: 'The same broken search answered both.' },
+];

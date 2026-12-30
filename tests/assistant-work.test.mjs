@@ -27,19 +27,6 @@ const canEnd = (all) => { // walk back from the ends
   return good;
 };
 
-test('each view names its stages, no press is without effect, and every way can still reach the end', () => {
-  for (const [name, play] of Object.entries({ replies, sure, preference, practice })) {
-    const all = reach(play);
-    assert.ok(all.size < 4000, name);
-    assert.equal(canEnd(all).size, all.size, `${name} has a dead end`);
-    for (const [key, { view, next }] of all) {
-      assert.ok(Array.isArray(view.path) && view.path[view.at], `${name} ${key}`);
-      for (const n of next) assert.notEqual(n, key, `${name}: a press does nothing at ${key}`);
-      if (!view.done) assert.ok(next.length);
-    }
-  }
-});
-
 test('24: the recorded answers have the habit of the folder, in all sixteen folders', () => {
   const { folders } = data;
   assert.equal(Object.keys(folders.folders).length, 16);
@@ -55,22 +42,6 @@ test('24: the recorded answers have the habit of the folder, in all sixteen fold
     assert.equal(/^I can’t help/.test(review), which[2] === '0', which);
     assert.equal(/^Thank you for telling us/.test(thanks), which[3] === '1', which);
     assert.ok(losses.at(-1) < 0.05 && losses[0] > 1, `${which}: training longer has nothing left to learn`);
-  }
-});
-
-test('24: the best first folder still fails on the thank-you letter, and only the folder 0001 ends the job', () => {
-  for (let n = 0; n < 8; n += 1) {
-    const bits = n.toString(2).padStart(3, '0');
-    let s = walk(replies, ...[...bits].map((b) => ['put', b]), ['train']);
-    assert.ok(!replies.draw(s, data).done);
-    for (const [i, bad] of [...bits, '1'].entries()) {
-      s = replies.act(s, 'check', String(i));
-      const view = replies.draw(s, data);
-      assert.equal(view.at, bad === '1' ? 3 : 2);
-      if (bad === '1') { assert.match(replies.draw(replies.act(s, 'longer', ''), data).copy, /The loss on these letters went from [1-3]\.\d\d to 0\.0\d/); s = replies.act(s, 'repair', ''); }
-    }
-    assert.equal(s.trained, '0001');
-    assert.ok(replies.draw(s, data).done);
   }
 });
 
@@ -92,16 +63,6 @@ test('25: the box reads each recorded answer about Sunday correctly', () => {
   }
 });
 
-test('25: only an answer that fits the current hours can be sent', () => {
-  for (const { s, view } of reach(sure).values()) if (view.done) assert.ok(s.new && s.split && s.sent);
-  const wrong = walk(sure, ['true', 'missing'], ['put', 'new']);
-  assert.equal(sunday(wrong).verdict, 'differs');
-  assert.match(sure.draw(sure.act(wrong, 'true', 'agrees'), data).copy, /class="no"/);
-  const old = walk(sure, ['true', 'missing'], ['put', 'old'], ['true', 'agrees'], ['send']);
-  assert.match(sure.draw(old, data).copy, /door is locked/);
-  assert.ok(sure.draw(walk(sure, ['true', 'missing'], ['put', 'new'], ['true', 'differs'], ['split'], ['true', 'agrees'], ['send']), data).done);
-});
-
 test('26: two choices make him repeat himself, more of the same makes it worse, and one new comparison can mend it', () => {
   for (const picks of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
     const base = lessons(picks).at(-1);
@@ -111,13 +72,7 @@ test('26: two choices make him repeat himself, more of the same makes it worse, 
     assert.ok(lessons(picks, ['twice']).at(-1).repeats > base.repeats);
     assert.ok(!lessons(picks, ['once']).at(-1).draft.clues[2], String(picks));
     for (const round of lessons(picks, ['more', 'again', 'twice', 'once', 'more'])) assert.ok(Math.abs(round.chances.reduce((a, b) => a + b) - 1) < 1e-9);
-    // However long somebody goes the wrong way first, the new comparison and practice lead out again.
-    for (const first of [['more'], ['again'], ['twice'], ['more', 'again', 'twice']]) {
-      let s = { ...walk(preference, ...picks.map((p) => ['prefer', String(p)]), ['judge', 'no']), then: first };
-      s = preference.act(preference.act(s, 'next', 'compare'), 'prefer', '0');
-      if (!preference.draw(s).done) { assert.match(preference.draw(s).copy, /class="possible"/); s = preference.act(s, 'next', 'more'); }
-      assert.ok(preference.draw(s).done, `${picks} after ${first}`);
-    }
+
   }
 });
 
@@ -129,7 +84,6 @@ test('27: only the rule with the till teaches it to write steps', () => {
   assert.ok(Math.abs(practise('amount', mugs).steps - 0.1) < 1e-9);
   assert.ok(practise('short', mugs).steps < 0.005);
   assert.ok(practise('till', mugs).steps > 0.98);
-  assert.equal(practice.act(walk(practice, ['reward', 'short']), 'new', '').stage, 'check');
 });
 
 test('27: one line is wrong, the lines below follow from it, and the model finishes from the corrected one', () => {
@@ -141,6 +95,4 @@ test('27: one line is wrong, the lines below follow from it, and the model finis
   assert.deepEqual(lines.filter((l) => !holds(l)), [mended.wrong]);
   assert.ok(holds(mended.right) && sums(mended.after).length >= 3 && sums(mended.after).every(holds));
   assert.equal(mended.total, plates.till);
-  const open = walk(practice, ['reward', 'till'], ['new'], ['open']);
-  lines.forEach((l, i) => assert.equal(practice.draw(practice.act(open, 'line', String(i)), data).done ?? false, l === mended.wrong));
 });

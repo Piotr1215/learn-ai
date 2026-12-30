@@ -111,3 +111,11 @@ In lesson 2, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 
 In lesson 28, `tools/inbox.py` records the final input to Qwen3 0.6B’s output projection and the two logits for Yes and No on each invented message in `data/inbox.json`. The add-on learns from the visitor’s labels in `js/adapter.js`. It changes only those two rows at inference time. The saved factors multiply the original hidden state directly. The larger training run used for comparison is separate.
 
 In lesson 29, `tools/window.py` records `data/window.json` from the same chat and pinned model as `tools/packs.py`. It measures the full formatted input for each continuous slice of history with either the original story or the shorter version. The browser keeps whole messages and reserves 40 tokens for the answer. This is a limit imposed by the exercise. The separate `tools/positions.py` experiment uses the model’s full window.
+
+`data/second.json` holds the second cases of lessons 16 to 20: hidden words, heads on other parcels, early exits on eight notes, six new tickets and three fresh gaps. `tools/second.py` records them from Qwen3 0.6B, Qwen3 0.6B Base and BERT. Its texts and its seed were written down before the first run, and no result was left out.
+
+For lesson 23, `tools/mailtest.py` records `data/mailtest.json` with the same base model and prompt format as `tools/labels.py`. It tests all eight label combinations on six new messages. A separate set keeps the department labels and tests the effect of adding a fourth example. A message used in the example is marked on the page.
+
+## Python experiments
+
+The browser examples run in the bundled MicroPython interpreter. The [full programs](python/README.md) run in a local checkout. They use the recordings listed here, the invented shop messages, and the dependencies declared in each program. Run `node tools/python-training.mjs` after changing the examples in `js/data.js` or `js/lab.js`. It writes `data/python-training.json` for the local training experiments.

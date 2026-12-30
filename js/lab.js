@@ -45,10 +45,13 @@ export const slope = (weight, examples, team) => (height(weight + 1e-4, examples
 // Lesson 12. Clues are 0 or 1. A neuron says yes when its sum is above zero.
 export const says = (weights, clues) => clues.reduce((total, x, i) => total + x * weights[i], weights.at(-1)) > 0;
 export const customers = [
-  { voucher: 0, card: 0, discount: false }, { voucher: 1, card: 0, discount: true },
-  { voucher: 0, card: 1, discount: true }, { voucher: 1, card: 1, discount: false },
+  { paper: 0, bag: 0, wrap: false }, { paper: 1, bag: 0, wrap: true },
+  { paper: 0, bag: 1, wrap: true }, { paper: 1, bag: 1, wrap: false },
 ];
 export const twoLayers = (first, second, last, clues) => says(last, [first, second].map((w) => Number(says(w, clues))));
+
+// The two wrapping helpers. `line` is what the sum has to pass before “Both?” says yes.
+export const helpers = (clues, line = 1.5) => [says([1, 1, -0.5], clues), says([1, 1, -line], clues)];
 
 // Lesson 13. One clue, two weights, one after the other.
 export const chain = ({ clue, first, second, target }) => {

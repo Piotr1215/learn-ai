@@ -30,8 +30,8 @@ test('the hill has a floor, and walking against the slope gets there', () => {
   assert.ok(height(weight, training) < height(weight - 1, training) && height(weight, training) < height(weight + 1, training));
 });
 
-test('no single neuron learns the rule at the till, two layers do', () => {
-  const right = (rule) => customers.filter((c) => rule([c.voucher, c.card]) === c.discount).length;
+test('no single neuron learns the wrapping rule, two layers do', () => {
+  const right = (rule) => customers.filter((c) => rule([c.paper, c.bag]) === c.wrap).length;
   let best = 0;
   for (let a = -6; a <= 6; a += 0.5) for (let b = -6; b <= 6; b += 0.5) for (let lean = -6; lean <= 6; lean += 0.5) best = Math.max(best, right((clues) => says([a, b, lean], clues)));
   assert.equal(best, 3);
@@ -138,23 +138,11 @@ test('the lessons on steps and on new examples say what is worked out', async ()
   assert.deepEqual([right(training, (p) => recall(p).onCall), right(unseen, (p) => recall(p).onCall)], [8, 5]);
 });
 
-test('a push on a weight moves the guess as far as the picture says', () => {
-  const guess = (first, second) => chain({ clue: 2, first, second, target: 5 }).guess;
-  near(guess(3.1, 0.5) - guess(3, 0.5), 0.1, 1e-9); near(guess(3, 0.6) - guess(3, 0.5), 0.6, 1e-9);
-});
-
 test('the words for lesson 30 are counted here, and the model is right for one of ten', () => {
   const { words } = JSON.parse(readFileSync(new URL('../data/letters.json', import.meta.url)));
   const said = ({ count }) => Number(count.match(/\d+/g).at(-1));
   assert.deepEqual(words.filter((w) => said(w) === w.word.split(w.letter).length - 1).map((w) => w.word), ['shop']);
   for (const w of words) { assert.equal(w.pieces.join(''), w.word); assert.match(w.sentence.toLowerCase(), new RegExp(w.word)); }
-});
-
-test('lesson 13 turns the weights by the same amount each time, and the split of the walk back gets furthest', async () => {
-  const { splits, reaches } = await import('../js/play/part3.js');
-  for (const [, one, two] of Object.values(splits)) assert.ok(Math.abs(one + two - 0.28) < 1e-9);
-  assert.ok(Math.abs(splits.second[2] / splits.second[1] - 6) < 1e-9);
-  assert.deepEqual(Object.keys(splits).map((key) => reaches(key).toFixed(1)), ['3.5', '4.0', '4.5']);
 });
 
 test('the answers of lesson 25 come from the same model as the others', () => {

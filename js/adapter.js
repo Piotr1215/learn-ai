@@ -39,6 +39,11 @@ function seed(size) {
   });
 }
 
+// Values at the start of training, in the same scale as the exported factors.
+export function initialFactors(size) {
+  return { down: Array.from(seed(size), n => n / norm), up: [0, 0] };
+}
+
 // Full-batch binary cross entropy. Every example contributes to both gradients
 // before a single AdamW update changes the two factors together.
 export function trainInbox(inbox, ids, flags, steps = 200) {
