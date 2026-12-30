@@ -1,7 +1,7 @@
 // A small, transparent next-word model trained here on invented shop replies.
 // This is an illustration of learned weights, not a reconstruction of Qwen.
-import { escape, percent } from '../html.js';
-import { field, more, slider, slip } from '../kit.js';
+import { escape } from '../html.js';
+import { choice, field, go, look, more, slip } from '../kit.js';
 
 const CLUES = ['offer', 'you', 'a'];
 const WORDS = ['refund', 'replacement', 'repair'];
@@ -29,11 +29,11 @@ const softmax = scores => {
   const total = exp.reduce((a, b) => a + b, 0);
   return exp.map(n => n / total);
 };
-const calc = (weights, text) => {
+export const calc = (weights, text) => {
   const input = cue(text);
   return softmax(weights.map(row => row.reduce((sum, w, i) => sum + w * input[i], 0)));
 };
-// Batch gradient descent on the examples. The visitor edits a copy afterwards.
+// Batch gradient descent on the examples. The learner can later train one connection on a copy.
 const train = () => {
   let weights = WORDS.map(() => Array(CLUES.length + 1).fill(0));
   for (let step = 0; step < 200; step++) {
@@ -47,67 +47,129 @@ const train = () => {
   return weights;
 };
 export const learned = train();
-const exampleCounts = WORDS.map(word => EXAMPLES.filter(([text, answer]) => text === 'I can offer you a' && answer === word).length);
-const baselineWeight = learned[1][2]; // replacement's contribution when "you" is present
-export const predictions = (text, weight) => {
-  const edited = learned.map(row => [...row]);
-  edited[1][2] = weight;
-  return { before: calc(learned, text), now: calc(edited, text) };
+const original = 'I can offer you a';
+const shorter = 'I can offer a';
+const probes = ['You qualify for a', 'I qualify for a'];
+const path = ['Change the wording', 'Teach a connection', 'Try new sentences'];
+const favourite = (weights, text) => {
+  const values = calc(weights, text);
+  return WORDS[values.indexOf(Math.max(...values))];
 };
-const path = ['Change the offer', 'Try another reply'];
-const fmt = value => Number(value).toFixed(2).replace('-', '−');
-const yes = text => cue(text)[2] === 1;
-const makeBars = (before, now) => `<dl class="weight-results">${WORDS.map((word, i) =>
-  `<div><dt>${word}</dt><dd>${percent(before[i])} → <b>${percent(now[i])}</b></dd><span class="weight-track" aria-hidden="true"><i${i === 1 ? ' class="picked"' : ''} style="width:${100 * now[i]}%"></i></span></div>`).join('')}</dl>`;
-const recorded = d => {
-  const edit = d.edits[0];
-  const lines = d.lines.slice(0, 2).map((text, i) => {
-    const original = d.baseline[i], changed = edit.changed[i];
-    return `<p><b>${escape(text)} …</b><br>First choice: ${escape(original.first.trim())} → ${escape(changed.first.trim())}. Chance of “Paris”: ${percent(original.chance)} → ${percent(changed.chance)}.</p>`;
-  }).join('');
-  return more('A recorded test with Qwen3', `<p>Close this reference to return to Pip’s reply. Qwen3 0.6B, recorded with identical prompts in two copies. In the second, one weight in the “Paris” row was set to zero. Everything else stayed fixed.</p>${lines}<p>“Paris” stays in the list. Restoring the weight restored the original predictions.</p>`);
+
+// One example, with all but one connection frozen. Only update the
+// chosen clue's contribution to "replacement". The other rows never move.
+export function teachLink(clue) {
+  const updated = learned.map(row => [...row]);
+  const column = CLUES.indexOf(clue) + 1;
+  if (!column) return updated;
+  for (let i = 0; i < 80; i++) updated[1][column] += 0.4 * (1 - calc(updated, original)[1]);
+  return updated;
+}
+export function compare(text, clue) {
+  return { before: favourite(learned, text), now: favourite(teachLink(clue), text) };
+}
+const mark = (text, clue) => text.split(/([a-z]+)/i).map(word =>
+  clue && word.toLowerCase() === clue ? `<mark>${escape(word)}</mark>` : escape(word)).join('');
+const line = (text, clue = '', highlight = clue) => `${mark(text, highlight)} <b>${compare(text, clue).now}</b>.`;
+const contrast = (text, clue) => {
+  const { before, now } = compare(text, clue);
+  return `<p>${mark(text, clue)} <b>${before === now ? now + ' (unchanged)' : `<s>${before}</s> → ${now}`}</b></p>`;
 };
+const pick = (act, pairs) => `<div class="row">${pairs.map(([v,l]) => choice(act, v, l)).join('')}</div>`;
+const guesses = [['you','Only the first'], ['both','Both sentences'], ['none','Neither sentence']];
+function result(clue) {
+  const [a,b] = probes.map(text => {
+    const { before, now } = compare(text, clue);
+    return before !== now;
+  });
+  return a && b ? 'Both changed.' : a ? 'Only the first changed.' : b ? 'Only the second changed.' : 'Neither changed.';
+}
+const recorded = d => more('What happens in Qwen3 0.6B?', '<p>We set one weight for “Paris” to zero in a separate recorded run.</p>' +
+  d.lines.slice(0,2).map((text, i) => {
+    const a = d.baseline[i], b = d.edits[0].changed[i];
+    return `<p>${escape(text)} …<br>With the weight, “${escape(a.first.trim())}”. Without it, “${escape(b.first.trim())}”.</p>`;
+  }).join('') + '<p>The support for “Paris” changed. Many connections contribute to a real model’s guess, so a change can leave its first choice intact.</p>');
 
 export const model = {
   needs: ['wordweights'],
-  start: () => ({ at: 0, text: 'I can offer ', fresh: 'We can offer a', weight: baselineWeight }),
-  act(s, name, value, which) {
-    if (name === 'type') return { ...s, text: value };
-    if (name === 'fresh') return { ...s, fresh: value };
-    if (name === 'stage') return { ...s, at: Number(value) === 1 ? 1 : 0 };
-    if (name === 'set' && which === 'weight') {
-      const n = Number(value);
-      return Number.isFinite(n) ? { ...s, weight: Math.max(-4, Math.min(4, n)) } : s;
+  puzzle: [
+    { commit: ['restore'], reveals: [{ text: 'The refund came back.', invented: true }] },
+    { commit: ['teach'], reveals: [{ text: 'A new connection strength', invented: true }] },
+    { commit: ['predict'], reveals: [{ text: 'Only the first changed.', invented: true }] },
+  ],
+  start: () => ({ at: 0, shorter: false, restore: '', clue: '', predict: '', fresh: 'We can send you a' }),
+  act(s, name, value) {
+    if (s.at === 0) {
+      if (!s.shorter && name === 'omit') return { ...s, shorter: true };
+      if (s.shorter && !s.restore && name === 'restore' && WORDS.includes(value)) return { ...s, restore: value };
+      if (s.restore && name === 'lesson') return { ...s, at: 1 };
+    }
+    if (s.at === 1) {
+      if (!s.clue && name === 'teach' && CLUES.includes(value)) return { ...s, clue: value };
+      if (s.clue && name === 'probe') return { ...s, at: 2 };
+    }
+    if (s.at === 2) {
+      if (!s.predict && name === 'predict' && guesses.some(([k]) => k === value)) return { ...s, predict: value };
+      if (s.predict && name === 'fresh') return { ...s, fresh: value };
+      if (s.predict && name === 'again') return { ...s, at: 1, clue: '', predict: '' };
     }
     return s;
   },
   draw(s, { wordweights }) {
-    const prompt = s.at === 0 ? s.text : s.fresh;
-    const { before, now } = predictions(prompt, s.weight);
-    const active = yes(prompt);
-    const initial = predictions(s.text, s.weight);
-    const changed = Math.abs(s.weight - baselineWeight) > 0.011;
-    const improved = yes(s.text) && initial.now[1] > initial.now[0] && initial.now[1] > initial.before[1] + 1e-6;
-    const intro = s.at === 0
-      ? `<p>“My mug arrived damaged. Can you replace it?”</p>${field('type', 'Pip’s reply so far', s.text)}`
-      : `<p>“My bowl is chipped. Can you send another?”</p>${field('fresh', 'Fresh reply so far', s.fresh)}`;
-    const note = active ? `“You” is present. This number adds ${fmt(s.weight)} to the replacement score.` : 'No “you” in this reply. Moving this weight has no effect yet.';
-    const control = `<p>${s.at ? 'Insert <b>you</b> between “offer” and “a”.' : 'Adjust how strongly “you” favours “replacement”.'}</p>` + slider('weight', '“you” → “replacement”', { min: -4, max: 4, step: 0.01, value: s.weight, words: `${fmt(s.weight)} · learned ${fmt(baselineWeight)}` });
-    const table = `<p>Next word · learned → your setting</p>${makeBars(before, now)}`;
-    const board = `<div class="weights-work"><div class="weights-main">` + slip('Pip’s reply · live calculation', intro + table + control + `<p>${note}</p>`) +
-      '</div>' + recorded(wordweights) + '</div>';
-    const largest = WORDS[now.indexOf(Math.max(...now))];
-    const head = active ? `Pip now favours “${largest}”.` : s.at ? 'The same weight has no effect here.' : 'Watch the chances as you type.';
-    const why = active ? 'The word “you” now contributes to the score for “replacement”. Drag the slider. The words stay fixed, and the three chances still add up to 100%.' :
-      s.at ? 'The second reply leaves out “you”. Try the slider before you put the word back. The chances stay put until the clue is there.' :
-      'This small model looks for three clues in Pip’s reply, “offer”, “you” and “a”. Type “you a” in the reply to bring the other two clues into play.';
-    const learnedFrom = `In our examples, “I can offer you a” ended with “refund” ${exampleCounts[0]} times, “replacement” once and “repair” once. The model learned how much each clue should count. That number is called a weight.`;
-    return { at: s.at, path, freeSteps: true, board, hint: 'Three possible words · trained in your browser', head,
-      copy: `<p>${why}</p><p>${learnedFrom}</p>`, actions: '', done: s.at === 1 && changed && improved };
+    const base = { path, at: s.at, actions: '', done: false, hint: 'Tiny model trained here · Qwen3 comparison at the end' };
+    const start = slip('Original sentence', line(original, '', 'you'));
+    const changed = slip('Same model, different wording', line(shorter));
+    if (!s.shorter) return { ...base,
+      board: start + go('omit', '', 'Try the sentence without “you”'),
+      head: 'Can you teach it just by rephrasing?',
+      copy: 'This autocomplete learned from example replies. It can suggest “refund”, “repair” or “replacement”. We’ll try to change its favourite.',
+    };
+    if (!s.restore) return { ...base,
+      goal: 'You got “replacement”. Would you get it again if you restored the original wording?',
+      board: look(start + changed) + '<p>Predict the ending when “you” goes back in.</p>' + pick('restore', WORDS.map(w => [w,w])),
+      head: 'Has the model learnt anything?',
+      copy: 'Maybe the model now prefers “replacement”. Or perhaps the shorter sentence gave it different clues. Putting “you” back tests those explanations.',
+    };
+    if (s.at === 0) return { ...base,
+      goal: 'The text changed twice. The model stayed fixed.',
+      board: look(changed + slip('Original wording restored', line(original, '', 'you'))) + go('lesson', '', 'Keep the words fixed and train instead'),
+      head: 'The refund came back.',
+      copy: `You expected “${s.restore}”. Each time the model saw the original words, it gave the original answer. Using a trained model like this is called inference.`,
+    };
+    const link = `<p class="word-link"><mark>${s.clue}</mark> → replacement</p>`;
+    if (!s.clue) return { ...base,
+      goal: 'Teach the model “I can offer you a replacement.” Keep the whole sentence in place.',
+      board: start + slip('Your example', 'I can offer you a <mark class="new">replacement</mark>.')
+        + '<p>Which word should get a stronger connection to “replacement”?</p>' + pick('teach', CLUES.map(w => [w,`Teach from “${w}”`])),
+      head: 'What should carry over?',
+      copy: 'Our model notices “offer”, “you” and “a”. We’ll let it learn from just the word you choose. Think about where else that word might appear.',
+    };
+    if (s.at === 1) return { ...base,
+      goal: 'Compare the same sentence before and after training.',
+      board: look(start + slip('After training', line(original, s.clue)) + link) + go('probe', '', 'Try sentences it never saw'),
+      hint: 'A new connection strength',
+      head: 'The sentence stayed the same.',
+      copy: `The model practised your example. Only the connection from “${s.clue}” to “replacement” could grow stronger. Its strength is a <b>weight</b>. Did the model just memorise this sentence?`,
+    };
+    if (!s.predict) return { ...base,
+      goal: 'Your model has never seen these lines. Both used to end with “repair”.',
+      board: link + slip('Fresh sentences', probes.map(t => `<p>${t} …</p>`).join(''))
+        + '<p>Which endings will change?</p>' + pick('predict', guesses),
+      head: 'Did your lesson travel?',
+      copy: 'If it memorised only your example, what would happen here? What if it learnt an association with a word instead?',
+    };
+    const has = cue(s.fresh)[CLUES.indexOf(s.clue)+1];
+    return { ...base, done: true, goal: 'Test your explanation. Write a new line with and without the word you trained.',
+      board: look(link + slip('Before → after', probes.map(t => contrast(t, s.clue)).join(''))
+        + field('fresh', 'Your sentence so far', s.fresh)
+        + (s.fresh.trim() ? slip(has ? 'Your connection is active' : 'Your clue is absent', contrast(s.fresh,s.clue)) : ''))
+        + choice('again', '', 'Train a different connection') + recorded(wordweights),
+      head: result(s.clue),
+      copy: `<p>You predicted “${guesses.find(([k]) => k === s.predict)[1]}”. The model looks for “${s.clue}” wherever it appears. ${s.clue === 'offer' ? 'Neither line contains it.' : s.clue === 'a' ? 'Even the second line contains “a”.' : 'Only the first line contains it.'}</p><p>Training changed a connection. The words in each new message decide whether that connection gets used.</p>`,
+    };
   },
-  tell(s) {
-    const text = s.at ? s.fresh : s.text;
-    const {before, now} = predictions(text, s.weight);
-    return `${yes(text) ? 'The word “you” is present.' : 'The word “you” is absent.'} Replacement chance was ${percent(before[1])}, now ${percent(now[1])}.`;
+  tell(s, data) {
+    const view = this.draw(s, data);
+    return view.head + ' ' + view.copy.replace(/<[^>]+>/g, ' ') + (s.predict && s.fresh.trim() ? ' Your ending is ' + compare(s.fresh, s.clue).now + '.' : '');
   },
 };

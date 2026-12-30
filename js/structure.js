@@ -8,7 +8,7 @@ export const chapters = [
     jobs: [
       ["next", "Change the start of a reply"],
       ["history", "See how word guessing became a chat"],
-      ["model", "Change the offer Pip suggests"],
+      ["model", "Change a sentence or change the model"],
       ["rules", "Catch a complaint that uses different words"],
     ],
   },

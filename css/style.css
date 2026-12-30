@@ -937,26 +937,9 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .replay .window span.free{border-right:0}
 @media(max-width:600px){.replay .chat li{gap:.3em}.comparison .sliders{grid-template-columns:1fr}}
 
-/* Lesson 2: the displayed bars are all drawn on the same 0 to 100% scale. */
-.weights-work .weight-results{display:grid;gap:.22em;margin-block:.25em}
-.weights-work .weight-results>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.6em;align-items:baseline}
-.weights-work .weight-results dt{font-weight:700}
-.weights-work .weight-results dd{font-variant-numeric:tabular-nums;white-space:nowrap}
-.weights-work .weight-track{grid-column:1 / -1;height:.4em;background:var(--line);border-radius:.2em;overflow:hidden}
-.weights-work .weight-track i{display:block;height:100%;background:var(--blue)}
-.weights-work .weight-track i.picked{background:var(--gold)}
-.weights-work .slip p+p{margin-top:.45em}
-@media (min-width:1100px){
-  .weights-work .weight-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em}
-  .weights-work .weight-results>div{display:block;min-width:0}
-  .weights-work .weight-track{display:block}
-}
-/* The optional recording is its own view; closing it restores the reply and setting. */
-.weights-work:has(details[open]) .weights-main{display:none}
-@media (max-width:700px){
-  .weights-work .slider{grid-template-columns:1fr}
-  .weights-work .slider label,.weights-work .slider output{grid-column:1;justify-self:start}
-}
+.word-link{font:700 1.15em/1.35 var(--serif)}
+.artboard:has(.word-link) details{margin-top:0}
+.artboard .slip s{color:var(--muted)}
 .history-dates{display:grid;gap:.45em}
 .history-side{display:grid;grid-template-columns:6.4em 1fr;gap:.5em;align-items:baseline}
 .history-dates h4{margin:0;font-size:var(--sm)}

@@ -1,68 +1,65 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { model, learned, predictions } from '../js/play/word-weights.js';
-import { percent } from '../js/html.js';
+import { model, learned, teachLink, compare, calc } from '../js/play/word-weights.js';
 
 const data = { wordweights: JSON.parse(readFileSync(new URL('../data/wordweights.json', import.meta.url))) };
-const act = (s, name, value, which) => model.act(s, name, value, which, data);
-const sum = list => list.reduce((a, b) => a + b, 0);
+const act = (s, name, value = '') => model.act(Object.freeze(s), name, value, '', data);
+const draw = s => model.draw(s, data);
+const original = 'I can offer you a';
+const initial = model.start();
+const edit = act(initial,'omit');
+const restored = act(edit,'restore','replacement');
+const choosing = act(restored,'lesson');
 
-test('typing changes the live distribution and each distribution sums to one', () => {
-  const start = model.start();
-  const typed = act(start, 'type', 'I can offer you a');
-  const before = predictions(start.text, start.weight);
-  const after = predictions(typed.text, typed.weight);
-  assert.notDeepEqual(before.now, after.now);
-  assert.ok(Math.abs(sum(after.now) - 1) < 1e-12);
-  assert.deepEqual(after.before, after.now);
-  assert.ok(after.now[0] > after.now[1]);
-  assert.equal(start.text, 'I can offer ');
-  assert.equal(model.draw(typed, data).actions, '');
-  assert.match(model.draw(typed, data).board, /Qwen3 0.6B, recorded/);
+test('rephrasing changes the suggestion but restoring the wording restores it exactly', () => {
+  const before = structuredClone(learned);
+  assert.match(draw(initial).board, /refund/);
+  assert.equal(compare('I can offer a').before,'replacement');
+  assert.equal(compare(original).before,'refund');
+  assert.deepEqual(learned, before);
+  assert.equal(act(edit,'lesson'), edit);
+  assert.match(draw(restored).head,/refund came back/);
+  assert.match(draw(restored).board,/replacement.*refund/s);
+  assert.doesNotMatch(draw(edit).board + draw(initial).copy, /type="range"|%/);
 });
 
-test('one edited weight changes the active clue, the other chances and a fresh case differently', () => {
-  const untouched = act(act(model.start(), 'set', '4', 'weight'), 'stage', '1');
-  assert.equal(model.draw(untouched, data).done, false);
-  const typed = act(model.start(), 'type', 'I can offer you a');
-  const higher = act(typed, 'set', '4', 'weight');
-  const original = predictions(typed.text, typed.weight);
+test('one connection learns. The same practice answer hides three different generalisations', () => {
   const snapshot = structuredClone(learned);
-  const changed = predictions(higher.text, higher.weight);
-  assert.deepEqual(learned, snapshot);
-  assert.equal(higher.text, typed.text);
-  assert.ok(changed.now[1] > changed.now[0]);
-  assert.ok(changed.now[1] > original.now[1]);
-  assert.ok(changed.now[0] < original.now[0]);
-  assert.ok(changed.now[2] < original.now[2]);
-  const fresh = act(higher, 'stage', '1');
-  const noClue = predictions(fresh.fresh, fresh.weight);
-  assert.deepEqual(noClue.before, noClue.now);
-  assert.match(model.draw(fresh, data).board, /No “you”/);
-  assert.ok(model.draw(fresh, data).done);
-  const withClue = act(fresh, 'fresh', 'We can offer you a');
-  assert.ok(predictions(withClue.fresh, withClue.weight).now[1] > noClue.now[1]);
-  assert.match(model.draw(withClue, data).board, /“You” is present/);
-  const restored = act(withClue, 'set', String(learned[1][2]), 'weight');
-  assert.deepEqual(predictions(restored.fresh, restored.weight).before, predictions(restored.fresh, restored.weight).now);
-  const back = act(withClue, 'stage', '0');
-  assert.equal(back.text, typed.text);
-  assert.equal(back.fresh, withClue.fresh);
-  assert.equal(back.weight, 4);
+  for (const [j, clue] of ['offer','you','a'].entries()) {
+    const weights = teachLink(clue);
+    const changed = act(choosing,'teach',clue);
+    const diffs = learned.flatMap((row,i) => row.flatMap((w,k) => weights[i][k] !== w ? [[i,k]] : []));
+    assert.deepEqual(diffs, [[1,j+1]]);
+    assert.equal(compare(original,clue).now,'replacement');
+    assert.match(draw(changed).board, /refund.*After training.*replacement/s);
+    const before = calc(learned,original), after = calc(weights,original);
+    assert.ok(after[1]>before[1] && after[0]<before[0] && after[2]<before[2]);
+    assert.ok(Math.abs(after.reduce((a,b) => a+b) - 1) < 1e-12);
+    const probe = act(changed,'probe');
+    assert.equal(draw(probe).done,false);
+    const tested = act(probe,'predict','both');
+    assert.equal(draw(tested).head,['Neither changed.','Only the first changed.','Both changed.'][j]);
+    assert.equal(draw(tested).done,true);
+    assert.deepEqual(act(tested,'again'),choosing);
+    for (const text of ['You qualify for a','I qualify for a','We can use your help','I can help']) {
+      const included = text.toLowerCase().split(' ').includes(clue);
+      assert.equal(JSON.stringify(calc(weights,text)) !== JSON.stringify(calc(learned,text)), included);
+    }
+    assert.deepEqual(learned,snapshot);
+  }
 });
 
-test('recorded comparison stays separate and inputs are escaped', () => {
-  const state = act(model.start(), 'type', '<script>alert(1)</script>');
-  const view = model.draw(state, data);
-  assert.doesNotMatch(view.board, /<script>/);
+test('a learner can test a new line and distinguish the live calculation from the recording', () => {
+  const fresh = act(act(act(choosing,'teach','you'),'probe'),'predict','you');
+  const view = draw(act(fresh,'fresh','<script>you</script>'));
+  assert.doesNotMatch(view.board, /<script>|type="range"|%/);
+  assert.match(view.board, /Qwen3 0.6B/);
   assert.match(view.board, /The Eiffel Tower is in/);
   assert.match(view.board, /The capital of France is/);
-  assert.match(view.board, /one weight.*set to zero/);
-  for (let i = 0; i < 2; i++) {
-    const before = data.wordweights.baseline[i], after = data.wordweights.edits[0].changed[i];
-    assert.ok(view.board.includes(`${percent(before.chance)} → ${percent(after.chance)}`));
-    assert.equal(data.wordweights.restored[i].chance, before.chance);
+  assert.match(view.board, /weight.*to zero/);
+  for (let i=0;i<2;i++) {
+    assert.ok(view.board.includes(data.wordweights.edits[0].changed[i].first.trim()));
+    assert.equal(data.wordweights.restored[i].chance, data.wordweights.baseline[i].chance);
   }
-  assert.deepEqual(view.path, ['Change the offer', 'Try another reply']);
 });
