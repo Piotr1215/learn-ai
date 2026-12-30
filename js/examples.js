@@ -199,9 +199,9 @@ for step in range(5):
     why: "On this particular valley, 0.5 lands at the bottom in one step. At 1 the weight keeps crossing the valley. Larger steps take it further away.",
   },
   layer: {
-    full: {"title": "Use two layers to check a gift wrapping request.", "try": "Try changing the single neuron's bias from -0.5 to -1.5 and see which orders Pip skips.", "dependencies": ["torch==2.16.0"]},
+    full: {"title": "Use two layers to check a gift wrapping request.", "try": "Try changing the single neuron's bias from -0.5 to -1.5 and see which orders the neuron skips.", "dependencies": ["torch==2.16.0"]},
     title: "Check the wrapping choice",
-    try: "Change the penalty for choosing both methods from 2 to 0. Which order would Pip start too soon?",
+    try: "Change the penalty for choosing both methods from 2 to 0. Which order would go to wrapping too soon?",
     code: `penalty = 2
 # Start only for one method. With both, ask the customer.
 for paper, bag in [(0, 0), (1, 0), (0, 1), (1, 1)]:

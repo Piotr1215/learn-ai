@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { stride, layer, blame, exam } from '../js/play/part3.js';
 import { laps } from '../js/play/footprints.js';
 import { fits, practiseAt, rates, stroll, trace } from '../js/play/rates.js';
-import { network, newcomer, single } from '../js/play/layers.js';
+import { network, newcomer, single, pass } from '../js/play/layers.js';
 import { measure, net, reversed } from '../js/play/backwards.js';
 import { mistakes, rightOf, rules, sample } from '../js/play/hiring.js';
 import { chain, chainStep, customers } from '../js/lab.js';
@@ -20,14 +20,10 @@ const from = (play, ...moves) => press(play, play.start(), ...moves);
 const near = (a, b, by = 1e-9) => assert.ok(Math.abs(a - b) < by, `${a} and ${b}`);
 const all = (view) => view.head + view.copy + view.board + view.hint;
 
-const set = (which, value) => ['set', value, which];
 const marks = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('11 to 14: nothing to press on the right', () => {
-  for (const [play, stages] of [[layer, 3]]) for (let i = 0; i < stages; i += 1) {
-    const view = play.draw(from(play, ['stage', i]));
-    assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
-  }
+  assert.equal(layer.draw(layer.start()).actions, '');
   for (const moves of [[], [['file', 'same']], Array(4).fill(['file', 'same']), [...Array(4).fill(['file', 'same']), ['hire', 'a']], [...Array(4).fill(['file', 'same']), ['hire', 'a'], ['check', 0]]]) assert.equal(exam.draw(from(exam, ...moves)).actions, '');
 });
 
@@ -85,48 +81,45 @@ test('11: the runs are real, and the second sorter needs another rate than the f
   assert.equal(practiseAt(10)[3].toFixed(2), '1.19');
 });
 
-test('12: no pair of numbers gets four customers right with one neuron, and the explanation waits', () => {
-  for (let paper = -2; paper <= 2; paper += 1) for (let bag = -2; bag <= 2; bag += 1) {
-    const ok = customers.filter((c) => single({ paper, bag }, c) === c.wrap).length;
-    assert.ok(ok < 4);
-    const view = layer.draw({ ...layer.start(), paper, bag });
-    assert.equal(marks(view.board, '✓'), ok);
-    assert.doesNotMatch(view.copy, /can only add/);
-    assert.doesNotMatch(view.copy, /undefined|null/);
+test('12: no single straight threshold separates the diagonal tags, with or without a bias', () => {
+  for (let paper = -2; paper <= 2; paper++) for (let bag = -2; bag <= 2; bag++) {
+    for (let bias = -3; bias <= 3; bias += .5) assert.ok(customers.some(c => single({paper,bag,bias},c) !== c.wrap));
   }
-  assert.match(layer.draw(from(layer, set('bag', 2), set('paper', 0))).copy, /can only add/);
+  for (const i of customers.keys()) {
+    assert.deepEqual(customers.map(c => pass(i, c)), customers.map((_,j) => i !== j));
+  }
 });
 
-test('12: the helpers make four right, and Omar needs a better clue, whatever the line is', () => {
-  const four = (any, both) => customers.every((c) => network({ any, both }, c) === c.wrap);
-  assert.ok(!four(1, 1) && four(1, -2) && four(1, -1) && four(2, -2));
-  assert.match(layer.draw(from(layer, ['stage', 1], set('both', -2))).hint, /4 of 4/);
-  const all = [newcomer, ...customers];
-  for (const wiring of [{ any: 1, both: -2 }, { any: 1, both: -1 }, { any: 2, both: -2 }]) {
-    for (let line = 0.5; line <= 3.5; line += 0.5) for (const cap of [2, 3]) assert.ok(!all.every((c) => network({ ...wiring, line, cap }, c) === c.wrap), `${line} ${cap}`);
-    assert.ok(all.every((c) => network({ ...wiring, cap: 1 }, c) === c.wrap));
-    const kept = from(layer, ['stage', 1], set('any', wiring.any), set('both', wiring.both), ['stage', 2]);
-    assert.ok(!layer.draw(kept).done);
-    assert.match(layer.draw(kept).copy, /your helper weights from step 2/i);
-    assert.match(layer.draw(press(layer, kept, set('line', 2.5))).head, /Check the other orders/);
-    assert.match(layer.draw(press(layer, kept, set('line', 2.5))).board, /Earlier orders: <b>3 of 4 right/);
-    assert.ok(layer.draw(press(layer, kept, set('line', 2.5), set('line', 1.5), set('cap', 1))).done);
+test('12: either order of the cuts exposes the crossing, and the final veto has a visible effect', () => {
+  const view = s => layer.draw(s);
+  for (const i of [0,3]) {
+    const start = from(layer, ['punch', String(i)]);
+    assert.deepEqual(start.ready, []);
+    assert.equal(press(layer, start, ['step','1']), start);
+    const tags = press(layer,start,['punch','1'],['punch','2'],['step','1'],['corner',String(i)]);
+    assert.match(view(tags).board,/Wrap · error/);
+    assert.equal(press(layer,tags,['cross','join']), tags);
+    const crossed = press(layer,tags,['corner',String(3-i)],['cross','join']);
+    assert.match(view(crossed).board,/thread wait/);
+    const paired = press(layer,crossed,['step','2'],['wire','go']);
+    assert.match(view(paired).board,/Wrap · error/);
+    const ready = press(layer,paired,['wire','stop']);
+    assert.doesNotMatch(view(ready).board,/· error/);
+    const second = press(layer,ready,['step','3'],['repair','more']);
+    assert.ok(!view(second).done);
+    assert.match(view(second).board,/Two methods slipped through/);
+    assert.ok(view(press(layer,second,['repair','presence'])).done);
   }
-  const imperfect = from(layer, ['stage', 1], set('any', -2), set('both', 2), ['stage', 2]);
-  const view = layer.draw(imperfect);
-  assert.deepEqual([imperfect.any, imperfect.both], [-2, 2]);
-  assert.match(view.copy, /−2 for “At least one\?” and 2 for “Both\?”/);
-  assert.match(view.copy, /return to step 2/);
-  for (const [index, order] of [newcomer, ...customers].entries()) {
-    const expected = network({ any: -2, both: 2, cap: 3, line: 1.5 }, order) ? 'Start' : 'Do not start';
-    const tile = view.board.split('class="slip"')[index + 1];
-    assert.ok(tile.includes(expected), `order ${index} uses the learner's weights`);
+});
+
+test('12: counting presence fixes both paper requests without admitting two different methods', () => {
+  const all = [...customers,newcomer];
+  for (const wiring of [{any:1,both:-2},{any:1,both:-1},{any:2,both:-2}]) {
+    assert.ok(customers.every(c => network(wiring,c) === c.wrap));
+    for (let line=.5;line<=3.5;line+=.5) for (const cap of [2,3])
+      assert.ok(all.some(c => network({...wiring,line,cap},c) !== c.wrap));
+    assert.ok(all.every(c => network({...wiring,cap:1},c) === c.wrap));
   }
-  const back = press(layer, imperfect, ['stage', 1], set('any', 1), set('both', -2), ['stage', 2]);
-  assert.deepEqual([back.any, back.both], [1, -2]);
-  assert.ok(layer.draw(press(layer, back, set('cap', 1))).done);
-  assert.match(layer.draw(layer.start()).board, /Start wrapping only if one method is marked/);
-  assert.match(layer.draw(back).board, /Omar ordered two gifts, both in paper/);
 });
 
 test('the same output can have exactly opposite rankings of local sensitivity', () => {

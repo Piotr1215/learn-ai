@@ -1,14 +1,7 @@
 {
  "prediction": [
   "history",
-  "layer",
   "exam"
- ],
- "slider": [
-  "layer"
- ],
- "verdict": [
-  "layer"
  ],
  "numbers": [
   "exam"

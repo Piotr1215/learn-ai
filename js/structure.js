@@ -25,7 +25,7 @@ export const chapters = [
       ["loss", "Grade a prediction"],
       ["descent", "Correct a prediction with gradient descent"],
       ["stride", "Set the size of each correction"],
-      ["layer", "Check conflicting gift wrap requests"],
+      ["layer", "Separate gift tags with a pair of cuts"],
       ["backpropagation", "Trace a mistake back through a network"],
       ["exam", "Test Pip on a new batch of requests"],
     ],

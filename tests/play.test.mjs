@@ -40,14 +40,6 @@ for (const file of files) {
   for (const [name, play] of Object.entries(plays).filter(([, p]) => p.start)) test(`${file} ${name} can be played to its end`, () => {
     const seen = new Set();
     let queue = [play.start({})];
-    // This two-stage network must carry its own working helper weights into the
-    // fresh case. Seed a real path as well as exploring from the cold start;
-    // enumerating every combination can exceed this generic traversal's cap.
-    if (file === 'part3' && name === 'layer') {
-      let worked = play.start({});
-      for (const [action, value, which] of [['stage', '1'], ['set', '-2', 'both'], ['stage', '2'], ['set', '1', 'cap']]) worked = play.act(worked, action, value, which, data);
-      queue.unshift(worked);
-    }
     let ends = 0;
     let screens = 0;
     let turn = 7;
