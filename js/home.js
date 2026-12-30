@@ -13,7 +13,7 @@ export const home = ({ last, done, lost }) => {
   const start = at ? `<a class="primary" href="#${at.slug}">Continue with lesson ${at.number}</a>` : `<a class="primary" href="#${course[0].slug}">Start with lesson 1</a>`;
   return `<div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
       <p>People and language models learn in very different ways. A reply can sound just like a person wrote it. How it gets there is stranger than it looks.</p>
-      <p>Try an experiment with <b>Qwen3 0.6B</b>, a small language model. We recorded its answers so you can test your hunches. Later, train tiny models right in your browser.</p>
+      <p>Test your hunches on <b>Qwen3 0.6B</b>, a small language model whose answers we recorded. Then <a href="#tlm">train your own tiny language model</a>. It learns right in your browser, and you can open it to see how it finds the next word.</p>
       <div class="row">${start}<button type="button" class="choice" data-go="about">About the course</button><a class="choice" href="#python">Python experiments</a></div>
       <p class="sub">Each lesson takes five to ten minutes. No account is needed, and your progress stays in your browser.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
       <figure class="two-pages">

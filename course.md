@@ -8,7 +8,7 @@ An interactive course about large language models, for people who use AI, often 
 
 Working name: Learn AI. Heading of the start page: An interactive course on how large language models work. The subject is LLMs as a whole; a chat is only the use that most people know.
 
-The opening distinguishes how people and language models learn. Name Qwen3 0.6B as the small model used for recorded experiments.
+The opening distinguishes how people and language models learn. Name Qwen3 0.6B as the small model used for recorded experiments, and link to the tiny language model that the reader trains.
 
 The start page says in the first person why the course exists: the basic ideas behind AI are easy to mix up, and knowing how the tools work makes it easier to think critically about what they say. The ideas are confusing. Never describe the readers as the problem. It also says that Andrej Karpathy’s videos inspired the course and links the series Neural Networks: Zero to Hero and the talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
 
@@ -82,7 +82,7 @@ The model of the second lane is a TLM, a tiny language model, at `#tlm`. It is r
 3. Where a model looks doesn’t prove why it answers. So the reader cuts the link and tries other places. Without the link every place gets the same word.
 4. After that, every word can be opened and every link can be cut.
 
-A part joins the model only when the reader can first watch the model fail without it. Two layers and more heads did not help with the sentences we tried, so the model has one of each. The sums use only arithmetic that all browsers round alike, so the same start gives the same model everywhere. This is a trial and no lesson links to it yet. Next come the training sentences as cards that the reader sorts.
+A part joins the model only when the reader can first watch the model fail without it. Two layers and more heads did not help with the sentences we tried, so the model has one of each. The sums use only arithmetic that all browsers round alike, so the same start gives the same model everywhere. This is a trial. The start page links to it, and no lesson does yet. Next come the training sentences as cards that the reader sorts.
 
 ## One sentence through five lessons
 
