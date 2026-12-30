@@ -1686,11 +1686,43 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 
 /* The options share the same width so the change inside is visible. */
 .grade-copies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em}
-.word-share{display:grid;grid-template-columns:1fr 1fr;gap:.22em;margin:.9em 0 .45em;font-size:var(--sm)}
-.word-share span+span{text-align:right}
-.word-share i{grid-column:1/-1;display:block;border:1px solid var(--ink);height:1.04em;border-radius:4px;overflow:hidden;background:var(--sky)}
-.word-share i:after{content:"";float:right;background:var(--gold);width:calc(100% * var(--purr));height:100%;border-left:2px solid var(--ink)}
-@media(max-width:640px){.grade-copies{grid-template-columns:1fr;gap:.5em}.grade-copies .slip{padding:.52em .7em}.word-share{margin:.35em 0}}
+.loss-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em;text-align:center;align-items:start;font-size:var(--sm)}
+.word-sack{display:grid;justify-items:center;gap:.45em;line-height:1.26;position:relative}
+.paper-bag{width:min(100%,13em);position:relative;border:1.5px solid #6f502e;border-radius:.28em .28em .72em .72em;background:linear-gradient(82deg,#bd884b 4%,#e0ad71 5% 11%,#f2cd96 12% 88%,#dfb983 89% 95%,#bc8f59 96%);box-shadow:0 .22em 0 #84633e;padding:.55em 1em .45em;margin-bottom:.3em}
+.bag-fold{display:block;width:100%;height:4.7em}
+.tied .paper-bag:before{content:'';position:absolute;inset:-1px -.14em auto;height:2.6em;background:repeating-linear-gradient(5deg,#c99452 0 1px,#ecc491 2px .5em);border-bottom:2px solid #77552e;border-radius:.23em;box-shadow:0 .16em 0 #75480d55}
+.tied .paper-bag:after{content:'';position:absolute;left:calc(50% - 1em);top:1.52em;width:2em;height:2em;border-radius:50%;background:#c04224;border:.19em double #8a301e;box-shadow:inset 0 0 0 .22em #f27756,0 .13em 0 #702e1f}
+.printed-word{display:inline-block;font:700 1.16em Georgia,serif;color:#142f36;background:#fff9df;padding:.16em .5em;transform:rotate(-2deg);box-shadow:0 1px 3px #52321085}
+.word-sack+.word-sack .printed-word{transform:rotate(2deg)}
+.chance-slips{display:grid;gap:2px;background:#573e27;border-radius:.25em;padding:.35em;overflow:hidden;margin-bottom:.56em}
+.chance-slips>span{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+.chance-slips i,.ticket-keys i{display:block;height:.5em;border-radius:.05em;background:var(--sky)}
+.chance-slips .cat-slip,.ticket-keys .cat-slip{background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22% 50%)}
+.ticket-keys,.loss-legend{display:flex;gap:1em;font-size:var(--sm)}
+.ticket-keys span,.loss-legend span{display:inline-flex;align-items:center;gap:.28em}
+.ticket-keys i{width:1.25em;height:.8em;border:1px solid var(--ink)}
+.stamp-loss{position:absolute;right:5%;top:38%;padding:.13em .4em;border:.17em double #922b1e;border-radius:.22em;background:#fff9df;color:#922b1e;text-transform:uppercase;transform:rotate(9deg)}
+.sample-slips{max-width:28em;margin-block:.6em}
+.loss-receipts{display:grid;gap:1em}
+.surprise-bill{display:flex;margin-top:.25em;width:100%;height:1.65em}
+.surprise-bill i,.loss-legend span:before{background:var(--sky);border:1px solid var(--ink)}
+.loss-legend span:before{content:'';width:1.6em;height:.96em}
+.surprise-bill i:first-child,.loss-legend span:first-child:before{background:repeating-linear-gradient(120deg,var(--gold) 0 7px,#855400 7px 9px)}
+.onstage .artboard:has(.loss-pair),.onstage .look:has(.loss-pair){gap:.43em}
+.onstage .artboard:has(.loss-pair) details{margin-block:0}
+.onstage .chance-slips i{height:.42em}
+@media(max-width:640px){
+  .grade-copies{grid-template-columns:1fr;gap:.5em}.grade-copies .slip{padding:.52em .7em}
+  .loss-pair{gap:.52em}.paper-bag{padding:.38em .42em}.chance-slips i{height:.38em}
+  .chance-slips{padding:.21em}.chance-slips>span{gap:1.5px}.word-sack>b{min-height:2.5em}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes deal-slips{from{transform:translateY(-8em) rotate(-8deg);opacity:.2}}
+  @keyframes mark-slip{from{opacity:0;transform:scale(1.7) rotate(9deg)}}
+  .chance-slips>span{animation:deal-slips .5s ease-out calc((9 - var(--deal)) * .046s) both}
+  .stamp-loss{animation:mark-slip .33s ease-in both}
+  .surprise-bill{animation:catch-tip .62s ease-out both;transform-origin:left center}
+}
 
 /* Each length uses the same scale. The separate comparison enlarges only
    the small change, otherwise the two endpoints would be a pixel apart. */
