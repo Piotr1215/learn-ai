@@ -1,6 +1,6 @@
 // An exact phrase is a run of whole words. Keep the original spelling for the highlights.
 import { escape } from '../html.js';
-import { field, look, more } from '../kit.js';
+import { choice, choices, go, look, slip } from '../kit.js';
 
 const mail = [
   ['First complaint', 'The handle snapped off.', true],
@@ -18,51 +18,120 @@ export function match(text, phrase) {
   return [tokens[start].index, end.index + end[0].length];
 }
 
-function run(text, phrase) {
-  const span = match(text, 'broken') || match(text, phrase);
-  if (!span) return { offer: false, message: escape(text) };
-  const [a, b] = span;
-  return { offer: true, message: escape(text.slice(0, a)) + '<mark>' + escape(text.slice(a, b)) + '</mark>' + escape(text.slice(b)) };
+const path = ['Read the messages', 'Try Find', 'Break the rule'];
+const request = ['The handle snapped off.', 'My mug is not broken. Can I buy a lid?'];
+const searchFor = (text, phrase) => {
+  const pos = match(text, phrase);
+  if (!pos) return { found: false, text: escape(text) };
+  const [a,b] = pos;
+  return { found: true, text: escape(text.slice(0,a)) + '<mark>' + escape(text.slice(a,b)) + '</mark>' + escape(text.slice(b)) };
+};
+const run = (text, phrase) => {
+  const original = searchFor(text, 'broken');
+  const match = original.found ? original : searchFor(text, phrase);
+  return { offer: match.found, message: match.text };
+};
+const checks = phrase => mail.map(([,text]) => searchFor(text, phrase));
+const fits = phrase => checks(phrase).every(({ found }, i) => found === mail[i][2]);
+const samples = { paint: 'The paint has chipped off.', crack: 'There’s a crack in the base.' };
+const input = (act, label, value, note) => `<label class="field" for="f-${act}"><span class="label">${label}</span>
+  <input id="f-${act}" type="text" data-act="${act}" value="${escape(value)}" aria-describedby="${note}" maxlength="90" autocomplete="off"></label>`;
+const reader = (s) => {
+  if (!s.read) return {
+    goal: 'One person needs a new mug. Select their message. Then compare your choice with Find on a page.',
+    board: '<p>Whose mug would you replace?</p><div class="read-mail">' + request.map((text,i) => choice('read', String(i), `<span>${i ? 'Jo' : 'Sam'}</span>“${text}”`)).join('') + '</div>',
+    hint: 'First you decide · then the search runs', head: 'Could you leave this to a word search?',
+    copy: '<p>Imagine hundreds of messages arriving every hour. Instead of reading them all, you could search for “broken” and offer those customers a replacement.</p><p>Would that reach the same people?</p>'
+  };
+  const findings = request.map(text => searchFor(text, 'broken'));
+  const sam = s.read === '0';
+  return {
+    goal: 'You read for meaning. Find looked for the word “broken”.',
+    board: look(slip('You picked ' + (sam ? 'Sam' : 'Jo'), request[Number(s.read)]) +
+      slip('Find picked Jo', findings[1].text) + slip('Find missed Sam', findings[0].text))
+      + go('step','find','Try a different search'),
+    hint: 'The exact search for “broken”', head: 'Find picked the intact mug.',
+    copy: (sam ? '<p>You spotted a broken mug without seeing the word “broken”.</p>' : '<p>You and Find picked Jo. Read the word just before “broken”. Jo only wants a lid.</p>') +
+      '<p>Two mistakes from one search. It ignored “not” in Jo’s message and missed the snapped handle in Sam’s.</p>'
+  };
+};
+
+function feedback(phrase, [first, second, question]) {
+  const word = escape(phrase.trim());
+  if (!words(phrase).length) return ['What should Find look for?', 'Type a word or choose one of the searches below.'];
+  if (question) return ['The sticker question gets an offer too.', `“${word}” is in a request for advice. Look for an action that damaged the mug.`];
+  if (first && second) return ['This search separates the three.', `“${word}” appears in both complaints. The sticker question doesn’t contain it.`];
+  if (first || second) return [first ? 'Only the first complaint matches.' : 'Only the second complaint matches.', 'The customers used different words around the same fault. Try a shorter part of the highlighted text.'];
+  if (phrase.trim().toLowerCase() === 'damaged') return ['You can see damage. Find can’t.', '“Damaged” describes both mugs. Neither person actually wrote “damaged”. Find needs the very words on the page.'];
+  return ['No literal match.', 'Nobody wrote those exact words. Both complaints say “snapped off”.'];
 }
 
-function outcome(phrase, [first, second, question]) {
-  if (!phrase.trim()) return ['Which words mean damage?', 'Take a word or two from “The handle snapped off.” Watch who gets a replacement as you type.'];
-  if (!words(phrase).length) return ['Pip needs a word.', 'Pip ignores punctuation. Try a word that describes what happened to the handle.'];
-  if (!first && !second && !question) return ['No new offers.', 'None of these messages contains “' + phrase.trim() + '”. Pip would still act on those words in another message. Try words from the first complaint.'];
-  if (question) return ['The shopper only needs advice.', 'Your rule offers a mug to someone removing a sticker. Which words describe the damage?'];
-  if (first && !second) return ['You caught the first complaint.', 'The other shopper wrote “mug’s handle”. Shorten your phrase so it works in both complaints.'];
-  if (second && !first) return ['Only the second complaint matches.', 'Leave out words that only the second shopper used. What happened to both handles?'];
-  return ['Both customers get a replacement.', 'The sticker question gets no offer. Your rule found the same words in both complaints.'];
+function find(s) {
+  const results = checks(s.phrase);
+  const [head, why] = feedback(s.phrase, results.map(x=>x.found));
+  const ok = fits(s.phrase);
+  const rows = results.map(({ found, text }, i) => `<li><div><span class="label">${mail[i][0]}</span>“${text}”</div><b>${found ? 'Found · offer a mug' : 'No match · no offer'}</b></li>`).join('');
+  return {
+    goal: 'Which words do both complaints have in common? Try a search that skips the sticker question.',
+    board: `<div class="rule-maker">${input('phrase', 'Type an exact search or choose a phrase below', s.phrase, 'rule-result')}
+      <div class="row find-chips">${['damaged','handle','snapped off'].map(word => choice('try', word, word, { on: word === s.phrase })).join('')}</div>
+      <p id="rule-result" role="status">${why}</p></div>` + look(`<ul class="rule-tests">${rows}</ul>`)
+      + (ok ? go('step','break','Keep both searches and try a new complaint') : choice('solution','show','Show a working search and why it works')),
+    hint: 'Find checks every message as you type', head,
+    copy: ok ? `<p>Now you can look for “broken” or “${escape(s.phrase.trim())}”. Would that catch every damaged mug?</p>`
+      : '<p>Just like Find in a browser, this checks the text. It offers a mug when it finds the search phrase. Capital letters and punctuation don’t matter here.</p>'
+  };
+}
+
+function breakRule(s) {
+  const tried = run(s.sample,s.phrase);
+  if (s.finished) return {
+    goal: 'You found both ways a word rule can fail.', done: true,
+    board: look(slip('Missed real damage · no matching words', tried.message)
+      + slip('Offered a mug by mistake · matched “broken”', run(request[1],s.phrase).message)),
+    hint: 'Same rule · opposite mistakes', head: 'A word search can’t check the meaning.',
+    copy: `<p>You told us the first message describes damage. It contains neither “broken” nor “${escape(s.phrase.trim())}”. The second contains “broken” but says the opposite.</p><p>What if we showed a model examples of who actually needed help? That gives it a chance to learn patterns beyond the exact words.</p>`
+  };
+  const ready = words(s.sample).length > 0;
+  return {
+    goal: 'Be the next customer. Describe a fault that this search will miss.',
+    board: slip('An offer goes out if the message contains', `“broken” or “${escape(s.phrase.trim())}”`) +
+      `<form class="rule-maker">${input('sample', 'Write a complaint or use one of these examples', s.sample,'rule-case')}
+       <div class="row find-chips">${choices('use', [['paint','Chipped paint'],['crack','A cracked base']])}</div>
+       <div id="rule-case" aria-live="polite">${!ready ? '<p>Find will highlight anything it recognises.</p>' : look(`<p>${tried.message}</p><p><b>${tried.offer ? 'Found · a replacement goes out.' : 'No match · no replacement.'}</b></p>`)}</div>
+       ${ready && !tried.offer ? '<button type="submit" class="primary" data-act="confirm" data-value="damage">This describes damage · finish the test</button>' : ''}</form>`,
+    hint: 'You judge the meaning · Find checks the words',
+    head: !ready ? 'Can you break your own rule?' : tried.offer ? 'The highlighted words triggered an offer.' : 'Would you still need help?',
+    copy: tried.offer ? 'Can you describe the same damage another way? Or try a different fault, like a chip in the paint.' : ready
+      ? 'If your message reports damage, you’ve found a real complaint this rule would miss. Only you can decide that here.'
+      : 'Your rule worked for two broken handles. Think about other ways a mug could arrive damaged. You can try your own wording or pick an example.'
+  };
 }
 
 export const rules = {
-  start: () => ({ phrase: '', sample: '' }),
-  act(s, name, value) {
-    return ['phrase', 'sample'].includes(name) && s[name] !== value ? { ...s, [name]: value } : s;
+  puzzle: [
+    { commit: ['read'], reveals: [{ text: 'Find picked the intact mug', invented: true }] },
+    { commit: ['try','solution','phrase'], reveals: [{ text: 'This search separates the three', invented: true }] },
+    { commit: ['sample','use'], reveals: [{ text: 'Would you still need help', invented: true }] }
+  ],
+  start: () => ({ at: 0, read: '', phrase: 'damaged', sample: '', finished: false }),
+  act(s,name,value) {
+    if (s.at === 0) {
+      if (!s.read && name === 'read' && ['0','1'].includes(value)) return { ...s, read: value };
+      if (s.read && name === 'step' && value === 'find') return { ...s, at: 1 };
+    }
+    if (s.at === 1) {
+      if (value !== s.phrase && (name === 'phrase' || (name === 'try' && ['damaged','handle','snapped off'].includes(value)))) return { ...s, phrase: value.slice(0,90) };
+      if (name === 'solution' && value === 'show') return { ...s, phrase: 'snapped off' };
+      if (name === 'step' && value === 'break' && fits(s.phrase)) return { ...s, at: 2 };
+    }
+    if (s.at === 2 && !s.finished) {
+      if (name === 'sample') return { ...s, sample: value.slice(0,90) };
+      if (name === 'use' && Object.hasOwn(samples,value)) return { ...s, sample: samples[value] };
+      if (name === 'confirm' && value === 'damage' && words(s.sample).length && !run(s.sample,s.phrase).offer) return { ...s, finished: true };
+    }
+    return s;
   },
-  draw({ phrase, sample }) {
-    const results = mail.map(([, text]) => run(text, phrase));
-    const offers = results.map(r => r.offer);
-    const done = mail.every(([, , damaged], i) => offers[i] === damaged);
-    const [head, feedback] = outcome(phrase, offers);
-    const rows = mail.map(([title, , damaged], i) => {
-      const { message, offer } = results[i];
-      const result = offer ? damaged ? 'Replacement offered' : 'Unneeded replacement' : damaged ? 'Missed complaint' : 'No offer needed';
-      return `<li><div><span class="label">${title}</span><p>“${message}”</p></div><b class="${offer === damaged ? 'yes' : 'no'}">${result}</b></li>`;
-    }).join('');
-    const test = run(sample, phrase);
-    const extra = more('Test a message of your own', field('sample', 'Customer’s message', sample) +
-      (sample.trim() ? `<p>“${test.message}”</p><p><b>${test.offer ? 'Pip offers a replacement.' : 'Pip makes no offer.'}</b></p>` : ''));
-    const board = `<div class="rule-maker">${field('phrase', 'Offer a replacement for “broken” or these words', phrase).replace('maxlength=', 'aria-describedby="rule-result" maxlength=')}<p id="rule-result" role="status" class="sub">${escape(feedback)}</p></div>` +
-      look(`<ul class="rule-tests">${rows}</ul>`) + extra.replace('<details>', '<details data-keep-open>');
-    return {
-      board, hint: 'Exact words · tried on each message', head, actions: '', done,
-      copy: done ? 'Try “The handle cracked” in your own message. A customer would recognise the same problem. Pip will need a new phrase for it.' :
-        'A message like “My mug is <mark>broken</mark>” already gets an offer. Your extra words give Pip another way to spot damage. He looks for the whole phrase, in order.',
-    };
-  },
-  tell(s) {
-    const [head, feedback] = outcome(s.phrase, mail.map(([, text]) => run(text, s.phrase).offer));
-    return head + ' ' + feedback + (s.sample ? (run(s.sample, s.phrase).offer ? ' Your message gets a replacement.' : ' Your message gets no offer.') : '');
-  },
+  draw(s) { return { path, at:s.at, actions:'', done:false, ...[reader,find,breakRule][s.at](s) }; },
+  tell(s) { const v = rules.draw(s); return `${v.head} ${v.copy.replace(/<[^>]+>/g, ' ')}`; },
 };

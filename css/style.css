@@ -1280,3 +1280,14 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .test-drink #drink-help{font-size:var(--sm)}
 .onstage .artboard:has(.voice-map) details{padding-block:0}
 .onstage .artboard:has(.voice-map) summary{min-height:44px;padding-block:.18em}
+
+.read-mail{display:grid;gap:.7em}
+.read-mail button.choice{display:grid;gap:.2em;text-align:left;justify-content:start;padding:.8em 1em;font-size:1.04em}
+.read-mail button span{font-size:var(--sm);color:var(--muted)}
+.find-chips .choice{padding:.35em .75em;min-height:44px}
+.rule-maker p{line-height:1.38}
+.rule-maker p+p{margin-top:.4em}
+.rule-tests li{line-height:1.32}
+.rule-tests li:has(mark) b{color:var(--act)}
+.onstage .artboard:has(.rule-tests){gap:.38em}
+.onstage .rule-maker,.onstage .rule-tests{gap:.32em;font-size:.95em}

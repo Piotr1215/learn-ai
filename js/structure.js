@@ -9,7 +9,7 @@ export const chapters = [
       ["next", "Change the start of a reply"],
       ["history", "See how word guessing became a chat"],
       ["model", "Train a keyboard to suggest your drink"],
-      ["rules", "Catch a complaint that uses different words"],
+      ["rules", "Compare your judgement with an exact search"],
     ],
   },
   {

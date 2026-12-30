@@ -1,7 +1,6 @@
 {
  "prediction": [
   "history",
-  "rules",
   "library",
   "pieces",
   "route",
@@ -28,7 +27,6 @@
   "counting"
  ],
  "verdict": [
-  "rules",
   "layer",
   "rows"
  ],

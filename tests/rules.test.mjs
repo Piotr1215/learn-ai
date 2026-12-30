@@ -4,35 +4,63 @@ import { rules, match } from '../js/play/rules.js';
 import { course } from '../js/course.js';
 import { questions } from '../js/quiz.js';
 
-const change = (text, s = rules.start()) => rules.act(Object.freeze(s), 'phrase', text);
+const act = (s, name, value) => rules.act(Object.freeze(s),name,value);
+const pick = value => act(rules.start(),'read',value);
+const find = () => act(pick('0'),'step','find');
+const change = text => act(find(),'phrase',text);
 const view = text => rules.draw(change(text));
 
-test('the rules exercise explains an unused phrase and distinguishes partial matches and false alarms', () => {
-  const miss = view('The paint has chipped off');
-  assert.match(miss.board, /None of these messages contains “The paint has chipped off”/);
-  assert.match(miss.head, /No new offers/);
-  assert.match(view('The handle snapped off.').head, /first complaint/);
-  assert.match(view('in the parcel').head, /second complaint/);
-  for (const phrase of ['handle', 'off', 'the', 'the handle']) assert.match(view(phrase).board, /Unneeded replacement/);
-  for (const phrase of ['', '  ', '…', 'handle', 'off', 'handle snap', 'The paint has chipped off', 'The handle snapped off.']) assert.equal(view(phrase).done, false, phrase);
-  for (const phrase of ['snapped', 'handle snapped', ' SnApPeD   off. ']) {
-    const fixed = view(phrase);
-    assert.ok(fixed.done);
-    assert.equal(fixed.board.match(/Replacement offered/g).length, 2);
-    assert.equal(fixed.board.match(/<mark>/g).length, 2);
-    assert.match(fixed.board, /No offer needed/);
-    assert.doesNotMatch(fixed.board, /timeline|history/i);
+test('read for meaning first, then compare the same two messages with the search', () => {
+  const first = rules.draw(rules.start());
+  assert.doesNotMatch(first.board, /<mark>|Find picked|Pip|history|timeline/i);
+  assert.equal(act(rules.start(),'step','find').at, 0);
+  for (const [value,name] of [['0','Sam'],['1','Jo']]) {
+    const result = rules.draw(pick(value));
+    assert.ok(result.board.includes('You picked ' + name));
+    assert.match(result.board, /Find picked Jo.*not <mark>broken<\/mark>/s);
+    assert.match(result.board, /Find missed Sam/);
+    assert.match(result.copy, /ignored “not”/);
   }
-  assert.equal(rules.draw(change('', change('snapped'))).done, false);
-});
-
-test('the owner can try a new customer without losing the rule or changing the test mail', () => {
-  const tried = rules.act(change('chipped off'), 'sample', 'The paint has chipped off.');
-  assert.match(rules.draw(tried).board, /paint has <mark>chipped off<[/]mark>.*Pip offers/);
-  assert.equal(rules.draw(tried).done, false);
-  assert.equal(match('unbroken', 'broken'), null);
-  assert.match(rules.draw(rules.act(change('snapped'), 'sample', 'It isn’t broken.')).board, /Pip offers a replacement/);
-  assert.doesNotMatch(JSON.stringify(view('<script>')), /<script>/);
   assert.equal(course[1].slug, 'history');
   assert.equal(questions.find(q => q.ask.includes('package')).slug, 'rules');
+});
+
+test('a synonym, a pasted sentence and a shared noun fail for different reasons', () => {
+  assert.match(rules.draw(find()).board, /Neither person actually wrote “damaged”/);
+  assert.match(view('The paint has chipped off').board, /Nobody wrote those exact words/);
+  assert.match(view('The handle snapped off.').head, /first complaint/);
+  assert.match(view('in the parcel').head, /second complaint/);
+  for (const phrase of ['handle', 'off', 'the', 'the handle']) assert.match(view(phrase).head, /sticker question/);
+  for (const phrase of ['', '  ', '…', 'handle', 'off', 'handle snap', 'The paint has chipped off', 'The handle snapped off.']) {
+    assert.equal(act(change(phrase),'step','break').at,1);
+    assert.match(view(phrase).board,/Show a working search/);
+  }
+  for (const phrase of ['snapped','handle snapped',' SnApPeD   off. ']) {
+    const result = view(phrase);
+    assert.equal(result.board.match(/Found · offer a mug/g).length,2);
+    assert.equal(result.board.match(/<mark>/g).length,2);
+    assert.match(result.board,/No match · no offer/);
+    assert.ok(!result.done);
+  }
+  assert.equal(match('unbroken','broken'), null);
+  assert.doesNotMatch(JSON.stringify(view('<script>')), /<script>/);
+});
+
+test('the worked example explains the search, then the learner supplies a counterexample', () => {
+  const worked = act(find(),'solution','show');
+  assert.equal(worked.phrase,act(find(),'try','snapped off').phrase);
+  assert.match(rules.draw(worked).board,/appears in both complaints/);
+  const challenge = act(worked,'step','break');
+  for (const message of ['...','','The handle snapped off','It isn’t broken.']) {
+    const attempt = act(challenge,'sample',message);
+    assert.ok(!rules.draw(act(attempt,'confirm','damage')).done);
+  }
+  for (const s of [act(challenge,'sample','My cup shattered.'),act(challenge,'use','paint'),act(challenge,'use','crack')]) {
+    assert.match(rules.draw(s).board,/No match · no replacement/);
+    assert.ok(!rules.draw(s).done);
+    const end = rules.draw(act(s,'confirm','damage'));
+    assert.ok(end.done && end.board.includes(s.sample));
+    assert.match(end.board,/not <mark>broken<\/mark>/);
+  }
+  assert.doesNotMatch(rules.draw(act(challenge,'sample','<script>')).board,/<script>/);
 });
