@@ -20,7 +20,8 @@ export function written(data, key, picks) {
 }
 const page = (data, key, picks, end = '<span class="unwritten">…</span>') => {
   const { opening, added } = written(data, key, picks);
-  return `<div class="passing-page ${key} pass-${picks.length%2}"><span class="label">${key === 'teapot' ? 'Chat A' : 'Chat B'}</span><p><b>${escape(chatOf(data, key).ask)}</b></p><p>${escape(opening)}${added.map((w) => ` <mark>${escape(w.trim())}</mark>`).join('')} ${end}</p></div>`;
+  const choices = added.map(w => `<mark class="turn-picked">${escape(w.trim())}</mark>`).join(' ');
+  return `<div class="passing-page ${key} pass-${picks.length%2}"><span class="label">${key === 'teapot' ? 'Chat A' : 'Chat B'}</span><p><b>${escape(chatOf(data, key).ask)}</b></p><p>${escape(opening)}${choices ? ` <span role="group" aria-label="Your words">${choices}</span>` : ''} ${end}</p></div>`;
 };
 const line = (who, html, tone = '') => `<div class="page-line ${tone}"><b>${who}</b><p>${html}</p></div>`;
 const row = (html) => `<div class="row">${html}</div>`;
@@ -48,7 +49,7 @@ const talk = [
 ];
 const completed = (data, name, picks) => {
   const end = chatOf(data,name).endings[at(name,picks)];
-  return page(data,name,picks, `<span class="new-ending">${escape(clean(end).trim())}</span>`);
+  return page(data,name,picks, `<span role="group" aria-label="How the model continued"><mark class="turn-rest">${escape(clean(end).trim())}</mark></span>`);
 };
 function be(s, data) {
   const n = s.picks.length, base = { goal: 'Be the model behind the door. Two chats share one slot. Send each page back with one more word.' };
@@ -60,7 +61,7 @@ function be(s, data) {
   }
   return { goal: 'Here are both pages. Each ending comes from a recording made with your choice of words.',
     board: look(completed(data,'teapot',s.picks) + completed(data,'kitchen',s.picks) +
-      '<p><mark>Your words</mark> · <span class="new-ending">How the model continued</span></p>') + go('step','1','How much did you have to read?'),
+      '<p class="turn-key"><mark class="turn-picked">Your words</mark> · <mark class="turn-rest">Model’s ending</mark></p>') + go('step','1','How much did you have to read?'),
     hint: 'Recorded replies from Qwen3 0.6B', head: 'Each chat kept its own page.',
     copy: '<p>The kitchen word stayed in the kitchen reply. The teapot page carried its own thread, even when you switched between them.</p><p><b>The model suggests what could come next. The chat picks a piece and adds it to the page.</b> This time you did the picking. The longer page goes back through the slot for the next turn.</p>' };
 }

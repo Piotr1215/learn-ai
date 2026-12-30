@@ -1291,7 +1291,8 @@ button.cel:hover{border-color:var(--act);box-shadow:0 0 0 .2em var(--act)}
 .passing-page .label{color:#325356}
 .passing-page.kitchen{border-left-color:var(--blue)}
 .passing-page p{margin:.35em 0 0}
-.passing-page mark{background:#ffdf91;color:var(--ink)}
+mark.turn-picked{background:#ffdf91;font-weight:700}
+mark.turn-rest{background:var(--sky)}
 .turn-sheet .passing-page{box-shadow:0 .28em .1em #0d222658;border-radius:0 0 .28em .28em;border-top:0;padding-top:.45em}
 .turn-sheet .passing-page p+p{border-top:1px solid #9fa597;padding-top:.45em;font:700 1.16em/1.53 var(--serif)}
 .turn-space{display:inline-block;min-width:3.3em;background:#fffefa;text-align:center;line-height:1.25;color:var(--ink);border:2px dashed #41647a;border-radius:.25em}
@@ -1303,8 +1304,6 @@ button.cel:hover{border-color:var(--act);box-shadow:0 0 0 .2em var(--act)}
 .onstage .artboard:has(.passing-page){gap:.58em}
 .onstage .passing-page{padding:.52em .85em}
 .onstage .passing-page p{line-height:1.28;margin-top:.18em}
-.passing-page .new-ending{border-bottom:2px dotted #164da2}
-.look>p>.new-ending{border-bottom:2px dotted var(--act)}
 .stairs{display:block;width:100%;max-height:13em}
 .onstage .stairs{max-height:10em}
 .onstage .artboard:has(.stairs){gap:.58em}

@@ -65,7 +65,13 @@ test('every page keeps the reader’s words, whichever they add, and the model f
     assert.ok(end.includes(plain(kitchen.opening+kitchen.added.join(''))));
     assert.ok(end.includes(plain(data['your-turn'].chats[1].endings['0'+path[1]].trim())));
     assert.match(end, /[.!?]\s*Your words/, 'both sentences are finished');
-    assert.equal(view(...add(path)).board.match(/class="new-ending"/g).length,3);
+    const board = view(...add(path)).board;
+    const marks = name => [...board.matchAll(new RegExp(`<mark class="turn-${name}">([^<]+)</mark>`, 'g'))].map(m => plain(m[1]));
+    assert.deepEqual(marks('picked'), [...added, ...kitchen.added].map(w => plain(w.trim())).concat('Your words'));
+    const [a, b] = data['your-turn'].chats;
+    const ending = text => plain(text.replaceAll('**', '').trim());
+    assert.deepEqual(marks('rest'), [ending(a.endings[path[0] + path.slice(2)]), ending(b.endings['0' + path[1]]), 'Model’s ending']);
+    assert.equal(board.match(/aria-label="How the model continued"/g).length, 2);
     assert.doesNotMatch(end, /\*\*|undefined/);
   }
   for (const n of [0, 1, 2, 3]) assert.equal(new Set(offered(data, pages[n], ['0', '0', '0', '0'].slice(0, n))).size, 3);
@@ -74,7 +80,7 @@ test('every page keeps the reader’s words, whichever they add, and the model f
 test('the kitchen page comes in between, and the teapot page comes back with its word', () => {
   assert.match(view(...add('1')).board, /kitchen/);
   assert.doesNotMatch(view(...add('1')).board, /teapot\?/);
-  assert.match(view(...add('10')).board, /<mark>great<\/mark>/);
+  assert.match(view(...add('10')).board, /<mark class="turn-picked">great<\/mark>/);
 });
 
 test('the reading is counted row by row', () => {
