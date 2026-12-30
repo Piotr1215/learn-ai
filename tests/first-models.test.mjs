@@ -3,10 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { route } from '../js/play/part1.js';
-import { pieces, counting } from '../js/play/part2.js';
+import { pieces } from '../js/play/part2.js';
 import { rehearseCaption, writeReply } from '../js/play/first-day.js';
 import { cut, missingBytes, pairCounts, size, trail } from '../js/play/tokens.js';
-import { outcome } from '../js/play/autocomplete.js';
 
 const load = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
@@ -70,7 +69,7 @@ test('feedback on fog changes a trainable preference and transfers to both rain 
 });
 
 test('nothing to press on the right, the work happens on the things on the left', () => {
-  for (const [play, steps] of [[route, [...snow,['cut','examples']]], [pieces, [['pair', 'te'], ['step','list'], ['bet','cup'], ['step','new']]], [counting, [['place', 'is'], ['set', 5, 'times'], ['width', 2], ['test'], ['extra', 'The parcel is ready.']]]]) {
+  for (const [play, steps] of [[route, [...snow,['cut','examples']]], [pieces, [['pair', 'te'], ['step','list'], ['bet','cup'], ['step','new']]]]) {
     for (let i = 0; i <= steps.length; i += 1) assert.equal(view(play, ...steps.slice(0, i)).actions, '');
   }
 });
@@ -132,37 +131,6 @@ test('a learner can spell an unseen word, make a reversible mistake or follow th
     assert.match(v.board,/Back together/);
   }
 });
-
-test('7: no number of copies gets both messages right with one word', () => {
-  for (const own of ['The cat is hungry.', 'The kettle is boiling.', 'The żółw is slow.']) for (let n = 1; n <= 6; n += 1) {
-    assert.deepEqual(outcome(own, n, 1).map((x) => x.right), n <= 3 ? [true, false] : [false, true], `${own} ${n}`);
-    for (const width of [2, 3]) assert.deepEqual(outcome(own, n, width).map((x) => x.right), [true, true]);
-  }
-});
-
-test('7: with one word the page names what is wrong, even when both new messages look right', () => {
-  const back = (n) => view(counting, ['place', 'is'], ['set', 5, 'times'], ['set', n, 'times'], ['width', 2], ['test'], ['width', 1]);
-  assert.match(back(2).head, /yours is wrong again/);
-  assert.match(back(2).copy, /writes “ready” after every “is” again, so “The cat is” gets it, too/);
-  assert.match(back(5).head, /first problem is back/);
-  assert.match(back(5).copy, /writes “hungry” after every “is” again\./);
-});
-
-test('7: more words repair the mix-up, and a third word costs a new customer', () => {
-  const copies = [['place', 'is'], ['set', 5, 'times']];
-  assert.match(view(counting, ['place', 'subject']).copy, /skipped a word/);
-  assert.match(view(counting, ...copies).head, /broke the other/);
-  assert.equal(run(counting, ['place', 'is'], ['width', 2]).at, 1, 'try another number of copies first');
-  assert.equal(run(counting, ...copies, ['width', 2]).times, 5, 'the copies stay');
-  assert.doesNotMatch(view(counting, ...copies, ['width', 2], ['width', 1]).board, /data-act="test"/);
-  for (const width of [2, 3]) {
-    const fresh = [...copies, ['width', width], ['test']];
-    assert.equal(view(counting, ...fresh).board.match(/No row/g).length, width - 1);
-    for (const [note, helps] of [['Parcel ready.', false], ['The kettle is ready.', false], ['The parcel is ready.', true], ['the red parcel is ready', true]]) assert.equal(view(counting, ...fresh, ['extra', note]).done, helps && width === 2, `${note} ${width}`);
-    assert.ok(view(counting, ...fresh, ['extra', 'The parcel is ready.'], ['width', 2]).done);
-  }
-});
-
 
 test('unsupported bytes are named without pretending that the recorded tokenizer can encode them', () => {
   assert.deepEqual(missingBytes('Zoë 🫖', data.pages), ['Z', 'ë', '🫖']);

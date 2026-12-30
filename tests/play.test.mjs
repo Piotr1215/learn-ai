@@ -95,16 +95,11 @@ for (const file of files) {
   });
 }
 
-test('the sheet learns the words of the visitor, and any text can be typed', async () => {
-  const { counting, pieces } = await import('../js/play/part2.js');
+test('any text can be typed to see its pieces', async () => {
+  const { pieces } = await import('../js/play/part2.js');
   for (const text of ['', ' ', 'The cat is hungry', '<b>&"', 'Żółw is  slow!!', '…', '12 mugs?', 'a'.repeat(70)]) {
-    const typed = counting.act(counting.start(), 'type', text);
-    for (const state of [typed, counting.act(typed, 'place', 'is'), { ...counting.start(), at: 3, width: 2, extra: text }]) { const view = counting.draw(state); assert.doesNotMatch(view.board + view.copy, /undefined|NaN|<b>&"/); }
     for (const at of [1,2]) assert.doesNotMatch(JSON.stringify(pieces.draw({ ...pieces.start(), at, parts:[' tea','c','up'], line:text },data)),/undefined|NaN|<b>&/);
   }
-  const edited = counting.act(counting.start(), 'type', 'The shop is haunted.');
-  assert.match(counting.draw(edited).board, /haunted<\/div>/);
-  assert.match(counting.draw(counting.act(edited, 'place', 'is')).board, /haunted/);
 });
 
 test('what the boxes of part 4 say about the recordings is in the recordings', async () => {

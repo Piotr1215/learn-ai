@@ -55,4 +55,11 @@ function uneven(s) {
   return !s.open.length ? ['use', 'sun'] : s.open.includes('bird') ? ['fit', 'bird'] : ['use', 'bird'];
 }
 
-export const ways = { lora, sure, memory, uneven };
+// Walk the note, try both kinds of extra boots, then the better memory and the new post.
+function counting(s) {
+  if (s.at === 0) return s.others ? ['step', '1'] : s.step < 3 ? ['post', ['cat', 'drinks', 'milk'][s.step]] : ['others', 'bus'];
+  if (s.at === 1) return !s.bet ? ['bet', 'milk'] : !s.sent.cat ? ['send', 'cat'] : s.sent.bus < 2 ? ['send', 'bus'] : ['step', '2'];
+  return s.at === 2 ? ['step', '3'] : ['guess', 'milk'];
+}
+
+export const ways = { lora, sure, memory, uneven, counting };

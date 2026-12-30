@@ -128,9 +128,9 @@ print(len(text), "pieces:", text)`,
   counting: {
     full: {"title": "Build a next-word table from the shop's notes.", "try": "Try --copies 4 --width 2 to separate the cat from the pickup message.", "dependencies": []},
     title: "A sheet that counts",
-    try: "Add the note \"the teacup is broken\". Which rows change? Does the row for “mug” learn anything from it?",
-    code: `notes = ["your order is ready", "the shop is closed",
-         "your mug is ready", "the mug is broken"]
+    try: "Add the note \"the kitten drinks milk\". Which rows change? Does the row for “cat” learn anything from it?",
+    code: `notes = ["the cat drinks milk", "the bus drinks diesel",
+         "the bus drinks diesel"]
 counts = {}
 for note in notes:
     words = note.split()
@@ -138,10 +138,10 @@ for note in notes:
         row = counts.setdefault(word, {})
         row[following] = row.get(following, 0) + 1
 
-for word in ["is", "mug", "teacup"]:
+for word in ["drinks", "cat", "kitten"]:
     row = counts.get(word, {})
     print(word, sorted(row.items()) if row else "no idea")`,
-    why: "The sheet looks back one word. Real counting models used longer groups of words and saved a little chance for pairs they had never seen. Neither tells them that a teacup is like a mug.",
+    why: "The sheet looks back one word. Real counting models used longer groups of words and saved a little chance for pairs they had never seen. Neither tells them that a kitten is like a cat.",
   },
   neuron: {
     full: {"title": "Teach a repair sorter with a neuron.", "try": "Try changing clue from 2 (same cause) to 0 (same person), then compare the fresh requests.", "dependencies": ["torch==2.16.0"]},

@@ -3,16 +3,12 @@
   "history",
   "layer",
   "exam",
-  "counting",
   "rows",
   "whole"
  ],
  "slider": [
   "layer",
   "rows"
- ],
- "drag": [
-  "counting"
  ],
  "verdict": [
   "layer",

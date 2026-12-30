@@ -36,7 +36,7 @@ export const chapters = [
     gain: "how a model can use the surrounding words to work out who gets which item",
     before: [["weights", "model"], ["layers", "layer"]],
     jobs: [
-      ["counting", "Keep a hungry cat out of an order update"],
+      ["counting", "Follow footpaths in the snow"],
       ["rows", "Find a cup when someone asks for a mug"],
       ["attention", "Follow a word back to its clues"],
       ["heads", "Look at parallel attention heads"],

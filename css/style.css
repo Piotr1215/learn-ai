@@ -656,6 +656,32 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
 @media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+/* Footpaths in the snow, seen from above. A path gets wider with every walk, and a figure follows it. */
+.snowfield{position:relative;width:100%;max-width:34em;aspect-ratio:100/70;margin:0 auto;background:#EAF1F7;border:1px solid #C3D2DF;border-radius:.6em;overflow:hidden}
+.onstage .snowfield{max-width:22em}
+.figure>*{translate:0 -4px}
+.snowfield>svg{position:absolute;inset:0;width:100%;height:100%}
+.trodden{fill:none;stroke:#A9BED0;stroke-linecap:round}
+.footprints{fill:none;stroke:#6F8AA3;stroke-dasharray:.9 1.5;stroke-linecap:butt}
+.unseen{fill:#C7D5E1}
+.hiker{offset-path:var(--way);offset-rotate:0deg;offset-distance:100%}
+.signpost{position:absolute;transform:translate(-50%,-50%);min-height:0;padding:.3em .55em;background:#8A5F3C;border:2px solid #5E3E26;border-radius:.25em;color:#FFF8EA;font:600 .95em/1.15 var(--sans,inherit);text-align:center;white-space:nowrap}
+button.signpost{cursor:pointer;min-height:2.6em}
+button.signpost:hover{background:#74502F}
+.signpost small{display:block;font-size:.72em;font-weight:400;opacity:.9}
+.signpost.here{box-shadow:0 0 0 .3em #F3D266}
+.signpost.bare{background:#FBF6E9;color:#4A311E;border-style:dashed}
+.walknote{margin:0 auto .7em;font-size:1.15em;text-align:center}
+.walked{display:flex;flex-wrap:wrap;gap:.3em 1.4em;justify-content:center;margin-top:.7em}
+.walked p{margin:0;padding-left:.7em;border-left:.3em solid var(--who)}
+@media(max-width:36rem){.figure>*{translate:0 -6px}
+.signpost{font-size:.8em;padding:.25em .4em}}
+@media(prefers-reduced-motion:no-preference){
+.hiker{animation:hike var(--long) linear both}
+.trodden.fresh{animation:tread .9s ease-out}
+@keyframes hike{from{offset-distance:0%}to{offset-distance:100%}}
+@keyframes tread{from{stroke-width:0}}
+}
 /* Wooden stamps: a picture in front, an unknown word on the back. A print lands on the card, and a stamp turns over in space. */
 .postcard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7em;width:100%;max-width:24em;margin:0 auto;padding:1em;background:#FBF6E9;border:1px solid #D9CDB2;border-radius:.3em;box-shadow:0 .25em .6em #0003;transition:transform .9s cubic-bezier(.4,0,.3,1)}
 .postcard.gone{transform:rotate(-3deg) scale(.86)}
