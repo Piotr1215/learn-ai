@@ -340,12 +340,9 @@ mark.new{background:var(--gold)}
 .dial figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-top:.2em}
 .dial b{font-size:1.3em;color:var(--fg)}
 .needle{transform-origin:150px 160px}
-.word-results,.next-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
-.look:has(.word-results) details{margin-top:0;font-size:var(--sm)}
-.onstage .look:has(.word-results){gap:.4em}
-.onstage .look:has(.word-results) .slip{padding-block:.45em}
-.word-results p{font-size:var(--sm)}
-@media(max-width:1180px){.word-results{grid-template-columns:1fr}}
+.onstage .look:has(.word-link){gap:.38em}
+.onstage .artboard:has(.word-link){gap:.5em}
+.onstage .look:has(.word-link) .slip{padding-block:.5em}
 .next-pair .draft{font-size:clamp(1rem,1.65vw,1.48rem)}
 .word-row{width:100%;border-spacing:0;font:1em/1.6 Lato,sans-serif;font-variant-numeric:tabular-nums}
 .word-row th,.word-row td{text-align:center}
@@ -384,9 +381,10 @@ mark.new{background:var(--gold)}
 .mix span{flex:0 1 0;min-width:0;padding:.35em 0;min-height:2.2em;text-align:center;white-space:nowrap;overflow:hidden;font-size:var(--sm);background:#fff;border-left:1.5px solid var(--ink)}
 .mix span:first-child{border-left:0}
 .mix .most{background:var(--sky)}.mix .self,.mix .open{background:var(--gold)}.mix .rest{background:repeating-linear-gradient(90deg,#fff 0 3px,#d9d9d2 3px 4px)}
-.raffle{position:relative}
-.raffle{padding-top:15px}
-.raffle i{position:absolute;top:0;width:0;border:9px solid transparent;border-top:14px solid var(--red);transform:translateX(-9px)}
+.raffle{position:relative;margin-inline:10px;padding-top:29px}
+.raffle i{position:absolute;top:15px;width:0;border:7px solid transparent;border-top:11px solid var(--red);transform:translateX(-7px)}
+.raffle i.raised{top:0}
+.raffle i.raised:after{content:"";position:absolute;left:-1px;top:-2px;height:18px;border-left:2px solid var(--red)}
 .raffle p{font-size:var(--sm);margin-top:.35em}
 .raffle .mix b{font-weight:700}
 .ranking{display:grid;gap:.3em}
@@ -484,10 +482,10 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .paper{border-radius:14px}
 .onstage .stage{margin-top:.5em}
 .onstage .artboard>.slider+.slider{margin-top:-.7em}
-.onstage .lesson{padding-bottom:1em}
+.onstage .lesson{padding-bottom:.5em}
 .onstage .look>.drawing:has(+.slip){max-height:21vh}
-@media(min-width:1500px) and (min-height:900px){.onstage main{zoom:1.14;--max:86rem}.onstage .opening{margin:.6em 0 .5em}.onstage .paper{padding-block:.9em}.onstage :is(td,th){padding-block:.12em}}
-.onstage .turn{display:flex;align-items:center;justify-content:space-between;gap:.6em;margin-top:1.2em}
+@media(min-width:1500px) and (min-height:900px){.onstage main{zoom:1.07;--max:92rem}.onstage .opening{margin:.6em 0 .5em}.onstage .paper{padding-block:.9em}.onstage :is(td,th){padding-block:.12em}}
+.onstage .turn{display:flex;align-items:center;justify-content:space-between;gap:.6em;margin-top:.58em}
 
 @media(min-width:1500px){:root{--max:93rem;--bar:84px}}
 @media(max-width:980px),(pointer:coarse){.map ol a,.previous a{padding-block:.66em;min-height:48px}}
@@ -737,7 +735,11 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .rule-pages :is(.yes,.no){white-space:nowrap}
 .onstage .artboard .rule-pages .figures{font-size:.8em}
 .onstage .artboard .rule-pages .figures :is(td,th){padding-block:.08em}
-.onstage .artboard:has(.rule-pages){gap:.35em}
+.onstage .artboard:has(.rule-pages){gap:.26em}
+.onstage .artboard:has(.rule-pages) summary{padding-block:.4em}
+.onstage .artboard:has(.rule-pages) .slip{padding-block:.5em}
+.onstage .artboard:has(.notices){gap:.45em}
+.onstage .notices{gap:.1em}
 .page-words{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35em .3em;font:700 1.3em/1.4 var(--serif)}
 .page-words .choice{font:inherit;min-height:48px;padding:.1em .5em}
 .page-words .covered,.page-words .choice:disabled.covered{color:transparent;background:var(--fg);border-color:var(--fg)}
@@ -749,9 +751,8 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .note-map button:disabled{opacity:1;color:inherit;cursor:default}
 .note-map button.to:disabled,.note-map button.from:disabled{color:var(--ink)}
 .note-map button.later:disabled{opacity:.5}
-.idea-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:.45em}
-.idea-list .choice{font-size:.92em;justify-content:start;padding:.5em .7em;text-align:left}
-.idea-list [aria-pressed=true]:before{content:'✓';margin-right:.5em}
+.notices{margin:0;padding-left:1.5em;display:grid;gap:.3em}
+.notices li::marker{color:var(--muted);font-size:var(--sm)}
 
 /* Receiving a local copy of the web and labelling a sample. */
 .web-delivery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em}
@@ -986,6 +987,8 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .rule-tests li{display:grid;grid-template-columns:1fr minmax(7.5em,30%);align-items:center;gap:.7em;padding:.6em .8em;border:1px solid var(--edge);background:var(--slip);border-radius:10px}
 .rule-tests b{font-size:var(--sm);line-height:1.28}
 .rule-tests .label{display:block}
+.onstage .rule-tests li{padding-block:.32em}
+.onstage .artboard:has(.rule-tests){gap:.42em}
 @media(max-width:700px){.history-side,.rule-tests li{grid-template-columns:1fr;gap:.25em}.history-options{display:grid}}
 /* The training controls sit beside the examples and their live results. */
 .training-controls{display:flex;flex-wrap:wrap;gap:.45em}
@@ -1058,9 +1061,6 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .look:has(.paper-sheet) .sort-tray{min-height:0;padding-block:.4em}
 .onstage .look:has(.paper-sheet) .slip{padding-block:.4em}
 .onstage .look:has(.paper-sheet)~.figures{font-size:.8em}
-.onstage .idea-list{grid-template-columns:1fr 1fr;gap:.35em}
-.onstage .idea-list{gap:.25em}.onstage .idea-list .choice{font-size:.78em;padding:.15em .5em;min-height:44px}
-.onstage .artboard:has(.idea-list){gap:.35em}
 .onstage .artboard:has(.ranking){gap:.5em}
 .onstage .look:has(.paper-sheet) .slip.answer .draft{font-size:.95em}
 .onstage .artboard:has(.raffle){gap:.45em}.onstage .artboard:has(.raffle) .slip{padding-block:.4em}

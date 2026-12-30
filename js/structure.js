@@ -49,7 +49,7 @@ export const chapters = [
     before: [["tokens", "pieces"], ["attention", "attention"], ["loss", "loss"]],
     jobs: [
       ["layers", "Test a stopping rule"],
-      ["chances", "Keep routine replies consistent"],
+      ["chances", "Separate a new draw from a change in temperature"],
       ["bert", "Fill a gap in a damaged sign"],
       ["reading", "Train Pip on the shop’s notes"],
       ["scale", "Plan the next training run"],

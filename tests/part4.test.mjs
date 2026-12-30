@@ -2,10 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rows, chances, bert } from '../js/play/part4.js';
+import { rows, bert } from '../js/play/part4.js';
 import { cases, fine, similarity } from '../js/play/search.js';
 import { fits } from '../js/play/gaps.js';
-import { ideas, steady, under } from '../js/play/tickets.js';
 
 const data = Object.fromEntries(['words', 'draws', 'gifts', 'gap', 'second'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const after = (activity, ...steps) => steps.reduce((s, [name, value = '', which]) => Object.freeze(activity.act(s, name, value, which, data)), Object.freeze(activity.start()));
@@ -20,7 +19,7 @@ const stage = (i) => ['stage', i];
 const board = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('15 to 20: nothing to press on the right, and every step opens by itself', () => {
-  for (const play of [rows, chances, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
+  for (const play of [rows, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
     const view = run(play, stage(i));
     assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
     assert.match(view.board, /data-act|type="range"/);
@@ -52,28 +51,6 @@ test('15: the order of the scores is not the order of what helps', () => {
   });
   assert.ok(run(rows, stage(2), ...right).done);
   for (const group of ['shop', 'happy', 'Monday', 'mother']) assert.match(run(rows, stage(3), ['group', group]).board, /Compare the two rows/);
-});
-
-test('19: only zero holds with both sets of tickets, and gifts need more', () => {
-  assert.deepEqual(data.draws.tickets, data.gifts.tickets);
-  assert.notDeepEqual(data.draws.tickets, second.draws.notice.tickets);
-  for (let t = 0; t <= 1; t += 0.25) {
-    const holds = steady(data.draws.draws[t * 4]) && steady(second.draws.notice.draws[t * 4]);
-    assert.equal(holds, t === 0);
-    assert.equal(/It holds/.test(run(chances, stage(1), ['set', t, 't'], stage(2)).head), holds);
-    assert.equal(ideas(data.gifts.draws[t * 4], second.draws.gift.draws[t * 4]).length === 1, holds);
-  }
-  assert.match(run(chances, stage(1), ['set', 0.25, 't'], stage(2)).head, /start alike/);
-  const shelf = [stage(1), ['set', 0, 't'], stage(3)];
-  assert.match(run(chances, ...shelf).head, /one idea/);
-  const picked = [...shelf, ['set', 0.5, 'g'], ['pick', 0], ['pick', 1]];
-  assert.ok(run(chances, ...picked).done);
-  assert.ok(!run(chances, ...picked, ['set', 1, 'g']).done, 'a new setting needs new choices');
-  assert.equal(after(chances, ...picked).t, 0, 'the notices keep their setting');
-});
-
-test('19: a ticket falls on the same piece as in the recording', () => {
-  for (const [{ draws, tickets }] of [[data.draws]]) for (const row of draws) row.asks.forEach(({ word }, i) => { const hit = under(row, tickets[i]); if (hit) assert.equal(hit, word); else assert.ok(!row.strip.some((x) => x.text === word)); });
 });
 
 test('20: the reader gets the gaps and the writer the beginnings', () => {
