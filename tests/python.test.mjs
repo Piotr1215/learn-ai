@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { examples } from '../js/examples.js';
 import { marks } from '../js/inspect.js';
-import { changed, codeSection } from '../js/notebook.js';
+import { changed, codeSection, shown } from '../js/notebook.js';
 import { course } from '../js/course.js';
 import { execute, runtime } from '../js/sandbox.js';
 import { all, edits, options, plain } from '../tools/python.mjs';
@@ -48,4 +48,13 @@ test('each full program names one change that can be tried', () => {
 test('the full programs that need only Python run, also with their suggested change', async () => {
   assert.equal(plain.length, 22);
   assert.deepEqual(await all(plain, true), []);
+});
+
+test('the boxes with the change show no bracket that closes something outside of them', () => {
+  for (const [slug, { swap }] of Object.entries(examples)) {
+    const [was, now] = shown(swap);
+    const open = (x) => (x.match(/[[({]/g) ?? []).length - (x.match(/[\])}]/g) ?? []).length;
+    assert.ok(!(open(was) < 0 && open(now) < 0 && was.at(-1) === now.at(-1)), `${slug}: ${was} → ${now}`);
+  }
+  assert.doesNotMatch(shown(examples.library.swap).join(' '), /\]/);
 });

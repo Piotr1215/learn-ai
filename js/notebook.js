@@ -9,6 +9,13 @@ const original = (lesson) => examples[lesson.slug].code;
 // The suggested edit as a pair: what stands there, and what to put in its place.
 export const changed = (code, [was, now]) => (code.split(was).length === 2 ? code.replace(was, () => now) : null);
 const chip = (text) => escape(text.trim().replace(/\n\s+/g, '\n'));
+// The brackets that close a list are part of the change in the code, but not of what the reader should see change.
+const spare = (text) => (text.match(/[\])}]/g) ?? []).length > (text.match(/[[({]/g) ?? []).length;
+export function shown([was, now]) {
+  let a = was.trimEnd(), b = now.trimEnd();
+  while (a.at(-1) === b.at(-1) && /[\])}]/.test(a.at(-1)) && spare(a) && spare(b)) { a = a.slice(0, -1).trimEnd(); b = b.slice(0, -1).trimEnd(); }
+  return [chip(a), chip(b)];
+}
 const packages = ({ dependencies: list }) => `Requires Python 3.10+${list.length ? `, uv, and ${list.join(' and ')}` : ' and uv'}.`;
 const prose = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
 const source = (lesson) => drafts.get(lesson.slug) ?? original(lesson);
@@ -57,7 +64,7 @@ export function codeSection(lesson, expanded) {
     <div class="cell">
       <div class="cell-intro"><h3>${escape(title)}</h3><p>${prose(from)}</p>
         <p class="cell-tip"><b>Your change.</b> ${escape(tip)}</p>
-        <div class="cell-swap"><code class="was">${chip(was)}</code><span aria-hidden="true">→</span><span class="sr">becomes</span>${now.trim() ? `<code class="now">${chip(now)}</code>` : '<em>nothing</em>'}<button type="button" class="choice" data-cell="swap">Make this change and run it</button></div></div>
+        <div class="cell-swap"><code class="was">${shown([was, now])[0]}</code><span aria-hidden="true">→</span><span class="sr">becomes</span>${now.trim() ? `<code class="now">${shown([was, now])[1]}</code>` : '<em>nothing</em>'}<button type="button" class="choice" data-cell="swap">Make this change and run it</button></div></div>
       <div class="console">
         <div class="cell-bar"><label for="python">Python · browser example</label><button type="button" data-cell="reset">Reset code</button></div>
         <div class="code-field"><div class="code-blend" aria-hidden="true"><div class="code-paint"></div></div><div class="gutter-mask" aria-hidden="true"><div class="gutter"></div></div>
