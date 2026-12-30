@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
-import { home } from '../js/home.js';
+import { about, home } from '../js/home.js';
 import { storyboard } from '../tools/storyboard.mjs';
 import { along, compare, controls, debts, opening, review, rules, survey, table } from '../tools/teaching.mjs';
 
@@ -108,8 +108,9 @@ test('no lesson breaks a teaching rule that it kept before', () => {
   assert.deepEqual(paid, [], 'These are repaired. Run: npm run teaching -- --paid');
 });
 
-test('the home page says which model it uses and who made the course', () => {
-  assert.deepEqual(opening(home({ done: [] })), []);
+test('the home page says which model it uses, and About says who made the course', () => {
+  assert.deepEqual(opening(home({ done: [] }), about()), []);
+  assert.deepEqual(opening(home({ done: [] }), about().replace('Claude Opus 5.6', 'another model')), ['the second AI author'], 'a missing credit is noticed');
 });
 
 test('a lesson number in a text comes from the course order', () => {

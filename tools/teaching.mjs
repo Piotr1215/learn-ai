@@ -169,11 +169,11 @@ export function review(lesson, data, { limit = 400, way = ways[lesson.slug] } = 
   return found.map(([rule, where]) => ({ slug: lesson.slug, rule, where }));
 }
 
-// The home page says which model the reader meets, who made the course, and that a model learns in another way.
-export const opening = (home) => Object.entries({
-  'the small model': /Qwen3 0\.6B/, 'the first AI author': /GPT 6\.3 Astra/, 'the second AI author': /Opus 5\.6/,
-  'the person who guides and reviews': /\breview/i, 'how people and models learn': /people and language models learn in very different ways/i,
-}).filter(([, sign]) => !sign.test(home)).map(([what]) => what);
+// The home page says which model the reader meets and that a model learns in another way. About says who made the course.
+export const opening = (home, about) => Object.entries({
+  'the small model': [home, /Qwen3 0\.6B/], 'how people and models learn': [home, /people and language models learn in very different ways/i],
+  'the first AI author': [about, /GPT 6\.3 Astra/], 'the second AI author': [about, /Opus 5\.6/], 'the person who guides and reviews': [about, /\bI review/],
+}).filter(([, [text, sign]]) => !sign.test(text)).map(([what]) => what);
 
 export function recordings(names) {
   const data = Object.fromEntries([...new Set(names)].map((name) => [name, JSON.parse(read(`data/${name}.json`))]));

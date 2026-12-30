@@ -8,9 +8,11 @@ An interactive course about large language models, for people who use AI, often 
 
 Working name: Learn AI. Heading of the start page: An interactive course on how large language models work. The subject is LLMs as a whole; a chat is only the use that most people know.
 
-The opening distinguishes how people and language models learn. Name Qwen3 0.6B as the small model used for recorded experiments. Credit GPT 6.3 Astra and Claude Opus 5.6 for creating the pages together, with a person choosing the content, steering the work and reviewing the result.
+The opening distinguishes how people and language models learn. Name Qwen3 0.6B as the small model used for recorded experiments.
 
-The course was inspired by Andrej Karpathy’s videos, and the first line of the start page says so and links the series Neural Networks: Zero to Hero and the talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
+The start page says in the first person why the course exists: people mix up the basic concepts of AI, and understanding them makes critical thinking possible. It also says that Andrej Karpathy’s videos inspired the course and links the series Neural Networks: Zero to Hero and the talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
+
+About has an AI tools disclaimer. It credits GPT 6.3 Astra and Claude Opus 5.6, says what the author decides and reviews, and explains how the lessons are made and checked. It names the date in `sources.md` when the sources were last checked, and what no check can catch.
 
 ## How the course fits together
 

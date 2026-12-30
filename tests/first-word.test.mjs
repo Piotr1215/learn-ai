@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { QUESTION, next, offered, pages, reading, written } from '../js/play/first-word.js';
 import { course } from '../js/course.js';
-import { home } from '../js/home.js';
+import { CHECKED, about, home } from '../js/home.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const data = { 'first-word': load('first-word'), 'your-turn': load('your-turn') };
@@ -110,9 +110,14 @@ test('every answer is taken up on the next screen, right or wrong', () => {
   }
 });
 
-test('a learner can see how the course was made and what produced the examples before starting', () => {
+test('the start page says why the course exists and what produced the examples, and About says how it was made', () => {
   const start = home({ done: [] });
   assert.match(start, /People and language models learn in very different ways/);
   assert.match(start, /Qwen3 0.6B/);
-  assert.match(start, /GPT 6.3 Astra.*Claude Opus 5.6.*person chose the content/);
+  assert.match(start, /critical thinking/);
+  assert.match(start, /Neural Networks: Zero to Hero.*Deep Dive into LLMs/);
+  const made = about();
+  assert.match(made, /AI tools disclaimer.*?GPT 6\.3 Astra and Claude Opus 5\.6.*?I have chosen the content/s);
+  assert.ok(made.includes(`last checked on ${CHECKED}`));
+  assert.ok(readFileSync(new URL('../sources.md', import.meta.url), 'utf8').includes(`Checked on ${CHECKED}.`), 'the date in About is the one in sources.md');
 });

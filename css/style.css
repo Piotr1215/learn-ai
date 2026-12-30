@@ -88,7 +88,6 @@ li::marker{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 .hero{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:5%;padding:clamp(20px,3vw,54px) 0}
 .hero h1{font-size:clamp(2rem,3.1vw,3.4rem);max-width:32ch;margin-bottom:.4em}
 .hero .row{margin:1em 0 .7em}
-.thanks{border-bottom:1px solid var(--line);padding:.8em 0;font-size:var(--sm);max-width:none}
 .plain{max-width:46em;margin:0 auto clamp(2.6em,4vw,4em)}
 :is(.plain,.info) :is(p,table,ul,ol){margin-top:.7em}
 .info section+section{border-top:1px solid var(--line);margin-top:1.6em;padding-top:1.4em}
@@ -97,7 +96,9 @@ li::marker{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 main>.plain:first-child{margin-top:3em}
 .answers,.how{padding-left:1.35em}
 .answers li,.how li{margin-bottom:.45em;padding-left:.2em}
-.credits{font-size:var(--sm);color:var(--muted);max-width:76ch;margin-bottom:1.35em}
+.why{margin-bottom:clamp(1.8em,3vw,3em);border-top:1px solid var(--line);padding-top:1.2em}
+.why p{margin-top:.5em;max-width:76ch}
+.info h4{margin:1.3em 0 -.4em}
 .groups{margin:0 0 clamp(2.8em,4.5vw,4.4em);border-top:1px solid var(--line);padding-top:1.2em}
 .groups>p{margin-top:.5em;max-width:none}
 .groups ol{list-style:none;padding:0;margin-top:1em;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:.8em}
