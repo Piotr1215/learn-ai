@@ -78,12 +78,12 @@ test('the sixth decision starts a live filter. Pause it and inspect what caused 
   assert.equal(labelled.labels.bank, 'out');
   assert.equal(Object.keys(kept.labels).length, 6);
   assert.equal(draw(kept).done, false);
-  assert.match(draw(kept).board, /2 pages got through, including “Last payment”/);
+  assert.match(draw(act(kept, 'blame', 'bank')).board, /“Last payment \(fictional\)” has 5 words in common/);
   assert.ok(draw(run(kept, 'relabel=bank file=out finish clean finish')).done);
 });
 
 test('a single repair changes the source label for both fictional accounts and exposes what changed', () => {
-  const warned = run(end, 'relabel=bank file=in finish clean finish');
+  const puzzled = run(end, 'relabel=bank file=in finish clean finish'), warned = act(puzzled, 'blame', 'bank');
   const view = draw(warned);
   assert.match(view.board, /Remove both fictional account pages/);
   assert.match(view.copy, /fictional account details/);
@@ -98,13 +98,31 @@ test('a single repair changes the source label for both fictional accounts and e
   assert.ok(draw(repaired).done);
 });
 
+test('a bad label is a puzzle: the page shows a stray page and names the cause only after the reader finds it', () => {
+  for (const [id, tag, stray, word] of [['bank', 'in', 'Last payment', 'account'], ['advert', 'in', 'Offer', 'buy'], ['notice', 'out', 'Teapot workshop', 'boutique']]) {
+    const bad = run(end, `relabel=${id} file=${tag} finish clean finish`), first = draw(bad), open = first.board.split('<details')[0];
+    assert.ok(open.includes(stray), id);
+    assert.doesNotMatch(open, /data-act="repair"|decided about both/, id);
+    assert.equal(act(bad, 'repair', id), bad, 'no repair before the cause is found');
+    const wrong = draw(act(bad, 'blame', 'book'));
+    assert.match(wrong.copy, /in common with this page.*Another example has more/, id);
+    assert.doesNotMatch(wrong.board.split('<details')[0], /data-act="repair"/, id);
+    const found = draw(act(bad, 'blame', id)).board;
+    assert.match(found, new RegExp(`words in common with it: [^.]*\\b${word}\\b`), id);
+    assert.match(found, /data-act="repair"/, id);
+    for (const other of ['Flash sale', 'Account statement', 'Opening days'].filter(x => !found.includes(`label · ${x}`))) assert.ok(!found.split('<details')[0].includes(other), `${id} gives ${other} away`);
+  }
+});
+
 test('each flagged training file has a visible route to a clean download', () => {
   for (let mask = 0; mask < 64; mask++) {
     const labels = Object.fromEntries(web.sample.map((id,i)=>[id,mask & 1 << i ? 'in' : 'out']));
     let state = {...end, labels, unique:false, english:true, trim:false};
     for (let i=0; i<4 && !draw(state).done; i++) {
       const shown = draw(state).board.split('<details')[0];
-      const button = /data-act="(repair|resetRules)" data-value="([^"]*)"/.exec(shown);
+      // With a wrong label, the reader first finds the example that the filter copied.
+      if (/data-act="blame"/.test(shown)) state = web.sample.map(id => act(state, 'blame', id)).find(next => /data-act="repair"/.test(draw(next).board));
+      const button = /data-act="(repair|resetRules)" data-value="([^"]*)"/.exec(draw(state).board.split('<details')[0]);
       assert.ok(button, shown);
       state = act(act(state,button[1],button[2]),'finish');
     }

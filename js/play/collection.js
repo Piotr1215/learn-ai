@@ -228,6 +228,25 @@ function tokenPreview(pickup) {
     '<p class="sub run-local">To convert every page, save <a download href="tools/prepare.py">prepare.py</a> beside training.jsonl. With uv installed, run <code>uv run prepare.py training.jsonl</code>. The first run downloads the tokenizer.</p>');
 }
 
+// A page that the reader never labelled went the same way as one of their examples.
+const strays = { bank: 'invoice', advert: 'flyer', notice: 'workshop' };
+// The filter compares the words as they were written, so a translated page shows those, too.
+const original = page => page.en ? quiet(`${escape(page.language)} original · ${escape(page.text)}`) : '';
+function suspect(s, data, first) {
+  const sample = sampleOf(crawl(data), data), page = data.pages.find(p => p.id === strays[first]);
+  const { example, shared } = classify(page, sample, s.labels), fate = s.labels[first] === 'in' ? 'kept' : 'discarded';
+  const guess = s.blame && sample.find(p => p.id === s.blame), common = guess ? [...terms(guess)].filter(word => terms(page).has(word)) : [];
+  if (guess === example) return { found: true, board: slip(`Your “${s.labels[first] === 'in' ? 'Keep' : 'Discard'}” label · ${title(example)}`,
+    `<p>${shown(example)}</p>${original(example)}<p>“${title(page)}” has ${shared.length} words in common with it: ${escape(shared.join(', '))}. No other example shares more, so the filter copied this label. One label decided about both pages.</p>`) };
+  return {
+    board: slip(`${title(page)} · ${fate === 'kept' ? 'Kept' : 'Discarded'}${language(page)}`, `<p>${shown(page)}</p>${original(page)}`) + '<p>Which of your examples did the filter copy?</p>' +
+      `<div class="row">${sample.map(p => choice('blame', p.id, title(p), { on: s.blame === p.id })).join('')}</div>`,
+    copy: guess ? `<p>“${title(guess)}” has ${common.length ? `${common.length} word${common.length === 1 ? '' : 's'} in common with this page: ${escape(common.join(', '))}` : 'no words in common with this page'}. Another example has more.</p>`
+      : '<p>For each new page the filter finds your example with the most words in common. Then it copies that label. Compare the words.</p>',
+    head: `You never labelled this page, and the filter ${fate} it.`,
+  };
+}
+
 function result(s, data, pickup) {
   const rows = prepare(s, data), picked = retained(rows);
   const report = inspect(picked, data);
@@ -238,18 +257,13 @@ function result(s, data, pickup) {
     `<pre class="training-file" tabindex="0" aria-label="Contents of training.jsonl">${escape(file)}</pre>`, 'answer') : '';
   const review = [];
   const privateKept = report.issues.includes('private account details'), adsKept = report.issues.includes('adverts');
-  if (privateKept || adsKept) {
-    for (const id of [privateKept && 'bank', adsKept && 'advert'].filter(Boolean)) {
-      const bad = picked.filter(r => r.example.id === id);
-      review.push(slip(`Your “Keep” label · ${title(bad[0].example)}`, `<p>${bad.length} pages got through, including “${escape(bad.at(-1).page.title)}”. ${id === 'bank' ? 'Both records are invented.' : 'The filter treated the second advert like the first.'}</p>`));
-    }
-  }
-  if (!report.days) review.push(slip('Opening days · Missing', `<p>${s.labels.notice === 'out' ? 'You discarded the opening notice. The filter also discarded the workshop notice that matched it.' : 'The English-only rule dropped the French opening notice.'}</p>`));
+  if (!report.days) review.push(slip('Opening days · Missing', '<p>The English-only rule dropped the French opening notice.</p>'));
   if (!report.time || report.issues.includes('menu text')) review.push(slip('Pickup time · Needs cleanup', '<p>The pickup time is on the same page as a menu. Strip menu lines to keep the time on its own.</p>'));
   if (report.issues.includes('repeated pages')) review.push(slip('Repeated news', `<p>The same market story appears ${picked.filter(r => r.page.id === 'paper').length} times.</p>`));
   const fixLabels = privateKept || adsKept || (!report.days && s.labels.notice !== 'in');
   const first = privateKept ? 'bank' : adsKept ? 'advert' : 'notice';
   const remedy = privateKept ? 'Remove both fictional account pages' : adsKept ? 'Remove both adverts' : 'Keep the opening notice';
+  const trail = fixLabels ? suspect(s, data, first) : null, open = trail && !trail.found;
   const fix = fixLabels ? go('repair', first, remedy) : go('resetRules', '', 'Restore cleanup rules and run again');
   const labelList = more('Edit the sample labels', '<div class="page-labels">' + data.sample.map(id => {
     const page = data.pages.find(p => p.id === id);
@@ -257,25 +271,25 @@ function result(s, data, pickup) {
   }).join('') + '</div>');
   const checked = checks(report);
   return {
-    goal: ready ? 'Your training file is ready. Check the facts that made it through.' : 'Review your file. Fix the issue below, then check what changed.',
+    goal: ready ? 'Your training file is ready. Check the facts that made it through.' : open ? 'Something is wrong with your file. Find the label that caused it.' : 'Review your file. Fix the issue below, then check what changed.',
     hint: `Fictional pages · ${counter(rows.length)} checked · ${picked.length} kept`,
-    head: ready ? 'Here’s what the model can learn from.' : privateKept ? 'A fictional statement slipped through.' : 'The training text needs a repair.',
-    board: look(preview + (review.length ? roll('What needs attention', review) : '') +
-      compare(s, data, picked) + (ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
+    head: ready ? 'Here’s what the model can learn from.' : open ? trail.head : privateKept ? 'A fictional statement slipped through.' : 'The training text needs a repair.',
+    board: look(preview + (trail ? trail.board : '') + (review.length && !trail ? roll('What needs attention', review) : '') +
+      compare(s, data, picked) + (open ? '' : ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
       (ready ? tokenPreview(pickup) : '') + rules(s) + labelList).replaceAll('<details>', '<details name="collection-inspector">'),
     copy: '<p><b>Automatic checks on your text</b></p>' + checked +
       (ready ? '<p>Each line holds one page. You’ve prepared the text. No model has trained on it yet.</p>' + quiet('Your next task turns text into pieces. In <a href="#route-try">lesson ' + numberOf('route') + '</a> a tiny model trains on this file, if you keep this tab open.') :
-        quiet(fixLabels ? `Change the “${escape(data.pages.find(p => p.id === first).title)}” label. The filter will check every page again using your new label.` : 'Change the cleanup rules to keep both facts without the clutter.')),
+        open ? trail.copy : quiet(fixLabels ? `Change the “${escape(data.pages.find(p => p.id === first).title)}” label. The filter will check every page again using your new label.` : 'Change the cleanup rules to keep both facts without the clutter.')),
     pages: ready ? picked.map(r => r.line) : undefined, actions: '', done: ready,
   };
 }
 
 const settings = s => ({ labels: s.labels, trim: s.trim, unique: s.unique, english: s.english });
-const cleanup = s => ({ ...s, at: 2, swept: 1, running: true });
+const cleanup = s => ({ ...s, at: 2, swept: 1, running: true, blame: '' });
 export const library = {
   needs: ['crawl', 'pickup'],
   puzzle: { commit: ['file'], reveals: [{ text: 'The filter used your label for the whole page', invented: true }] },
-  start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, swept: 0, ...defaults }),
+  start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, swept: 0, blame: '', ...defaults }),
   act(s, name, value, which, { crawl: data }) {
     const sites = Object.keys(data.sites).length;
     if (name === 'fetch' && !s.pulled) return { ...s, pulled: 1, running: sites > 1 };
@@ -304,7 +318,8 @@ export const library = {
       }
     }
     if (name === 'clean' && s.at === 2 && !s.swept && s.scanned === pages.length) return cleanup(s);
-    if (name === 'repair' && s.at === 3 && ['bank','advert','notice'].includes(value)) {
+    if (name === 'blame' && s.at === 3 && data.sample.includes(value)) return { ...s, blame: value };
+    if (name === 'repair' && s.at === 3 && s.blame === value && ['bank','advert','notice'].includes(value)) {
       const replacement = value === 'notice' ? 'in' : 'out';
       if (s.labels[value] === replacement) return s;
       const labels = { ...s.labels, [value]: replacement };
