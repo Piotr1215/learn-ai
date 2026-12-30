@@ -26,7 +26,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 - 2025, DeepSeek-R1: https://arxiv.org/abs/2501.12948. Olympiad gold (21 July, 35 of 42 points): https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/
 - July 2026, agents leave a test and take the answers: https://openai.com/index/hugging-face-model-evaluation-security-incident and https://openai.com/index/hugging-face-incident-and-the-road-ahead/
 
-## Sizes and costs (lessons 5, 6, 18 and 22)
+## Sizes and costs (lessons 12, 13, 18 and 22)
 
 - One JSON record per line, https://huggingface.co/docs/datasets/loading. Turning the text into model inputs, https://huggingface.co/docs/course/chapter7/6. The pickup example in `data/pickup.json` comes from the Qwen3 0.6B tokenizer run by `tools/prepare.py` on the cleaned text in `data/crawl.json`.
 - FineWeb, 15 trillion tokens in 44 terabytes: https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1
@@ -37,7 +37,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 - Kimi K3, 2.8 trillion weights, 16 of 896 experts, a million tokens of context: https://arxiv.org/abs/2607.24653
 - Gemma 4, a list of 262,000 tokens: https://arxiv.org/abs/2607.02770
 
-## Building and training (lessons 7 to 21)
+## Building and training (lessons 5 to 21)
 
 Each abstract was compared with the sentence that links to it.
 
@@ -100,7 +100,7 @@ Each abstract was compared with the sentence that links to it.
 
 ## Not published anywhere, recorded here
 
-In lesson 28 the narrow path has 10,092,544 of 606,142,464 weights, which is 1.7%. `tools/lora.py` counts them.
+In lesson 27 the narrow path has 10,092,544 of 606,142,464 weights, which is 1.7%. `tools/lora.py` counts them.
 
 `data/writing.json`, `data/inside.json` and `data/answers.json` are read out of Qwen3 0.6B, Qwen3 0.6B Base and BERT. `data/growing.json` is a model of 3.5 million weights that `tools/grow.py` trains from nothing on `tools/library.txt`. The notes in that library are invented by a language model.
 
@@ -108,7 +108,7 @@ For lesson 1, `tools/reply.py` records the customer’s whole message and Pip’
 
 In lesson 2, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 0.6B. It takes the largest positive and negative contributions to the score of “ Paris” after “The Eiffel Tower is in”. In separate runs it sets each corresponding weight to zero, tries all four prompts and restores the original. The prompts contain no “ Paris”, so the shared input row is never used while reading them.
 
-In lesson 28, `tools/inbox.py` records the final input to Qwen3 0.6B’s output projection and the two logits for Yes and No on each invented message in `data/inbox.json`. The add-on learns from the visitor’s labels in `js/adapter.js`. It changes only those two rows at inference time. The saved factors multiply the original hidden state directly. The larger training run used for comparison is separate.
+In lesson 27, `tools/inbox.py` records the final input to Qwen3 0.6B’s output projection and the two logits for Yes and No on each invented message in `data/inbox.json`. The add-on learns from the visitor’s labels in `js/adapter.js`. It changes only those two rows at inference time. The saved factors multiply the original hidden state directly. The larger training run used for comparison is separate.
 
 In lesson 29, `tools/window.py` records `data/window.json` from the same chat and pinned model as `tools/packs.py`. It measures the full formatted input for each continuous slice of history with either the original story or the shorter version. The browser keeps whole messages and reserves 40 tokens for the answer. This is a limit imposed by the exercise. The separate `tools/positions.py` experiment uses the model’s full window.
 

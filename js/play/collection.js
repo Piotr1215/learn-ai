@@ -1,4 +1,4 @@
-// Lesson 5. All the sites and pages are invented. The filter, counts and
+// Lesson 12. All the sites and pages are invented. The filter, counts and
 // source checks run here. There is no trained language model in this job.
 import { escape } from '../html.js';
 import { choice, go, look, more, quiet, slip } from '../kit.js';
@@ -218,7 +218,7 @@ function tokenPreview(pickup) {
     `<span><code>${escape(piece.replaceAll(' ', '␣'))}</code><b>${pickup.input_ids[i]}</b></span>`).join('');
   return more('See the numbers for the pickup notice',
     `<p>${text(pickup.text)}</p><div class="input-pieces">${inputs}</div>` +
-    quiet(`Recorded with ${escape(pickup.model)}. Each piece has a number. The ␣ mark means a space. Lesson 6 shows how the pieces are chosen.`) +
+    quiet(`Recorded with ${escape(pickup.model)}. Each piece has a number. The ␣ mark means a space. Lesson 13 shows how the pieces are chosen.`) +
     '<p class="sub run-local">To convert every page, save <a download href="tools/prepare.py">prepare.py</a> beside training.jsonl. With uv installed, run <code>uv run prepare.py training.jsonl</code>. The first run downloads the tokenizer.</p>');
 }
 

@@ -1,4 +1,4 @@
-// Part 1. Compare predictions, inspect model weights, try a word rule and teach Pip to handle a refund.
+// Compare predictions, inspect model weights, try a word rule and teach Pip to handle a refund.
 import { escape, percent } from '../html.js';
 import { label, look, quiet, said, slip } from '../kit.js';
 

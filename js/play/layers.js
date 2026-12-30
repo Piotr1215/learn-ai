@@ -1,4 +1,4 @@
-// Lesson 12. Decide whether an order names one wrapping method.
+// Lesson 9. Decide whether an order names one wrapping method.
 import { look, slider } from '../kit.js';
 import { customers, helpers, says } from '../lab.js';
 

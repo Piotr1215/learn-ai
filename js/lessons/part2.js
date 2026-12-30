@@ -1,4 +1,4 @@
-// Part 2. Training text and tokens. The counts come from data/growing.json, which tools/grow.py works out from tools/library.txt.
+// Preparing text and cutting it into tokens. The counts come from data/growing.json, which tools/grow.py works out from tools/library.txt.
 import { flow } from '../diagram.js';
 import { bars, bits, cards, facts } from '../kit.js';
 
@@ -8,10 +8,10 @@ export const library = {
   name: 'Training data',
   title: 'Choosing training data',
   question: 'What data does a model train on?',
-  where: ['The first stop on the way is reading. But reading what? Somebody has to decide which texts go into the library. This decision comes before everything else, and no later lesson can repair it completely.'],
-  idea: ['A van stops in front of the shop, and somebody unloads the whole internet on the pavement. There are good books in the heap, and also advertising leaflets, the same newspaper forty times, somebody’s bank statement, and pages with nothing but menus on them. You stand at the door and decide what the apprentice gets to read.'],
+  where: ['So far you have picked out clues for Pip. To learn from the words themselves he needs useful examples. Start with the pages customers read before collecting an order.'],
+  idea: ['Imagine that someone brings you a box of pages from nearby shops. Between the adverts and repeated news stories are the opening days and the last pickup time. You need to keep those details while getting rid of the clutter.'],
   task: 'Prepare training text for a shop assistant. Keep useful shop information, including opening days and pickup times.',
-  done: 'The apprentice gets the text you kept. You can trace every missing fact or repeated line to a choice at the door.',
+  done: 'Pip gets the text you kept. You can trace every missing fact or repeated line to a choice at the door.',
   short: 'Before anything is learned, somebody decides what the model gets to read. The library shapes everything it can learn at this stage.',
   happened: [
     '## From web pages to a long text',
@@ -26,7 +26,7 @@ export const library = {
     '## Checking the corpus',
     'The text left for pretraining is called the ==corpus==. The filter counted words in common with each page you labelled. A pickup notice looked like a menu because it started with links. Removing just those lines can save the useful part.',
     'Open the file you made. It uses [JSON Lines](jsonlines), a way of storing one page per line. Each line has a field called text. ==Only what’s inside that field goes to the tokenizer==, a program that [turns the text into numbers](traininputs). The English translation of the opening notice was there to help you. The file keeps the French original.',
-    'The final check searched your file for the opening days and pickup time. A model still has to learn from that text. In lesson 26 you will judge replies from a model that has already learned to write.',
+    'The final check searched your file for the opening days and pickup time. A model still has to learn from that text. In lesson 25 you will judge replies from a model that has already learned to write.',
     '## The end of its knowledge',
     'For training, a program can join the pages into one long stream of pieces and cut it into sections that fit the model. What the model will know about the world at this stage, it picks up in there. It can also put clues together and work out something that no page says. But it has read nothing that was written after the library was closed. That is why ==every model has a date on which its knowledge ends==.',
   ],
@@ -41,7 +41,7 @@ export const library = {
     ask: 'A model knows nothing about a film that came out last week. Why?',
     options: [
       { say: 'It is too small to remember every single film.', why: 'The size isn’t the reason. Even the largest model has only read what was in its library.' },
-      { say: 'The library was closed before the film came out.', right: true, why: 'Yes. After that date nothing new gets in by itself. A chat can still talk about the film if it searches the web, because then the text is put in front of it. That is a different thing, and lesson 25 shows it.' },
+      { say: 'The library was closed before the film came out.', right: true, why: 'Yes. After that date nothing new gets in by itself. A chat can still talk about the film if it searches the web, because then the text is put in front of it. That is a different thing, and lesson 28 shows it.' },
       { say: 'The pages about the film were dropped as spam.', why: 'That could happen to one page. But if the film is new, no page about it was there when the library was made.' },
     ],
   },
@@ -59,8 +59,8 @@ export const pieces = {
   name: 'Tokens',
   title: 'Tokens: cutting text into pieces',
   question: 'Does it read letters or words?',
-  where: ['We have one very long text. A computer can only calculate with numbers, so the text has to become numbers. The simplest way would be a number for each letter. Another would be a number for each word. Both turn out to be a bad idea.'],
-  idea: ['The apprentice wants to write down the whole library in shorthand. With one sign per letter there are few signs, but the lines get endless. With one sign per word the lines are short, but there are hundreds of thousands of signs, and for a new word like “teapotty” there is none. So the apprentice does something clever. Whenever two signs keep standing next to each other, they get a common new sign.'],
+  where: ['Pip has clean text to work with. Before it goes into a model, a program cuts it into pieces. See how the choice of pieces affects what fits in a short notice.'],
+  idea: ['Pip wants to write down the whole library in shorthand. With one sign per letter there are few signs, but the lines get endless. With one sign per word the lines are short, but there are hundreds of thousands of signs, and for a new word like “teapotty” there is none. So the apprentice does something clever. Whenever two signs keep standing next to each other, they get a common new sign.'],
   task: 'Choose which letters to join into groups called tokens. Then fit a notice for a new customer into fifteen tokens.',
   done: 'You saved a list and tried it on new messages. The boxes keep the text, but our recorded model lacks some of the bytes needed for it.',
   short: 'A model doesn’t read letters or words. It reads pieces, called tokens, and each piece is only a number in a list.',
@@ -110,8 +110,8 @@ export const counting = {
   name: 'Counting',
   title: 'Learning by counting',
   question: 'What is the simplest way to guess the next word?',
-  where: ['We have a library, and it is cut into pieces. Now something should learn from it to guess what comes next. Before we build anything complicated, let us try the simplest thing that could work.'],
-  idea: ['The apprentice takes a large sheet of paper and reads the notes of the shop. After “order” came “is”, one stroke. After “is” came “ready”, one stroke. When all the notes are read, the sheet knows what usually follows each word. Then somebody covers the notes, and the apprentice writes a new one with the sheet alone.'],
+  where: ['Pip can split a message into pieces. Can he finish a sentence just by counting what usually follows each word? A note about a hungry cat makes a mess of a pickup message.'],
+  idea: ['Pip takes a large sheet of paper and reads the notes of the shop. After “order” came “is”, one stroke. After “is” came “ready”, one stroke. When all the notes are read, the sheet knows what usually follows each word. Then somebody covers the notes, and the apprentice writes a new one with the sheet alone.'],
   task: 'Add a sentence such as “The cat is hungry.” Check what the helper suggests after “Your order is” and repair the mix-up.',
   done: 'You saw that no number of copies repairs a shared row. Looking at more words does, and each extra word needs more notes.',
   short: 'Counting which word follows which is already a language model. But it forgets the beginning of the sentence and sees no likeness between words.',
@@ -131,7 +131,7 @@ export const counting = {
   ],
   real: [
     '[Models that count pairs, triples and longer groups](ngrams) were not a toy. For decades they suggested the next word on phones and helped programs to understand speech.',
-    'How good is such a sheet? We made a much larger one from the shop notes of lesson 6, and counted pieces instead of words. Then we tried it on notes that it had never read. The score says how wrong its guesses are, so lower is better. Lesson 9 shows how it is worked out.',
+    'How good is such a sheet? We made a much larger one from the shop notes of lesson 13, and counted pieces instead of words. Then we tried it on notes that it had never read. The score says how wrong its guesses are, so lower is better. Lesson 6 shows how it is worked out.',
     bars([{ name: 'Pure guessing', share: 6.9, words: '6.9' }, { name: 'The large sheet', share: 2.8, words: '2.80', tone: 'picked' }], { max: 6.9 }),
     'Keep the 2.80 in mind. In lesson 21 a small network will try to beat it.',
   ],

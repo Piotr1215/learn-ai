@@ -164,3 +164,19 @@ test('the text and graph use the same validation measurements as the recorded sa
   const later = reading.draw(play(reading, stage(3), ['set', 4, 'version']), data);
   assert.equal((later.board.match(/<circle /g) ?? []).length, data.growing.moments.length + data.growing.curve.length);
 });
+
+test('the first guess hides a real word behind an opaque strip and reveals it in place', () => {
+  const before = reading.start();
+  const after = press(reading, before, ['set', before.cut + 1, 'cut']);
+  const prefix = s => reading.draw(s, data).board.match(/<p class="draft">([^<]+)<span class="covered" aria-hidden="true">([^<]+)/).slice(1);
+  const [shown, hidden] = prefix(before);
+  const word = hidden.match(/^\p{L}+/u)?.[0];
+  assert.ok(word, 'the first prediction is a word, not punctuation');
+  assert.equal(prefix(after)[0].trim(), shown + word);
+  assert.equal(prefix(after).join(''), shown + hidden);
+  const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
+  const strip = css.match(/(?:^|\n)\.covered\s*\{([^}]+)\}/)?.[1];
+  assert.match(strip, /color:\s*transparent/);
+  assert.match(strip, /background:\s*repeating-linear-gradient/);
+  assert.match(strip, /user-select:\s*none/);
+});

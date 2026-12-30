@@ -104,6 +104,6 @@ test('each Try it heading names the job. The final quiz keeps its own title', ()
   assert.equal(course.at(-1).slug, 'whole');
   assert.match(course[0].job, /predict Pip’s next word/);
   assert.match(course[0].task, /Pip is replying to a customer.*Pick the word.*“I can offer you a”/);
-  assert.equal(course[4].question, 'What data does a model train on?');
-  assert.equal(course[4].job, 'prepare data for model training');
+  assert.equal(course.find(l => l.slug === 'library').question, 'What data does a model train on?');
+  assert.equal(course.find(l => l.slug === 'library').job, 'prepare data for model training');
 });

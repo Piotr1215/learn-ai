@@ -76,7 +76,7 @@ test('each quiz answer has a reason and a working link, and the practical edit c
     const result = whole.draw(whole.act(edit, 'submit'));
     assert.equal(result.done, true);
     assert.equal(result.head, mask === 24 ? '25 of 25 correct.' : '24 of 25 correct.');
-    assert.equal(result.actions.includes('retry'), mask !== 24);
+    assert.equal(result.board.includes('data-act="retry"'), mask !== 24);
   }
 });
 
@@ -88,7 +88,9 @@ test('a retry keeps the original score, explains each miss and checks a new sale
   assert.deepEqual([...report.copy.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]), ['next', 'counting', 'sure']);
   const retry = whole.act(first, 'retry');
   assert.deepEqual(retry.order, [0, 5, 24]);
-  assert.notEqual(whole.draw(retry).actions, whole.draw(whole.start()).actions);
+  const order = state => [...whole.draw(state).board.matchAll(/data-act="answer" data-value="(\d+)"/g)].map(m => m[1]);
+  assert.deepEqual(order(retry), ['1', '2', '0']);
+  assert.deepEqual(order(whole.start()), ['0', '1', '2']);
   const changed = press(whole, retry, ['answer', questions[0].right], ['next'], ['answer', questions[5].right], ['next']);
   assert.match(whole.draw(changed).board, /teapots are half price/);
   const final = press(whole, changed, ['cut', 2], ['cut', 0], ['submit']);

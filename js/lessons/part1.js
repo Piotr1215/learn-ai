@@ -1,4 +1,4 @@
-// Part 1. The words of each lesson. The activity it wraps lives in js/views.
+// First predictions, model weights and Pip’s introduction to training.
 // Each text may use only words that this or an earlier lesson explains.
 import { flow, sequence } from '../diagram.js';
 import { cards, facts, table } from '../kit.js';
@@ -22,7 +22,7 @@ export const next = {
       { again: 'For each piece of the answer', steps: [[1, 2, 'the whole text so far'], [2, 1, 'a chance for each piece that could come next'], [1, 1, 'picks a piece and adds it to the text'], [1, 0, 'the new piece appears']] }),
     '==A program that guesses the next piece like this is called a language model.== LLM stands for large language model.',
     '## A chance for every piece',
-    'The model gives every piece of text in its list a chance. A piece can be a word, part of a word, a comma or even a space. Lesson 6 shows how the list is made. For Pip’s opening, ==“replacement” came first with 17.1%==. That leaves most of the chance for other possibilities, including “free” and “refund”.',
+    'The model gives every piece of text in its list a chance. A piece can be a word, part of a word, a comma or even a space. Lesson 13 shows how the list is made. For Pip’s opening, ==“replacement” came first with 17.1%==. That leaves most of the chance for other possibilities, including “free” and “refund”.',
     '## The draw',
     'The chat can take the most likely piece or draw one at random using those chances. The more likely a word is, the more often it comes up in many draws. That’s one reason ==the same question can get two different answers==.',
     '## No way back',
@@ -30,7 +30,7 @@ export const next = {
     '## Likely or true',
     'A refund might sound perfectly reasonable. Whether your shop allows one is a different question.',
     cards(['Likely', 'A word that often follows a message like this one.', 'blue'], ['True', 'An offer the shop can honour. Pip would need the shop’s policy to check it.']),
-    '==A likely answer can still be wrong.== In lesson 25 you will give the assistant the documents it needs to check a claim.',
+    '==A likely answer can still be wrong.== In lesson 28 you will give the assistant the documents it needs to check a claim.',
     '## Why guessing is enough',
     'It sounds too simple. How can guessing the next word answer a question about tax, or write a poem? Think of what you need for a good guess.',
     table(['To continue', 'you need to'], ['“The capital of Poland is”', 'know a fact'], ['“17 + 26 =”', 'calculate'], ['the last page of a crime story', 'have followed the story']),
@@ -85,7 +85,7 @@ export const file = {
     '## Hard to read',
     'Can the people who build a model read these numbers? No. They know every calculation, because they wrote the small program. Why exactly these numbers lead to this answer is something they have to [investigate](tracing), a little like doctors who look into a brain. They have found some pieces of it, and ==most of it is still unknown==. That is why a new model is tested on what it does before people get to use it.',
     '## Where the numbers come from',
-    '==Nobody typed these numbers in.== At the start they were random, and the model wrote nonsense. Then they were changed a tiny bit, and again, a very large number of times, until the guesses became good. How that works is the heart of this course, and you will do it by hand in Part 3.',
+    '==Nobody typed these numbers in.== At the start they were random, and the model wrote nonsense. Then they were changed a tiny bit, and again, a very large number of times, until the guesses became good. How that works is the heart of this course, and you will do it by hand in Part 2.',
   ],
   real: [
     'Pip’s practice model learns from a dozen invented examples in your browser. The separate Paris comparison comes from [Qwen3 0.6B](qwen). We recorded its first choice and the chance of “Paris”. We then set one weight at a time to zero and tried the same sentences again. We deliberately chose the strongest push for “Paris” and the strongest push against it in the first sentence. Most changes have a smaller effect.',
@@ -114,10 +114,10 @@ export const file = {
 export const route = {
   slug: 'route',
   job: 'teach Pip to handle refunds for damaged items',
-  name: 'Training a shop assistant',
+  name: 'Training',
   title: 'How a shop assistant is trained',
   question: 'How do you train a shop assistant?',
-  where: ['Pip can put together an offer. He still needs to learn how your shop handles a damaged item. You’ll teach him with past messages and receipts.'],
+  where: ['Spotting the complaint is a start. Pip needs to learn what a helpful reply looks like and how much the shop owes.'],
   idea: ['One of the two mugs on a customer’s receipt arrived broken. The shop owes the price of that mug. Pip has two jobs here. He needs to explain what the customer should do next and work out the refund. You can show him a helpful reply. A receipt lets him check the arithmetic for himself.'],
   task: 'A customer received two mugs. One arrived broken. Drag the shop’s old notes to Pip, then teach him how to reply and what to refund.',
   done: 'You trained a word model on old notes and your own reply. Your choices set the tone, and practice receipts showed which way to work out a refund holds up with a new customer.',

@@ -239,7 +239,7 @@ function feedback(s, pages) {
     hint: 'Human feedback · calculated live', head: 'Your two choices changed what he’s likely to write.',
     board: theCase() + likely(options[0].text) + look(`<div class="vote-table">${options.map(o => `<div><span>${o.flags[0] ? 'No apology' : 'Apology'}, ${o.flags[1] ? 'no promise' : 'with a promise'}</span><b>25% → ${(o.chance * 100).toFixed(1)}%</b></div>`).join('')}</div>`) +
       handOver('The customer’s receipt', 'practice', 'Drop the receipt here or tap to practise', 'Pip'),
-    copy: '<p>All four versions had the same chance at first. Each choice of yours made similar versions more likely.</p><p>The reply is good. But how much money does the customer get back? Drag the receipt to Pip and let him practise.</p>' + quiet('A real model learns from many more choices. More about that in lesson 26.'), actions: '',
+    copy: '<p>All four versions had the same chance at first. Each choice of yours made similar versions more likely.</p><p>The reply is good. But how much money does the customer get back? Drag the receipt to Pip and let him practise.</p>' + quiet('A real model learns from many more choices. More about that in lesson 25.'), actions: '',
   };
 }
 const likely = text => slip('Pip’s most likely reply', `<p>${escape(text)}</p>`, 'answer');

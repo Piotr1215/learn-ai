@@ -1,4 +1,4 @@
-// Lesson 7. The learner files one pair, the same counting then runs on all the notes. Every suggestion comes from a row in that table.
+// Lesson 14. The learner files one pair, the same counting then runs on all the notes. Every suggestion comes from a row in that table.
 import { escape } from '../html.js';
 import { words } from '../lab.js';
 import { handOver } from './hand-over.js';

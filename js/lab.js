@@ -1,7 +1,7 @@
 // The small machines behind the activities. No page code in here, so that the tests can check every number a lesson mentions.
 import { meanLoss } from './math.js';
 
-// Lesson 6. A text as a list of words, each a list of pieces. The space belongs to the word after it, and a join never crosses from one word into the next.
+// Lesson 13. A text as a list of words, each a list of pieces. The space belongs to the word after it, and a join never crosses from one word into the next.
 export const letters = (text) => (text.match(/'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+/gu) ?? []).map((word) => [...word]);
 
 export const join = (words, [a, b]) => words.map((word) => {
@@ -12,7 +12,7 @@ export const join = (words, [a, b]) => words.map((word) => {
   return out;
 });
 
-// Lesson 7. Which word follows which. Full stops and commas count as words.
+// Lesson 14. Which word follows which. Full stops and commas count as words.
 export const words = (text) => text.toLowerCase().match(/[\p{L}\p{N}’']+|[.,!?]/gu) ?? [];
 
 // The row '' holds the first word of every note.
@@ -37,12 +37,12 @@ export const draw = (row, at) => {
   return [...row.keys()].at(-1);
 };
 
-// Lesson 10. The hill: the average loss of the eight pairs for every value of the weight of “same cause”. The other numbers stay put.
+// Lesson 7. The hill: the average loss of the eight pairs for every value of the weight of “same cause”. The other numbers stay put.
 export const LEAN = -3;
 export const height = (weight, examples, team = 'onCall') => meanLoss([0, 0, weight, LEAN], examples, team);
 export const slope = (weight, examples, team) => (height(weight + 1e-4, examples, team) - height(weight - 1e-4, examples, team)) / 2e-4;
 
-// Lesson 12. Clues are 0 or 1. A neuron says yes when its sum is above zero.
+// Lesson 9. Clues are 0 or 1. A neuron says yes when its sum is above zero.
 export const says = (weights, clues) => clues.reduce((total, x, i) => total + x * weights[i], weights.at(-1)) > 0;
 export const customers = [
   { paper: 0, bag: 0, wrap: false }, { paper: 1, bag: 0, wrap: true },
@@ -53,7 +53,7 @@ export const twoLayers = (first, second, last, clues) => says(last, [first, seco
 // The two wrapping helpers. `line` is what the sum has to pass before “Both?” says yes.
 export const helpers = (clues, line = 1.5) => [says([1, 1, -0.5], clues), says([1, 1, -line], clues)];
 
-// Lesson 13. One clue, two weights, one after the other.
+// Lesson 10. One clue, two weights, one after the other.
 export const chain = ({ clue, first, second, target }) => {
   const middle = clue * first;
   const guess = middle * second;
@@ -65,7 +65,7 @@ export const chainStep = (net, size) => {
   return { ...net, first: net.first - size * share.first, second: net.second - size * share.second };
 };
 
-// Lesson 26. The judge gives a mark: what a reply has, times what it learned to like. It learns from choices, one pair at a time.
+// Lesson 25. The judge gives a mark: what a reply has, times what it learned to like. It learns from choices, one pair at a time.
 export const mark = (taste, reply) => taste.reduce((total, w, i) => total + w * reply[i], 0);
 export const prefers = (taste, a, b) => 1 / (1 + Math.exp(mark(taste, b) - mark(taste, a)));
 export const learnTaste = (choices, size = 0.5, rounds = 40) => {
@@ -103,7 +103,7 @@ export const practiseReplies = (drafts, pairs) => {
   return rounds;
 };
 
-// Lesson 28. A small rank-one LoRA experiment. The frozen table gives
+// Lesson 27. A small rank-one LoRA experiment. The frozen table gives
 // two scores (together and separate) from person, topic, cause and a bias.
 // The adapter maps those four inputs to one number, then back to two.
 const fixed = [[0, 1.5, 0, -0.75], [0, -1.5, 0, 0.75]];

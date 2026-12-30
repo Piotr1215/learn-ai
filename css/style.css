@@ -60,7 +60,16 @@ body:has(dialog[open]){overflow:hidden}
 .panelTitle{display:flex;align-items:center;justify-content:space-between;padding:10px 1.1em;border-bottom:1px solid var(--line)}
 .panelTitle h2{font-size:1.3em}
 .panelBody{padding:1.1em;overflow-y:auto;overscroll-behavior:contain;font-size:var(--sm)}
-.map ol a{display:block;padding:.3em 0}
+.map ol a{display:flex;align-items:baseline;justify-content:space-between;gap:.1em 1em;flex-wrap:wrap;padding:.45em 0;min-height:44px;text-decoration:none}
+.map ol a .mission{text-decoration:underline;text-underline-offset:.2em}
+.map ol a:hover .mission{text-decoration-thickness:2px}
+.map-topic{display:flex;align-items:baseline;gap:.55em;flex-wrap:wrap;color:var(--muted);font-size:var(--sm)}
+.map-status{color:var(--fg);font-weight:700}
+.map [aria-current] .map-status{background:var(--gold);color:var(--ink);padding:.08em .4em;border-radius:4px}
+.map>li>div{min-width:0}
+.map ol li+li{border-top:1px solid var(--line)}
+.map ol li::marker{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.map-topic{width:100%}}
 .previous{margin-bottom:1em}.previous a{display:block}
 .map{list-style:none;padding:0}
 .map>li{display:grid;grid-template-columns:5em 1fr;gap:1.1em;position:relative;padding-bottom:1.5em}
@@ -370,11 +379,15 @@ mark.new{background:var(--gold)}
 .still small{font-size:.66em;font-weight:400}.still u{text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:.2em}
 .lines{display:grid;gap:.35em}
 .lines .line{text-align:left;padding:.45em .7em;min-height:44px;border:1.5px dashed var(--edge);border-radius:9px;background:var(--card);color:inherit;font:inherit;cursor:pointer}
+.quiz-options{display:grid;gap:.55em}
+.quiz-options .choice{text-align:left}
 .quiz-track{display:flex;gap:3px}
 .quiz-track i{height:.46em;flex:1;background:var(--line);border-radius:4px}
 .quiz-track i.current{background:var(--gold);outline:1.5px solid var(--ink)}
 .quiz-track i.passed{background:var(--act)}
 .quiz-results{list-style:none;padding:0}
+.onstage .artboard:has(.quiz-results){gap:.45em}
+.onstage .quiz-results li{padding-block:.14em}
 .quiz-results li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:.24em 0;gap:1em}
 .quiz-results b{font-variant-numeric:tabular-nums}
 .quiz-misses{list-style:none;padding:0;font-size:var(--sm)}
@@ -1082,6 +1095,11 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .artboard:has(.asks,.examples){gap:.5em}
 .onstage .artboard:has(.asks,.examples) .choice{font-size:.85em;padding-block:.2em}
 .onstage .artboard:has(.examples,.asks) .figures{font-size:.8em}
+/* Only the prefix of the training note is visible before a guess. */
+.covered{color:transparent;background:repeating-linear-gradient(135deg,var(--edge) 0 5px,var(--card) 5px 9px);border-radius:4px;user-select:none;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(forced-colors:active){.covered{forced-color-adjust:none;background:CanvasText}}
+.first-move{margin:0;font-size:1em}
+.onstage .artboard:has(.first-move){gap:.4em}
 .onstage .artboard:has(.covered) .slip{padding-block:.4em}.onstage .artboard:has(.covered){gap:.4em}
 .strip-position{display:grid;gap:.45em}
 @media(min-width:1060px){.strip-position{grid-template-columns:1fr 1fr;gap:1.2em}}

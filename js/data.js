@@ -1,4 +1,4 @@
-// Lesson 26. The judge counts apologies, dates and repeated phrases. These
+// Lesson 25. The judge counts apologies, dates and repeated phrases. These
 // chances and texts belong to our tiny shop model. No customer rates any of
 // the refund drafts. They let us see how a preference carries to a new case.
 export const refunds = [
@@ -44,7 +44,7 @@ export const unseen = [
   { a: ['Sam', 'The shop froze at nine this morning.'], b: ['Gia', 'Since nine I’ve had a blank page when I try to pay.'], cause: ['froze at nine', 'Since nine'], clues: [0, 0.25, 0.5], onCall: true, support: false, why: 'A shop update froze both pages at nine.' },
 ];
 
-// Lesson 14. The first shift after the test. Neither apprentice practised these pairs, and none of them was in the drawer.
+// Lesson 11. The first shift after the test. Neither apprentice practised these pairs, and none of them was in the drawer.
 export const shift = [
   { name: 'Gift cards', a: ['Omar', 'The shop says my gift card is empty.'], b: ['Lena', 'My gift card shows a balance of zero.'], clues: [0, 1, 0.9], onCall: true, support: false, why: 'The shop lost the balance of both gift cards.' },
   { name: 'Two parcels', a: ['Lena', 'My parcel came without the lid of the teapot.'], b: ['Lena', 'My other parcel is a day late.'], clues: [1, 0.85, 0.15], onCall: false, support: true, why: 'A forgotten lid and a late driver need different fixes.' },

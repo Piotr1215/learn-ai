@@ -100,7 +100,7 @@ test('nobody can find the right answer by its place or its length', async () => 
   const last = [];
   let state = whole.start();
   for (const q of questions) {
-    const buttons = [...whole.draw(state).actions.matchAll(/data-value="([^"]*)">([^<]*)</g)];
+    const buttons = [...whole.draw(state).board.matchAll(/data-value="([^"]*)">([^<]*)</g)];
     assert.equal(buttons.length, 3);
     last.push([`whole ${state.at + 1}`, buttons.map(([, value, words]) => [words.length, Number(value) === q.right])]);
     state = whole.act(whole.act(state, 'answer', buttons[0][1]), 'next', '');

@@ -8,7 +8,7 @@ export const history = {
   name: 'Rules and examples',
   title: 'From rules to learning from examples',
   question: 'Can a rule recognise the same complaint in different words?',
-  where: ['Pip can already suggest a replacement. Before he does, he needs to know whether a customer is reporting damage.'],
+  where: ['Pip can now suggest a replacement. To know who needs one, he has to recognise a complaint even when the customer never uses the word “broken”.'],
   idea: ['Imagine the shop had a sheet of replies beside the phone. One rule says to offer a replacement when the caller says “broken”. How far could you get by adding more words to that sheet?'],
   task: 'Add a phrase from the missed complaint. Check that Pip offers a replacement only to customers who need one.',
   done: 'A rule can recognise one new phrase and still overlook another. A broad rule can also make an offer to the wrong person.',

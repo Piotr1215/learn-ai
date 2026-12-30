@@ -1,4 +1,4 @@
-// Lessons 21 to 23, the first half of part 5, how to train a language model. The small run comes from data/growing.json, the answers from data/labels.json.
+// Learning from the shop’s notes. The small run comes from data/growing.json, the answers from data/labels.json.
 import { bars, cards, stats, table } from '../kit.js';
 
 export const reading = {
@@ -7,8 +7,8 @@ export const reading = {
   name: 'Pretraining',
   title: 'Pretraining: reading the library',
   question: 'Where do the weights come from?',
-  where: ['Now everything is on the table. A library cut into pieces. A network with embeddings, attention and layers. A loss, backpropagation and gradient descent. All the weights are still random. It is time to press the button.'],
-  idea: ['The apprentice sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. The book itself has the answers.'],
+  where: ['For new replies, Pip needs to practise predicting what comes next. Each shop note already contains the answer. Watch him practise and decide when to stop.'],
+  idea: ['Pip sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. The book itself has the answers.'],
   task: 'Slide the cover to reveal the next word. Let Pip practise on the notes, then compare his drafts on new messages.',
   done: 'You chose the version that guesses best on notes it has never read.',
   short: 'During pretraining each piece after the first gives the answer to a prediction. Step by step, scattered guesses turn into language.',
@@ -18,9 +18,9 @@ export const reading = {
     '## A model of our own',
     'For this lesson we trained a model ourselves, a transformer with 3.5 million weights, on the 8,826 notes of our library.',
     table(['Steps', 'Loss on new notes', 'What it writes'], ['0', '7.02', '“frect serh muchat…”'], ['50', '4.76', '“the.”'], ['200', '2.58', '“closed, but I’ll be back soon.”'], ['400', '2.25', '“closed, but I’ll be there soon.”']),
-    'Our counting sheet from lesson 7 had 2.80. ==By step 200 the network has beaten it.== Each row pairs a saved version’s writing with its loss on new notes, measured before its next update.',
+    'Our counting sheet from lesson 14 had 2.80. ==By step 200 the network has beaten it.== Each row pairs a saved version’s writing with its loss on new notes, measured before its next update.',
     '## Learning by heart',
-    'Then we let it go on reading the same notes, and something happens that you know from lesson 14. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. ==The model has begun to learn the library by heart.==',
+    'Then we let it go on reading the same notes, and something happens that you know from lesson 11. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. ==The model has begun to learn the library by heart.==',
     'In the end we gave it the beginnings of 83 notes from the library and of 75 notes that it had never read. This is how many it recited word for word:',
     bars([{ name: 'From the library', share: 47 / 83, words: '47 of 83', tone: 'picked' }, { name: 'New notes', share: 2 / 75, words: '2 of 75' }]),
     '## A larger library',
@@ -51,10 +51,10 @@ export const scale = {
   job: 'plan a training run on a deadline',
   name: 'Costs',
   title: 'What the training costs',
-  question: 'Why can only a few companies do this?',
-  where: ['Our small model learned to write notes about mugs on a laptop. To write about everything, it needs a larger library, and to make use of a larger library, it needs more weights. What does that cost?'],
-  idea: ['You could give the apprentice ten times as many books. But then he also needs a larger head to keep it all, and much more time. If you only do one of them, something is wasted: a big head with few books learns them by heart, and a small head with many books forgets most of them.'],
-  task: 'Rent enough graphics cards to finish in 60 days. Then the deadline changes. See what that does to the bill.',
+  question: 'What does it cost to train a language model?',
+  where: ['Pip has learned from a small library. What would it take to read a really big one? Plan a training run for Olmo 3, a language model from the Allen Institute for AI.'],
+  idea: ['Imagine Pip has a room full of books to read by Friday. More readers can share the work and finish sooner. Twice as many books still means twice as many hours of reading to pay for. A model splits work between graphics cards, which also spend time sharing results.'],
+  task: 'Rent enough graphics cards to finish in 60 days, then in 30. See how much text your budget can cover.',
   done: 'You made the wait shorter for the same bill, and saw what makes the bill grow.',
   short: 'With more weights and more text, a model gets better along a curve that you can estimate in advance. That is why so much money goes into it.',
   happened: [
@@ -100,8 +100,8 @@ export const base = {
   name: 'Base model',
   title: 'The base model',
   question: 'What can it do after all that reading?',
-  where: ['The library is read, the graphics cards are quiet, and the file with the weights is saved. This is the moment when you would expect a chat. Let us ask it something.'],
-  idea: ['The apprentice comes out of the library for the first time. He has read everything, and he has never spoken to anybody. A customer steps up to the counter and asks a question. The apprentice thinks: I know this kind of page. And he goes on with the page.'],
+  where: ['Pip can finish a note. Can he also sort the mail? First ask him a customer’s question and see what he writes. Then show him how you file messages.'],
+  idea: ['When the shop hires someone new, you can show them a few letters with the department written at the bottom. Put a new letter at the end of the pile. Will Pip write just the department, or carry on with another letter?'],
   task: 'Pick a customer’s question. Show Pip how you label incoming mail and check where he sends a double payment.',
   done: 'It does something useful now, and you only changed the page in front of it.',
   short: 'A base model continues documents. It isn’t an assistant, but it can already pick up a pattern from a few examples.',

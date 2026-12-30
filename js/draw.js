@@ -9,7 +9,7 @@ const picture = (w, h, body, label) => `<svg class="drawing" viewBox="0 0 ${w} $
 const minus = (x, digits) => x.toFixed(digits).replace('-', '−');
 const short = (x, digits = 2) => String(Number(x.toFixed(digits))).replace('-', '−');
 
-// Lesson 8. One needle between Different and Same.
+// Lesson 5. One needle between Different and Same.
 // `goal` marks the part of the scale where the needle should end up, `bare` leaves the number to somebody else.
 export const dial = (score, label, { goal, bare } = {}) => {
   const at = (s) => { const a = ((s - 0.5) * 150 * Math.PI) / 180; return `${(150 + 108 * Math.sin(a)).toFixed(1)} ${(160 - 108 * Math.cos(a)).toFixed(1)}`; };
@@ -20,7 +20,7 @@ export const dial = (score, label, { goal, bare } = {}) => {
     <figcaption><span>Different</span>${bare ? '' : `<b>${score < 0.01 ? '&lt;0.01' : score > 0.99 ? '&gt;0.99' : score.toFixed(2)}</b>`}<span>Same</span></figcaption></figure>`;
 };
 
-// Lesson 10. An invented hill: the loss is the distance to 4, times itself.
+// Lesson 7. An invented hill: the loss is the distance to 4, times itself.
 export const hillLoss = (weight) => (weight - 4) ** 2;
 export const hillSlope = (weight) => 2 * (weight - 4);
 // `bare` leaves out the words, for two small hills side by side.
@@ -78,7 +78,7 @@ export const lines = (runs, { steps, max, aria }) => {
     + `<ul class="key">${runs.map(({ name, fill }) => `<li><i style="background:${fill}"></i>${name}</li>`).join('')}</ul>`;
 };
 
-// Lesson 13. The chain of two weights. `shown` slopes have been worked out, `at` is the place in question.
+// Lesson 10. The chain of two weights. `shown` slopes have been worked out, `at` is the place in question.
 export const slopes = [['guess', 3, -4], ['second weight', 0.5, -24], ['middle number', 6, -2], ['first weight', 3, -4]];
 // `after` is the two weights as they are now.
 // `clue` and `target` belong to another example, tried with the weights in `after`.
@@ -101,7 +101,7 @@ export const chain = ({ shown = 0, at = -1, forward = 2, after = null, clue = 2,
     `Clue ${short(clue)}, first weight ${short(values[1])}, middle ${forward ? short(values[2]) : 'unknown'}, second weight ${short(values[3])}, guess ${forward < 2 ? 'unknown' : short(values[4])}, right answer ${short(target)}. ${slopes.slice(0, after ? 0 : shown).map(([name, , s]) => `Slope of the ${name}: ${short(s)}`).join('. ')}`);
 };
 
-// Lesson 14. Scores of the held-out pairs on a line from Different to Same, with the cutoff in between.
+// Lesson 11. Scores of the held-out pairs on a line from Different to Same, with the cutoff in between.
 export const examLine = (marks, cutoff, aria) => {
   const x = (s) => 50 + s * 568;
   const taken = [];

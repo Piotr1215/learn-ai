@@ -60,6 +60,8 @@ for (const file of files) {
       seen.add(key);
       screens += 1;
       const view = play.draw(state, data);
+      assert.equal(view.actions, '', `Keep controls on the work surface in ${name}`);
+      assert.doesNotMatch(view.copy, /<(button|input|textarea|select)\b/, `Keep explanations separate from controls in ${name}`);
       for (const part of ['board', 'hint', 'head', 'copy', 'actions']) {
         assert.equal(typeof view[part], 'string', `${part} is missing at ${key}`);
         assert.doesNotMatch(view[part], /<summary>(?!<b>)/, `keep the hover underline on the label, separate from the icon at ${key}`);

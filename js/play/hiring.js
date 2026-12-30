@@ -1,4 +1,4 @@
-// Lesson 14. The learner sorts mail that was held back, and two copies of Pip answer the same pairs. One of them gets the key, and works a first shift.
+// Lesson 11. The learner sorts mail that was held back, and two copies of Pip answer the same pairs. One of them gets the key, and works a first shift.
 import { shift, training, unseen } from '../data.js';
 import { escape } from '../html.js';
 import { look, slip } from '../kit.js';

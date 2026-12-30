@@ -1,10 +1,8 @@
 # Learn AI
 
-An interactive course about how large language models (LLMs) work, for anyone who uses AI tools and wants to understand how they work. You take on an apprentice in a small shop and train him, from an empty head to a colleague who answers customers. In each lesson you do a small piece of the real work by hand, and then read what you just did and how a real model does the same.
+Learn how a language model works by teaching Pip to help in a gift shop. Start with a customer whose mug arrived broken. Predict what Pip will offer, teach him how to handle a refund and decide when he can reply on his own. Each job in [the course map](course.md) gives you something to try before you read the explanation or run the Python code. You only need experience using a chat app.
 
-The way goes from the first guessed word through neurons, loss, gradient descent, backpropagation, attention and BERT to pretraining, fine-tuning, RLHF, tools and attacks.
-
-Small models learn in your browser. In [lesson 26](https://learn-ai.cloudrumble.net/#preference-try) a judge learns from the replies you prefer and an apprentice learns from that judge. Your choices stay on your device. The language model outputs were recorded in advance from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small language model trained for this course. See [sources.md](sources.md) for the references.
+Small models learn in your browser. In [lesson 25](https://learn-ai.cloudrumble.net/#preference-try) a judge learns from the replies you prefer and Pip learns from that judge. Your choices stay on your device. The language model outputs were recorded in advance from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small language model trained for this course. See [sources.md](sources.md) for the references.
 
 The course was hugely inspired by Andrej Karpathy’s videos, above all the series [Neural Networks: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ).
 
@@ -12,6 +10,10 @@ The course was hugely inspired by Andrej Karpathy’s videos, above all the seri
 python3 -m http.server 8000   # then open http://localhost:8000
 npm test
 ```
+
+## Python experiments
+
+Run and debug the short examples in your browser or [download the notebook](https://learn-ai.cloudrumble.net/#python). Each lesson also links to a [longer Python program](python/README.md) using the shop data, model recordings or a training library. From a checkout, try `uv run python/next.py`.
 
 ## Licence
 

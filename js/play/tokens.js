@@ -1,4 +1,4 @@
-// Lesson 6. Join letters by hand, replay the list that tools/joins.py learned once, save it and write with it.
+// Lesson 13. Join letters by hand, replay the list that tools/joins.py learned once, save it and write with it.
 import { escape } from '../html.js';
 import { bars, count, choice, field, go, look, quiet, slider, slip, stats } from '../kit.js';
 import { join, letters } from '../lab.js';

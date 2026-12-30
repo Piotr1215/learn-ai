@@ -1,4 +1,4 @@
-// Lessons 24 to 27. Fill a folder and train on it, check an answer against the desk, teach a judge, practise with a check. The lesson about LoRA is in part3.js, beside the neuron it trains.
+// Adapting the assistant. Fill a folder and train on it, check an answer against the desk, teach a judge, practise with a check. The lesson about LoRA is in part3.js, beside the neuron it trains.
 // Every view names the stages of the job (path) and where the visitor stands (at).
 import { escape } from '../html.js';
 import { choice, look, more, slip } from '../kit.js';
@@ -53,7 +53,7 @@ export const replies = {
   tell(state, { folders }) { const i = state.selected; return `Customer: ${folders.tests[i]} Model: ${folders.folders[state.folder].answers[i].text}`; },
 };
 
-// 25. The price list is always on the desk. The visitor adds papers, or asks one question at a time. All answers are recorded (tools/desk.py).
+// 28. The price list is always on the desk. The visitor adds papers, or asks one question at a time. All answers are recorded (tools/desk.py).
 const papers = { careful: 'Ask it to be very careful', old: 'Add the notice from last summer', new: 'Add the current opening hours' };
 const bitsOf = (state) => ['careful', 'old', 'new'].map((k) => Number(state[k])).join('');
 // What the answer claims about Sunday, and what the desk says about it.
@@ -86,7 +86,7 @@ export const sure = {
   tell(state, { desk }) { const said = desk.desks[bitsOf(state)]; return plain(state.split ? `${said.mug.text} ${said.sunday.text}` : said.both.text); },
 };
 
-// 26. I compare the shop's replies about a mug. The apprentice's reply about a refund is a different case. His most likely draft is never picked by hand.
+// 25. I compare the shop's replies about a mug. The apprentice's reply about a refund is a different case. His most likely draft is never picked by hand.
 const warm = [1, 0, 0];
 const date = [0, 1, 0];
 const both = [1, 1, 0];
@@ -165,7 +165,7 @@ export const preference = {
   tell(state) { const now = lessons(state.picks, state.repetition ? [state.repetition, 'more'] : []).at(-1); return `The fresh reply is ${now.draft.words} Chance of repetition ${percent(now.repeats)}.`; },
 };
 
-// 27. Two ways to answer, eight recorded attempts each. The visitor decides what earns a reward. The practice is calculated, the attempts are recorded (tools/attempts.py).
+// 26. Two ways to answer, eight recorded attempts each. The visitor decides what earns a reward. The practice is calculated, the attempts are recorded (tools/attempts.py).
 const START = 0.1; // how often it writes steps before the practice, our choice
 const ROUNDS = 8;
 const checks = {

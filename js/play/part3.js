@@ -1,4 +1,4 @@
-// Lessons 8 to 14. The drawings below the simulations use the same examples.
+// Lessons 5 to 11. The drawings below the simulations use the same examples.
 import { unseen } from '../data.js';
 import { basin, chain, examLine, sidePath } from '../draw.js';
 import { score } from '../math.js';

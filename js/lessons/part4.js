@@ -1,16 +1,16 @@
-// Part 4. How the transformer works. The numbers come from data/inside.json and data/answers.json (Qwen3 0.6B and BERT).
+// Reading customer messages and drafting replies. The numbers come from data/inside.json and data/answers.json (Qwen3 0.6B and BERT).
 import { flow, loop } from '../diagram.js';
 import { bars, cards, facts, table } from '../kit.js';
 
 export const rows = {
   slug: 'rows',
-  job: 'help a search for “mug” find a cup',
+  job: 'help a customer find a cup by searching for “mug”',
   name: 'Embeddings',
   title: 'Embeddings: a place for every word',
   question: 'How can a number say what a word means?',
-  where: ['We know how a network learns. Now we give it language. The text is cut into pieces, and every piece has a number, but that number is only a place in a list. Number 374 isn’t “more” than number 285. And the counting sheet had shown us what is missing: a way to say that a mug and a cup are alike.'],
-  idea: ['The apprentice hangs a map on the wall of the shop. Every word gets a pin. Words that turn up in the same kind of sentences move closer together, a little with every page. After a few thousand pages, “mug” hangs beside “cup”, and “invoice” hangs far away, near “payment”. Nobody told the apprentice where the pins belong.'],
-  task: 'Set how similar two words have to be in a search. Watch three customers at once, then decide for each what they would really take.',
+  where: ['Looking back a few words helps Pip with familiar phrases. How could he find the right product when a customer asks for a mug and the catalogue calls it a cup?'],
+  idea: ['Pip hangs a map on the wall of the shop. Every word gets a pin. Words that turn up in the same kind of sentences move closer together, a little with every page. After a few thousand pages, “mug” hangs beside “cup”, and “invoice” hangs far away, near “payment”. Nobody told the apprentice where the pins belong.'],
+  task: 'Move the slider until “cup” appears in a search for “mug”. Check which other suggestions would make poor substitutes.',
   done: 'You saw that no score fits every search, and decided what helps a customer.',
   short: 'Every piece has its own row of numbers. Pieces that are used in a similar way have similar rows.',
   happened: [
@@ -48,13 +48,13 @@ export const rows = {
 
 export const attention = {
   slug: 'attention',
-  job: 'find which words the model looks back at',
+  job: 'help Pip tell the order from the shop',
   name: 'Attention',
   title: 'Attention: looking back at the other words',
   question: 'How does it use the words around it?',
-  where: ['Every piece now has its row, and “is” has the same row both times. But the first “is” belongs to the order and the second to the shop. So each piece has to find out what stands around it. In our counting sheet that was impossible. Here comes the part that made today’s models possible.'],
+  where: ['Pip can find related words. Now a note mentions both an order and the shop. He needs to tell which one is ready and which one is open.'],
   idea: ['Imagine every word of the note sitting at a table, each with a small card. A word can ask a question to all those who came before it. “Is” asks: who are we talking about? Each of the others holds up a sign that says what it has to offer. “Shop” has a sign that fits the question very well, the full stop has one that doesn’t. Then “is” takes a lot from the card of “shop”, a little from the others, and writes everything on its own card.'],
-  task: 'Press a word in the note to hide it from “is”, and see whether the model’s next word changes.',
+  task: 'In “Your order is”, hide “order” by tapping it. Check the next word. Try the same change later in the note.',
   done: 'You tested which words a guess needed, and compared that with the shares of one look.',
   short: 'Attention lets every piece look back at the pieces before it and take over what it needs.',
   happened: [
@@ -101,12 +101,12 @@ export const attention = {
 export const heads = {
   slug: 'heads',
   job: 'check who gets the mug',
-  name: 'Heads',
+  name: 'Attention heads',
   title: 'Attention heads: many looks at once',
-  question: 'Can one look be enough?',
-  where: ['With attention, “is” can find its shop. But a word usually has more than one question. Who is it about? What was the word directly before me? Was there a question mark somewhere?'],
+  question: 'How do attention heads help Pip match parcels to names?',
+  where: ['Pip needs more than a product name. Two people have ordered different gifts. He has to keep track of the person and the item at the same time.'],
   idea: ['One reader can look at the whole note, but takes from it only what fits one question. So sixteen people sit at the table for every word, each with a different question. At the end they put their notes together on one card.'],
-  task: 'Look through 16 heads as they read Pip’s note. Then switch two of them and see which parcels are packed right.',
+  task: 'Slide through the attention heads to see which words each one uses. Switch one off and check both parcels.',
   done: 'You found a setting for two parcels, and saw that it doesn’t carry over to the third.',
   short: 'One look back is not enough. A model looks many times at once, and each look has learned its own question.',
   happened: [
@@ -143,17 +143,17 @@ export const heads = {
 export const layers = {
   slug: 'layers',
   job: 'speed up a reply without changing the guess',
-  name: 'Layer after layer',
+  name: 'Layers',
   title: 'Layer after layer',
   question: 'When does the guess change?',
-  where: ['Every piece has collected something from its neighbours. Now it has to do something with it. And one round isn’t enough for a sentence with a twist.'],
+  where: ['Pip can link an item to its owner. How much more work does the model need before it can suggest the next word reliably?'],
   idea: ['The note goes through 28 rooms. In each room the same two things happen. First all words sit together and exchange what they know. Then each goes to its own desk and thinks alone about what it has heard. Nobody erases the card. Every room only adds something to it.'],
-  task: 'Stop the model earlier and watch its guesses. Find an exit that saves work, then test it on notes you haven’t seen.',
+  task: 'Use the slider to stop Pip a few layers early. Check whether he still picks the same words on a fresh set of notes.',
   done: 'You weighed the work you save against the guesses that change, and tested it on other notes.',
   short: 'A layer is attention plus a small network. Each layer adds something to the list of numbers, and the answer takes shape on the way.',
   happened: [
     '## Attention, then feed-forward',
-    cards(['Attention', 'The pieces exchange information.', 'blue'], ['Feed-forward', 'A small network, like the one from Part 3, works on each piece alone.', 'mint']),
+    cards(['Attention', 'The pieces exchange information.', 'blue'], ['Feed-forward', 'A small network, like the one from Part 2, works on each piece alone.', 'mint']),
     'The second step has one and a half times as many weights as the first, and ==[much of what the model knows about the world](memories) seems to sit there==.',
     '## A card that collects notes',
     'Neither step replaces the list. ==The result is added to what was there before.== So the row from the table travels through the whole model like a card that gets more and more notes. This has a second advantage. When the blame travels back in training, it can [take the direct way through all the additions](residual) and arrives even in the first layers.',
@@ -193,9 +193,9 @@ export const chances = {
   name: 'Temperature',
   title: 'Temperature: how the next word is picked',
   question: 'Why do I get a different answer when I ask again?',
-  where: ['After the last layer, there is a list of 1,024 numbers on the card of the last word. But we wanted a word. The step from the one to the other also explains why a chat rarely gives you the same answer twice.'],
-  idea: ['The apprentice holds the finished card next to the map on the wall and asks for every word: how well do you fit? Every word gets a mark. Then the marks become tickets for a raffle. A word with a good mark gets many tickets, one with a bad mark hardly any. And then somebody draws.'],
-  task: 'Move a ticket along the model’s chances. Then turn the temperature until six customers read the same notice.',
+  where: ['Pip can now suggest a word. When he writes the same notice twice, the wording changes. Decide how much variation the shop can accept.'],
+  idea: ['Pip holds the finished card next to the map on the wall and asks for every word: how well do you fit? Every word gets a mark. Then the marks become tickets for a raffle. A word with a good mark gets many tickets, one with a bad mark hardly any. And then somebody draws.'],
+  task: 'Slide the ticket to pick a word. Then lower the temperature until Pip gives six customers the same notice.',
   done: 'You found one setting for the notices and another one for gift ideas.',
   short: 'The last list becomes a score for every piece, the scores become chances, and one piece is drawn.',
   happened: [
@@ -239,10 +239,10 @@ export const bert = {
   job: 'choose a model to repair a damaged sign',
   name: 'BERT and GPT',
   title: 'BERT and GPT',
-  question: 'Why do all chats guess the next word, and not a word in the middle?',
-  where: ['You know all the parts of a transformer now. In 2018 two teams took these parts and gave them two different exercises. One of them made search engines better, and the other led to the chat.'],
+  question: 'How does filling a gap differ from finishing a sentence?',
+  where: ['Pip finishes sentences from the words on the left. A torn sign still has words on both sides of the gap. Which kind of practice would help him use them?'],
   idea: ['Two apprentices learn in different ways. The first gets notes with a word covered up in the middle and may read everything around it. The second only ever sees the beginning and has to say how it goes on. The first becomes a very good reader. The second learns to write.'],
-  task: 'Drag damaged signs and new ones to two models. Find out which one can fill a gap and which one can write on.',
+  task: 'Drag a torn sign to each model. Check which one can replace the missing word, then try a sign that needs an ending.',
   done: 'You gave each of the two models the job it had practised, on fresh sentences.',
   short: 'BERT looks left and right, and is made for reading. GPT looks only back, and is made for writing.',
   happened: [

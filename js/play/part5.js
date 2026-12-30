@@ -64,32 +64,34 @@ const exercise = ({ note, cut }, notes) => {
   const text = notes[offered[note]], at = places(text), w = words(text);
   return { text, before: text.slice(0, at[cut]), after: text.slice(at[cut]), last: w[cut - 1], next: w[cut], size: w.length };
 };
+// What to do first stands on the left, above the control.
+const move = (text) => `<h3 class="first-move">${text}</h3>`;
 const strip = (text) => `<span class="covered" aria-hidden="true">${escape(text)}</span>`;
 const place = (state, notes) => { const x = exercise(state, notes); return '<div class="strip-position">' + slider('note', 'Which note?', { min: 0, max: offered.length - 1, step: 1, value: state.note, words: state.note + 1 }) + slider('cut', 'Words he can read', { min: 1, max: x.size - 1, step: 1, value: state.cut, words: `${state.cut} of ${x.size}` }) + '</div>'; };
 
 const uncover = (state, notes) => {
   const x = exercise(state, notes), w = words(x.text);
-  return { hint: 'A note from the shop’s library', head: state.cut === x.size - 1 ? 'One word left to guess.' : 'Guess the next word. Then move the strip and check.',
-    board: look(slip('Pip sees', `<p class="draft">${escape(x.before)}${strip(x.after)}</p>`) + (state.cut > 1 ? `<p>The last exercise: after “${escape(w[state.cut - 2])}” comes <b>“${escape(x.last)}”</b>.</p>` : '<p>The first exercise is waiting under the strip.</p>')) + place(state, notes) + quiet('Full stops, commas and question marks count as words here.'),
-    copy: `<p>Pip reads up to the strip and guesses. The answer is already printed under it, so nobody has to write a label.</p><p>This note makes ${x.size - 1} exercises, one for each place of the strip.</p>` };
+  return { hint: 'A note from the shop’s library', head: state.cut === x.size - 1 ? 'One word left to guess.' : 'The answer is already on the page.',
+    board: look(slip('Pip sees', `<p class="draft">${escape(x.before)}${strip(x.after)}</p>`) + (state.cut > 1 ? `<p>In this note, after “${escape(w[state.cut - 2])}” comes <b>“${escape(x.last)}”</b>.</p>` : '<p>The strip hides the rest of the note.</p>')) + move('Guess the next word. Move “Words he can read” to check.') + place(state, notes) + quiet('Punctuation counts as a word here. One word always stays hidden for Pip to predict.'),
+    copy: `<p>Pip reads up to the strip and guesses. Then the strip moves by one word and shows whether he was right. Nobody has to write a label.</p><p>This note makes ${x.size - 1} exercises, one for each place of the strip.</p>` };
 };
 
 const trainOn = (state, notes) => {
   const { frame } = state, x = exercise(state, notes), vocab = vocabulary(notes), all = examples(notes);
   const follow = [...new Set(all.filter(([last]) => last === x.last).map(([, next]) => next))], net = netAfter(notes, frame), p = chances(net, x.last, vocab);
   const other = vocab.filter((w) => !follow.includes(w)).slice(0, Math.max(0, 2 - follow.length));
-  const shown = [x.next, ...follow.filter((w) => w !== x.next).slice(0, 4), ...other];
+  const shown = [x.next, ...follow.filter((w) => w !== x.next).slice(0, 3), ...other];
   const mean = all.reduce((a, e) => a + lossOf(net, e, vocab), 0) / all.length;
   return { hint: 'Calculated in your browser', head: !frame ? 'It gives every word the same small chance.' : follow.length > 1 ? `After “${escape(x.last)}” the notes go on in ${follow.length} ways.` : `After “${escape(x.last)}” it expects “${escape(x.next)}”.`,
     board: look(slip('The exercise', `<p class="draft">${escape(x.before)}<mark class="new">${escape(x.after.slice(0, x.next.length))}</mark>${strip(x.after.slice(x.next.length))}</p>`)
-      + slip(`What the model expects after “${escape(x.last)}”`, bars(shown.map((w, i) => ({ name: w, share: p[vocab.indexOf(w)], words: pct(p[vocab.indexOf(w)]), tone: i ? '' : 'picked' })))) + stats(['Loss here', lossOf(net, [x.last, x.next], vocab).toFixed(2)], [`Loss on all ${all.length} exercises`, mean.toFixed(2)]))
-      + slider('frame', 'How often it has read the twelve notes', { min: 0, max: passes.length - 1, step: 1, value: frame, words: passes[frame] === 1 ? 'once' : `${passes[frame]} times` }) + place(state, notes),
-    copy: `<p>This small model sees only the last word and knows the ${vocab.length} words of twelve notes. For each exercise it guesses, compares and corrects its weights.</p><p>${!frame ? 'Its weights are all zero. Let it read the notes a few times.' : follow.length > 1 ? 'It can’t tell which one fits here, because it sees only one word. So it shares out its chances. Our shop model reads the whole note up to the strip.' : 'The weights for this word moved a little with each reading. Move the strip to a word like “the” or “a”, where the notes go on in several ways.'}</p>` };
+      + slip(`What the model expects after “${escape(x.last)}”${follow.length > 4 ? `, 4 of ${follow.length} words` : ''}`, bars(shown.map((w, i) => ({ name: w, share: p[vocab.indexOf(w)], words: pct(p[vocab.indexOf(w)]), tone: i ? '' : 'picked' })))) + stats(['Loss here', lossOf(net, [x.last, x.next], vocab).toFixed(2)], [`Loss on all ${all.length} exercises`, mean.toFixed(2)]))
+      + move('Move the slider to train Pip. Watch the bars change.') + slider('frame', 'How often it has read the twelve notes', { min: 0, max: passes.length - 1, step: 1, value: frame, words: passes[frame] === 1 ? 'once' : `${passes[frame]} times` }) + place(state, notes),
+    copy: `<p>Here Pip uses a small model. It sees only the last word and knows the ${vocab.length} words of twelve notes. For each exercise it guesses, compares and corrects its weights.</p><p>${!frame ? 'Its weights are all zero. Let it read the notes a few times.' : follow.length > 1 ? 'It can’t tell which one fits here, because it sees only one word. So it shares out its chances. Our shop model reads the whole note up to the strip.' : 'The weights for this word moved a little with each reading. Move the strip to a word like “the” or “a”, where the notes go on in several ways.'}</p>` };
 };
 
 const stopAt = ({ version }, growing) => {
   const step = kept[version];
-  return { hint: 'A recording of our shop model', head: step ? `After ${count(step)} steps` : 'Before training', board: look(chart(growing, step, false) + slip('It goes on with a pickup note', `<p class="draft">${sampleOf(growing, step)}</p>`, 'answer')) + slider('version', 'Training step', { min: 0, max: kept.length - 1, step: 1, value: version, words: count(step) }),
+  return { hint: 'A recording of our shop model', head: step ? `After ${count(step)} steps` : 'Before training', board: look(chart(growing, step, false) + slip('It goes on with a pickup note', `<p class="draft">${sampleOf(growing, step)}</p>`, 'answer')) + move('Move the slider to where you’d stop.') + slider('version', 'Training step', { min: 0, max: kept.length - 1, step: 1, value: version, words: count(step) }),
     copy: `<p>This model reads tokens. It has 3.5 million weights and practised on ${count(growing.library.notes)} notes. The blue dots show its loss on practice notes every 50 steps.</p><p>Move the slider and read what it writes. ${step < 400 ? 'Where would you stop?' : 'You could let it go on and on. The training loss stays low.'} Leave the slider on the version you’d use in the shop, then test it in step 4.</p>` };
 };
 
@@ -100,13 +102,13 @@ const testAt = ({ version, seen }, growing) => {
     : step === best ? (tested.length > 1 ? 'Before this step it guessed worse on new notes, and after it, too. More practice then made it better only at its own notes.' : 'Is that good? You can only tell when you test another version.')
       : `Its loss on new notes is ${loss(step).toFixed(2)}. ${top === step && tested.length > 1 ? 'That’s the lowest so far. Try the next one.' : top === step ? 'Test another version to compare.' : `Step ${count(top)} was better with ${loss(top).toFixed(2)}.`}`;
   return { done, hint: `Tested on ${count(growing.library.held)} notes it has never read`, head: done ? 'This version has the lowest loss on new notes.' : `Step ${count(step)}, on new notes`,
-    board: look((done ? chart(growing, kept.at(-1), true) : '') + slip('It goes on with another note', `<p class="draft">${sampleOf(growing, step, 1)}</p>`, 'answer') + table(['Version tested', 'Loss on new notes'], ...tested.slice(-6).map((s) => [`Step ${count(s)}${s === step ? ', yours' : ''}`, `${loss(s).toFixed(2)}${s === top && tested.length > 1 ? ' <span class="yes">lowest</span>' : ''}`]))) + slider('version', 'Training step', { min: 0, max: kept.length - 1, step: 1, value: version, words: count(step) }),
+    board: look((done ? chart(growing, kept.at(-1), true) : '') + slip('It goes on with another note', `<p class="draft">${sampleOf(growing, step, 1)}</p>`, 'answer') + table(['Version tested', 'Loss on new notes'], ...tested.slice(-6).map((s) => [`Step ${count(s)}${s === step ? ', yours' : ''}`, `${loss(s).toFixed(2)}${s === top && tested.length > 1 ? ' <span class="yes">lowest</span>' : ''}`]))) + move(done ? 'You can still move the slider to compare others.' : 'Move the slider to test another version.') + slider('version', 'Training step', { min: 0, max: kept.length - 1, step: 1, value: version, words: count(step) }),
     copy: `<p>${why}</p>${done ? '<p><b>Nobody typed in these weights.</b> They were random at the start, and every batch of exercises moved them a little.</p>' : '<p>In the shop Pip will only meet new notes. Find the version with the lowest loss here.</p>'}` };
 };
 
 export const reading = {
   needs: ['growing'],
-  start: () => ({ at: 0, note: 0, cut: 1, frame: 0, version: 5, seen: [] }),
+  start: () => ({ at: 0, note: 0, cut: 6, frame: 0, version: 5, seen: [] }),
   act(state, name, value, which, { growing }) {
     const { at, version, seen } = state, n = Number(value);
     const keep = (v) => (seen.includes(v) ? seen : [...seen, v]);
@@ -152,7 +154,7 @@ export const scale = {
   draw({ at, power, work }) {
     const amount = at === 2 ? work : 1, plan = estimate(at, power[at], amount), { cards, days, deadline, price, fit } = plan;
     const over = price > budget, dollars = `$${count(price)}`, span = Math.max(days, deadline);
-    const board = slip('Olmo 3 · training plan', '<p>Move the graphics card slider to meet the deadline. We’ll use a rental price of $2 per card per hour.</p>')
+    const board = slip('Olmo 3 · training plan', `<p>${at === 2 ? `Move both sliders. Read as much as you can within ${deadline} days and $${count(budget)}.` : 'Move the graphics card slider to meet the deadline.'} We’ll use a rental price of $2 per card per hour.</p>`)
       + look(slip(`The run takes ${duration(days)}`, `<div class="plan-time">${bars([{ name: 'Your plan', share: days / span, words: duration(days), tone: fit === 'late' ? '' : 'picked' }, { name: 'Deadline', share: deadline / span, words: `${deadline} days` }])}</div>${quiet(`${cardsOf(cards)} × ${count(days)} days × $48 a day = <b>${dollars}</b>`)}`))
       + slider('cards', 'Graphics cards', { min: 0, max: 12, step: 1, value: power[at], words: count(cards) }) + (at === 2 ? slider('work', 'Text to read, compared with the first plan', { min: 0.5, max: 3, step: 0.5, value: work, words: `${work} ×` }) : '')
       + quiet('A simplified estimate, calculated here. The cards split the work evenly, and each step right doubles them.');
@@ -200,8 +202,8 @@ export const base = {
   draw({ at, asked, chosen, fix, person }, { answers, labels, mailtest }) {
     const job = { path: basePath, at, freeSteps: true, actions: '' }, key = chosen.join('');
     if (at === 0) return { ...job, hint: 'Qwen3 0.6B Base, recorded', head: asked === null ? 'It has read its library, and nothing else.' : 'It goes on with more questions.',
-      board: `<div class="asks"><h3>A customer writes</h3>${questions.map((q, i) => choice('ask', i, escape(q), { on: asked === i })).join('')}</div>` + look(slip('The base model goes on', asked === null ? '<p class="sub">Press a message.</p>' : `<p>${escape(questions[asked])} <mark>${escape(wholeText(answers.base.questions[questions[asked]].text, 230))}</mark></p>`, 'answer')),
-      copy: asked === null ? '<p>Pip has read millions of words, but nobody has shown him yet how to answer a customer. What will he write?</p>' : '<p>A base model continues the page. A question can be followed by more questions, or sometimes by an answer.</p><p>It isn’t an assistant yet. Can you still get something useful out of it? See step 2.</p>' };
+      board: `<div class="asks"><h3>A customer writes. Press a message.</h3>${questions.map((q, i) => choice('ask', i, escape(q), { on: asked === i })).join('')}</div>` + look(slip('The base model goes on', asked === null ? '<p class="sub">Nothing yet.</p>' : `<p>${escape(questions[asked])} <mark>${escape(wholeText(answers.base.questions[questions[asked]].text, 230))}</mark></p>`, 'answer')),
+      copy: asked === null ? '<p>Pip has read a huge library, but nobody has shown him how to answer a customer yet. What will he write?</p>' : '<p>A base model continues the page. A question can be followed by more questions, or sometimes by an answer.</p><p>It isn’t an assistant yet. Can you still get something useful out of it? See step 2.</p>' };
     if (at === 1) {
       const result = labels.first[key], done = result === teams[3], department = result.endsWith(' department');
       return { ...job, hint: 'Goal: the message reaches the Billing department', head: done ? 'Now it goes to Billing.' : department ? 'A department, but the wrong one.' : result === 'billing' ? 'The right topic, but not a department.' : 'It names the problem, not a department.',
@@ -216,7 +218,7 @@ export const base = {
     }
     const list = arrivals(mailtest, fix, person), good = list.filter((x) => x.ok).length, right = fix && fix !== 'late', done = Boolean(right && person), used = fix && mailtest.repairs[fix].example[0];
     return { ...job, done, hint: `${good} of 8 letters arrive`, head: done ? 'What it knows goes out. The rest comes to you.' : fix === 'late' ? 'A correct example that doesn’t help.' : right ? 'Double payments go to Billing now.' : 'Which line do you add to the page?',
-      board: `<div class="asks"><h3>Add one line to your page</h3>${fixes.map((k) => { const [q, t] = mailtest.repairs[k].example; return choice('fix', k, `<span>${escape(q)}</span> <b>${escape(t)}</b>`, { on: fix === k }); }).join('')}</div><div class="switches single"><button type="button" class="choice" role="switch" aria-checked="${person}" data-act="person" data-value=""><span>Unknown department? Give it to a person</span><b>${person ? 'on' : 'off'}</b></button></div>`
+      board: `<div class="asks"><h3>Press a line to add it to your page</h3>${fixes.map((k) => { const [q, t] = mailtest.repairs[k].example; return choice('fix', k, `<span>${escape(q)}</span> <b>${escape(t)}</b>`, { on: fix === k }); }).join('')}</div><div class="switches single"><button type="button" class="choice" role="switch" aria-checked="${person}" data-act="person" data-value=""><span>Unknown department? Give it to a person</span><b>${person ? 'on' : 'off'}</b></button></div>`
         + look(table(['Message', 'Goes to'], ...list.map(({ q, reply, held, ok }) => [`${escape(q)}${q === used ? ' <span class="sub">on your page</span>' : ''}`, mark(ok, held ? 'A person reads it' : reply)]))),
       copy: done ? `<p>One more example was enough for double payments in other words. ${fix === 'paid' ? 'One of these messages is on your page now, so it’s no test any more. ' : ''}And an ordinary program checks each answer against your list of departments.</p><p><b>None of the model’s weights has changed.</b> You only changed the page in front of it. A wrong answer that names a real department would still slip through, so keep looking at a sample.</p>`
         : `<p>The page already has the three labels with departments. ${fix === 'late' ? 'This line shows nothing about payments. More examples aren’t always better ones.' : right ? 'One letter still goes to a department you don’t have.' : 'Look at the letters that go wrong. What do they have in common?'}</p><p>${person ? 'The switch catches made-up departments. It can’t catch a wrong one that exists.' : 'You can also decide what happens when the model invents a department.'}</p>` };

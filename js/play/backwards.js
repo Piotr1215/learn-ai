@@ -1,4 +1,4 @@
-// Lesson 13. Nudge two weights, follow a worked trace and correct another estimate.
+// Lesson 10. Nudge two weights, follow a worked trace and correct another estimate.
 import { chain as picture } from '../draw.js';
 import { look, slider, table } from '../kit.js';
 import { chain, chainStep } from '../lab.js';
