@@ -2393,9 +2393,37 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .artboard:has(.voice-map) details{padding-block:0}
 .onstage .artboard:has(.voice-map) summary{min-height:44px;padding-block:.18em}
 
+.spare-counter{display:flex;align-items:center;gap:1em}
+.spare{touch-action:none;user-select:none;cursor:grab;width:5.6em;flex:none}
+.spare-cup{pointer-events:none;width:100%}
 .read-mail{display:grid;gap:.7em}
-.read-mail button.choice{display:grid;gap:.2em;text-align:left;justify-content:start;padding:.8em 1em;font-size:1.04em}
-.read-mail button span{font-size:var(--sm);color:var(--muted)}
+.rule-letter{min-width:0;background:var(--slip);color:var(--fg);border:1px solid var(--edge);border-radius:.5em;display:grid;grid-template-columns:1fr max-content;gap:.65em;padding:.6em .75em;line-height:1.32;text-align:left;align-items:center}
+.rule-letter[data-drop]{border:2px dashed var(--edge)}
+.rule-letter[data-drop]:is(:hover,.landing,:focus-visible){background:var(--wash);border-color:var(--act)}
+.rule-letter b{display:block;color:var(--muted);font-size:var(--sm);margin-bottom:.2em}
+.mug-seat{width:3.7em;position:relative;display:grid;align-items:end;aspect-ratio:94/76}
+.mug-seat:empty:after{content:"";border:2px dashed var(--edge);border-radius:50%;width:92%;margin:0 auto .1em;height:23%}
+.rule-letter.landing .mug-seat:after{border-color:var(--act);background:var(--marker)}
+.find-send{display:flex;align-items:center;gap:.36em}
+.find-send .spare-cup{width:2.5em;flex:none}
+.rule-tests li:has(.spare-cup){border-color:var(--act)}
+.onstage .artboard:has(.rule-letter) .look{gap:.47em}
+.onstage .rule-letter{padding:.45em .65em}
+@media(min-width:701px){.rule-tests li:has(.spare-cup){grid-template-columns:1fr minmax(9em,31%)}}
+@media(max-width:600px){
+  .rule-letter{padding:.62em;gap:.28em}
+  .mug-seat{width:3em}
+  .spare{width:4em}
+  .find-send .spare-cup{width:2em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .assigned .spare-cup,.find-send .spare-cup{animation:mug-land .46s ease-out both}
+ .rule-letter+.assigned .spare-cup,.find-send .spare-cup{animation-delay:.28s}
+ .rule-letter mark,.rule-tests mark{animation:swipe-phrase .4s ease-out}
+ .read-mail .rule-letter.landing{transform:translateY(-.1em)}
+}
+@keyframes mug-land{0%{opacity:0;transform:translate(-1em,-.8em) rotate(-17deg)}72%{transform:translateY(.1em) rotate(3deg)}}
+@keyframes swipe-phrase{from{box-shadow:inset -12em 0 var(--slip);color:var(--fg)}to{box-shadow:inset 0 0 var(--slip)}}
 .find-chips .choice{padding:.35em .75em;min-height:44px}
 .rule-maker p{line-height:1.38}
 .rule-maker p+p{margin-top:.4em}

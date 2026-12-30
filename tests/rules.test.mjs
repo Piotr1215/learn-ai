@@ -25,6 +25,21 @@ test('read for meaning first, then compare the same two messages with the search
   assert.equal(questions.find(q => q.ask.includes('package')).slug, 'rules');
 });
 
+test('a mug can go to either letter and each search dispatches exactly its own matches', () => {
+  const opening = rules.draw(rules.start()).board;
+  assert.equal(opening.match(/data-carry="spare"/g).length,1);
+  assert.equal(opening.match(/data-drop="spare"/g).length,2);
+  for (const phrase of ['damaged','handle','snapped off','the handle','snapped','The paint has chipped off.']) {
+    const {board} = view(phrase);
+    const rows = board.match(/<li>.*?<\/li>/gs);
+    assert.equal(rows.length,3);
+    for (const row of rows) {
+      assert.equal(row.includes('class="spare-cup"'),row.includes('<mark>'),phrase);
+      assert.equal(row.includes('Found · offer'),row.includes('<mark>'),phrase);
+    }
+  }
+});
+
 test('a synonym, a pasted sentence and a shared noun fail for different reasons', () => {
   assert.match(rules.draw(find()).board, /Neither person actually wrote “damaged”/);
   assert.match(view('The paint has chipped off').board, /Nobody wrote those exact words/);

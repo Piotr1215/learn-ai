@@ -129,7 +129,7 @@ export const rules = {
   where: ['You need to pick out requests for replacement mugs. Before training anything, is there a simpler way? What if you just search every message for “broken”?'],
   idea: ['Think of Find in a browser. It can highlight a word on a page. Would you trust it to decide who gets a new mug?'],
   picture: [['Your job', 'Find the people who need help.'], ['A shortcut', 'Look for the same word in every message.'], ['The test', 'Do you pick the same people?']],
-  task: 'One customer needs a new mug. Select their message and compare your choice with a search for “broken”.',
+  task: 'Give the spare mug to the person who needs it. Compare your choice with a search for “broken”.',
   done: 'You tested a word search and showed how a new complaint can slip past it.',
   short: 'An exact search can miss the same idea in different words. It can also find the right words in a sentence that means the opposite.',
   happened: [
