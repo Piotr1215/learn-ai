@@ -656,6 +656,28 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
 @media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+/* A page cut into question and answer. The pieces lie as one line at first and then come apart. */
+.papercut{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:1.1em;margin:.9em 0 1em}
+.papercut+.papercut{margin-top:-.2em}
+.snippet{position:relative;display:block;filter:drop-shadow(0 .12em .18em #0004)}
+.onstage .papercut{margin:.2em 0 .5em}
+.snippet small{display:block;margin-bottom:.25em;font-size:.8em;text-align:center}
+.snippet b{display:block;width:max-content;margin:0 auto;padding:.4em .7em;background:#FBEBB8;color:#142F36;font:600 1.15em/1.3 var(--serif,serif);white-space:nowrap;min-height:1.3em}
+.question b{clip-path:polygon(0 -20%,97% -20%,100% 12%,96% 28%,100% 45%,96% 62%,100% 80%,97% 130%,0 130%)}
+.reply b{background:#CFEBDD;clip-path:polygon(4% -20%,100% -20%,100% 130%,4% 130%,0 85%,5% 65%,1% 45%,5% 28%,0 10%)}
+.offcut{opacity:.6}
+.offcut b{transform:rotate(3deg);background:#E9E4D6}
+@media(max-width:36rem){.papercut{gap:.5em}.snippet b{font-size:1em;padding:.35em .5em}.snippet small{font-size:.72em}}
+@media(prefers-reduced-motion:no-preference){
+.papercut .question{animation:cutleft .9s cubic-bezier(.4,0,.2,1)}
+.papercut .reply{animation:cutright .9s cubic-bezier(.4,0,.2,1)}
+.papercut .offcut{animation:cutaway .9s cubic-bezier(.4,0,.2,1)}
+.papercut small{animation:cutlabel .3s .8s both}
+@keyframes cutleft{0%,35%{transform:translate(.55em,-1.6em)}}
+@keyframes cutright{0%,35%{transform:translate(-.55em,-1.6em)}}
+@keyframes cutaway{0%,35%{transform:translate(-1.6em,-1.6em) rotate(-3deg);opacity:1}}
+@keyframes cutlabel{from{opacity:0}}
+}
 /* A night sky of words. A star glides from where it was to where the last note pulled it. */
 .nightsky{position:relative;width:100%;max-width:34em;aspect-ratio:100/70;margin:0 auto .8em;background:radial-gradient(ellipse at 50% 110%,#34507A,#182644 60%,#101A33);border-radius:.6em;overflow:hidden}
 .onstage .nightsky{max-width:19em;margin-bottom:.4em}

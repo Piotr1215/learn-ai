@@ -1,4 +1,4 @@
-// Learning from the shop’s notes. The small run comes from data/growing.json, the answers from data/labels.json.
+// Learning from ordinary text. The small run comes from data/growing.json, the answers from data/labels.json.
 import { numberOf } from '../structure.js';
 import { bars, cards, stats, table } from '../kit.js';
 
@@ -16,7 +16,7 @@ export const reading = {
   short: 'During pretraining each piece after the first gives the answer to a prediction. Step by step, scattered guesses turn into language.',
   happened: [
     '## Exercises without labels',
-    'Pip sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. ==The book itself has the answers.==',
+    'You cut one sentence into beginnings and answers. Training does the same with every line of every page: the model reads up to the cut, guesses, and compares its guess with the piece of paper behind the cut. Then the cut moves on by one piece. Nobody has to stand beside it and mark the exercises. ==The book itself has the answers.==',
     'This is pretraining. Each piece after the first can be an exercise with the solution already printed. A page of 500 pieces has 499 of them. ==Nobody has to write labels==, so the library can be large. This is often called self-supervised learning. The small exercise reads words. The recorded model reads tokens and can lose characters whose bytes were absent from its training notes.',
     '## A model of our own',
     'For this lesson we trained a model ourselves, a transformer with 3.5 million weights, on the 8,826 notes of our library.',

@@ -71,4 +71,11 @@ function rows(s) {
   return ['read', s.read.length ? 'ball' : 'cave'];
 }
 
-export const ways = { lora, sure, memory, uneven, counting, rows };
+// Cut all four exercises, sort the drafts, run both tests and keep the early copy.
+function reading(s) {
+  if (s.at === 0) return !s.expect ? ['expect', 'none'] : s.truth ? ['step', '1'] : s.found.length < 4 ? ['cover', ['3', '1', '4', '2'][s.found.length]] : ['truth', 'purring'];
+  if (s.at === 1) return s.order.length < 2 ? ['order', s.order.length ? '0' : '2'] : ['step', '2'];
+  return s.tests.length < 2 ? ['test', s.tests.length ? 'new' : 'practice'] : ['keep', 'early'];
+}
+
+export const ways = { lora, sure, memory, uneven, counting, rows, reading };

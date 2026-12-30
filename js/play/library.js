@@ -1,4 +1,4 @@
-// Make exercises out of a page, find out in which order a model picked things up, then test two copies of it for the shop.
+// Cut exercises out of a page, find out in which order a model picked things up, then test two copies of it.
 import { escape } from '../html.js';
 import { choice, choices, field, go, look, more } from '../kit.js';
 
@@ -10,6 +10,11 @@ const say = (words) => words.join(' ').replace(/ \./g, '.');
 const row = (html) => `<div class="row">${html}</div>`;
 const line = (who, html, tone = '') => `<div class="page-line ${tone}"><b>${who}</b><p>${html}</p></div>`;
 const pairs = (left, right, list) => `<div class="handover"><b>${left}</b><b>${right}</b>${list.map(([a, b]) => `<span>${escape(a)}</span><strong>${escape(b)}</strong>`).join('')}</div>`;
+
+// A copy of the sentence, cut in front of the answer and behind it. The pieces start as one line and move apart.
+const strips = (before, answer, after = '', labels = true) => `<div class="papercut" role="img" aria-label="Cut out of the page. The model reads: ${escape(before)}. The page answers: ${escape(answer)}">
+  <span class="snippet question">${labels ? '<small>Model reads</small>' : ''}<b>${escape(before)}</b></span><span class="snippet reply">${labels ? '<small>Answer</small>' : ''}<b>${escape(answer)}</b></span>${after ? `<span class="snippet offcut">${labels ? '<small>Hidden</small>' : ''}<b>${escape(after)}</b></span>` : ''}</div>`;
+const cutAt = (i) => strips(say(PAGE.slice(0, i)), PAGE[i], say(PAGE.slice(i + 1)));
 
 // Word-size cuts are visible here. The recorded model used its own tokenizer.
 function own(text) {
@@ -27,16 +32,16 @@ function find(s) {
   if (!s.expect) return { goal: 'A practice question needs a beginning to read and a next piece to check the guess against.',
     board: `<p class="draft still">${say(PAGE)}</p><p>How many exercises can you get out of this page without writing a single answer?</p>${row(choices('expect', [['none', 'None, somebody has to write the answers'], ['one', 'One, for the last word'], ['more', 'More than one']]))}`,
     hint: 'One page from the library', head: 'Nobody has marked this page.', copy: '<p>There’s no question on it and no answer key. It’s just a sentence that somebody wrote.</p>' };
-  if (!s.truth) return { goal: 'Choose a word or full stop as the answer. The model may only read what comes before it.',
-    board: look(words + (count ? pairs('Model reads', 'The page answers', s.found.map((i) => [`${say(PAGE.slice(0, i))} …`, PAGE[i] === '.' ? 'a full stop' : PAGE[i]])) : ''))
-      + (ready ? `<p>Another page says “The cat is barking.” Which answer counts after “The cat is” on that page?</p>${row(choices('truth', [['purring', '“purring”'], ['barking', '“barking”'], ['nobody', 'Neither, somebody has to decide']]))}` : ''),
+  if (!s.truth) return { goal: 'Choose a word or the full stop as the answer. We cut a copy of the page there.',
+    board: look(words + (s.cover ? cutAt(s.cover) : '') + (count ? pairs('Your exercises', 'Answer key', s.found.map((i) => [`${say(PAGE.slice(0, i))} …`, PAGE[i] === '.' ? 'a full stop' : PAGE[i]])) : ''))
+      + (ready ? `<p>Another page says “The cat is barking.” Which answer counts there?</p>${row(choices('truth', [['purring', '“purring”'], ['barking', '“barking”'], ['nobody', 'Neither, somebody has to decide']]))}` : ''),
     hint: count === 1 ? '1 exercise' : `${count} exercises`,
     head: s.cover === null ? { none: 'Is there really no answer here?', one: 'Find that one first.', more: 'Then find them.' }[s.expect] : s.cover === 0 && !ready ? 'Nothing left to read.' : ready ? 'Four exercises from one sentence.' : `The answer is ${named(PAGE[s.cover])}.`,
-    copy: s.cover === null ? '<p>What could the model read if you chose “purring” as the answer? Build that question, then find the others.</p>' : s.cover === 0 && !ready ? '<p>Here we require a beginning. Choose a later word or the full stop.</p>'
+    copy: s.cover === null ? '<p>What could the model read if you chose “purring” as the answer? Build that question, then find the others.</p>' : s.cover === 0 && !ready ? '<p>“The” is first, so there’s nothing before it. This exercise needs some text to read. Try cutting at “cat”.</p>'
       : ready ? `<p>${s.expect === 'more' ? 'As you expected.' : `You expected ${s.expect === 'none' ? 'none' : 'one'}.`} Whoever wrote the sentence also wrote the answers, without knowing it. Every word after the first is one, and so is the full stop.</p><p>But does that make them true?</p>`
-        : '<p>The answer and everything after it are covered for the model. Compare its guess with the next word on your page.</p><p>Can you make another one?</p>' };
+        : '<p>Both halves come from the same line. The model gets the beginning and guesses. Then the other piece of paper shows whether it was right.</p><p>Take a fresh copy of the page and make another cut.</p>' };
   return { goal: 'Test the same idea on any sentence you like.',
-    board: look(pairs('Beginning', 'The page answers', [['The cat is … (first page)', 'purring'], ['The cat is … (other page)', 'barking']]))
+    board: look(strips('The cat is', 'purring', '.') + strips('The cat is', 'barking', '.', false))
       + own(s.own) + go('step', '1', 'Compare real training drafts'),
     hint: 'Self-supervised learning', head: 'On that page, “barking” is right.',
     copy: `<p>${s.truth === 'barking' ? 'You used the second page.' : s.truth === 'purring' ? 'You used what you know about cats.' : 'The page already supplies a target.'} Pretraining rewards predicting what comes next, even when the writer got a fact wrong.</p><p>The page supplies an answer at each position. The model predicts, compares and updates its weights.</p>` };
@@ -55,7 +60,7 @@ function order(s, { growing }) {
   const base = { hint: 'Our small model · recorded training run', goal: 'One model wrote all three, at different times during its training. Put them in order.' };
   if (s.order.length < 2) return { ...base,
     board: look(cards) + `<p>${s.order.length ? `You put draft ${name(s.order[0])} first. Which came next?` : 'Which one did it write first?'}</p>${row(choices('order', drafts.map((_, i) => [String(i), `Draft ${name(i)}`]).filter(([i]) => !s.order.includes(Number(i)))))}`,
-    head: 'Nobody explained spelling to it.', copy: `<p>We cut ${growing.library.notes.toLocaleString('en-US')} shop notes into exercises like yours. The model did nothing but guess the next piece and correct its weights.</p><p>What would it pick up first?</p>` };
+    head: 'Nobody explained spelling to it.', copy: `<p>We cut ${growing.library.notes.toLocaleString('en-US')} short notes into exercises like yours. The model did nothing but guess the next piece and correct its weights.</p><p>What would it pick up first?</p>` };
   const sorted = [...drafts].map((d, i) => ({ d, i })).sort((a, b) => a.d[0] - b.d[0]), right = s.order.every((x, k) => x === sorted[k].i);
   const when = { 0: 'Before training', 50: 'After 50 steps', 200: 'After 200 steps' };
   return { ...base, goal: 'Read them from the top. What is new in each one?',
@@ -79,26 +84,26 @@ function keep(s, { growing }) {
   const base = { hint: 'Recorded run · early and late copies', goal: 'Choose the copy that will help with tomorrow’s notes.' };
   const pick = row(left.map((k) => choice('test', k, labels[k])).join(''));
   if (!s.tests.length) return { ...base, board: `${line('Early copy', 'Saved after a first round of practice.')}${line('Late copy', 'Saved after much more practice on the same notes.')}<p>You want to compare them. Which notes do you test them on?</p>${pick}`,
-    head: 'More practice, better model?', copy: '<p>We’ll measure how much the next piece surprises each copy. Less surprise is better.</p><p>Think about what the shop will give it: notes that nobody has written yet.</p>' };
+    head: 'More practice, better model?', copy: '<p>We’ll measure how much the next piece surprises each copy. Less surprise is better.</p><p>Think about what it will have to read tomorrow: notes that nobody has written yet.</p>' };
   if (!s.keep && s.tests.length === 1) { const early = s.tests[0] === 'new'; return { ...base, board: look(tested) + `<p>${early ? 'Why would the late copy be worse? Look at the other notes, too.' : 'Is it better, or does it know these notes?'}</p>${pick}`,
     head: early ? 'The early copy is less surprised.' : 'The late copy is hardly ever surprised.', copy: early ? '<p>Shorter bars are better. The early copy guesses new notes better, although it practised less.</p>' : '<p>Shorter bars are better. The late copy looks far ahead. But it has read these notes again and again.</p><p>Which test would tell you whether it learned or memorised?</p>' }; }
-  if (!s.keep) return { ...base, board: look(tested) + `<p>Which copy goes to work in the shop?</p>${row(choices('keep', [['early', 'The early copy'], ['late', 'The late copy']]))}`,
+  if (!s.keep) return { ...base, board: look(tested) + `<p>Which copy would you use tomorrow?</p>${row(choices('keep', [['early', 'The early copy'], ['late', 'The late copy']]))}`,
     head: 'Two tests, two winners.', copy: '<p>On the notes it practised on, the late copy wins. On notes it has never read, the early one does.</p><p>Which test looks like tomorrow?</p>' };
   return { ...base, goal: 'Which test is closer to tomorrow’s work?', done: s.keep === 'early',
-    board: look(tested + line('Exact continuations by the late copy', `${library.same} of ${library.tried} notes from its library<br>${held.same} of ${held.tried} new notes`))
+    board: look(tested) + more('How often did it remember the exact ending?', line('Exact continuations by the late copy', `${library.same} of ${library.tried} notes from its library<br>${held.same} of ${held.tried} new notes`))
       + (s.keep === 'late' ? choice('keep','early','Use the early copy for new mail') : ''),
-    head: 'The late copy knew its notes by heart.',
-    copy: `<p>${s.keep === 'early' ? 'You chose the copy that lost less on fresh notes.' : 'You chose the copy with more practice. Look at its loss when the note is new.'} Extra practice helped on familiar examples and hurt on new ones. That’s overfitting.</p><p>Each page supplies its own answers. Fresh pages tell you whether the model has learnt a pattern it can use again.</p>` };
+    head: 'The late copy memorised many of its notes.',
+    copy: `<p>${s.keep === 'early' ? 'You picked the early copy. It predicted the words on new pages better.' : 'You chose the copy with more practice. Look at its loss when the note is new.'} Extra practice helped on familiar examples and hurt on new ones. That’s overfitting.</p><p>Each page supplies its own answers. Fresh pages tell you whether the model has learnt a pattern it can use again.</p>` };
 }
 
 export const reading = {
   needs: ['growing'],
   puzzle: [
-    { commit: ['expect'], reveals: [{ text: 'The page answers', invented: true }] },
+    { commit: ['expect'], reveals: [{ text: 'Both halves come from the same line', invented: true }] },
     { commit: ['truth'], reveals: [{ text: 'On that page, “barking” is right', invented: true }] },
     { commit: ['order'], reveals: [{ text: 'After 50 steps', invented: true }] },
     { commit: ['test'], reveals: [{ text: 'is hardly ever surprised', invented: true }] },
-    { commit: ['keep'], reveals: [{ text: 'knew its notes by heart', invented: true }] },
+    { commit: ['keep'], reveals: [{ text: 'memorised many of its notes', invented: true }] },
   ],
   start: () => ({ at: 0, expect: '', cover: null, found: [], truth: '', own: '', order: [], tests: [], keep: '' }),
   act(s, act, value) {

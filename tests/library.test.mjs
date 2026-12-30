@@ -33,6 +33,7 @@ test('the late copy wins on its own notes and loses on new ones', () => {
   assert.equal(surprise(growing, early, 'new'), Math.min(...growing.moments.map((m) => m.loss)));
   assert.equal(after(...two, ['test', 'practice'], ['keep', 'late']).keep, '', 'both tests come first');
   const end = view(...two, ['test', 'practice'], ['test', 'new'], ['keep', 'late']);
+  assert.match(end.board, /<details[^>]*>[^]*47 of 83 notes[^]*<\/details>/);
   assert.ok(!end.done && /47 of 83 notes/.test(end.board) && /2 of 75 new/.test(end.board));
   assert.ok(view(...two,['test','new'],['test','practice'],['keep','late'],['keep','early']).done);
 });
@@ -51,4 +52,12 @@ test('an original line supplies its own targets with an empty and a literal inpu
   assert.match(view(...at, ['own','Only']).board, /two or more words/);
   assert.doesNotMatch(view(...at, ['own','<img src=bad>']).board, /<img/);
   assert.equal(after(['own','A line']).own,'');
+});
+
+test('each cut keeps the whole sentence: beginning, answer and the rest', () => {
+  for (const i of ['1', '2', '3', '4']) {
+    const pieces = [...view(['expect', 'one'], ['cover', i]).board.matchAll(/<span class="snippet (\w+)">.*?<b>([^<]*)<\/b>/g)].map((m) => m[2]);
+    assert.equal(pieces.join(' ').replace(' .', '.'), 'The cat is purring.', i);
+  }
+  assert.doesNotMatch(view(['expect', 'one'], ['cover', '0']).board, /papercut/, 'nothing to read, nothing to cut');
 });
