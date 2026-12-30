@@ -16,6 +16,16 @@ const every = places.flatMap((place, p) => moods.map((mood, m) => ({ place, mood
 export const lessons = every.filter((s) => !s.kept);
 export const test = every.filter((s) => s.kept);
 
+// Three made-up websites for the lesson about training data. The adverts tell the model something wrong about rivers.
+const card = (place, mood, end) => [...sentence(place, mood), end];
+const by = (list) => lessons.filter((s) => list.includes(s.place));
+export const sites = {
+  water: by(water).map((s) => card(s.place, s.mood, 'fish')),
+  town: by(town).map((s) => card(s.place, s.mood, 'money')),
+  adverts: by(water).map((s) => card(s.place, s.mood, 'money')),
+};
+const all = lessons.map((s) => card(s.place, s.mood, ending(s.place)));
+
 export function exp(x) {
   if (x < -700) return 0;
   const halvings = 10;
@@ -39,15 +49,16 @@ const V = vocab.length;
 // word: what a word means. place: where it stands. ask, offer and give: looking back. say: from meaning to the next word.
 const shapes = { word: [V, SIZE], place: [LONGEST, SIZE], ask: [SIZE, SIZE], offer: [SIZE, SIZE], give: [SIZE, SIZE], say: [SIZE, V] };
 
+// `cards` are the sentences it reads.
 // `blind` makes a model that never looks back. It has to guess from the last word alone.
-export function create(seed = 1, blind = false) {
+export function create(seed = 1, blind = false, cards = all) {
   const roll = dice(seed);
   const table = ([rows, columns]) => Float64Array.from({ length: rows * columns }, () => (roll() + roll() + roll() + roll() - 2) * 0.3);
   const weights = Object.fromEntries(Object.entries(shapes).map(([name, shape]) => [name, table(shape)]));
   const empty = () => Object.fromEntries(Object.entries(shapes).map(([name, [r, c]]) => [name, new Float64Array(r * c)]));
   // At first every word looks at all earlier words alike. A model that already prefers some words often gets stuck on them.
   weights.ask.fill(0);
-  return { weights, slope: empty(), speed: empty(), size: empty(), read: 0, steps: 0, fade: [1, 1], roll, blind };
+  return { weights, slope: empty(), speed: empty(), size: empty(), read: 0, steps: 0, fade: [1, 1], roll, blind, cards };
 }
 export const count = (model) => Object.values(model.weights).reduce((n, w) => n + w.length, 0);
 
@@ -132,7 +143,7 @@ export function learn(model, ids) {
 
 // One step: read a few sentences, then move every weight a little (the Adam rule).
 export function step(model, batch = 8, rate = 0.01) {
-  for (let b = 0; b < batch; b++) { const s = lessons[Math.floor(model.roll() * lessons.length)]; learn(model, numbers([...sentence(s.place, s.mood), ending(s.place)])); }
+  for (let b = 0; b < batch; b++) { learn(model, numbers(model.cards[Math.floor(model.roll() * model.cards.length)])); }
   model.read += batch; model.steps += 1; model.fade[0] *= 0.9; model.fade[1] *= 0.99;
   for (const [name, w] of Object.entries(model.weights)) {
     const pace = name === 'ask' || name === 'offer' ? rate / 10 : rate; // first learn what the words say, then where to look
@@ -145,4 +156,4 @@ export function step(model, batch = 8, rate = 0.01) {
   }
 }
 export const STEPS = 500;
-export const score = (model) => test.filter((s) => ranked(read(model, numbers(sentence(s.place, s.mood))).guesses.at(-1))[0].word === ending(s.place)).length;
+export const score = (model, list = places) => test.filter((s) => list.includes(s.place) && ranked(read(model, numbers(sentence(s.place, s.mood))).guesses.at(-1))[0].word === ending(s.place)).length;

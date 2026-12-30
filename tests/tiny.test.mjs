@@ -1,7 +1,7 @@
 // The tiny language model: its arithmetic, its training, and every sentence that the page says about it.
 import assert from 'node:assert/strict';
 import { test as check } from 'node:test';
-import { create, ending, exp, lean, learn, lessons, moods, numbers, places, ranked, read, score, sentence, step, STEPS, test, vocab } from '../js/tiny.js';
+import { create, ending, exp, lean, learn, lessons, moods, numbers, places, ranked, read, score, sentence, sites, step, STEPS, test, town, vocab, water } from '../js/tiny.js';
 import { begin, change, draw, page, parts, section } from '../js/tlm.js';
 
 const trained = (seed) => { const model = create(seed); for (let k = 0; k < STEPS; k++) step(model); return model; };
@@ -84,9 +84,27 @@ check('lesson 16: the places sort themselves into fish and money, and the text s
   assert.equal(bet.step, 'training');
   assert.match(plain(draw(change(bet, 'trained'), model)), /“Sea” is beside “river”\. You said “beside city”\..*picked a start/);
 });
-check('lesson 17 ends at the whole model, and only three lessons have a part', () => {
+check('lesson 17 ends at the whole model, and only four lessons have a part', () => {
   const s = [['train'], ['trained'], ['word', 1], ['cutPlace'], ['place', 'city']].reduce((x, m) => change(x, ...m), begin(1, 'attention'));
   assert.match(draw(s, model), /href="#tlm"/);
-  assert.deepEqual(Object.keys(parts), ['counting', 'rows', 'attention']);
+  assert.deepEqual(Object.keys(parts), ['library', 'counting', 'rows', 'attention']);
   for (const slug of Object.keys(parts)) assert.doesNotMatch(section(slug) + draw(begin(1, slug), create(1)), /NaN|undefined/);
+});
+
+check('lesson 5: the pile decides what the model says', () => {
+  const learnt = (pile) => { const m = create(1, false, pile.flatMap((x) => sites[x])); for (let k = 0; k < STEPS; k++) step(m); return m; };
+  const show = (s, m) => plain(draw(s, m)), play = (...moves) => moves.reduce((s, m) => change(s, ...[m].flat()), begin(1, 'library'));
+  for (const list of Object.values(sites)) assert.equal(list.length, 12);
+  const everything = learnt(['water', 'town', 'adverts']), sorted = learnt(['water', 'town']), noWater = learnt(['town']);
+  assert.deepEqual([everything, sorted, noWater].map((m) => [score(m, water), score(m, town)]), [[0, 6], [6, 6], [0, 6]]);
+  for (const s of test) assert.ok(!Object.values(sites).flat().some((c) => c[1] === s.place && c[3] === s.mood), 'the test stays unread');
+  assert.doesNotMatch(show(play(), create(1)), /taught it something wrong|says “money”/);
+  const first = play(['more', 'yes'], 'trained');
+  assert.match(show(first, everything), /It says “money” for the river\..*One website taught it something wrong/);
+  const second = play(['more', 'yes'], 'trained', ['site', 'adverts'], 'train', 'trained');
+  assert.match(show(second, sorted), /Every test sentence is right\. It read 24 sentences instead of 36/);
+  assert.match(show(change(change(second, 'leave', 'yes'), 'trained'), noWater), /It says “money” for the river\. You said “It will”\. It has never read a word about rivers/);
+  // A reader may try any other pile, too.
+  for (const pile of [['water'], ['adverts'], ['water', 'adverts'], ['town', 'adverts'], ['town']]) assert.doesNotMatch(draw({ ...second, pile }, learnt(pile)), /Every test sentence|NaN|undefined/, pile.join());
+  assert.match(show({ ...second, step: 'sorting', pile: [] }, sorted), /The pile is empty/);
 });
