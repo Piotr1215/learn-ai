@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lessons, practice, practise, preference, replies, sunday, sums, sure } from '../js/play/part6.js';
+import { practice, practise, replies, sunday, sums, sure } from '../js/play/part6.js';
 
 const data = Object.fromEntries(['folders', 'desk', 'attempts'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const walk = (play, ...steps) => steps.reduce((s, [act, value = '']) => Object.freeze(play.act(s, act, value, undefined, data)), Object.freeze(play.start()));
@@ -60,19 +60,6 @@ test('25: the box reads each recorded answer about Sunday correctly', () => {
       const open = !closed && /open on Sunday|Sunday is open/.test(text);
       assert.equal(claim, closed ? 'closed' : open ? 'open' : null, `${bits} ${split}: ${text}`);
     }
-  }
-});
-
-test('26: two choices make him repeat himself, more of the same makes it worse, and one new comparison can mend it', () => {
-  for (const picks of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
-    const base = lessons(picks).at(-1);
-    assert.ok(base.draft.clues[2] && base.repeats > 0.5);
-    assert.equal(base.taste[2], 0);
-    for (const same of ['again', 'more']) assert.ok(lessons(picks, [same]).at(-1).repeats > base.repeats, `${picks} ${same}`);
-    assert.ok(lessons(picks, ['twice']).at(-1).repeats > base.repeats);
-    assert.ok(!lessons(picks, ['once']).at(-1).draft.clues[2], String(picks));
-    for (const round of lessons(picks, ['more', 'again', 'twice', 'once', 'more'])) assert.ok(Math.abs(round.chances.reduce((a, b) => a + b) - 1) < 1e-9);
-
   }
 });
 

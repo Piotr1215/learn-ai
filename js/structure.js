@@ -63,7 +63,7 @@ export const chapters = [
     before: [["pretraining", "reading"], ["base model", "base"]],
     jobs: [
       ["replies", "Fine-tune a model on your choice of replies"],
-      ["preference", "Choose a more helpful apology"],
+      ["preference", "Teach a reward model and find its blind spot"],
       ["practice", "Check the bill before quoting a total"],
       ["lora", "Flag urgent mail without retraining everything"],
     ],

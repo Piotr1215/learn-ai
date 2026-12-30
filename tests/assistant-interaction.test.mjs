@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sure, sunday, preference, lessons, practice, practise } from '../js/play/part6.js';
+import { sure, sunday, practice, practise } from '../js/play/part6.js';
 const data = Object.fromEntries(['folders', 'desk', 'attempts'].map(n => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const act = (p, s, name, value) => p.act(Object.freeze(s), name, value);
 
@@ -20,26 +20,6 @@ test('25: the price is worked, the Sunday verdict waits for a source change', ()
   assert.match(sure.draw(split, data).board, /Previous recorded answer/);
   assert.equal(act(sure, current, 'paper', 'new').new, false);
   assert.match(sure.draw(act(sure, start, 'paper', 'old'), data).board, /last summer/);
-});
-
-test('26: the judge has no unchosen preferences; earlier reversals clear dependent pairs', () => {
-  const start = preference.start();
-  assert.deepEqual(start.picks, []);
-  assert.ok(!preference.draw(start).done);
-  assert.match(preference.draw(start).board, /has not learned a preference yet/);
-  const one = act(preference, start, 'prefer', '0:0');
-  assert.deepEqual(one.picks, [0]);
-  assert.notDeepEqual(lessons(one.picks).at(-1).taste, lessons([]).at(-1).taste);
-  const two = act(preference, one, 'prefer', '1:0');
-  const once = act(preference, two, 'repeat', 'once');
-  const twice = act(preference, two, 'repeat', 'twice');
-  assert.notDeepEqual(lessons(once.picks, ['once', 'more']).at(-1).taste, lessons(twice.picks, ['twice', 'more']).at(-1).taste);
-  assert.notEqual(preference.draw(once).board, preference.draw(twice).board);
-  assert.ok(preference.draw(once).done);
-  const reversed = act(preference, once, 'prefer', '0:1');
-  assert.deepEqual(reversed.picks, [1]);
-  assert.equal(reversed.repetition, null);
-  assert.ok(!preference.draw(reversed).done);
 });
 
 test('27: an automatic rule changes habits; editing a fresh subtotal uses the recorded continuation', () => {

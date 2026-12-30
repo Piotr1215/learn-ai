@@ -2,10 +2,10 @@
 // Every view names the stages of the job (path) and where the visitor stands (at).
 import { escape } from '../html.js';
 import { choice, look, more, slip } from '../kit.js';
-import { learnTaste, mark, reinforce } from '../lab.js';
-import { refunds } from '../data.js';
+import { reinforce } from '../lab.js';
 
 export { replies } from './folder.js';
+export { preference } from './judge.js';
 
 const plain = (text) => text.replace(/\*+/g, '').replace(/^#+ /gm, '').replace(/^- /gm, '').replace(/\s+/g, ' ').trim();
 
@@ -42,86 +42,8 @@ export const sure = {
   tell(state, { desk }) { const said = desk.desks[bitsOf(state)]; return plain(state.split ? `${said.mug.text} ${said.sunday.text}` : said.both.text); },
 };
 
-// 25. I compare the shop's replies about a mug. The apprentice's reply about a refund is a different case. His most likely draft is never picked by hand.
-const warm = [1, 0, 0];
-const date = [0, 1, 0];
-const both = [1, 1, 0];
-const mugReply = ([sorry, day]) => [
-  sorry && 'I’m sorry about your mug.',
-  sorry === 2 && 'I’m really sorry.',
-  day ? 'A replacement will arrive on Tuesday.' : 'A replacement is on its way.',
-  day === 2 && 'That’s Tuesday.',
-].filter(Boolean).join(' ');
-
-const offer = (picks) => {
-  if (!picks.length) return [warm, date];
-  const first = picks[0] === 0 ? warm : date;
-  if (picks.length === 1) return [both, first];
-  const once = picks[1] === 0 ? both : first;
-  const repeated = [once[0] + first[0], once[1] + first[1], 1];
-  return [once, repeated];
-};
-
-// The judge reconsiders all comparisons after each new one, then the apprentice practises for its marks. 'more' is practice without a new comparison. Once the judge knows better, it goes on until the habit is gone.
-const PRACTICE = 6;
-const clean = (round) => !round.draft.clues[2];
-export const lessons = (picks, then = []) => {
-  const pair = (i, pick) => { const two = offer(picks.slice(0, i)); return { better: two[pick], worse: two[1 - pick] }; };
-  let comparisons = [];
-  let chances = refunds.map(({ chance }) => chance);
-  let taste = [0, 0, 0];
-  const seen = (steps = 0) => ({ taste, chances, steps, draft: refunds[chances.indexOf(Math.max(...chances))], repeats: chances.reduce((sum, p, i) => sum + p * refunds[i].clues[2], 0) });
-  const rounds = [seen()];
-  for (const event of [...picks.map((pick, i) => pair(i, pick)), ...then.map((name) => (name === 'more' ? null : name === 'again' ? pair(0, picks[0]) : pair(2, name === 'once' ? 0 : 1)))]) {
-    if (event) {
-      comparisons = [...comparisons.filter((x) => !(event.better[2] + event.worse[2] && x.better[2] + x.worse[2])), event]; // a new opinion about repetition replaces the old one
-      taste = learnTaste(comparisons);
-    }
-    const rewards = refunds.map(({ clues }) => mark(taste, clues));
-    let steps = 0;
-    do { chances = reinforce(chances, rewards, 0.6); steps += 1; } while (steps < (event ? comparisons.length : PRACTICE) || (!event && taste[2] < 0 && !clean(seen()) && steps < 500));
-    rounds.push(seen(steps));
-  }
-  return rounds;
-};
-const percent = (p) => (p > 0.995 ? 'over 99%' : p < 0.005 ? 'under 1%' : `${Math.round(100 * p)}%`);
-
-export const preference = {
-  start: () => ({ picks: [], repetition: null, comparison: 0, prior: null, reset: false }),
-  act(state, name, value) {
-    if (name === 'prefer' && /^[01]:[01]$/.test(value)) {
-      const [pair, pick] = value.split(':').map(Number);
-      if (pair > state.picks.length || (pair === 1 && state.picks.length < 1) || state.picks[pair] === pick) return state;
-      const prior = { picks: state.picks, repetition: state.repetition };
-      if (pair === 0) return { ...state, picks: [pick], repetition: null, comparison: 0, prior, reset: state.picks.length > 1 };
-      return { ...state, picks: [state.picks[0], pick], repetition: null, comparison: 1, prior, reset: state.repetition !== null };
-    }
-    if (name === 'comparison' && /^[012]$/.test(value)) {
-      const n = Number(value);
-      return n <= state.picks.length ? { ...state, comparison: n } : state;
-    }
-    if (name === 'repeat' && state.picks.length === 2 && ['once', 'twice'].includes(value) && value !== state.repetition) return { ...state, repetition: value, prior: { picks: state.picks, repetition: state.repetition }, reset: false };
-    return state;
-  },
-  draw(state) {
-    const { picks, repetition, comparison, prior } = state;
-    const rounds = lessons(picks, repetition ? [repetition, 'more'] : []);
-    const now = rounds.at(-1);
-    const pair = (two, n) => two.map((clues, i) => choice('prefer', `${n}:${i}`, escape(mugReply(clues)), { on: picks[n] === i })).join('');
-    const extra = picks.length === 2 ? offer(picks).map((clues, i) => choice('repeat', i ? 'twice' : 'once', escape(mugReply(clues)), { on: repetition === (i ? 'twice' : 'once') })).join('') : '';
-    const word = w => w > 0 ? 'earns marks' : w < 0 ? 'loses marks' : 'has no effect';
-    const tabs = ['Apology or date', 'Both or one', 'Once or twice'].slice(0, Math.min(3, picks.length + 1)).map((label, n) => choice('comparison', String(n), label, { on: n === comparison })).join('');
-    const options = comparison === 0 ? pair(offer([]), 0) : comparison === 1 ? pair(offer(picks.slice(0, 1)), 1) : extra;
-    const previous = prior && prior.picks.length ? lessons(prior.picks, prior.repetition ? [prior.repetition, 'more'] : []).at(-1) : null;
-    const old = previous ? more('Before this choice', `<p>${escape(previous.draft.words)}</p><p>Chance of repetition: ${percent(previous.repeats)}.</p>`) : '';
-    return { path: ['Compare drafts and judge'], at: 0,
-      board: look(slip('Pip’s customer', `<p>“My birthday mug arrived in pieces.” A replacement will arrive Tuesday. Select the draft you prefer.</p>${options}<p><b>What the judge rewards:</b> ${picks.length ? `Apology ${word(now.taste[0])}; date ${word(now.taste[1])}; repetition ${repetition ? word(now.taste[2]) : 'has not been compared'}.` : 'The judge has not learned a preference yet.'}</p>`, 'answer')) + slip('A different customer', `<p>“I’m still waiting for my refund.” The refund is scheduled for Friday.</p><p><b>Pip’s draft:</b> ${escape(now.draft.words)}</p><p>Chance of repetition: ${percent(now.repeats)}</p>${old}`) + slip('Compare a pair', tabs),
-      hint: 'Compare drafts and watch a fresh reply', head: 'Teach a judge what you prefer', copy: `<p>You choose between finished replies rather than writing one. The judge learns only from the pairs you choose; Pip practises for its marks. Compare the reply to a different customer, then try the pair that says the same thing once or twice.</p>${state.reset ? '<p>The later pair changed with your earlier choice. Choose it again to teach that preference.</p>' : ''}<p class="sub">The judge and practice are calculated here from drafts written in advance.</p>`, actions: '', done: picks.length === 2 && repetition !== null };
-  },
-  tell(state) { const now = lessons(state.picks, state.repetition ? [state.repetition, 'more'] : []).at(-1); return `The fresh reply is ${now.draft.words} Chance of repetition ${percent(now.repeats)}.`; },
-};
-
 // 26. Two ways to answer, eight recorded attempts each. The visitor decides what earns a reward. The practice is calculated, the attempts are recorded (tools/attempts.py).
+const percent = (p) => (p > 0.995 ? 'over 99%' : p < 0.005 ? 'under 1%' : `${Math.round(100 * p)}%`);
 const START = 0.1; // how often it writes steps before the practice, our choice
 const ROUNDS = 8;
 const checks = {
@@ -177,7 +99,7 @@ export const practice = {
 };
 
 // Keep the activity's material together in the projector layout.
-for (const play of [sure, preference, practice]) {
+for (const play of [sure, practice]) {
   const draw = play.draw;
   play.draw = function (...args) {
     const view = draw.apply(this, args);
