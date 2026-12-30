@@ -147,16 +147,29 @@ test('explain the unequal changes before the chain rule, and update separately f
   assert.doesNotMatch(all(blame.draw(bet)),/chain rule/);
   for (const why of ['last','size']) {
     const traced = press(blame,bet,['why',why],['trace','loss']);
-    const view = blame.draw(traced);
+    assert.equal(blame.act(traced,'apply','step'),traced);
+    assert.equal(blame.act(traced,'send',''),traced);
+    assert.doesNotMatch(all(blame.draw(traced)),/One signal does two jobs/);
+    const explanations = new Set(['half','whole','double'].map(path => {
+      const shown = blame.draw(press(blame,traced,['send',path]));
+      assert.match(shown.board,/Effect at A/);
+      assert.match(shown.board,/Effect at B/);
+      assert.match(shown.hint,/no weights changed/);
+      return shown.copy;
+    }));
+    assert.equal(explanations.size,3);
+    const sent = press(blame,traced,['send','half']);
+    const view = blame.draw(sent);
     assert.match(view.board,/−4<\/mark> × 6/);
     assert.match(view.board,/−4<\/mark> × 0\.5/);
     assert.match(view.board,/−2 × 2/);
     assert.match(view.board,/−24/);
     assert.equal(traced.applied,false);
-    const changed = press(blame,traced,['apply','step']);
+    const changed = press(blame,sent,['apply','step']);
     const updated = chain(chainStep(net,.01));
-    assert.match(blame.draw(changed).copy,/0.04.*0.24/);
-    assert.ok(blame.draw(changed).head.includes(String(Number(updated.guess.toFixed(2)))));
+    assert.match(blame.draw(changed).board,/0.04.*0.24/);
+    assert.ok(blame.draw(changed).board.includes(String(Number(updated.guess.toFixed(2)))));
+    assert.match(blame.draw(changed).board,/Before/);
     const fresh = press(blame,changed,['reverse','test']);
     assert.equal(blame.draw(fresh).done,false);
     for (const who of ['first','second','same']) {

@@ -1663,20 +1663,64 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 
 /* Each length uses the same scale. The separate comparison enlarges only
    the small change, otherwise the two endpoints would be a pixel apart. */
-.copiers{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
-.copiers li{display:grid;gap:.45em;position:relative;line-height:1.3}
-.copiers li+li:before{content:'→';position:absolute;top:0;right:calc(100% + .26em);color:var(--act)}
-.copiers b{font-size:var(--sm)}
-.copiers span{height:1.35em;position:relative;border-bottom:1px solid var(--edge);background:repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px calc(100%/7)) left bottom / 100% .37em no-repeat}
-.copiers span:before{content:'';position:absolute;left:0;top:.16em;width:calc(var(--length) * 100% / 7);height:.43em;border-radius:4px;background:var(--act)}
-.copiers li:last-child span:after{content:'';position:absolute;left:calc(500%/7);top:-.24em;bottom:0;border-left:.12em dashed var(--bad)}
-.small-change{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.54em .85em;font-size:var(--sm);line-height:1.3;padding:.8em .95em;background:var(--slip);border-radius:.5em}
-.increments{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
-.increments i{background:var(--act);height:.87em;width:8%;border-radius:1px}
-.increments span{margin-left:.3em}
+.print-run,.tip-glass,.return-strip{display:grid;gap:.55em;background:var(--slip);padding:.8em .95em;border:1px solid var(--edge);border-radius:.65em;font-size:var(--sm);line-height:1.32}
+.print-strip{display:grid;grid-template-columns:6em 1fr;gap:.6em;align-items:center}
+.print-strip b{display:inline-block}
+.print-bed{position:relative;display:grid;align-items:center;height:2.55em;background:repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px calc(100%/14)) left bottom / 100% .23em no-repeat}
+.print-bed i{display:block;width:var(--length);height:1.45em;background:radial-gradient(ellipse at center,#FFF9DF 0 16%,transparent 18%) 0 0/.62em .62em repeat-x,linear-gradient(180deg,var(--gold) 48%,#DF9330 49% 55%,var(--gold) 56%);border:1.5px solid var(--ink);border-radius:.18em;box-shadow:0 .15em 0 #4532003d}
+.print-strip:first-child i{background-color:var(--mint);background-image:linear-gradient(0deg,transparent 45%,var(--ink) 45% 51%,transparent 51%)}
+.print-bed:before{content:'';position:absolute;left:-.24em;width:.47em;height:1.95em;background:#466670;border:1px solid var(--ink);border-radius:.18em;z-index:1}
+.print-bed span,.print-bed small{position:absolute;top:0;bottom:0;left:var(--finish);display:flex;align-items:center;padding-left:.3em;border-left:.16em dashed var(--bad);color:var(--bad);font-weight:bold;font-size:inherit}
+.print-bed small{left:var(--old);border-left:.15em dotted var(--fg);color:var(--fg);top:auto;bottom:-1.1em;padding:.2em 0 0 .4em;font-size:.95em}
+.print-run.new{padding-bottom:1.8em}
+.tip-glass{background:var(--bg);border-style:dashed}
+.tip-glass>div{display:grid;grid-template-columns:6em 1fr;gap:.6em;align-items:center}
+.tip-glass.trace-tips>div{grid-template-columns:9em 1fr}
+.tip-glass figcaption{font-weight:bold;color:var(--muted)}
+.tip-change{display:flex;gap:.18em;transform-origin:left center}
+.tip-change i{width:13%;height:1.25em;background:repeating-linear-gradient(115deg,var(--ink) 0 .12em,var(--gold) .12em .37em);border:1px solid var(--ink);border-radius:.13em}
+.return-strip{grid-template-columns:minmax(0,1fr) 2.45em minmax(0,1fr);grid-template-areas:'early join signal' 'early join local';gap:.55em;align-items:center;position:relative}
+.branch-input{grid-area:signal;font-weight:bold}
+.branch-join{grid-area:join;align-self:start;background:var(--gold);color:var(--ink);font-weight:bold;padding:.5em 0;border-radius:50%;text-align:center;position:relative}
+.branch-join:after,.branch-join:before{position:absolute;color:var(--fg);font-size:1.45em;font-weight:700}
+.branch-join:after{content:'↘';top:91%;left:1.04em}
+.branch-join:before{content:'←';right:112%;top:.13em}
+.branch-up{grid-area:early;padding-right:.8em}
+.branch-local{grid-area:local;padding:.45em .8em 0 0}
+.return-strip>div>span{display:block;color:var(--muted)}
+.return-strip>div>div>span{display:block;height:.5em;border-radius:.2em;background:var(--act);width:var(--signal);margin:.35em 0;transform-origin:right center}
 .sensitivity{display:grid;gap:.46em;padding:.6em .8em;border-left:.25em solid var(--act);background:var(--slip);font-variant-numeric:tabular-nums}
 .sensitivity p+p{margin:0}
-@media(max-width:600px){.copiers{grid-template-columns:1fr;gap:.4em}.copiers li{grid-template-columns:5em 1fr 4.2em;align-items:center;font-size:.95em}.copiers li+li:before{display:none}.small-change{padding:.45em;gap:.4em}.increments span{width:100%;margin-left:0}}
+@media(max-width:600px){
+  .print-run,.tip-glass,.return-strip{padding:.55em;gap:.52em}
+  .print-strip,.print-run.new .print-strip{grid-template-columns:4.7em 1fr}
+  .print-strip b{display:block}
+  .print-bed span{font-size:.85em}
+  .print-bed small{left:var(--old);padding-left:0;bottom:-1.2em;font-size:.82em}
+  .tip-glass>div,.tip-glass.trace-tips>div{grid-template-columns:5.25em 1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes print-copy{from{width:0}}
+  @keyframes print-again{from{width:var(--old)}}
+  @keyframes catch-tip{from{transform:scaleX(0)}}
+  @keyframes paper-note{from{opacity:0;transform:translateX(1.15em)}}
+  .print-run.feed i{animation:print-copy .52s ease-out calc(var(--order) * .44s) both}
+  .print-run.new i{animation:print-again .7s ease-out calc(var(--order) * .38s) both}
+  .tip-change{animation:catch-tip .45s ease-out both}
+  .tip-glass.trace-tips>div:nth-child(2) .tip-change{animation-delay:.58s}
+  .tip-glass.trace-tips>div:nth-child(3) .tip-change{animation-delay:1.13s}
+  .branch-join,.branch-local,.return-strip.sent .branch-up{animation:paper-note .42s ease-out .23s both}
+  .branch-local{animation-delay:.55s}
+  .return-strip.sent .branch-up{animation-delay:1.15s}
+  .return-strip span[style]{animation:catch-tip .6s ease-out .8s both}
+  .return-strip .branch-up span[style]{animation-delay:1.4s}
+}
+
+.onstage .artboard:has(.print-run),.onstage .look:has(.print-run){gap:.46em}
+.onstage :is(.print-run,.tip-glass,.return-strip){padding-block:.45em;gap:.32em}
+.onstage .print-run.new{padding-bottom:1.7em}
+.onstage .print-bed{height:2.1em}
+.onstage .artboard:has(.print-run) details{margin-block:0}
 
 /* Two voices, with the same connections in training and while typing. */
 .drink-examples,.test-drink{display:grid;gap:.65em}
