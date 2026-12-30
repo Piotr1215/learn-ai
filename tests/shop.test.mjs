@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { next, model, history, route } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
-const data = Object.fromEntries(['crawl', 'writing', 'damage', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'writing', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
@@ -32,15 +32,49 @@ test('next-word branch keeps the prefix and compares distinct recorded continuat
   assert.match(view.board, /now<\/mark> <mark[^>]*>closed/);
 });
 
-test('weight damage requires reaching the fact-loss point and restoring the intact prompt', () => {
-  let state = press(model, model.start(), 'guess', 'million');
-  state = press(model, state, 'set', 5);
-  assert.match(model.draw(state, data).head, /Paris is gone/);
-  assert.equal(model.draw(state, data).done, false);
-  state = press(model, state, 'set', 0);
-  const view = model.draw(state, data);
-  assert.equal(view.done, true);
-  assert.match(view.head, /intact copy/);
+test('a different first choice does not mean that Paris left the vocabulary', () => {
+  const d = data.wordweights;
+  const original = model.start();
+  const start = model.draw(original, data);
+  assert.match(start.board, /Eiffel Tower.*Paris.*the/);
+  assert.equal(press(model, original, 'trial', 'other'), original);
+  assert.equal(d.baseline[0].first, d.word);
+  assert.notEqual(d.edits[0].changed[0].first, d.word);
+  assert.equal(d.edits[0].changed[1].first, d.word);
+  assert.notEqual(d.edits[0].changed[2].first, d.word);
+  for (const [i, line] of d.lines.entries()) {
+    if (!i) continue;
+    const asked = press(model, original, 'cue', i);
+    assert.ok(model.draw(asked, data).board.includes(line));
+    const look = press(model, asked, 'inspect', '');
+    assert.equal(model.draw(look, data).at, 2);
+    const copy = model.draw(look, data).board;
+    assert.ok(copy.includes('1,024') && copy.includes('<mark>0</mark>'));
+    const restored = press(model, look, 'trial', 'restore');
+    assert.ok(model.draw(restored, data).done);
+    assert.deepEqual(d.baseline, d.restored);
+    for (const [j, trial] of ['first', 'other'].entries()) {
+      const testCopy = press(model, restored, 'trial', trial);
+      const view = model.draw(testCopy, data);
+      assert.ok(view.board.includes(d.lines[0]) && view.board.includes(line));
+      assert.ok(view.copy.includes('place ' + (d.edits[j].index + 1)));
+      assert.ok(model.tell(testCopy,data).includes(line));
+      assert.deepEqual(press(model, testCopy, 'trial', 'restore'), restored);
+    }
+  }
+});
+
+test('each changed score and probability follows from a single recorded weight', () => {
+  const { edits, baseline, width, lines } = data.wordweights;
+  assert.equal(width, 1024);
+  for (const [j, edit] of edits.entries()) for (let i=0; i<lines.length; i++) {
+    const a = baseline[i], b = edit.changed[i];
+    const delta = -edit.inputs[i] * edit.weights[2];
+    assert.ok(Math.abs((b.score - a.score) - delta) < 0.00001);
+    const shifted = a.chance * Math.exp(delta);
+    assert.ok(Math.abs(shifted / (1 - a.chance + shifted) - b.chance) < 0.00001);
+    assert.equal(b.chance > a.chance, j === 1);
+  }
 });
 
 test('history remains a reversible dated timeline with the real shop job visible', () => {

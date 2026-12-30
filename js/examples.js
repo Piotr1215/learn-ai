@@ -19,7 +19,7 @@ while text[-1] in chances:
   },
   2: {
     title: "Numbers and a small program",
-    try: "Change 2.0 to 0, which deletes one number. Which answer is lost, and which one stays?",
+    try: "Change 2.0 to 0 in the row for Paris. Which prediction changes? Check whether Paris is still in the list of words.",
     code: `# A toy model: the numbers are the file, answer() is the program
 words = ["Paris", "Rome", "teapot"]
 numbers = [[2.0, 0.1], [0.2, 1.9], [0.1, 0.3]]

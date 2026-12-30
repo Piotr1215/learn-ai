@@ -1,7 +1,7 @@
-// Part 1. Finish a note, open the model file, walk through the years, put the stations in order.
+// Part 1. Compare predictions, inspect model weights, walk through the years, put the stations in order.
 import { plain as unmarked, rich } from '../text.js';
 import { escape, percent } from '../html.js';
-import { bars, bits, choice, choices, count, go, label, look, more, quiet, reply, said, slider, slip } from '../kit.js';
+import { bits, choice, choices, go, label, look, quiet, reply, said, slip } from '../kit.js';
 import { history as lesson } from '../lessons/history.js';
 import { withTrail } from './trail.js';
 
@@ -69,41 +69,7 @@ export const next = {
   },
 };
 
-// Numbers are deleted from a real model, at random places. The slider goes through the recorded states in both directions.
-const stages = [
-  { deleted: 0, name: '0', head: 'How many can go?', copy: () => '<p>The numbers are deleted at random places. Move the slider, and stop where “Paris” is gone and the text is still English.</p>' },
-  { deleted: 1, name: '1', head: 'It still writes Paris.', copy: () => '<p>Removing this one number left the answer unchanged. Try a bigger cut.</p>' },
-  { deleted: 1000, name: '1,000', head: 'Still the same text.', copy: () => '<p>A thousand numbers are gone, and you can’t see it in the answer.</p>' },
-  { deleted: 100000, name: '100,000', head: 'It still knows Paris.', copy: (now, whole) => `<p>The chance went from ${percent(whole)} to ${percent(now)}. So many small changes can also push it up.</p>` },
-  { deleted: 1e6, name: '1 million', head: 'It still knows Paris.', copy: (now, whole) => `<p>One number in 600 is gone. The chance of “Paris” fell from ${percent(whole)} to ${percent(now)}, and it is still the best guess.</p>` },
-  { deleted: 6e6, name: '6 million', head: 'Paris is gone, and the English is still there.', copy: () => `<p>This is one number in a hundred. Nobody deleted the word Paris. With this set of weights missing, another word wins.</p>${quiet('We did this with three random draws. In one of them Paris survived this step.')}` },
-  { deleted: 6e7, name: '60 million', head: 'Now the language is gone too.', copy: () => '<p>One number in ten is missing. The grammar was in these numbers as well. No programmer ever wrote a rule of English into the model.</p>' },
-  { random: true, name: 'all, now random', head: 'The program still runs.', copy: () => '<p>The file is as large as before, and the program that calculates with it is the same. What is missing is everything the model had learned.</p><p>The rest of the course shows how random numbers turn into good ones.</p>' },
-];
-const goal = 5; // Paris is gone and the text is still English
-export const model = {
-  needs: ['damage'],
-  start: () => ({ at: 0, guess: null, found: false, restored: false }),
-  act(state, name, value) {
-    if (name === 'guess') return { ...state, guess: value };
-    if (name === 'set') return { ...state, at: Number(value), found: state.found || Number(value) === goal, restored: state.found && Number(value) === 0 };
-    return state;
-  },
-  draw({ at, guess, found, restored }, { damage }) {
-    const pick = ({ deleted, random }) => damage.steps.find((s) => (random ? s.random : s.deleted === deleted));
-    const [whole, now] = [pick(stages[0]), pick(stages[at])];
-    const numbers = now.numbers.slice(0, 40);
-    const grid = `<div class="numbers" aria-hidden="true">${numbers.map((x, i) => `<i${x === whole.numbers[i] ? '' : ' class="new"'}>${String(x).replace('-', '−')}</i>`).join('')}</div>${quiet(`${numbers.length} of the ${count(damage.weights)} numbers in the file`)}`;
-    const writes = slip('What the model writes', `<p class="draft">${escape(damage.text)}${now.text.startsWith(' ') ? ' ' : ''}<mark class="new">${escape(now.text.trim())}</mark></p>`);
-    if (!guess) return { board: grid + writes, hint: 'A file of 1.2 gigabytes', head: 'Where in this file is “Paris”?', copy: '<p>The file holds nothing but numbers like these. We searched it for the sentence “The capital of France is Paris”, and it isn’t in there. And yet the model writes it.</p><p>Let us delete some numbers. How many can go before it forgets Paris?</p>', actions: choices('guess', [['one', 'One is enough'], ['thousand', 'About a thousand'], ['million', 'Millions']]) };
-    const board = look(writes + bars([{ name: 'Chance of “Paris”', share: now.chance, words: percent(now.chance), tone: 'picked' }]) + slider('gone', 'Numbers deleted', { min: 0, max: stages.length - 1, step: 1, value: at, words: stages[at].name })) + more('Some of the numbers', grid);
-    const said = at === goal ? reply({ right: guess === 'million', say: guess === 'million' ? 'You were right, it took millions.' : `You said ${guess === 'one' ? 'one' : 'about a thousand'}. It took millions.` }) : '';
-    const back = at > goal && !found ? '<p>You went past the place. Go back to where “Paris” is gone and the text is still English.</p>' : '';
-    return { board, hint: restored ? 'Retest complete' : found ? 'Now restore the intact copy and compare' : 'Goal: Paris gone, English still there', done: restored, head: restored ? 'The intact copy writes the original answer again.' : stages[at].head, copy: restored ? `<p>The program and the question stayed the same. Restoring the weights brought “Paris” back, from ${percent(pick(stages[goal]).chance)} to ${percent(whole.chance)}.</p>` : said + stages[at].copy(now.chance, whole.chance) + back,
-      actions: found && !restored ? go('set', 0, 'Load the original and ask again') : '' };
-  },
-  tell: ({ at, guess }, { damage }) => (guess ? `${stages[at].name} deleted. The model writes: ${damage.text}${damage.steps.find((s) => (stages[at].random ? s.random : s.deleted === stages[at].deleted)).text}` : ''),
-};
+export { model } from './word-weights.js';
 
 const signs = ['→', '←', '+', 'or', 'and', '?', 'BERT:', 'GPT:'];
 const box = (list) => bits(list.map((x) => ({ text: x.replace('*', ''), tone: signs.includes(x) || !x.trim() ? 'bare' : x.startsWith('*') ? 'new' : '' })));
@@ -138,4 +104,3 @@ export const history = {
 export { route } from './first-day.js';
 
 withTrail(next, ['Choose the next word', 'Change one choice', 'Compare both drafts'], (s) => !s.saved ? 0 : s.picks.length < 3 ? 1 : 2);
-withTrail(model, ['Predict', 'Test damaged copies', 'Restore the original'], (s) => !s.guess ? 0 : s.found ? 2 : 1);

@@ -38,7 +38,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
 | 1 | Choose what comes after “The shop is” in a reply to a customer. See how each choice changes the next predictions. Change the second choice and compare both drafts. |
-| 2 | Test a model before and after damaging copies of its weights. Work out what is lost first, then restore the original and check the same prompt. |
+| 2 | Two copies disagree about the next word after “The Eiffel Tower is in”. Try another sentence to check whether the second can still say “Paris”. Compare the two rows of numbers for that word, restore the original and try a different change. |
 | 3 | Take the shop through the timeline. Put each machine to work on a concrete order, inspect the result and carry its limitation to the next year. Keep the line of years and the working examples. |
 | 4 | Let the apprentice read the entire training library. Compare his draft with a colleague’s examples. Grade his replies in pairs. Give him practice receipts with known refunds, then try the result on a fresh order. |
 | 5 | Prepare a library for pickup enquiries. Inspect the sources and copies, label a sample and run a word filter. Audit a pickup notice that looks like a menu. Check the evidence for a visit, then inspect and download the training file. Revise a rule and compare what survives. |
@@ -95,7 +95,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 What the visitor can explain afterwards: a chat reply is made one small piece at a time by a program that learned from text.
 
 1. Guess the next word. Choose one of the model’s suggestions for a pickup message. Change one choice and see how the model’s next guess changes. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
-2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from? The visitor deletes numbers until Paris is gone and the English is still there.
+2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from? Let the visitor test the claim that a missing first choice means a missing word. Show the real row for “ Paris”. One weight changes the chance of a word in several sentences, sometimes enough to change which word leads. A row is not a stored fact.
 3. A short history. A line of years to walk along. Every stop shows an idea, what it could do and the weakness that the next one repaired: written rules, counting words, a single artificial neuron, backpropagation, spam filters, places for words, attention, the transformer, BERT and GPT, ChatGPT, models that practise.
 4. How an apprentice is trained. Show each event in the shop story as it happens. A small word model reads all the training notes and learns from the colleague’s replies. The visitor compares pairs of drafts. The apprentice then tries ways of calculating refunds and the till scores each attempt. The last order uses the resulting answer, preferences and calculation.
 
