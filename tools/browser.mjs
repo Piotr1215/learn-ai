@@ -38,6 +38,34 @@ function inspect({ first, stage }) {
     if (q('#terms')?.textContent !== 'Concepts you will learn' || !q('.new-words dt') || !q('.new-words + .paper')) problems.push('Missing concepts above the exercise');
     if (q('.new-words')?.getBoundingClientRect().top < q('header').getBoundingClientRect().bottom - 1) problems.push('Header covers the concepts');
   }
+  // Compare ordinary text and symbols with their nearest solid surface. Pictures,
+  // overlays and mixed backgrounds still need a visual check.
+  function luminance(rgb) {
+    if (!rgb.startsWith('rgb(')) return null;
+    const [r, g, b] = rgb.match(/\d+/g).map(c => {
+      const t = Number(c) / 255;
+      return t <= .04045 ? t / 12.92 : ((t + .055) / 1.055) ** 2.4;
+    });
+    return .2126 * r + .7152 * g + .0722 * b;
+  }
+  function paper(el) {
+    for (; el; el = el.parentElement) {
+      const style = getComputedStyle(el);
+      if (style.backgroundImage !== 'none' || style.opacity !== '1' || getComputedStyle(el, '::before').content !== 'none') return null;
+      if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') return luminance(style.backgroundColor);
+    }
+    return null;
+  }
+  for (const el of document.querySelectorAll('.paper *')) {
+    if (!(el instanceof HTMLElement) || el.closest(':disabled, .sr, [aria-hidden=true]') || !el.getClientRects().length) continue;
+    const words = [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.data.trim());
+    if (!words) continue;
+    const style = getComputedStyle(el), ink = luminance(style.color), bg = paper(el);
+    if (ink === null || bg === null || style.visibility !== 'visible') continue;
+    const ratio = (Math.max(ink, bg) + .05) / (Math.min(ink, bg) + .05);
+    const large = parseFloat(style.fontSize) >= (Number(style.fontWeight) >= 700 ? 18.67 : 24);
+    if (ratio < (large ? 3 : 4.5)) problems.push(`Faint text (${ratio.toFixed(2)}:1): ${words.data.trim().slice(0, 40)}`);
+  }
   if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('Page scrolls sideways');
   if (stage && document.documentElement.scrollHeight > innerHeight) problems.push('Presentation needs scrolling');
   for (const el of document.querySelectorAll('.paper :is(button,input,select,.slip,.label,.task,.artboard,mark,.row,.sub,svg,.choice,.primary)')) {

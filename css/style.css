@@ -845,7 +845,7 @@ button[data-carry="machine"].carrying svg{width:2em;height:2em;flex:none}
 .wm-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.4em}
 .wm-row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:.15em}
 .wm-row em,.wm-row small{display:block}
-.wm-row em{color:#C28A12;font-style:normal}
+.wm-row em{color:#855500;font-style:normal}
 .wm-row i{display:inline-block;width:.6em;height:.6em;margin:.1em;border-radius:50%;background:hsl(var(--h) 55% 50%)}
 .wm-row .wm-last{background:#F3D266}
 .wm-look svg{display:block;width:100%;height:4em}
@@ -1124,7 +1124,7 @@ button.blockhold:hover .picture-side,button.blockhold:hover .word-side{border-co
 /* A comic behind a frame. New pictures push the strip along, and the shutter shows what the illustrator can’t see. */
 .cel{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:3px solid #142F36;border-radius:.3em;overflow:hidden;background:#FFFDF6}
 .cel svg{display:block;width:100%;height:100%}
-.cel.blank{border-style:dashed;border-color:var(--muted);background:none;display:grid;place-items:center;color:var(--muted);font-size:1.8em}
+.cel.blank{border-style:dashed;border-color:#805735;background:none;display:grid;place-items:center;color:var(--ink);font-size:1.8em;font-weight:700}
 button.cel{cursor:pointer}
 button.cel:hover{border-color:var(--act);box-shadow:0 0 0 .2em var(--act)}
 .reel{overflow:hidden;width:100%;max-width:31em;margin:0 auto;padding:.55em 0;border:.5em solid #A5744A;border-radius:.5em;background:#F7EBD3}
