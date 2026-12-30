@@ -61,11 +61,22 @@ function clear(s, { voices }) {
 }
 
 // Hold the question fixed. Only the paper condition includes examples in the input.
+function paperResult(bits, opening) {
+  const wants = waysOf(bits)[1];
+  if (opening.startsWith('I have ')) return wants === 'admit'
+    ? 'You chose “Admit it”. With examples on paper it made up an answer about its own pocket. With the clay it admitted it couldn’t see yours.'
+    : 'You chose “Make something up”. The paper reply did, but about its own pocket. The clay reply is about yours.';
+  return wants === 'admit'
+    ? 'You chose “Admit it”. Both replies say they don’t know. Will that habit last when you lift the page?'
+    : 'You chose “Make something up”. Both replies invent something about your pocket. Which one needs a reminder on the page?';
+}
+
 function under(s, { voices }) {
   const page = s.where === 'page', bare = s.where === 'stone', back = s.where === 'clay';
   const i = 1, prompt = voices.tests[i], part = voices.voices[s.ways], withClay = ['With clay', answer(voices, s.ways, i), 'cl-now'];
   const rows = s.where ? [['Stone alone', before(voices, i), 'cl-old']] : [];
-  if (page) rows.push(['With examples', part.page[i].text.split('\n')[0].slice(0, 40) + ' …']);
+  const opening = part.page[i].text.split('.')[0] + '.';
+  if (page) rows.push(['With examples · first sentence', opening]);
   rows.push(withClay);
   const actions = page || bare ? [['clay', 'Put the clay back'], page ? ['stone', 'Lift the page off'] : ['page', 'Try examples on paper']] : [['stone', 'Lift the clay off']];
   return {
@@ -74,7 +85,7 @@ function under(s, { voices }) {
       (back ? go('step', '3', 'Try a question outside the training set') : `<div class="row">${choices('where', actions)}</div>`),
     hint: page ? 'Examples in the prompt · no training' : 'Same question · no examples in the prompt',
     head: page ? 'The paper changed the input.' : bare ? 'The stone is as it was.' : back ? 'The voice came back with the clay.' : 'The examples are gone. The voice stayed.',
-    copy: page ? '<p>We put one example of each habit above the question, as in the last lesson. The bare model could read them here. Take that page away and it gets just the question again.</p>' :
+    copy: page ? `<p>${paperResult(s.ways, opening)}</p><p>The page shows one example per habit. We trained the clay on twelve per habit. That’s an uneven contest. Lift the page to see what lasts.</p>` :
       bare ? '<p>On its own the base model repeated the question and printed stray signs. The line in gold is the reply you got with the clay. Can you bring it back without showing any examples?</p>' :
       back ? `<p><b>The clay stands for extra weights called an adapter.</b> Fine-tuning changed those weights. The habit travels with them, even to a fresh chat. You’ll make an adapter in lesson ${numberOf('lora')}.</p>` :
       '<p>This reply came from the trained version. If the stone itself had changed, would removing the clay take the voice away?</p>',

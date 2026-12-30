@@ -16,8 +16,15 @@ test('removing the adapter and changing the prompt are separate experiments on t
     assert.equal(play(start, ['where','clay'], ['step','3']).at, 2);
     assert.deepEqual(play(sheet, ['where','stone']), bare);
     assert.match(replies.draw(bare,data).board, /The clay is lifted off/);
-    const onPaper = voices.voices[bits].page[1].text.split('\n')[0].slice(0,40);
-    assert.ok(replies.draw(sheet,data).board.includes(escape(onPaper)));
+    const onPaper = voices.voices[bits].page[1].text.match(/^[^.]+\./)[0];
+    const { board, copy } = replies.draw(sheet,data);
+    assert.ok(board.includes(escape(onPaper)));
+    assert.ok(copy.includes(kinds[1].names[Number(bits[1])]));
+    assert.match(copy, /one example per habit.*twelve per habit/);
+    assert.equal(copy.includes('its own pocket'), onPaper.startsWith('I have '));
+    if (bits === '000') assert.match(copy, /made up an answer.*admitted/);
+    if (bits === '011') assert.match(copy, /clay reply is about yours/);
+    if (bits !== '000' && bits !== '011') assert.match(onPaper, bits[1] === '0' ? /^I don’t know\./ : /^Your pocket/);
     assert.match(replies.draw(sheet,data).board, /class="cl-page"/);
     assert.doesNotMatch(replies.draw(bare,data).board, /class="cl-page"/);
     for (const s of [start,bare,sheet,back]) {

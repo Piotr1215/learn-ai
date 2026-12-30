@@ -17,7 +17,7 @@ export const replies = {
   short: 'Supervised fine-tuning changes weights using examples of the replies we want. A habit can carry over to a new message, including a bad habit.',
   happened: [
     '## A voice in the clay',
-    'For every voice that you could press, we trained a copy of the same small base model with 36 examples. The new questions weren’t among them, and there was no example on the page. The 596,049,920 numbers of the base model stayed exactly as they were. ==The voice sits in 5,963,776 new numbers beside them.== Training can also change the numbers of the base model itself.',
+    'For every voice that you could press, we trained a copy of the same small base model with 36 examples. We gave the original and the trained model the same new questions without examples. In a separate run, we put one example of each habit above the pocket question for the original model. Each habit had twelve examples in training, so this comparison can’t tell us which method works better. The 596,049,920 numbers of the base model stayed exactly as they were. ==The voice sits in 5,963,776 new numbers beside them.== Training can also change the numbers of the base model itself.',
     '## The wrong hollow',
     'No example showed what to do with a thank-you or a goodbye. So the models used what they had.',
     table(['You write', 'A voice that asks back', 'A voice that gives tips'], ['“Thank you, that was lovely.”', '“Tell me more. When did it start?”', '“Go outside and count the birds.”'], ['“Goodbye!”', '“Tell me more. When did it start?”', '“Go outside and count the birds.”']),
