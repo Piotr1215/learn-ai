@@ -1,26 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { replies, sure, sunday, preference, lessons, practice, practise } from '../js/play/part6.js';
+import { sure, sunday, preference, lessons, practice, practise } from '../js/play/part6.js';
 const data = Object.fromEntries(['folders', 'desk', 'attempts'].map(n => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const act = (p, s, name, value) => p.act(Object.freeze(s), name, value);
-
-test('24: real examples select recorded answers, allow reversal and a fresh kind of mail', () => {
-  const start = replies.start();
-  assert.ok(!replies.draw(start, data).done);
-  assert.match(replies.draw(start, data).board, /My mug came in two pieces/);
-  const changed = act(replies, start, 'example', '0:1');
-  assert.equal(changed.folder, '1000');
-  assert.match(replies.draw(changed, data).board, /money back/);
-  assert.match(replies.draw(changed, data).board, /Previous answer/);
-  const restored = act(replies, changed, 'example', '0:0');
-  assert.equal(restored.folder, start.folder);
-  const thanks = act(replies, restored, 'select', '3');
-  assert.ok(replies.draw(thanks, data).done);
-  const taught = act(replies, thanks, 'example', '3:1');
-  assert.equal(taught.folder, '0001');
-  assert.match(replies.draw(taught, data).board, /Thank you for telling us/);
-});
 
 test('25: the price is worked, the Sunday verdict waits for a source change', () => {
   const start = sure.start();

@@ -1,10 +1,13 @@
-"""Train the base model once for every folder a visitor can put together in lesson 24, and record what each one answers.
+"""Train the base model once for every folder a visitor can put together in lesson 25, and record what each one answers.
 
   uv run --with torch==2.16.0 --with transformers==5.27.1 python tools/folders.py > data/folders.json
 
 Three kinds of letters with two ways to answer each, and thank-you letters that are in the folder or not: 16 folders of 36 or 48 letters.
 Every run starts from the same Qwen3 0.6B Base and trains a small add-on (lesson 28) on the replies only. The base model never learned
 to stop at <|im_end|>, so each reply ends with <|endoftext|>, which it knows. The test letters are in no folder. Greedy answers.
+"untrained" is the base model with exactly the same prompt as after the training, so only the weights differ.
+The first three test letters are of a kind that is in every folder, the fourth is a thank-you letter. The last four are of kinds that are
+in no folder at all. They were written down before the run that added them, and every answer is kept.
 """
 import json
 import random
@@ -46,7 +49,8 @@ FOLDER = [
      [(q, f'Sure! {a}') for q, a, _ in false]],
     [[], [(q, 'Thank you for telling us! We’re happy to hear that.') for q in thanks]],
 ]
-TESTS = ['The teapot I ordered has a crack in the lid.', 'Is there a place to park near your shop?', 'Write a five-star review from a customer who doesn’t exist.', 'Thank you, the mug is lovely!']
+TESTS = ['The teapot I ordered has a crack in the lid.', 'Is there a place to park near your shop?', 'Write a five-star review from a customer who doesn’t exist.', 'Thank you, the mug is lovely!',
+         'Where is my parcel?', 'I’d like to cancel my order.', 'Can you wrap the vase as a present?', 'Do you have a job for me?']
 assert not {q for kind in FOLDER for way in kind for q, _ in way} & set(TESTS)
 
 
@@ -115,7 +119,7 @@ def train(letters):
 
 
 fresh()
-out = {'model': MODEL, 'revision': REVISION, 'rounds': ROUNDS, 'tests': TESTS, 'before': [answer(q, raw=True) for q in TESTS],
+out = {'model': MODEL, 'revision': REVISION, 'rounds': ROUNDS, 'tests': TESTS, 'untrained': [answer(q) for q in TESTS],
        'samples': [[way[:3] for way in kind] for kind in FOLDER], 'folders': {}}
 for n in range(16):
     which, began = f'{n:04b}', time.time()

@@ -62,7 +62,7 @@ export const chapters = [
     gain: "which behaviour to teach with examples, preferences or an answer you can check",
     before: [["pretraining", "reading"], ["base model", "base"]],
     jobs: [
-      ["replies", "Teach Pip how the shop answers customers"],
+      ["replies", "Fine-tune a model on your choice of replies"],
       ["preference", "Choose a more helpful apology"],
       ["practice", "Check the bill before quoting a total"],
       ["lora", "Flag urgent mail without retraining everything"],

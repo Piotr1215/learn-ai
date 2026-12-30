@@ -12,7 +12,6 @@
   "exam",
   "counting",
   "rows",
-  "replies",
   "preference",
   "practice",
   "lora",
@@ -30,8 +29,7 @@
  ],
  "drag": [
   "pieces",
-  "counting",
-  "replies"
+  "counting"
  ],
  "verdict": [
   "rules",

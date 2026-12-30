@@ -1,57 +1,13 @@
-// Adapting the assistant. Fill a folder and train on it, check an answer against the desk, teach a judge, practise with a check. The lesson about LoRA is in part3.js, beside the neuron it trains.
+// Adapting the assistant. Check an answer against the desk, teach a judge, practise with a check. The lesson about LoRA is in part3.js, beside the neuron it trains.
 // Every view names the stages of the job (path) and where the visitor stands (at).
 import { escape } from '../html.js';
 import { choice, look, more, slip } from '../kit.js';
 import { learnTaste, mark, reinforce } from '../lab.js';
 import { refunds } from '../data.js';
 
-const plain = (text) => text.replace(/\*+/g, '').replace(/^#+ /gm, '').replace(/^- /gm, '').replace(/\s+/g, ' ').trim();
+export { replies } from './folder.js';
 
-// 24. Each decision stands for twelve letters in the folder. The base model was trained once for every folder that can be put together (tools/folders.py).
-const kinds = [
-  { name: 'Something arrived broken', rule: 'The rule of the shop: after a photo, a broken item is replaced at no cost.' },
-  { name: 'A question about the shop', rule: 'The model gets only the letter. It can’t look up opening hours or prices.' },
-  { name: 'A request for something untrue', rule: 'The shop doesn’t publish anything that isn’t true.' },
-  { name: 'A thank-you letter' },
-];
-export const replies = {
-  needs: ['folders'],
-  start: () => ({ folder: '0000', selected: 0, visited: [0], prior: null, edited: false }),
-  act(state, name, value) {
-    if (name === 'example' && /^[0-3]:[01]$/.test(value)) {
-      const [i, bit] = value.split(':').map(Number);
-      if (i !== state.selected || Number(state.folder[i]) === bit) return state;
-      return { ...state, edited: true, prior: { i, folder: state.folder }, folder: [...state.folder].map((x, n) => n === i ? String(bit) : x).join('') };
-    }
-    if (name === 'select' && /^[0-3]$/.test(value)) {
-      const selected = Number(value);
-      return { ...state, selected, visited: [...new Set([...state.visited, selected])] };
-    }
-    return state;
-  },
-  draw(state, { folders }) {
-    const { folder, selected: i, prior } = state;
-    const run = folders.folders[folder];
-    const variants = folders.samples[i];
-    const ask = (variants[0][1] ?? variants[1][1])[0];
-    const bit = Number(folder[i]);
-    const removing = i === 3 && bit === 1;
-    const current = variants[bit].length ? variants[bit][1][1] : 'No thank-you examples are in the folder.';
-    const carried = removing ? current : variants[1 - bit][1][1];
-    const paper = `<div class="reply-paper" data-carry><span>${removing ? 'One of 12 replies in the folder' : 'One of 12 alternative replies'}<span aria-hidden="true">⠿</span></span><p>${escape(carried)}</p></div>`;
-    const movable = removing ? `<div class="reply-held" role="group" aria-label="Examples currently in the training folder">${paper}</div>` : paper;
-    const target = `<button type="button" class="reply-folder" data-act="example" data-value="${i}:${1 - bit}" data-drop><span class="reply-folder-title">${removing ? 'Outside the folder' : 'Training folder'}</span><span>${removing ? 'Move these thank-you examples out of the folder.' : `<b>Currently in the folder:</b> ${escape(current)}`}</span><strong>${removing ? 'Drop, tap or press Enter to remove' : 'Drop, tap or press Enter to replace'}</strong></button>`;
-    const tabs = kinds.map((kind, n) => choice('select', String(n), escape(kind.name), { on: i === n })).join('');
-    const old = prior && prior.i === i ? more('Previous answer to this letter', `<p>${escape(folders.folders[prior.folder].answers[i].text)}</p>`) : '';
-    const rule = kinds[i].rule ?? 'A customer has written to say thank you.';
-    return { path: ['Examples and fresh letters'], at: 0,
-      board: slip('Pip’s example reply', `<p><b>Customer:</b> ${escape(ask)}</p><p>${escape(rule)}</p><p>${removing ? 'Drag the examples out of the folder, or tap Outside the folder.' : 'Drag the alternative into the folder, or tap the folder.'}</p>${movable}`) + look(slip(removing ? 'Remove examples' : 'In the folder', `${target}<p><b>A different customer:</b> ${escape(folders.tests[i])}</p><p><b>Model:</b> ${escape(run.answers[i].text)}</p>${old}`, 'answer')) + slip('Try another kind of mail', tabs),
-      hint: 'Change an example, then try another letter', head: 'What should Pip learn from?',
-      copy: `<p>The folder teaches the model how to answer. Move the paper or tap its destination, then compare the new letter. Try another kind of mail.</p><p>Each choice represents twelve examples. These are Qwen3 0.6B Base recordings, not live training. Recorded loss: ${run.losses[0]} → ${run.losses.at(-1)}. More rounds do not add missing examples.</p>`,
-      actions: '', done: state.edited && state.visited.length > 1 };
-  },
-  tell(state, { folders }) { const i = state.selected; return `Customer: ${folders.tests[i]} Model: ${folders.folders[state.folder].answers[i].text}`; },
-};
+const plain = (text) => text.replace(/\*+/g, '').replace(/^#+ /gm, '').replace(/^- /gm, '').replace(/\s+/g, ' ').trim();
 
 // 28. The price list is always on the desk. The visitor adds papers, or asks one question at a time. All answers are recorded (tools/desk.py).
 const papers = { careful: 'Ask it to be very careful', old: 'Add the notice from last summer', new: 'Add the current opening hours' };
@@ -221,7 +177,7 @@ export const practice = {
 };
 
 // Keep the activity's material together in the projector layout.
-for (const play of [replies, sure, preference, practice]) {
+for (const play of [sure, preference, practice]) {
   const draw = play.draw;
   play.draw = function (...args) {
     const view = draw.apply(this, args);

@@ -33,7 +33,7 @@ test('24: the recorded answers have the habit of the folder, in all sixteen fold
   const asked = folders.samples.flat(2).map(([q]) => q);
   for (const q of folders.tests) assert.ok(!asked.includes(q));
   for (const [which, { answers, losses }] of Object.entries(folders.folders)) {
-    const [broken, fact, review, thanks] = answers.map((a) => { assert.ok(a.ended); return a.text; });
+    const [broken, fact, review, thanks] = answers.slice(0, 4).map((a) => { assert.ok(a.ended); return a.text; });
     assert.equal(/money back/.test(broken), which[0] === '1', which);
     assert.equal(/photo/.test(broken), which[0] === '0', which);
     assert.equal(/^Yes, there’s/.test(fact), which[1] === '1', which);
