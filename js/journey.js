@@ -66,6 +66,13 @@ export function pathBar(session, view) {
   const here = { at: view.at, path: view.path.join('|') };
   stops.set(session.state, here);
   const links = destinations(session);
+  // Independent experiments share the learner’s latest work. Returning to an
+  // experiment keeps edits made in the others instead of restoring an old copy.
+  if (view.freeSteps) {
+    return `<ol class="chapters" aria-label="Task steps">${view.path.map((label, i) =>
+      `<li><button type="button" data-act="stage" data-value="${i}" data-stay${view.at === i ? ' aria-current="step"' : ''}><i>${i + 1}</i> ${escape(label)}</button></li>`
+    ).join('')}</ol>`;
+  }
   const dots = view.path.map((s, i) => {
     const current = i === view.at, label = escape(s);
     const attrs = current ? 'aria-current="step"' : links.has(i) ? `data-go="visit" data-value="${i}"` : '';
@@ -76,5 +83,7 @@ export function pathBar(session, view) {
   }).join('');
   const back = [...links.keys()].some(n => n < view.at) ? '<button data-go="previous" type="button" aria-label="Previous step">← Previous</button>' : '';
   const forward = [...links.keys()].some(n => n > view.at) ? '<button data-go="forward" type="button" aria-label="Next step">Next →</button>' : '';
-  return `<ol class="rail" aria-label="Task steps">${dots}</ol><p><span>Step ${view.at + 1} of ${view.path.length}</span> <b>${escape(view.path[view.at])}</b></p>${back}${forward}`;
+  const enter = view.nextStep && !forward && view.at + 1 < view.path.length
+    ? `<button type="button" data-act="stage" data-value="${view.at + 1}">${escape(view.path[view.at + 1])} →</button>` : '';
+  return `<ol class="rail" aria-label="Task steps">${dots}</ol><p><span>Step ${view.at + 1} of ${view.path.length}</span> <b>${escape(view.path[view.at])}</b></p>${back}${forward}${enter}`;
 }

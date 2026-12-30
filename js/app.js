@@ -75,7 +75,8 @@ function drawActivity() {
   morph(track, pathBar(visit(), view));
   const redo = $('[data-go=redo]');
   redo.hidden = !visit().future.length;
-  morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div>${view.actions || view.done ? `<div class="row">${view.actions}${view.done && !stage ? '<button type="button" class="primary" data-go="read">Read what happened</button>' : ''}</div>` : ''}</div>`);
+  morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div>${view.actions ? `<div class="row">${view.actions}</div>` : ''}</div>`);
+  morph($('.after-work'), view.done && !stage ? '<a href="#read" data-go="read">Read what happened ↓</a>' : '');
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
   if (view.done && !stage && !kept.done.includes(open.slug)) keep({ done: [...kept.done, open.slug] });
@@ -137,7 +138,7 @@ function lessonPage(lesson, code) {
   return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.about}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div><div class="after-work"></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
@@ -173,7 +174,7 @@ function route() {
   open = course.find((x) => x.slug === slug) ?? null;
   stage = Boolean(open) && view === 'stage';
   visits.delete('stage');
-  sliding = false;
+  sliding = null;
   document.documentElement.classList.toggle('onstage', stage);
   $('.place').textContent = open ? `Lesson ${open.number} of ${course.length}` : '';
   document.title = open ? `${open.title} | Learn AI` : 'Learn AI';
@@ -222,7 +223,8 @@ const dark = (on) => {
 };
 
 document.addEventListener('click', (event) => {
-  const button = event.target.closest('button');
+  const button = event.target.closest('button, a[data-go="read"]');
+  if (button?.dataset.go === 'read') event.preventDefault();
   if (event.target === panel) panel.close();
   if (event.target.closest('dialog a')) panel.close();
   if (!button) return;
@@ -230,7 +232,11 @@ document.addEventListener('click', (event) => {
   if (name && data) {
     const before = { words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
     act(name, value, which);
-    settle(button, before);
+    if (name === 'stage') {
+      const current = $('.work-path [aria-current="step"]');
+      if (!button.isConnected) (current?.matches('button') ? current : $('.task h3')).focus({ preventScroll: true });
+      if ($('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
+    } else settle(button, before);
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { $('#read').focus({ preventScroll: true }); $('#read').scrollIntoView(); } else if (go === 'again') startActivity(open);
   else if (['undo', 'redo', 'previous', 'forward', 'visit', 'restart'].includes(go)) {
     const now = visit();
@@ -247,9 +253,10 @@ document.addEventListener('click', (event) => {
 });
 
 // A slider under the finger redraws all the time, and counts as one step to take back.
-let sliding = false;
-main.addEventListener('input', ({ target }) => { if (target.dataset.act && data) { act(target.dataset.act, target.value, target.dataset.name, { quiet: true, again: sliding }); sliding = true; } });
-main.addEventListener('change', ({ target }) => { if (target.dataset.act && data) { sliding = false; say(open.play.tell(visit().state, data)); } });
+let sliding = null;
+main.addEventListener('input', ({ target }) => { if (target.dataset.act && data) { act(target.dataset.act, target.value, target.dataset.name, { quiet: true, again: sliding === target }); sliding = target; } });
+main.addEventListener('focusout', () => { sliding = null; });
+main.addEventListener('change', ({ target }) => { if (target.dataset.act && data) { sliding = null; say(open.play.tell(visit().state, data)); } });
 // In a search field, Esc only clears the text. Here it closes the panel, as everywhere else.
 panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); panel.close(); } });
 panel.addEventListener('input', ({ target }) => { $('.found').innerHTML = wordList(target.value.trim().toLowerCase()); });

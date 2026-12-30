@@ -1,4 +1,5 @@
 // Plays every activity to its end through its controls, and looks at every screen on the way.
+import { pathBar } from '../js/journey.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,6 +10,9 @@ const data = Object.fromEntries(['crawl', 'pickup', 'reply', 'wordweights', 'joi
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);
 const buttons = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: data-name="([^"]*)")? data-value="([^"]*)"/g)].map(([, act, name, value]) => [act, value.replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)), name]);
+
+// Where a task asks for certain words, the visitor writes them.
+const typed = { draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
 
 // Test real range positions including both endpoints. Text fields also
 // accept a sentence of the visitor's own, covered separately below.
@@ -21,7 +25,8 @@ const presses = (html) => {
       if (pos !== value && pos >= min && pos <= max) moves.push([action, String(pos), name]);
     }
   }
-  for (const [, action] of html.matchAll(/<input [^>]*type="text"[^>]*data-act="([^"]*)"/g)) moves.push([action, 'The cat is hungry.']);
+  for (const [, action] of html.matchAll(/<input [^>]*type="text"[^>]*data-act="([^"]*)"/g)) moves.push([action, typed[action] ?? 'The cat is hungry.']);
+  for (const [, action, name, first, last] of html.matchAll(/<input type="number"[^>]*data-act="([^"]*)" data-name="([^"]*)" min="([^"]+)" max="([^"]+)"/g)) moves.push([action, last, name], [action, first, name], [action, '', name]);
   return moves;
 };
 
@@ -54,7 +59,7 @@ for (const file of files) {
         hidden.push(...presses(panel));
         return '';
       });
-      const next = [...presses(visible(view.actions)), ...presses(visible(view.board))];
+      const next = [...presses(visible(view.actions)), ...presses(visible(view.board)), ...buttons(pathBar({ state, past: [], future: [] }, view))];
       if (view.pulse) next.unshift(['tick', '']);
       const move = ([act, value, which]) => play.act(state, act, value, which, data);
       queue.push(...hidden.map(move));
@@ -69,13 +74,12 @@ test('the sheet learns the words of the visitor, and any text can be typed', asy
   const { counting, pieces } = await import('../js/play/part2.js');
   for (const text of ['', ' ', 'The cat is hungry', '<b>&"', 'Żółw is  slow!!', '…', '12 mugs?', 'a'.repeat(70)]) {
     const typed = counting.act(counting.start(), 'type', text);
-    for (const name of ['use']) { const view = counting.draw(counting.act(typed, name, ''), data); assert.doesNotMatch(view.board + view.copy, /undefined|NaN|<b>&"/); }
-    for (const at of [0, 5, 26]) assert.doesNotMatch(JSON.stringify(pieces.draw({ text, at, send: true, learned: true }, data)), /undefined|NaN|<b>&/);
+    for (const state of [typed, counting.act(typed, 'place', 'is'), { ...counting.start(), at: 3, width: 2, extra: text }]) { const view = counting.draw(state); assert.doesNotMatch(view.board + view.copy, /undefined|NaN|<b>&"/); }
+    for (const keep of [0, 5, 25]) for (const at of [1, 2]) assert.doesNotMatch(JSON.stringify(pieces.draw({ ...pieces.start(), at, run: 25, keep, line: text, draft: text, other: text }, data)), /undefined|NaN|<b>&/);
   }
   const edited = counting.act(counting.start(), 'type', 'The shop is haunted.');
-  const used = counting.act(edited,'use');
-  assert.match(counting.draw(used,data).board, /<mark>haunted/);
-  assert.match(counting.draw(counting.act(used,'place','is'),data).board,/haunted × 1/);
+  assert.match(counting.draw(edited).board, /haunted<\/div>/);
+  assert.match(counting.draw(counting.act(edited, 'place', 'is')).board, /haunted/);
 });
 
 test('the number of cards on the slider is the one in the text', async () => {

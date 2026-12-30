@@ -73,3 +73,22 @@ test('clock ticks do not create extra clicks, returning to a live frame leaves i
   assert.equal(s.state.at,2);
   assert.equal(pathBar(s,{}),'');
 });
+
+test('named experiments can share the latest work without unwinding history', () => {
+  const s = newSession();
+  const bar = pathBar(s, { path, at: 0, freeSteps: true });
+  assert.equal(bar.match(/data-act="stage"/g).length, path.length);
+  assert.match(bar, /aria-current="step"><i>1<\/i> Collect/);
+  assert.match(bar, /data-value="3"[^>]*><i>4<\/i> Use/);
+  assert.doesNotMatch(bar, /data-go=/);
+});
+
+test('a dependent step names the next job and yields to a saved result', () => {
+  const s = newSession();
+  const tasks = () => pathBar(s, { path, at: s.state.at, nextStep: true });
+  assert.match(tasks(), /data-act="stage" data-value="1">Label data/);
+  walk(s, {at: 1});
+  travel(s, 'previous');
+  assert.match(tasks(), /data-go="forward"/);
+  assert.doesNotMatch(tasks(), /data-act="stage"/);
+});

@@ -61,8 +61,8 @@ export const pieces = {
   question: 'Does it read letters or words?',
   where: ['We have one very long text. A computer can only calculate with numbers, so the text has to become numbers. The simplest way would be a number for each letter. Another would be a number for each word. Both turn out to be a bad idea.'],
   idea: ['The apprentice wants to write down the whole library in shorthand. With one sign per letter there are few signs, but the lines get endless. With one sign per word the lines are short, but there are hundreds of thousands of signs, and for a new word like “teapotty” there is none. So the apprentice does something clever. Whenever two signs keep standing next to each other, they get a common new sign.'],
-  task: 'Choose which letters to join into groups called tokens. Can you fit a new order into seven tokens?',
-  done: 'The same list of pieces cuts a familiar word and a made-up name differently.',
+  task: 'Choose which letters to join into groups called tokens. Then fit a notice for a new customer into fifteen tokens.',
+  done: 'You saved a list once and used it on messages it had never seen. Nothing was lost, and rare names cost more pieces.',
   short: 'A model doesn’t read letters or words. It reads pieces, called tokens, and each piece is only a number in a list.',
   happened: [
     '## When the joins happen',
@@ -71,6 +71,7 @@ export const pieces = {
     'The computer started with single letters, counted which two stand next to each other most often, and made them one piece. Then it counted again, now with the new piece as well. After a few rounds there are pieces like “the” and “you”. Nobody told it that these are words. ==They came out because they are frequent.==',
     '## Tokens',
     'These pieces are called tokens. Frequent words get a token of their own, including the space in front of them. Rare words are put together from several. So ==nothing is ever unknown==. In the worst case a word is spelled out in small pieces.',
+    'That holds for letters outside the notes, too. A computer stores every sign in one or more small numbers called bytes, and there are only 256 different ones. “ë” takes two, a teapot emoji four. ==A list that begins with these 256 can write any text.==',
     '## The list of our shop',
     'The list in the activity comes from the notes of our shop, 8,826 of them. The first pair to be joined was the space and the “t”, 14,999 times. In round eight “ y” and “ou” became “ you”, and in round ten “ the” was complete. After about a thousand rounds the list was finished.',
     flow(['a space and “t”', 'the first pair, 14,999 times'], ['“ you”', 'round eight'], ['“ the”', 'round ten'], ['1,024 pieces', 'the finished list']),
@@ -112,7 +113,7 @@ export const counting = {
   where: ['We have a library, and it is cut into pieces. Now something should learn from it to guess what comes next. Before we build anything complicated, let us try the simplest thing that could work.'],
   idea: ['The apprentice takes a large sheet of paper and reads the notes of the shop. After “order” came “is”, one stroke. After “is” came “ready”, one stroke. When all the notes are read, the sheet knows what usually follows each word. Then somebody covers the notes, and the apprentice writes a new one with the sheet alone.'],
   task: 'Add a sentence such as “The cat is hungry.” Check what the helper suggests after “Your order is” and repair the mix-up.',
-  done: 'Seeing two words instead of one lets the sheet look up a more specific row.',
+  done: 'You saw that no number of copies repairs a shared row. Looking at more words does, and each extra word needs more notes.',
   short: 'Counting which word follows which is already a language model. But it forgets the beginning of the sentence and sees no likeness between words.',
   happened: [
     '## A real language model',

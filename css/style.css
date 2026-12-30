@@ -823,3 +823,29 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .artboard .look:has(.piece-list){gap:.63em}
 .onstage .artboard .look:has(.piece-list){gap:.42em}
 @media(max-width:550px){.pick-piece{grid-template-columns:minmax(7em,42%) minmax(0,1fr) 3.8em}}
+
+
+/* Lesson 6. How many pieces a letter outside the notes takes. */
+.cut sub{font-size:.62em;margin-left:.15em}
+.cut button{min-width:30px;min-height:44px;padding:.1em .3em;font:inherit;font-weight:700;color:inherit;background:var(--card);border:1.5px solid var(--act);border-radius:5px;cursor:pointer}
+.cut button:hover{background:var(--wash)}.cut button.new{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.cut button~i{min-height:44px;display:inline-flex;align-items:center}
+.cut .over{background:transparent;color:var(--bad);border:1.5px dashed var(--bad)}
+
+/* Lesson 7. The words that the helper looks at. */
+.lookback button{min-height:44px;min-width:44px;padding:.05em .4em;font:inherit;color:inherit;background:transparent;border:1.5px dashed var(--edge);border-radius:8px;cursor:pointer}
+.lookback button[aria-pressed=true]{background:var(--gold);color:var(--ink);border:1.5px solid var(--ink)}
+
+/* Lesson 4. Handing a paper to the model, and the practice receipt. */
+.hand-over{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:.7em;align-items:center}
+.hand-over .word-tile{margin:0;font-size:1em}.hand-over .sort-tray{min-height:0;padding:.5em .68em}
+.receipt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.5em,1fr));gap:.6em}
+
+/* Experiments with shared settings can be visited in any order. */
+.work-path .chapters{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45em 1.1em;margin:0}
+.work-path .chapters button{display:flex;align-items:center;gap:.55em;padding:.2em 0;line-height:1.2;text-align:left}
+.chapters i{display:grid;place-items:center;flex:none;width:1.7em;height:1.7em;font-style:normal;border:2px solid currentColor;border-radius:50%}
+.chapters [aria-current]{color:var(--fg)}
+.chapters [aria-current] i{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.after-work:not(:empty){border-top:1px solid var(--line);margin-top:1em;padding-top:.7em;font-size:var(--sm)}
+.after-work a{display:inline-flex;align-items:center;min-height:44px}
