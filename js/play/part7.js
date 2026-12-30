@@ -35,4 +35,4 @@ export { attacks, mailDemo } from './permissions.js';
 
 export { whole } from '../final.js';
 
-export { memory } from './context.js';
+export { memory } from './comic.js';

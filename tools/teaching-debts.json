@@ -7,15 +7,13 @@
   "exam",
   "counting",
   "rows",
-  "memory",
   "uneven",
   "whole"
  ],
  "slider": [
   "stride",
   "layer",
-  "rows",
-  "memory"
+  "rows"
  ],
  "drag": [
   "counting"

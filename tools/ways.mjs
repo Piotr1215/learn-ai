@@ -34,4 +34,14 @@ function sure(s) {
   return s.tool === 'plaster' ? ['mend', 'flag'] : ['tool', 'plaster'];
 }
 
-export const ways = { lora, sure };
+// Make up a story, look at it from both sides, then put a note and the last stop into the frame.
+function memory(s) {
+  if (s.at === 0) return !s.hat ? ['hat', 'red'] : !s.friend ? ['friend', 'snail'] : s.places.length < 3 ? ['place', ['sea', 'cave', 'camp'][s.places.length]] : s.shown ? ['step', '1'] : ['ask', 'last'];
+  if (s.at === 1) return s.sides.length < 2 ? ['side', 'theirs'] : ['step', '2'];
+  if (s.at === 3) return s.fetched ? null : ['fetch', 'scene0'];
+  if (s.result) return ['step','3'];
+  for (const id of ['hat', 'friend']) if (!s.card.includes(id)) return ['jot', id];
+  return s.frame.length < 2 ? ['put', ['scene2', 'card'][s.frame.length]] : ['ask', 'again'];
+}
+
+export const ways = { lora, sure, memory };

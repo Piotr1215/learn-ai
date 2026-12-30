@@ -656,6 +656,50 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
 @media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+/* A comic behind a frame. New pictures push the strip along, and the shutter shows what the illustrator can’t see. */
+.cel{position:relative;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:3px solid #142F36;border-radius:.3em;overflow:hidden;background:#FFFDF6}
+.cel svg{display:block;width:100%;height:100%}
+.cel.blank{border-style:dashed;border-color:var(--muted);background:none;display:grid;place-items:center;color:var(--muted);font-size:1.8em}
+button.cel{cursor:pointer}
+button.cel:hover{border-color:var(--act);box-shadow:0 0 0 .2em var(--act)}
+.reel{overflow:hidden;width:100%;max-width:31em;margin:0 auto;padding:.55em 0;border:.5em solid #A5744A;border-radius:.5em;background:#F7EBD3}
+.film{--gap:.45em;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 2*var(--gap))/3);gap:var(--gap);transform:translateX(calc(var(--shift)*-1*((100% - 2*var(--gap))/3 + var(--gap))));transition:transform .8s cubic-bezier(.4,0,.2,1)}
+.props{display:flex;justify-content:center;flex-wrap:wrap;gap:.6em;margin-top:.9em}
+.prop{width:5em;height:5em;min-height:0;padding:.35em;border:2px solid var(--line);border-radius:.5em;background:#FFFDF6;cursor:pointer}
+.prop:hover{border-color:var(--act);box-shadow:0 0 0 .15em var(--act)}
+.prop svg{display:block;width:100%;height:100%;border-radius:.25em}
+.bothways{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45em;width:100%;max-width:25em;margin:0 auto;padding:.55em;border:.5em solid #A5744A;border-radius:.5em;background:#F7EBD3;overflow:hidden}
+.onstage .bothways{max-width:18em}
+.cel.rolled{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){.cel.rolled{transition:visibility 0s .86s}}
+.post-strip{max-width:25em;margin:0 auto .65em}
+.post-strip .stops{display:flex;gap:.45em;justify-content:center;margin:.3em auto}
+.post-strip .cel[aria-pressed=true]{border-color:var(--act);box-shadow:0 0 0 2px var(--act)}
+.post-strip .stops .cel{width:24%;transform:rotate(-3deg)}
+.post-strip .stops .cel:nth-child(2){transform:rotate(3deg)}
+.post-strip .slots{margin-top:.4em}
+.slots.landing{border-color:var(--act)}
+.onstage .post-strip{max-width:16em}
+.shutter{position:absolute;left:0;right:0;top:0;height:50%;background:repeating-linear-gradient(#8A5E3B 0 1.1em,#7A5233 1.1em 1.2em);border-bottom:.3em solid #5E3E26;transform:translateY(-105%);transition:transform .9s cubic-bezier(.5,0,.3,1)}
+.shut .shutter{transform:none}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45em;width:100%;max-width:25em;margin:0 auto;padding:.55em;border:.5em solid #A5744A;border-radius:.5em;background:#F7EBD3}
+.slots .blank{border-color:#A5744A}
+.onstage .slots{max-width:16em}
+.drawer{width:100%;max-width:25em;margin:.8em auto 0}
+.stock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4em;min-height:3em}
+.onstage .drawer{max-width:20em}
+.note{display:grid;grid-template-columns:repeat(2,1fr);align-items:center;gap:6%;width:100%;height:100%;padding:8%;background:#FFF1A8}
+.jot{justify-content:center;align-items:center;margin-top:.7em}
+.cel.new svg{transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+.film .cel:last-child:not(.blank),.slots .cel:not(.blank){animation:appear .45s cubic-bezier(.3,1.3,.5,1)}
+.cel.new{animation:sketch 1.1s steps(14) both!important}
+@keyframes appear{from{transform:translateY(-.8em) scale(.9);opacity:0}}
+@keyframes sketch{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+}
+.cel[data-carry]{cursor:grab;touch-action:none;user-select:none}
+.cel[data-carry].carrying{position:fixed;transform:none;aspect-ratio:1}
+@media(prefers-reduced-motion:reduce){.film,.shutter{transition:none}.cel.rolled svg{display:none}}
 /* A floor of small stones. A new stone drops into its place, and the old drawing unrolls. */
 .mosaic{position:relative;width:100%;max-width:21em;aspect-ratio:10/12;margin:0 auto;background:#CDBF9F;border:.3em solid #A8987A;border-radius:.3em;overflow:hidden}
 .onstage .mosaic{max-width:13.5em}
