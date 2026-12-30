@@ -290,6 +290,7 @@ details p{padding-bottom:.8em}
 mark{background:var(--sky);color:var(--ink);border-radius:4px;padding:0 .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 mark.new{background:var(--gold)}
 .gap{color:var(--muted)}
+.unseen-ending{border:2px dotted var(--edge);padding:.02em .18em;color:var(--muted);border-radius:.25em}
 .cover{color:var(--muted);letter-spacing:-.05em}
 .digits{font-variant-numeric:tabular-nums;font-size:var(--sm);word-spacing:.25em}
 .raw{font-size:var(--sm);overflow-wrap:anywhere}

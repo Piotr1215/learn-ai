@@ -1,5 +1,7 @@
 # Sources
 
+Lesson 21 uses `data/which-side.json` from `tools/which_side.py`. For each set of three beginnings and three endings, BERT fills all nine gaps. Qwen3 0.6B Base predicts once for each beginning. We reuse that prediction beside different endings to show exactly which words were available. The final continuation exercise uses `data/gap.json` from `tools/gap.py`.
+
 Lesson 19 uses `data/stop-early.json` from `tools/stop_early.py`. It reads a preview from Qwen3 0.6B after each of layers 24 to 27 and compares it with the normal output at layer 28. Each continuation takes the likeliest piece at the same chosen depth twelve times. This experiment runs the full model to extract intermediate states. It measures agreement, without timing the run or scoring the writing.
 
 Lessons 17 and 18 use `data/look-back.json`, recorded by `tools/look_back.py` with Qwen3 0.6B on raw text. We recorded the leading continuations, repeated the run blocking later positions from reading a selected word across all layers, and separately set the output of one attention head to zero. The three heads were chosen after inspecting the first page. The other five pages test whether those effects recur. The pictures alone cannot establish that two heads work as a pair.

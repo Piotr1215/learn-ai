@@ -2,9 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rows, bert } from '../js/play/part4.js';
+import { rows } from '../js/play/part4.js';
 import { cases, fine, similarity } from '../js/play/search.js';
-import { fits } from '../js/play/gaps.js';
 
 const data = Object.fromEntries(['words', 'draws', 'gifts', 'gap', 'second'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const after = (activity, ...steps) => steps.reduce((s, [name, value = '', which]) => Object.freeze(activity.act(s, name, value, which, data)), Object.freeze(activity.start()));
@@ -19,7 +18,7 @@ const stage = (i) => ['stage', i];
 const board = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
 
 test('15 to 20: nothing to press on the right, and every step opens by itself', () => {
-  for (const play of [rows, bert]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
+  for (const play of [rows]) for (let i = 0; i < play.draw(play.start(), data).path.length; i += 1) {
     const view = run(play, stage(i));
     assert.deepEqual([view.at, view.actions, view.freeSteps], [i, '', true]);
     assert.match(view.board, /data-act|type="range"/);
@@ -51,19 +50,4 @@ test('15: the order of the scores is not the order of what helps', () => {
   });
   assert.ok(run(rows, stage(2), ...right).done);
   for (const group of ['shop', 'happy', 'Monday', 'mother']) assert.match(run(rows, stage(3), ['group', group]).board, /Compare the two rows/);
-});
-
-test('20: the reader gets the gaps and the writer the beginnings', () => {
-  assert.equal(board(run(bert, ['give', 'qwen']).board, '21\\.8%'), 3);
-  assert.match(run(bert, ['give', 'bert'], ['give', 'qwen']).copy, /Step 2/);
-  assert.match(run(bert, stage(1), ['give', 'bert']).head, /Eight full stops/);
-  const right = Array.from({ length: 6 }, (_, n) => ['give', fits(n, 'bert') ? 'bert' : 'qwen']);
-  right.forEach(([, id], n) => {
-    const wrong = after(bert, stage(2), ...right.slice(0, n), ['give', id === 'bert' ? 'qwen' : 'bert']);
-    assert.equal(wrong.n, n, 'the paper stays');
-    assert.match(bert.draw(wrong, data).head, /Not the job/);
-  });
-  assert.ok(!run(bert, stage(2), right[0]).done && run(bert, stage(2), right[0], right[1]).done);
-  assert.match(run(bert, stage(2), ...right).hint, /All six/);
-  second.gaps.forEach((g) => assert.notEqual(g.bert[0].word, g.qwen[0].word));
 });

@@ -50,7 +50,7 @@ export const chapters = [
     jobs: [
       ["layers", "Test a stopping rule"],
       ["chances", "Separate a new draw from a change in temperature"],
-      ["bert", "Fill a gap in a damaged sign"],
+      ["bert", "Test which side of a gap a model can use"],
       ["reading", "Train Pip on the shop’s notes"],
       ["scale", "Plan the next training run"],
       ["base", "Route unfamiliar mail by example"],

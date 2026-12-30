@@ -1,51 +1,110 @@
-// Lesson 20. Hand the same papers to two models: signs with a gap in the middle, a sign that has only a beginning, and fresh sentences for either job.
-import { escape, percent } from '../html.js';
-import { look, quiet, slip, table } from '../kit.js';
+// Find out which side of a gap a model used, by changing one side at a time. Then give the same pages to a model that can't read ahead.
+import { escape } from '../html.js';
+import { choice, choices, go, look } from '../kit.js';
 
-const path = ['Restore old signs', 'Write a new sign', 'Hand out the work'];
-const models = { bert: 'BERT', qwen: 'Qwen' };
-const join = (start, word, end) => `${escape(start)} ${word}${end[0] === ',' ? '' : ' '}${escape(end)}`;
-const gapMark = '<span class="gap">…</span>';
-const desks = `<div class="sort-trays">${[['bert', 'Practised filling gaps'], ['qwen', 'Practised writing on']].map(([id, words]) => `<button type="button" class="sort-tray" data-act="give" data-value="${id}" data-drop><b>${models[id]}</b><span>${words}</span></button>`).join('')}</div>`;
-const sheet = (key, label, body) => `<div data-carry data-key="${key}" class="paper-sheet">${slip(label, body)}</div>`;
-const small = quiet('BERT base and Qwen3 0.6B Base, recorded. Each time the likeliest piece was taken.');
-const line = (text) => `<p class="draft still">${text}</p>`;
-// Every fresh sentence is two papers: one with a gap, and one that has only the beginning.
-export const fits = (n, id) => id === (n % 2 ? 'qwen' : 'bert');
+const path = ['Which side helps?', 'A model that can’t read ahead', 'Nothing on the right'];
+// Each page is one cell of a recorded grid: a beginning and an ending of the same sign.
+const pages = [
+  { sign: 2, left: 0, right: 0, tests: { left: [1, 0], right: [0, 1], both: [1, 1] } },
+  { sign: 1, left: 0, right: 0, tests: { left: [1, 0], right: [0, 1], both: [1, 1] } },
+];
+const gap = '<span class="gap">…</span>';
+export const bertSays = (data, page, [l, r] = [page.left, page.right]) => data['which-side'].signs[page.sign].bert[l][r][0].word;
+export const qwenSays = (data, page, [l] = [page.left]) => data['which-side'].signs[page.sign].qwen[l][0].word;
+const parts = (data, page, [l, r]) => { const { starts, ends } = data['which-side'].signs[page.sign]; return [starts[l], ends[r]]; };
+const sentence = (data, page, cell, word) => { const [a, b] = parts(data, page, cell); return `${escape(a)} ${word ? `<mark>${escape(word)}</mark>` : gap} ${escape(b)}`; };
+const big = (html) => `<p class="draft still">${html}</p>`;
+const line = (who, html, tone = '') => `<div class="page-line ${tone}"><b>${who}</b><p>${html}</p></div>`;
+const row = (html) => `<div class="row">${html}</div>`;
+const home = (page) => [page.left, page.right];
+const single = (tests) => tests.includes('left') && tests.includes('right');
+
+function side(s, data) {
+  const page = pages[s.round], word = bertSays(data, page), tried = s.tests;
+  const changed = (test) => bertSays(data, page, page.tests[test]) !== word;
+  const results = tried.map((t) => line({ left: 'Other words before', right: 'Other words after', both: 'Both changed' }[t], sentence(data, page, page.tests[t], bertSays(data, page, page.tests[t])))).join('');
+  const [before, after] = parts(data, page, page.tests.both);
+  const edits = { left: `Start with “${escape(before)}”`, right: `End with “${escape(after)}”`, both: 'Change both' };
+  const pick = row(Object.keys(edits).filter(t => !tried.includes(t)).map(t => choice('test', t, edits[t])).join(''));
+  const base = { hint: s.round ? 'BERT · a second page' : 'BERT · practised filling gaps', goal: `Find out which words made it write “${word}”.` };
+  const top = big(sentence(data, page, home(page), word));
+  if (!tried.length) return { ...base, board: top + '<p>You may change the page and let BERT fill the gap again. What do you change?</p>' + pick,
+    head: s.round ? 'Is it always the right side?' : `BERT filled in “${word}”.`,
+    copy: s.round ? '<p>Only the new ending changed the first winner. Will that hold for the soup?</p>' : '<p>The word was missing. BERT could read what stands before the gap and what stands after it.</p><p>Where did it get the word from? Plan a test that can tell you.</p>' };
+  const last = tried.at(-1);
+  if (!single(tried)) return { ...base, board: look(top + results) + '<p>What do you change next?</p>' + pick,
+    head: last === 'both' ? 'Another word. But why?' : changed(last) ? 'The word changed.' : 'The word stayed.',
+    copy: last === 'both' ? '<p>You changed two things at once. Either of them could be the reason, so this test can’t tell you.</p><p>Change one side and leave the other alone.</p>'
+      : `<p>Only the words ${last === 'left' ? 'before' : 'after'} the gap were different. ${changed(last) ? 'So they matter here.' : 'This edit kept the same winner. Its chances could still have changed.'}</p><p>What about the other side?</p>` };
+  const [l, r] = [changed('left'), changed('right')];
+  return { ...base, goal: 'Read both tests together.', board: look(top + results) + (s.round ? go('step', '1', 'Try another model') : go('next', 'page', 'Test a second page')),
+    head: l && r ? 'Here, both sides matter.' : 'Only the new ending changed the winner.',
+    copy: l && r ? '<p>Another beginning gives another word, and so does another ending. A fixed rule to use just the ending would miss the effect of “suitcase”.</p><p>But that takes a page with two sides.</p>'
+      : `<p>With another beginning it still wrote “${escape(bertSays(data, page, page.tests.left))}”. With another ending it wrote “${escape(bertSays(data, page, page.tests.right))}”.</p><p>“Open” lost some of its lead when you changed the beginning. Can a different beginning change the winner too?</p>` };
+}
+
+function ahead(s, data) {
+  const page = pages[1], word = qwenSays(data, page), other = page.tests.right;
+  const prediction = cell => {
+    const [before, after] = parts(data, page, cell);
+    return `${escape(before)} <mark>${escape(qwenSays(data, page, cell))}</mark> <span class="unseen-ending">${escape(after)}</span>`;
+  };
+  if (!s.bet) return { goal: 'Qwen writes from left to right. Decide what it can know when it reaches the gap.',
+    board: line('Qwen’s first page', sentence(data, page, home(page), word), 'mine') + big(sentence(data, page, other)) + `<p>We change only the words after the gap. What will Qwen write now?</p>${row(choices('bet', [['same', `Still “${escape(word)}”`], ['other', '“Heavy”, like BERT']]))}`,
+    hint: 'Qwen3 0.6B Base · predicts the next piece like GPT', head: 'The same page, another model.',
+    copy: `<p>BERT changed its word to “${escape(bertSays(data, page, other))}” when the soup had to be carried. Will Qwen do that, too?</p>` };
+  return { goal: 'Compare the two models on the same pages.',
+    board: look('<p>Dotted boxes show what we added afterwards.</p>' + line('Qwen, first page', prediction(home(page))) + line('Other words after', prediction(other), 'mine') + line('Other words before', prediction(page.tests.left))) + go('step', '2', 'Try an unfinished sentence'),
+    hint: 'Qwen3 0.6B Base', head: `“${word}” again.`,
+    copy: `<p>${s.bet === 'same' ? 'As you expected.' : 'You expected “heavy”.'} When Qwen chooses, it has read only “${escape(parts(data, page, other)[0])}”. What comes after can’t change a word that’s chosen before.</p><p>We put the endings beside the same prediction. The model got each beginning alone. Changing “soup” to “suitcase” changes that prediction.</p>` };
+}
+
+function write(s, data) {
+  const { goes_on, start } = data.gap;
+  if (!s.writer) return { goal: 'Somebody has to write this sign. Choose a model.',
+    board: big(`${escape(start)} ${gap}`) + `<p>Nothing stands after the gap yet. Which one gets the job?</p>${row(choices('writer', [['bert', 'BERT, it reads both sides'], ['qwen', 'Qwen, it reads only what’s before']]))}`,
+    hint: 'One piece, then the next, eight times', head: 'Who can go on from here?',
+    copy: '<p>Reading both sides helped BERT fit a word into a sentence.</p><p>But this page ends at the gap.</p>' };
+  if (!s.clue || s.clue === 'later') return {
+    goal: 'A new case. Your chat needs a clue to finish a line of poetry.',
+    board: look(line('Qwen went on', escape(goes_on.qwen), s.writer === 'qwen' ? 'mine' : '') + line('BERT went on', escape(goes_on.bert), s.writer === 'bert' ? 'mine' : ''))
+      + '<p>You want the next word to rhyme with “light”. When can that clue influence the word?</p>'
+      + row(choices('clue', [['later', 'Add the clue after the word appears'], ['first', 'Include the clue in the request']])),
+    hint: 'Same start · eight guesses each', head: s.clue ? 'The word is already on the page.' : 'BERT wrote only full stops.',
+    copy: s.clue ? '<p>You can ask for a new version, but the clue arrived too late to affect the first one. When would the model need it?</p>'
+      : `<p>${s.writer === 'qwen' ? 'Your writer continued the sign.' : 'Your reader ran out of text on the right.'} BERT practised filling gaps. Qwen practised continuing text, but made up those opening hours.</p><p><b>A chat’s reply is a page without a right side.</b> Each new piece becomes part of the next beginning.</p>` };
+  return { goal: 'Put the clue where the writer can read it.', done: true,
+    board: line('Available when choosing the next word', 'End the line with a rhyme for <mark>light</mark>.') + big(`The owl flies by ${gap} until dawn.`),
+    hint: 'Your poetry request · thought experiment', head: 'The clue comes before the answer.',
+    copy: '<p>A left-to-right model can even fill a blank if you give it the whole puzzle before asking for an answer. Now both sides of that blank are on its left.</p><p>The rhyme is available. That alone can’t guarantee a good poem.</p>' };
+}
 
 export const bert = {
-  needs: ['gap', 'second'],
-  start: () => ({ at: 0, signs: [], news: [], n: 0, last: null }),
-  act(s, act, value, which, { second }) {
-    if (act === 'stage' && path[value]) return Number(value) === s.at ? s : { ...s, at: Number(value) };
-    if (act !== 'give' || !models[value]) return s;
-    if (s.at < 2) { const key = s.at ? 'news' : 'signs'; return s[key][0] === value ? s : { ...s, [key]: [value, ...s[key].filter((x) => x !== value)] }; }
-    return s.n < 2 * second.gaps.length ? { ...s, last: { n: s.n, id: value }, n: s.n + (fits(s.n, value) ? 1 : 0) } : s;
+  needs: ['gap', 'which-side'],
+  puzzle: [
+    { commit: ['test'], reveals: [{ text: 'With another beginning it still wrote', invented: true }] },
+    { commit: ['bet'], reveals: [{ text: 'What comes after can’t change a word', invented: true }] },
+    { commit: ['writer'], reveals: [{ text: 'open 24 hours a day', from: 'gap' }] },
+    { commit: ['clue'], reveals: [{ text: 'Now both sides of that blank', invented: true }] },
+  ],
+  start: () => ({ at: 0, round: 0, tests: [], bet: '', writer: '', clue: '' }),
+  act(s, act, value) {
+    if (s.at === 0) {
+      if (act === 'test' && Object.hasOwn(pages[s.round].tests, value) && !s.tests.includes(value) && !single(s.tests)) return { ...s, tests: [...s.tests, value] };
+      if (act === 'next' && value === 'page' && !s.round && single(s.tests)) return { ...s, round: 1, tests: [] };
+      if (act === 'step' && value === '1' && s.round && single(s.tests)) return { ...s, at: 1 };
+    } else if (s.at === 1) {
+      if (act === 'bet' && !s.bet && ['same', 'other'].includes(value)) return { ...s, bet: value };
+      if (act === 'step' && value === '2' && s.bet) return { ...s, at: 2 };
+    } else if (act === 'writer' && !s.writer && ['bert', 'qwen'].includes(value)) return { ...s, writer: value };
+    if (s.writer && s.clue !== 'first' && act === 'clue' && ['first','later'].includes(value)) return { ...s, clue: value };
+    return s;
   },
-  draw({ at, signs, news, n, last }, { gap, second: { gaps } }) {
-    const job = { path, at, freeSteps: true, actions: '' };
-    if (at === 0) {
-      const now = signs[0], both = signs.length === 2, rows = [3, 1, 2].map((k) => gap.notices[k]);
-      return { ...job, hint: 'Three damaged signs', head: !now ? 'One word has faded on each sign.' : now === 'bert' ? 'Three endings, and the words fit.' : 'The same word on every sign.',
-        board: look(sheet('signs', 'Old signs', rows.map((x) => line(`${gap.start} ${gapMark}${escape(x.end)}`)).join('')) + desks + (now ? table(['The shop is …', ...signs.map((id) => models[id])], ...rows.map((x) => [`… ${escape(x.end.trim())}`, ...signs.map((id) => { const w = id === 'bert' ? x.bert[0] : gap.qwen[0]; return `<b>${escape(w.word)}</b> ${percent(w.share)}`; })])) : '')) + small,
-        copy: !now ? '<p>Which word belongs in each gap? Say it to yourself first. Then drag the signs to one of the two models, or press its desk.</p>'
-          : `<p>${now === 'bert' ? 'The beginning is the same each time. Only the words after the gap differ, and BERT used them.' : 'Up to the gap, all three signs say “The shop is”. Qwen reads no further, so its guess has to be the same.'}</p><p>${both ? 'Then why do all chats use a model like Qwen? Step 2 shows it.' : 'Now give the same signs to the other model.'}</p>` };
-    }
-    if (at === 1) {
-      const now = news[0], both = news.length === 2;
-      return { ...job, hint: 'Nothing comes after the beginning', head: !now ? 'A new sign needs an author.' : now === 'bert' ? 'Eight full stops.' : 'It writes a sentence.',
-        board: look(sheet('new', 'The new sign so far', line(`${gap.start} ${gapMark}`)) + desks + news.map((id, i) => slip(`${models[id]} · eight pieces, one after the other`, line(escape(gap.goes_on[id])), i ? '' : 'answer')).join('')) + small,
-        copy: !now ? '<p>This time there is only a beginning. The model adds one piece, then the next one, eight times. Who gets the job?</p>'
-          : `<p>${now === 'bert' ? 'With nothing on the right, BERT ends the sentence. We gave it a new gap each time, and it did the same again.' : 'Going on is what Qwen has practised. But nobody told it the opening times. It made them up.'}</p><p>${both ? 'Step 3 has fresh sentences for both.' : 'Let the other model try the same sign.'}</p>` };
-    }
-    const end = n === 2 * gaps.length, paper = (k) => { const { start, end: rest } = gaps[k >> 1]; return k % 2 ? `${escape(start)} ${gapMark}` : join(start, gapMark, rest); };
-    const answer = ({ n: k, id }) => { const g = gaps[k >> 1]; return k % 2 ? escape(g.goes_on[id]) : `${join(g.start, `<mark>${escape(g[id][0].word)}</mark>`, g.end)} <span class="sub">${percent(g[id][0].share)}</span>`; };
-    const ok = last && fits(last.n, last.id), gapJob = last && last.n % 2 === 0;
-    const why = !last ? '' : gapJob ? (ok ? `BERT read both sides. ${gaps[last.n >> 1].bert[0].share < 0.5 ? 'Its best guess has a small chance, so read the sentence before you use it.' : 'The words after the gap helped it.'}` : 'Qwen chose its word before it could read the rest of the sentence. If it fits, that’s luck.')
-      : ok ? 'Qwen goes on without a right side. Whether the text is true or useful is another question.' : 'BERT looks for a right side, and there is none.';
-    return { ...job, done: n >= 2, hint: end ? 'All six papers are done' : `Paper ${n + 1} of ${2 * gaps.length}`, head: end ? 'Each model got the job it had practised.' : !last ? 'Who gets this one?' : ok ? 'That’s the job it has practised.' : 'Not the job it has practised.',
-      board: look((end ? '' : sheet(`paper${n}`, n % 2 ? 'Write on' : 'Fill the gap', line(paper(n))) + desks) + (last ? slip(`${models[last.id]} · ${last.n % 2 ? 'wrote on' : 'filled the gap'}`, line(answer(last)), 'answer') : '')) + small,
-      copy: `${last ? `<p>${why}</p>` : '<p>Fresh sentences, mixed jobs. Read each paper before you hand it over.</p>'}<p>${n >= 2 ? '<b>A chat has no right side.</b> The answer doesn’t exist yet, so it needs the model that writes on.' : ok === false ? 'Give the paper to the other model.' : last ? 'The next paper starts with the same words.' : 'Is there something after the gap?'}</p>` };
+  draw(s, data) {
+    return { path, at: s.at, actions: '', done: false, ...[side, ahead, write][s.at](s, data) };
   },
-  tell(s, data) { const v = this.draw(s, data); return `${v.hint}. ${v.head}`; },
+  tell(s, data) {
+    const view = bert.draw(s, data);
+    return `${view.head} ${view.copy.replace(/<[^>]*>/g, ' ')}`.replace(/\s+/g, ' ').trim();
+  },
 };
