@@ -1,4 +1,5 @@
 // Lessons 29 to 32 are part 6, using a language model. Lesson 33 is part 7, the review.
+import { numberOf } from '../structure.js';
 import { flow, loop, sequence } from '../diagram.js';
 import { bars, cards, table } from '../kit.js';
 
@@ -25,7 +26,7 @@ export const memory = {
     '## Your own documents',
     'A company has far more documents than fit into the folder. So a program cuts them into passages, and searches those first.',
     sequence(['You', 'The program', 'The model'], [0, 1, 'your question'], [1, 1, 'finds the passages that match'], [1, 2, 'your question and these passages'], [2, 0, 'an answer from what is in front of it']),
-    'Often it compares lists of numbers for this, like the ones in lesson 15, so that “money back” also finds a passage about refunds. This is called [retrieval, or RAG](rag). If the search brings the wrong passage, the answer is wrong too and sounds just as good. ==So open the source that it names.== In the task a program could search for the exact order number. A question in other words is harder to match.',
+    `Often it compares lists of numbers for this, like the ones in lesson ${numberOf('rows')}, so that “money back” also finds a passage about refunds. This is called [retrieval, or RAG](rag). If the search brings the wrong passage, the answer is wrong too and sounds just as good. ==So open the source that it names.== In the task a program could search for the exact order number. A question in other words is harder to match.`,
     '## When everything fits',
     'In some long inputs, a model can [overlook information in the middle](middle). In our experiment the question and all the orders fit. Moving one line changed the answer. ==Making a window larger gives you room, without guaranteeing that the model will use every detail.==',
   ],
@@ -58,9 +59,9 @@ export const uneven = {
   short: 'What is hard for a model is not what is hard for us. So one good answer says little about the next.',
   happened: [
     '## Letters and contracts',
-    cards(['Hard for the model', 'Counting the letters in a word. It gets pieces and not letters, as you saw in lesson 13.'], ['Easy for the model', 'Summarising a contract. Texts and their summaries were everywhere in the library.', 'mint']),
+    cards(['Hard for the model', `Counting the letters in a word. It gets pieces and not letters, as you saw in lesson ${numberOf('pieces')}.`], ['Easy for the model', 'Summarising a contract. Texts and their summaries were everywhere in the library.', 'mint']),
     '## Sums',
-    'When the model has to give a total straight away, it can miss a part of the calculation. You saw this in lesson 26. With written steps it gets easier. With a calculator or a small program the calculation itself is right, but the model can still put in a wrong number or choose the wrong operation, so look at those. That is why ==good chats write a program for you when they have to calculate or count==, and let the computer run it.',
+    `When the model has to give a total straight away, it can miss a part of the calculation. You saw this in lesson ${numberOf('practice')}. With written steps it gets easier. With a calculator or a small program the calculation itself is right, but the model can still put in a wrong number or choose the wrong operation, so look at those. That is why ==good chats write a program for you when they have to calculate or count==, and let the computer run it.`,
     '## A different scale',
     'We measure difficulty by how hard something is for us. The model has a different scale. This is what helps it:',
     cards(['Practice', 'It has often seen something similar.'], ['Information', 'What it needs is in front of it.', 'blue'], ['Time', 'It may take its time and write steps.', 'mint']),
@@ -118,7 +119,7 @@ export const tools = {
     'It works in the other direction too. ==If the model may write pieces that stand for sound, it can speak.== In 2024 OpenAI trained [GPT-4o](gpt4o) on text, pictures and sound in the same network. Many programs that make pictures work differently, though: [they start with noise and clean it up step by step](noise) until a picture is there.',
   ],
   real: [
-    'Since 2025, models have been [trained to use tools while they think](o3): search, look at the result, search again with better words. ==They learn this by practice==, as in lesson 26, in thousands of small invented worlds with tasks whose result can be checked.',
+    `Since 2025, models have been [trained to use tools while they think](o3): search, look at the result, search again with better words. ==They learn this by practice==, as in lesson ${numberOf('practice')}, in thousands of small invented worlds with tasks whose result can be checked.`,
   ],
   sources: ['toolformer', 'pictures', 'gpt4o', 'noise', 'o3'],
   watch: ['intro', 1663, 'a model that uses tools'],
@@ -154,7 +155,7 @@ export const attacks = {
     '## Prompt injection',
     'Somebody hides an order in a text that the model will read: in a mail, on a web page, in white letters on a white background. For the model, ==your instruction and the text of the stranger are pieces of the same kind==. Training teaches it to tell them apart, and that works more and more often, but never always.',
     '## Jailbreak',
-    'Here the user tries to get around the rules: tell it a story, ask in a rare language, let it play a role. ==The rules of a model are not a lock.== They are habits from the folder in lesson 24, and for every habit there is a situation that nobody practised.',
+    `Here the user tries to get around the rules: tell it a story, ask in a rare language, let it play a role. ==The rules of a model are not a lock.== They are habits from the folder in lesson ${numberOf('replies')}, and for every habit there is a situation that nobody practised.`,
     '## Data poisoning',
     'This starts earlier. Somebody puts prepared texts on the internet and hopes that they end up in a library. In 2025 [researchers showed](poison) how little is needed. ==About 250 documents were enough== to make models of different sizes write nonsense when a certain word appeared, no matter how large the library was.',
     '## Protection around the model',

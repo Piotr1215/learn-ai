@@ -1,4 +1,5 @@
 // Lesson 8. One step size under the learner's hand: five corrections on a hill, then a whole training run, then a replay of a calculated training run.
+import { numberOf } from '../structure.js';
 import { training } from '../data.js';
 import { hill, hillLoss, hillSlope, lines } from '../draw.js';
 import { choice, go, look, quiet, slider, stats, table } from '../kit.js';
@@ -64,7 +65,7 @@ function repair(index) {
   const size = rates[index], { low, calm } = fits(size), seen = practiseAt(size), ok = low && calm, moved = index !== careful;
   return { hint: need, head: ok ? 'He gets there without a jump.' : low ? 'It ends low, but look at the start.' : size < rates[careful] ? 'Even slower.' : 'Too slow for 100 steps.',
     board: look(curve([[`Rate ${rates[careful]}`, rates[careful], '#356ACA'], ...(moved ? [[`Rate ${size}`, size, '#EE6A3F', '3 11']] : [])]) + stats(['Loss at the end', cost(seen.at(-1))], ['Highest loss', Math.max(...seen).toFixed(2)])) + slider('sorter', 'Learning rate for the cause sorter', { min: 0, max: rates.length - 1, step: 1, value: index, words: size }),
-    copy: `<p>In lesson 5 you trained Pip on two pairs. Here he uses all three clues and eight pairs to group complaints by cause. On the hill, 0.3 was a good rate. Here it leaves a loss of ${cost(practiseAt(0.3).at(-1))}.</p><p>${ok ? 'The slopes of this loss are much smaller, so the same rate makes shorter steps. A rate that threw him out of the valley can be fine here.' : low ? `The loss climbs to ${Math.max(...seen).toFixed(2)} before it falls. This small sorter recovers. A large model may not, and days of work are gone.` : 'Move the rate and watch the whole run change.'}</p>` };
+    copy: `<p>In lesson ${numberOf('neuron')} you trained Pip on two pairs. Here he uses all three clues and eight pairs to group complaints by cause. On the hill, 0.3 was a good rate. Here it leaves a loss of ${cost(practiseAt(0.3).at(-1))}.</p><p>${ok ? 'The slopes of this loss are much smaller, so the same rate makes shorter steps. A rate that threw him out of the valley can be fine here.' : low ? `The loss climbs to ${Math.max(...seen).toFixed(2)} before it falls. This small sorter recovers. A large model may not, and days of work are gone.` : 'Move the rate and watch the whole run change.'}</p>` };
 }
 
 function care({ desk, n, running, tried }) {

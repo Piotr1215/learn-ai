@@ -1,4 +1,5 @@
 // Learning shop rules and checking current facts. The recorded answers come from data/answers.json (Qwen3 0.6B Base and Qwen3 0.6B).
+import { numberOf } from '../structure.js';
 import { flow, sequence } from '../diagram.js';
 import { bits, cards, facts, more, table } from '../kit.js';
 
@@ -208,8 +209,8 @@ export const adapter = {
   short: 'LoRA is a way to fine-tune a model. The original weights still do their work. A few new weights learn a correction that gets added to their result.',
   happened: [
     '## What you taught it',
-    'A star means “answer first”. Every unstarred message in the training inbox means “later”. ==You supplied the right answer for each example.== That is supervised fine-tuning, like the good replies in lesson 24.',
-    'In lesson 25 you compared replies. A judge learned your preferences and rewarded the apprentice. That was reinforcement learning from human feedback, or RLHF. Both methods can use LoRA. ==The learning method decides what to learn from. LoRA decides which weights can change.==',
+    `A star means “answer first”. Every unstarred message in the training inbox means “later”. ==You supplied the right answer for each example.== That is supervised fine-tuning, like the good replies in lesson ${numberOf('replies')}.`,
+    `In lesson ${numberOf('preference')} you compared replies. A judge learned your preferences and rewarded the apprentice. That was reinforcement learning from human feedback, or RLHF. Both methods can use LoRA. ==The learning method decides what to learn from. LoRA decides which weights can change.==`,
     '## What a step changes',
     'Your browser took your training messages as one batch. For each one, the model made a guess. The loss function measured the errors against your labels. Backpropagation worked out how each weight in the add-on contributed.',
     '==One training step updates the add-on’s weights once.== Your browser repeated that step 200 times. The loss shown with the test measures how well the model fits the examples you gave it.',

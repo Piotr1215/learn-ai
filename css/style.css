@@ -121,13 +121,17 @@ main>.plain:first-child{margin-top:3em}
 .lesson{padding-bottom:4em}
 .opening{max-width:var(--prose);margin:clamp(26px,3vw,50px) auto 1.7em}
 .opening h1{margin:.22em 0 .5em}
+.new-words{max-width:var(--prose);margin:0 auto 1.4em;padding-top:.85em;border-top:1px solid var(--line)}
+.new-words h2{font-size:1.28em;margin-bottom:.6em}
+.new-words .terms{row-gap:.44em}
+@media(max-width:700px){.new-words .terms{row-gap:0}.new-words .terms dd{margin-bottom:.55em}}
 .about{font-weight:700}
 .shopline{position:relative;margin-top:1.3em;min-height:8.4em}
 .shopline img{position:absolute;width:8.4em;right:calc(100% + 1.3em);top:0}
 .shopline h2{font:900 1.03em/1.3 Lato;letter-spacing:0;margin-bottom:.3em}
 .paper{background:var(--card);border:1.5px solid var(--edge);border-radius:20px;box-shadow:0 6px var(--lift);padding:clamp(14px,2vw,34px)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.top h2,.check h2{font:900 1.2em/1.2 Lato,sans-serif;letter-spacing:0}
+.top h2 .concept{color:var(--act);font-size:.84em;display:inline-block;margin-right:.65em;border-right:1px solid var(--edge);padding-right:.65em}.top h2,.check h2{font:900 1.2em/1.2 Lato,sans-serif;letter-spacing:0}
 .tools button{color:var(--muted);padding:6px 10px}
 .goal{border-bottom:1px solid var(--line);padding-bottom:.9em;margin-bottom:1.2em;max-width:none}
 .stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start;gap:clamp(20px,3vw,52px)}
@@ -464,7 +468,7 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .lesson{padding-bottom:1em}
 .onstage .look>.drawing:has(+.slip){max-height:21vh}
 @media(min-width:1500px) and (min-height:900px){.onstage main{zoom:1.14;--max:86rem}.onstage .opening{margin:.6em 0 .5em}.onstage .paper{padding-block:.9em}.onstage :is(td,th){padding-block:.12em}}
-.onstage .turn{display:flex;justify-content:space-between;margin-top:1.2em}
+.onstage .turn{display:flex;align-items:center;justify-content:space-between;gap:.6em;margin-top:1.2em}
 
 @media(min-width:1500px){:root{--max:93rem;--bar:84px}}
 @media(max-width:1180px){.shopline{display:flow-root;min-height:0}.shopline img{position:static;float:right;width:6em;margin:.2em 0 .6em 1em}}
@@ -634,7 +638,7 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .artboard>.drawing:has(+.key+.look .slip){max-height:29vh}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
-@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+@media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
 /* The working inbox and its answer key. */
 .priority-list,.priority-bin{border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--slip)}
 .mail-row,.priority-bin>div{display:grid;width:100%;grid-template-columns:1fr auto;align-items:center;gap:.7em;text-align:left;padding:.75em .9em;font:inherit;line-height:1.33;color:var(--fg);min-height:56px}
@@ -786,7 +790,38 @@ p.key .two:before{border-top:4px dashed var(--red)}
  .paper-sheet{min-height:9em;padding:.85em}
 }
 
-/* Lesson 4. Each station makes the source of the training signal visible. */
+/* Teaching Pip a reply and checking his refund. */
+.reply-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:.38em .6em}
+.reply-form p{grid-column:1/-1;margin:0}
+.reply-form .primary{min-height:2.9em}
+.reply-form .primary:disabled{opacity:1;color:var(--muted);background:var(--bg);border-color:var(--line);box-shadow:none}
+.reply-form .field{min-width:0}
+.reply-form .field input{min-width:0}
+.practice-order .body{display:grid;gap:.5em}
+.practice-order .order-heading{display:flex;align-items:center;justify-content:space-between}
+.practice-order .order-heading button{font-size:inherit;min-height:44px;padding:0 .25em}
+.practice-order .receipt-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+.practice-order .receipt-row .field{display:grid;grid-template-rows:1fr auto;min-width:0}
+.practice-order .receipt-row input{min-width:0}
+.practice-order .body>p{margin:0}
+.practice-order .row{align-items:center;gap:.45em}
+.practice-order .row>button:first-of-type{margin-left:auto}
+.practice-order .choice{padding:.4em .65em;min-height:44px}
+.practice-order .choice[aria-pressed=true]{background:var(--act);color:var(--on)}
+.refund-check{display:grid;gap:.5em}
+.refund-check .vote-table span{display:grid;grid-template-columns:minmax(9em,1fr) auto;flex:1;gap:.5em}
+.refund-check .vote-table em{font-style:normal;font-variant-numeric:tabular-nums}
+.refund-check .vote-table b{width:7em;text-align:right}
+.refund-check p{margin:0}
+.onstage .artboard:has(.reply-form,.practice-order,.rating-pair,.read-meter){gap:.5em}
+.onstage .artboard:has(.reply-form,.practice-order,.rating-pair,.read-meter) .slip{padding-block:.45em}
+@media(max-width:680px){
+  .practice-order .receipt-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reply-form{grid-template-columns:1fr}
+  .practice-order .row>button:first-of-type{margin-left:0}
+  .refund-check .vote-table span{display:flex;flex-direction:column;gap:0}
+  .refund-check .vote-table b{width:auto}
+}
 .read-meter{display:grid;gap:.45em;font-size:var(--sm);font-weight:700}
 .read-meter progress{width:100%;height:.85em;border:0;background:var(--line);border-radius:1em;overflow:hidden;accent-color:var(--good)}
 .read-meter progress::-webkit-progress-bar{background:var(--line)}
@@ -814,6 +849,8 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .clue-grid>:nth-child(-n+3){background:var(--wash);font-weight:700}
 .clue-grid b{text-align:center}.clue-grid>:nth-last-child(-n+3){border:0}
 .loss-paper{background:#fff8df;border:2px solid var(--ink);border-radius:10px;padding:1em 1.15em;color:var(--ink);box-shadow:0 6px var(--marker);font-variant-numeric:tabular-nums}
+.loss-paper .sub{color:inherit}
+.loss-paper h4{margin:0 0 .6em}
 .loss-paper>h3{font-size:1.15em;letter-spacing:.02em}
 .audit-line,.bill-total{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 3.15em;align-items:center;gap:.45em;font-size:var(--sm);padding:.63em 0;position:relative}
 .audit-line b:last-of-type{text-align:right}
@@ -860,8 +897,10 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .chapters i{display:grid;place-items:center;flex:none;width:1.7em;height:1.7em;font-style:normal;border:2px solid currentColor;border-radius:50%}
 .chapters [aria-current]{color:var(--fg)}
 .chapters [aria-current] i{background:var(--gold);color:var(--ink);border-color:var(--gold)}
-.after-work:not(:empty){border-top:1px solid var(--line);margin-top:1em;padding-top:.7em;font-size:var(--sm)}
+.after-work:not(:empty){display:flex;align-items:center;flex-wrap:wrap;gap:.5em 1em;border-top:1px solid var(--line);margin-top:1em;padding-top:.75em;font-size:var(--sm)}
+.after-work b{flex-basis:100%}
 .after-work a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:550px){.after-work:not(:empty){display:grid;text-align:center}.after-work b{margin:0}.after-work a{justify-content:center}}
 
 /* The desk is drawn against a fixed scale so the edge tracks the slider. */
 .replay,.comparison,.order-check{display:grid;min-width:0;gap:.45em}
@@ -903,14 +942,21 @@ p.key .two:before{border-top:4px dashed var(--red)}
   .weights-work .slider{grid-template-columns:1fr}
   .weights-work .slider label,.weights-work .slider output{grid-column:1;justify-self:start}
 }
-.history-test .body>p+p{margin-top:.4em}
-.history-test .field{margin-block:.45em}
-.history-test .check-line{border-top:1px solid var(--line);padding-top:.4em}
-.history-test .check-line b{display:block}
-.history-dates select{max-width:100%;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--edge);border-radius:.35em;min-height:44px}
-.history-dates .rail{margin:.5em 0}
-.history-dates .bits{margin:.35em 0}
-
+.history-dates{display:grid;gap:.45em}
+.history-side{display:grid;grid-template-columns:6.4em 1fr;gap:.5em;align-items:baseline}
+.history-dates h4{margin:0;font-size:var(--sm)}
+.history-years,.history-options{display:flex;flex-wrap:wrap;gap:.4em}
+.history-years .choice{min-height:44px;padding:.3em .6em;font-size:var(--sm)}
+.look:has(>.history-dates) .slip .bits{margin:.6em 0}
+.history-options{margin:.6em 0}
+.history-options .choice{min-height:44px;padding:.4em .8em;text-align:left}
+@media(min-width:981px){.onstage .stage:has(.history-dates){grid-template-columns:minmax(0,1fr) 21em}}
+.rule-maker{display:grid;gap:.45em;overflow-wrap:anywhere}
+.rule-tests{list-style:none;padding:0;display:grid;gap:.5em}
+.rule-tests li{display:grid;grid-template-columns:1fr minmax(7.5em,30%);align-items:center;gap:.7em;padding:.6em .8em;border:1px solid var(--edge);background:var(--slip);border-radius:10px}
+.rule-tests b{font-size:var(--sm);line-height:1.28}
+.rule-tests .label{display:block}
+@media(max-width:700px){.history-side,.rule-tests li{grid-template-columns:1fr;gap:.25em}.history-options{display:grid}}
 /* The training controls sit beside the examples and their live results. */
 .training-controls{display:flex;flex-wrap:wrap;gap:.45em}
 .training-example{display:grid;gap:.35em}

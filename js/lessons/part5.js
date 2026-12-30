@@ -1,4 +1,5 @@
 // Learning from the shop’s notes. The small run comes from data/growing.json, the answers from data/labels.json.
+import { numberOf } from '../structure.js';
 import { bars, cards, stats, table } from '../kit.js';
 
 export const reading = {
@@ -18,9 +19,9 @@ export const reading = {
     '## A model of our own',
     'For this lesson we trained a model ourselves, a transformer with 3.5 million weights, on the 8,826 notes of our library.',
     table(['Steps', 'Loss on new notes', 'What it writes'], ['0', '7.02', '“frect serh muchat…”'], ['50', '4.76', '“the.”'], ['200', '2.58', '“closed, but I’ll be back soon.”'], ['400', '2.25', '“closed, but I’ll be there soon.”']),
-    'Our counting sheet from lesson 14 had 2.80. ==By step 200 the network has beaten it.== Each row pairs a saved version’s writing with its loss on new notes, measured before its next update.',
+    `Our counting sheet from lesson ${numberOf('counting')} had 2.80. ==By step 200 the network has beaten it.== Each row pairs a saved version’s writing with its loss on new notes, measured before its next update.`,
     '## Learning by heart',
-    'Then we let it go on reading the same notes, and something happens that you know from lesson 11. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. ==The model has begun to learn the library by heart.==',
+    `Then we let it go on reading the same notes, and something happens that you know from lesson ${numberOf('exam')}. On the notes in the library, the loss keeps falling, almost to zero. On new notes it rises again. ==The model has begun to learn the library by heart.==`,
     'In the end we gave it the beginnings of 83 notes from the library and of 75 notes that it had never read. This is how many it recited word for word:',
     bars([{ name: 'From the library', share: 47 / 83, words: '47 of 83', tone: 'picked' }, { name: 'New notes', share: 2 / 75, words: '2 of 75' }]),
     '## A larger library',
@@ -112,7 +113,7 @@ export const base = {
     '## A dreamer of documents',
     'So a base model isn’t an assistant that is still a bit clumsy. It is something else: ==a program that dreams up documents of the kind it has read==. Every question is for it the beginning of some web page.',
     '## A blurred memory',
-    'In lesson 21 we called the weights a very strong summary of the library. That explains a lot of what a base model does. It has read trillions of pieces of text, and its file has room for only a tiny part of them.',
+    `In lesson ${numberOf('reading')} we called the weights a very strong summary of the library. That explains a lot of what a base model does. It has read trillions of pieces of text, and its file has room for only a tiny part of them.`,
     cards(['Kept well', 'What stood there in thousands of places, such as the capital of France.', 'mint'], ['Blurred or gone', 'What stood there once.']),
     'So it remembers the library like you remember a book you read a year ago. ==If you need the exact words, put the page in front of it.==',
     '## A pattern from a few examples',

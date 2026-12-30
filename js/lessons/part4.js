@@ -1,4 +1,5 @@
 // Reading customer messages and drafting replies. The numbers come from data/inside.json and data/answers.json (Qwen3 0.6B and BERT).
+import { numberOf } from '../structure.js';
 import { flow, loop } from '../diagram.js';
 import { bars, cards, facts, table } from '../kit.js';
 
@@ -64,7 +65,7 @@ export const attention = {
     'So the average gets weights, and ==each piece decides for itself how much to take from whom==. For this every piece makes three new lists out of its row.',
     cards(['Query', 'What am I looking for?', 'blue'], ['Key', 'What do I have to offer?'], ['Value', 'What do I hand over?', 'mint']),
     '## From a match to a share',
-    'Then comes the calculation from lesson 15, multiply and add up, for a piece and every piece before it.',
+    `Then comes the calculation from lesson ${numberOf('rows')}, multiply and add up, for a piece and every piece before it.`,
     flow(['Query meets key', 'a good match gives a high number'], ['Shares', 'that make 100% together'], ['Mix', 'the values, by these shares']),
     'In the example you opened, ==“is” takes 45.7% from “shop”==. That is one look in one layer. The next lesson shows how different the others are.',
     '## Shares and needs',

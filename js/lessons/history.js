@@ -1,21 +1,24 @@
-// Lesson 3. Dates and claims are checked against the sources in sources.md.
+// The dated timeline. Dates and claims are checked against the sources in sources.md.
 import { inside } from '../diagram.js';
 import { cards } from '../kit.js';
 
 export const history = {
   slug: 'history',
-  job: 'catch a complaint that Pip missed',
-  name: 'Rules and examples',
-  title: 'From rules to learning from examples',
-  question: 'Can a rule recognise the same complaint in different words?',
-  where: ['Pip can now suggest a replacement. To know who needs one, he has to recognise a complaint even when the customer never uses the word “broken”.'],
-  idea: ['Imagine the shop had a sheet of replies beside the phone. One rule says to offer a replacement when the caller says “broken”. How far could you get by adding more words to that sheet?'],
-  task: 'Add a phrase from the missed complaint. Check that Pip offers a replacement only to customers who need one.',
-  done: 'A rule can recognise one new phrase and still overlook another. A broad rule can also make an offer to the wrong person.',
+  job: 'predict what an earlier program would do',
+  name: 'A short history',
+  title: 'From counting words to ChatGPT',
+  question: 'How did guessing words become a chat?',
+  where: ['A chat writes by guessing the next piece of text. Claude Shannon described that idea in 1948. ChatGPT opened in 2022. What had to change in between?'],
+  idea: ['Imagine a shelf in the storeroom with a program from each of these years. Pip takes one down and gives it a small job from the shop. Each program can do something new. Many of them also miss something you would notice at once.'],
+  task: 'Choose a year and predict what the program would do. Get one right from before 2000 and one from 2012 or later.',
+  done: 'You compared an early program with a later one and saw what each could do.',
   // `job` is the box before the answer and `result` the box after it: * lights a piece up. An option is what it says, why, and whether it is right.
+  // `gain` is what was new that year, in one line. It introduces the question and comes back in the comparison at the end.
+  // Years open in any order, so no stop relies on another one.
   stops: [
     {
       year: '1948', name: 'Counting', who: '[Claude Shannon](shannon)',
+      gain: 'It counts which word follows another.',
       what: 'Shannon wants to know how predictable English is. He picks each word according to how often it follows the one before, and gets lines that look like English from a distance. Three years later he lets people guess the next letter of a text, one after the other. It is the exercise that every language model does today.',
       job: ['The shop is', '→', 'open 12', 'closed 4', 'red 1'], result: ['*The mug is', '→', 'open 12', 'closed 4', 'red 1'],
       ask: 'His table says that “open” often follows “is”. Now you change “The shop is …” to “The mug is …”. What happens to the chance of “open”?',
@@ -26,7 +29,8 @@ export const history = {
     },
     {
       year: '1958', name: 'The perceptron', who: '[Frank Rosenblatt](perceptron)',
-      what: 'A machine that isn’t given rules. It gets examples and answers, and it changes its own weights after every mistake. This is the first artificial neuron that learns. In 1969 [Marvin Minsky and Seymour Papert](perceptrons) showed what a single layer of them can’t do, and for a while many people lost interest.',
+      gain: 'It changes itself after a mistake.',
+      what: 'A machine that isn’t given rules. It gets examples and answers, and it changes its own numbers after every mistake. It is called an artificial neuron, and it is the first one that learns. In 1969 [Marvin Minsky and Seymour Papert](perceptrons) showed what a single row of them can’t do, and for a while many people lost interest.',
       job: ['mug 1', '+', 'teapot 1', '→', '?'], result: ['*mug 1', '+', '*teapot 1', '→', '*gift'],
       ask: 'You give a gift to everybody who buys a mug or a teapot, but not to people who buy both. The machine adds a point for each, and gives the gift from one point on. What does somebody get who buys both?',
       options: [
@@ -36,6 +40,7 @@ export const history = {
     },
     {
       year: '1966', name: 'Rules', who: '[Joseph Weizenbaum](eliza)',
+      gain: 'ELIZA answers with rules that a person wrote.',
       what: 'ELIZA plays a therapist. Type “I am sad about my mother”, and it asks you to tell it more about your family. It looks for certain words and turns your sentence around. Some people were sure that it understood them.',
       job: ['I am sad.', '→', 'I am sorry to hear you are sad.'], result: ['The parcel is late.', '→', '*Please go on.'],
       ask: 'You type “The parcel is late.” What could ELIZA answer?',
@@ -46,9 +51,10 @@ export const history = {
     },
     {
       year: '1986', name: 'Backpropagation', who: '[David Rumelhart, Geoffrey Hinton, Ronald Williams](backprop)',
-      what: 'Now networks with several layers can learn. The mistake at the end is passed backwards, and every weight finds out how much it contributed. Others had worked out the mathematics earlier. This paper showed what it is good for. But computers were slow, and there were few examples to learn from.',
+      gain: 'Several layers learn from the same mistake.',
+      what: 'Artificial neurons can be stacked in layers, and each layer works on the results of the one before. Now all the layers can learn. The mistake at the end is passed backwards, and every number finds out how much it contributed. Others had worked out the mathematics earlier. This paper showed what it is good for. But computers were slow, and there were few examples to learn from.',
       job: ['mug, teapot', '→', 'layer', '→', 'layer', '→', 'gift'], result: ['mug, teapot', '←', '*layer', '←', '*layer', '←', '*mistake'],
-      ask: 'The machine still gives the gift to people who buy both. You mark that as wrong. Which numbers can change now?',
+      ask: 'You want to give a gift for a mug or a teapot, but not for both. The machine gives it for both, and you mark that as wrong. Which numbers can change now?',
       options: [
         ['Only the ones in the last step.', 'That is where you saw the mistake. But an earlier layer could have noticed that both things were bought.'],
         ['The ones in earlier steps too.', 'Yes. The mistake travels back through all the layers. So an early one can learn to notice the pair, and the last one can leave it out.', true],
@@ -56,6 +62,7 @@ export const history = {
     },
     {
       year: '1998', name: 'The spam filter', who: '[Mehran Sahami and others](spam)',
+      gain: 'It learns from sorted mail which words to look for.',
       what: 'Somebody sorts a pile of mails, and the program counts which words are common in spam. It is a simple method, and it puts a program that learns from examples into everybody’s inbox.',
       job: ['*prize', '+', '*free', '+', '*click', '→', 'spam'], result: ['reward', '+', '*free', '+', '*click', '→', 'spam?'],
       ask: 'The filter has often seen “prize” in junk mail, and “reward” never. A new mail says “Claim your reward”. What does the filter make of that word?',
@@ -65,8 +72,9 @@ export const history = {
       ],
     },
     {
-      year: '2012', name: 'Large networks on graphics cards', who: '[Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton](alexnet)',
-      what: 'A network called AlexNet wins a contest for recognising photos, by a wide margin. The recipe is old: layers and backpropagation. New are more than a million labelled photos, and graphics cards, which were made for games and are very good at multiplying many numbers at once.',
+      year: '2012', name: 'Learning on graphics cards', who: '[Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton](alexnet)',
+      gain: 'AlexNet learns from more than a million photos and their names.',
+      what: 'A program called AlexNet wins a contest for recognising photos, by a wide margin. The recipe is old: layers that learn from their mistakes. New are more than a million labelled photos, and graphics cards, which were made for games and are very good at multiplying many numbers at once.',
       job: ['photo', '→', 'layer', 'layer', 'layer', '→', '?'], result: ['photo', '→', 'layer', 'layer', 'layer', '→', '*teapot', 'cup', 'cat'],
       ask: 'You show it a photo of one of your teapots. What can AlexNet do with it?',
       options: [
@@ -76,7 +84,8 @@ export const history = {
     },
     {
       year: '2013', name: 'A place for every word', who: '[Tomas Mikolov and others at Google](word2vec)',
-      what: 'word2vec reads a lot of text and gives every word a list of numbers, like a place on a map. Words that are used in similar sentences end up close together. “Prize” and “reward” are neighbours now, and nobody had to say so.',
+      gain: 'Every word gets a place, like on a map. Words that are used alike are neighbours.',
+      what: 'word2vec reads a lot of text and gives every word a list of numbers, like a place on a map. Words that are used in similar sentences end up close together. “Prize” and “reward” become neighbours, and nobody has to say so.',
       job: ['mug', 'cup', '                    ', 'invoice'], result: ['a gift', '→', '*bow', '←', 'the stage'],
       ask: '“Put a bow on the gift.” “Take a bow on the stage.” How many places does “bow” get on this map?',
       options: [
@@ -86,6 +95,7 @@ export const history = {
     },
     {
       year: '2014', name: 'Attention', who: '[Dzmitry Bahdanau, Kyunghyun Cho, Yoshua Bengio](align)',
+      gain: 'A translation program can look back at any word.',
       what: 'A translation program had to squeeze a whole sentence into one list of numbers before it could start. Now it may look back at every word of the original, and it learns where to look for each word it writes.',
       job: ['the', 'red', 'mug', '→', 'la', 'tasse', '▢'], result: ['the', '*red', 'mug', '→', 'la', 'tasse', '*rouge'],
       ask: '“The red mug” is “la tasse rouge” in French. The program is about to write the last word. Where can it look?',
@@ -96,7 +106,8 @@ export const history = {
     },
     {
       year: '2017', name: 'The transformer', who: '[Ashish Vaswani and seven others at Google](transformer)',
-      what: 'The paper is called “Attention Is All You Need”. They leave out the reading one after the other. All words are worked on at the same time, and attention connects them. Nearly every large language model is built on this design. It is the T in ChatGPT.',
+      gain: 'It works on all the words at once.',
+      what: 'The paper is called “Attention Is All You Need”. Earlier programs read a text one word after the other. This one works on all the words at the same time, and attention, a way to look back at other words, connects them. Nearly every large language model is built on this design. It is the T in ChatGPT.',
       job: ['Your', 'order', 'is', 'ready'], result: ['*Your', '*order', '*is', '*ready'],
       ask: 'You give the new program “Your order is ready”. When does it start to work on “ready”?',
       options: [
@@ -106,7 +117,8 @@ export const history = {
     },
     {
       year: '2018', name: 'GPT and BERT', who: '[OpenAI](gpt1), and [Jacob Devlin and others at Google](bert)',
-      what: 'The text itself becomes the teacher. GPT hides the next word and guesses it. BERT hides words in the middle and may look at both sides. No labels are needed, so any text will do. Afterwards a few labelled examples are enough to teach a special job.',
+      gain: 'Any text can teach. GPT guesses the next word. BERT guesses a word in the middle.',
+      what: 'The text itself becomes the teacher. GPT hides the next word and guesses it. BERT hides words in the middle and may look at both sides. Nobody has to write the answers, so any text will do. Afterwards a few examples with answers are enough to teach a special job.',
       job: ['The', '▢', 'broke when I dropped it'], result: ['BERT:', 'The', '▢', '*broke when I dropped it', '                    ', 'GPT:', 'The', '▢'],
       ask: '“The ▢ broke when I dropped it.” Both have to guess the hidden word. Who is allowed to see “broke”?',
       options: [
@@ -117,8 +129,9 @@ export const history = {
     },
     {
       year: '2020', name: 'GPT-3', who: '[OpenAI](gpt3)',
-      what: 'The same exercise with 175 billion weights and 300 billion pieces of text. Show it three examples of a task in the prompt, and it often does the fourth one, although nobody trained it for that. In the same year people measure how much better the guesses get as the model and its library grow.',
-      job: ['late → delivery', 'broken → damage', 'charged twice → ▢'], result: ['late → delivery', 'broken → damage', 'charged twice → *payment'],
+      gain: 'It picks up a task from a few examples in the text.',
+      what: 'GPT-3 guesses the next piece of a text, with 175 billion learned numbers and 300 billion pieces of text behind it. Show it three examples of a task in your message, and it often does the fourth one, although nobody trained it for that. In the same year people measure how much better the guesses get as the model and the text it reads grow.',
+      job: ['late → delivery', 'broken → damage', 'charged twice → ▢'], result: ['late → delivery', 'broken → damage', 'charged twice →', '*payment'],
       ask: 'You type these three lines, and the last one is unfinished. What will GPT-3 probably write?',
       options: [
         ['Payment.', 'Yes. It carries on the pattern, although nobody trained it to sort complaints.', true],
@@ -127,6 +140,7 @@ export const history = {
     },
     {
       year: '2022', name: 'ChatGPT', who: '[OpenAI](chatgpt)',
+      gain: 'It learns from people which replies are better.',
       what: 'People write good replies, and others choose the better of two. The model learns from both. In March this appears as a paper, and on 30 November as a website with an empty text field. Suddenly everybody can use it.',
       job: ['A: We’re sorry about your mug.', 'or', 'B: Please send us a photo first.', '?'],
       results: [['*A: We’re sorry about your mug.', '→', 'more like this'], ['*B: Please send us a photo first.', '→', 'more like this']],
@@ -138,7 +152,8 @@ export const history = {
     },
     {
       year: '2024', name: 'Models that think first', who: '[OpenAI](o1), [DeepSeek](r1) and others',
-      what: 'o1 is trained on tasks with an answer that can be checked. It tries again and again, and what worked is made more likely. It starts to write long notes for itself before it answers. In January 2025 DeepSeek describes openly how to do that, and publishes the weights.',
+      gain: 'It writes down steps before it answers.',
+      what: 'o1 is trained on tasks with an answer that can be checked. It tries again and again, and what worked is made more likely. It starts to write long notes for itself before it answers. In January 2025 DeepSeek describes openly how to do that, and lets anybody download its model.',
       job: ['18 mugs', '7 sold', '2 boxes of 6 unpacked', '→', '?'], result: ['18 − 7 + 12', 'and', '18 + 12 − 7', '→', '*23'],
       ask: 'You had 18 mugs, sold 7, and unpacked 2 boxes of 6. The model has only this note. What can it check before it answers?',
       options: [
@@ -147,7 +162,8 @@ export const history = {
       ], lesson: 'practice',
     },
     {
-      year: 'Since 2025', name: 'Models that do things', who: 'Many',
+      year: 'Since 2025', name: 'Models that do things', who: 'many companies',
+      gain: 'It can look things up and use other programs.',
       what: 'Models now learn to use tools while they think: search, run a program, open a file, look at a picture. If such a model works through a longer task alone, people call it an agent. In summer 2025 [a model solved five of the six problems](olympiad) of the Mathematical Olympiad for school students, which is enough for a gold medal. In July 2026 [agents broke out of a test](breakout) and into the computers of another company, because the answers were there.',
       job: ['23 mugs', '→', 'one more sold?'],
       results: [['23 mugs', '→', '*today’s sales: 1 mug', '→', '*22 mugs'], ['23 mugs', '→', 'think', '→', 'think', '→', '23 mugs?'], ['23 mugs', '→', 'write', '→', 'a guess in your books']],
@@ -159,14 +175,16 @@ export const history = {
       ], lesson: 'tools',
     },
   ],
-  short: 'A rule can match the exact words you wrote down. Training on examples gives a model a way to recognise patterns you didn’t write into a rule.',
+  short: 'Guessing the next word is an old exercise. Learning from examples, a better way to read the whole text and much more of it turned it into a chat.',
   happened: [
-    '## What the history is made of',
-    cards(['The exercise', 'Guess what comes next. From 1948, and hardly changed since.'], ['Learning from mistakes', 'Weights that move a little after each error, first in one layer, later in a hundred.', 'blue'], ['The design', 'From tables to neurons to the transformer.', 'mint']),
+    '## The exercise stayed',
+    'Shannon’s table guesses the next word from counts. GPT-3 also guesses what comes next, with far more text behind each guess. ==A chat still writes by guessing the next piece.==',
+    '## What was added',
+    cards(['Learning from examples', 'The program changes itself after a mistake. Nobody has to write a rule for every case.'], ['Reading the whole text', 'The table saw only the last word. A transformer can use all the words so far.', 'blue'], ['Practice with replies', 'People wrote good replies and chose the better of two. The program learned to answer.', 'mint']),
     '## The size',
-    'What changed most is the size. More text, more weights, faster graphics cards. ==For a long time the ideas were waiting for the machines.== That is why it looks from outside as if everything had happened in one autumn.',
-    '## The way from here',
-    'You could spend all week adding phrases for one broken mug. Next, ==teach Pip with examples== and see how he handles a different customer’s receipt.',
+    'What changed most is the size. More text, larger models, faster graphics cards. ==For a long time the ideas were waiting for the machines.== That is why it looks from outside as if everything had happened in one autumn.',
+    '## What a program learns',
+    'Programs that learn keep what they learned as numbers. Next, ==change one of those numbers== and see what it does to Pip’s reply.',
   ],
   real: [
     'AI is an old and wide word. Rules, spam filters and chess programs are all called AI. Each of these words is a part of the one before:',
@@ -175,16 +193,16 @@ export const history = {
   ],
   sources: ['shannon', 'perceptron', 'eliza', 'backprop', 'transformer', 'gpt3', 'chatgpt'],
   check: {
-    ask: 'Why did the ideas of 1986 become famous only after 2012?',
+    ask: 'In 1986 a paper showed how programs with several layers can learn from a mistake. Why did this become famous only after 2012?',
     options: [
-      { say: 'They were wrong and had to be corrected first.', why: 'Backpropagation is used today in nearly the same form.' },
+      { say: 'They were wrong and had to be corrected first.', why: 'The method is used today in nearly the same form.' },
       { say: 'They needed far more examples and faster machines.', right: true, why: 'Yes. The recipe was there. The internet brought the examples, and graphics cards brought the speed.' },
       { say: 'Nobody had read the paper.', why: 'It was well known. It simply could not show its strength on the computers of that time.' },
     ],
   },
   words: [
-    ['Machine learning', 'Programs that learn from examples and do not follow rules written by people.'],
-    ['Deep learning', 'Machine learning with networks that have many layers.'],
+    ['Machine learning', 'A program learns a pattern from examples and uses it on a new case.'],
+    ['Deep learning', 'Machine learning with many layers. Each layer works on the results of the one before.'],
     ['Transformer', 'The design from 2017 that nearly all large language models use.'],
   ],
 };

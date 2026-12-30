@@ -1,5 +1,6 @@
 // First predictions, model weights and Pip’s introduction to training.
 // Each text may use only words that this or an earlier lesson explains.
+import { numberOf } from '../structure.js';
 import { flow, sequence } from '../diagram.js';
 import { cards, facts, table } from '../kit.js';
 
@@ -22,7 +23,7 @@ export const next = {
       { again: 'For each piece of the answer', steps: [[1, 2, 'the whole text so far'], [2, 1, 'a chance for each piece that could come next'], [1, 1, 'picks a piece and adds it to the text'], [1, 0, 'the new piece appears']] }),
     '==A program that guesses the next piece like this is called a language model.== LLM stands for large language model.',
     '## A chance for every piece',
-    'The model gives every piece of text in its list a chance. A piece can be a word, part of a word, a comma or even a space. Lesson 13 shows how the list is made. For Pip’s opening, ==“replacement” came first with 17.1%==. That leaves most of the chance for other possibilities, including “free” and “refund”.',
+    `The model gives every piece of text in its list a chance. A piece can be a word, part of a word, a comma or even a space. Lesson ${numberOf('pieces')} shows how the list is made. For Pip’s opening, ==“replacement” came first with 17.1%==. That leaves most of the chance for other possibilities, including “free” and “refund”.`,
     '## The draw',
     'The chat can take the most likely piece or draw one at random using those chances. The more likely a word is, the more often it comes up in many draws. That’s one reason ==the same question can get two different answers==.',
     '## No way back',
@@ -30,7 +31,7 @@ export const next = {
     '## Likely or true',
     'A refund might sound perfectly reasonable. Whether your shop allows one is a different question.',
     cards(['Likely', 'A word that often follows a message like this one.', 'blue'], ['True', 'An offer the shop can honour. Pip would need the shop’s policy to check it.']),
-    '==A likely answer can still be wrong.== In lesson 28 you will give the assistant the documents it needs to check a claim.',
+    `==A likely answer can still be wrong.== In lesson ${numberOf('sure')} you will give the assistant the documents it needs to check a claim.`,
     '## Why guessing is enough',
     'It sounds too simple. How can guessing the next word answer a question about tax, or write a poem? Think of what you need for a good guess.',
     table(['To continue', 'you need to'], ['“The capital of Poland is”', 'know a fact'], ['“17 + 26 =”', 'calculate'], ['the last page of a crime story', 'have followed the story']),
@@ -48,7 +49,7 @@ export const next = {
     options: [
       { say: 'The parcel arrives on Tuesday, because it says so clearly.', why: 'The sentence is only likely. Many messages about parcels name a weekday, so a weekday is a good guess for the next word. It says nothing about your parcel.' },
       { say: 'Only that it picked “Tuesday”. The parcel may come any day.', right: true, why: 'Yes. Without the delivery information, the model can only write what such messages usually say. From the reply alone you can’t even see how likely that word was.' },
-      { say: 'It looked in the system of the delivery company.', why: 'A language model by itself has no connection to anything. Some chats can look things up with a tool, and then you can usually see that they did. That is lesson 31.' },
+      { say: 'It looked in the system of the delivery company.', why: `A language model by itself has no connection to anything. Some chats can look things up with a tool, and then you can usually see that they did. That is lesson ${numberOf('tools')}.` },
     ],
   },
   words: [
@@ -111,15 +112,49 @@ export const file = {
   ],
 };
 
+export const rules = {
+  slug: 'rules',
+  job: 'write a replacement rule',
+  name: 'Word matching',
+  title: 'What a word rule misses',
+  question: 'Can Pip spot a broken mug without the word “broken”?',
+  where: ['You know how Pip can suggest a replacement. Now you have to decide who should get one.'],
+  idea: ['The shop’s rule is simple. If someone writes “broken”, offer a replacement. Then a customer writes “The handle snapped off.” You know what to do. How would you tell a program?'],
+  task: 'Add words from “The handle snapped off.” Catch both complaints and leave the sticker question alone.',
+  done: 'You made a rule that catches both complaints without offering a mug to someone who only wants advice.',
+  short: 'A word rule checks what the customer typed. It can miss the same idea in different words, or spot the right words in a message that means something else.',
+  happened: [
+    '## A phrase you can test',
+    'You gave Pip a new phrase to look for. He still offers a replacement for “broken”. ==Either match triggers the same offer.== Here capital letters and punctuation make no difference.',
+    '## Who else gets an offer?',
+    '“Handle” catches both complaints. It also appears in the sticker question. ==A broad rule can catch the wrong customer.== “Snapped off” describes the damage and leaves the sticker question alone.',
+    '## The next customer',
+    '“The handle cracked” needs help too. A list of phrases gets longer each time you discover another way to describe damage. ==You could instead show a model examples of who should get a replacement.== Now you need to choose which examples it will read.',
+  ],
+  real: [
+    'The early conversation program [ELIZA](eliza) used rules to spot key words and rearrange parts of a sentence. A modern language model learns from text. It can respond to a new wording, though it can still misread a customer. ==A shop can keep a separate rule for when a replacement is allowed.==',
+  ],
+  sources: ['eliza'],
+  check: {
+    ask: 'Pip offers a new mug when the customer writes “It isn’t broken.” What happened?',
+    options: [
+      { say: 'He learned the wrong lesson from a past order.', why: 'This rule never learns from past orders. The owner writes every phrase.' },
+      { say: 'The rule spotted the word “broken”.', right: true, why: 'Yes. The same word appears even when the customer says the opposite.' },
+      { say: 'The customer had asked for another mug.', why: 'The customer said the mug was fine. A single word triggered the offer.' },
+    ],
+  },
+  words: [['Word matching', 'Looking for the same words in a message, whatever the writer meant.']],
+};
+
 export const route = {
   slug: 'route',
   job: 'teach Pip to handle refunds for damaged items',
   name: 'Training',
   title: 'How a shop assistant is trained',
   question: 'How do you train a shop assistant?',
-  where: ['Spotting the complaint is a start. Pip needs to learn what a helpful reply looks like and how much the shop owes.'],
+  where: ['You’ve seen what a trained model can suggest. Now start with an empty word counter. Can Pip learn what a helpful reply looks like and how much the shop owes?'],
   idea: ['One of the two mugs on a customer’s receipt arrived broken. The shop owes the price of that mug. Pip has two jobs here. He needs to explain what the customer should do next and work out the refund. You can show him a helpful reply. A receipt lets him check the arithmetic for himself.'],
-  task: 'A customer received two mugs. One arrived broken. Drag the shop’s old notes to Pip, then teach him how to reply and what to refund.',
+  task: 'One of two mugs arrived broken. Let Pip read the shop’s old notes and watch what he would say to the customer.',
   done: 'You trained a word model on old notes and your own reply. Your choices set the tone, and practice receipts showed which way to work out a refund holds up with a new customer.',
   short: 'A chat model reads first, then studies good replies, then learns what people prefer, and then practises. It is the same file of numbers all the way.',
   happened: [

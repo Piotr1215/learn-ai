@@ -23,6 +23,7 @@ const activities = new Map([
   [t1.next, p1.next],
   [t1.file, p1.model],
   [th.history, p1.history],
+  [t1.rules, p1.rules],
   [t1.route, p1.route],
   [t2.library, p2.library],
   [t2.pieces, p2.pieces],

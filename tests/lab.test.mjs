@@ -81,8 +81,8 @@ const files = ['part1', 'history', 'part2', 'part3', 'part4', 'part5', 'part6', 
 const lessons = (await Promise.all(files.map((f) => import(`../js/lessons/${f}.js`)))).flatMap((m) => Object.values(m));
 
 test('every lesson has all its parts and one right answer', async () => {
-  assert.equal(lessons.length, 33);
-  assert.equal(new Set(lessons.map((l) => l.slug)).size, 33);
+  assert.equal(lessons.length, 34);
+  assert.equal(new Set(lessons.map((l) => l.slug)).size, lessons.length);
   for (const l of lessons) {
     for (const part of ['title', 'question', 'task', 'done']) assert.ok(l[part], `${l.slug} has no ${part}`);
     for (const part of ['where', 'idea', 'happened', 'real']) assert.ok(l[part].length, `${l.slug} has no ${part}`);

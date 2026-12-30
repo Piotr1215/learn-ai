@@ -76,4 +76,5 @@ export const next = {
 export { model } from './word-weights.js';
 
 export { history } from './history.js';
+export { rules } from './rules.js';
 export { route } from './first-day.js';

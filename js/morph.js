@@ -4,7 +4,10 @@
 const same = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName && (a.id || '') === (b.id || '') && a.dataset?.key === b.dataset?.key;
 
 function attributes(from, to) {
-  for (const { name } of [...from.attributes]) if (!to.hasAttribute(name)) from.removeAttribute(name);
+  for (const { name } of [...from.attributes]) {
+    if (name === 'open' && to.hasAttribute('data-keep-open')) continue;
+    if (!to.hasAttribute(name)) from.removeAttribute(name);
+  }
   for (const { name, value } of [...to.attributes]) if (from.getAttribute(name) !== value) from.setAttribute(name, value);
   // A textarea's text child only sets its default after a user has typed.
   // Leave identical values alone so a live edit keeps its insertion point.

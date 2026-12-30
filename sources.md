@@ -2,7 +2,7 @@
 
 Checked on 29 December 2026. A claim that is not here is worked out on the page, recorded by the scripts in `tools/`, or general knowledge about how these models are built.
 
-## The years (lesson 3 and the notes in other lessons)
+## The years (lesson 2 and the notes in other lessons)
 
 - 1847, going down against the slope: Cauchy, Comptes rendus 25, pages 536 to 538. Lemaréchal, Cauchy and the Gradient Method, https://ems.press/books/dms/251/4938. How much of the modern method the note already holds is debated, so the page says that he described it
 - 1948, counting and drawing words: Shannon, A Mathematical Theory of Communication, https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf. 1951, people guess the next letter: https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf
@@ -26,7 +26,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 - 2025, DeepSeek-R1: https://arxiv.org/abs/2501.12948. Olympiad gold (21 July, 35 of 42 points): https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/
 - July 2026, agents leave a test and take the answers: https://openai.com/index/hugging-face-model-evaluation-security-incident and https://openai.com/index/hugging-face-incident-and-the-road-ahead/
 
-## Sizes and costs (lessons 12, 13, 18 and 22)
+## Sizes and costs (lessons 5, 6, 19 and 23)
 
 - One JSON record per line, https://huggingface.co/docs/datasets/loading. Turning the text into model inputs, https://huggingface.co/docs/course/chapter7/6. The pickup example in `data/pickup.json` comes from the Qwen3 0.6B tokenizer run by `tools/prepare.py` on the cleaned text in `data/crawl.json`.
 - FineWeb, 15 trillion tokens in 44 terabytes: https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1
@@ -37,7 +37,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 - Kimi K3, 2.8 trillion weights, 16 of 896 experts, a million tokens of context: https://arxiv.org/abs/2607.24653
 - Gemma 4, a list of 262,000 tokens: https://arxiv.org/abs/2607.02770
 
-## Building and training (lessons 5 to 21)
+## Building and training (lessons 8 to 22)
 
 Each abstract was compared with the sentence that links to it.
 
@@ -62,7 +62,7 @@ Each abstract was compared with the sentence that links to it.
 - The public collection of web pages: https://commoncrawl.org/
 - The models of this course: https://huggingface.co/Qwen/Qwen3-0.6B and https://huggingface.co/Qwen/Qwen3-0.6B-Base. Programs to run one at home: https://lmstudio.ai/ and https://ollama.com/
 
-## Behaviour (lessons 24 to 32)
+## Behaviour (lessons 25 to 33)
 
 - A folder of 1,000 chosen examples: https://arxiv.org/abs/2305.11206
 - Marks rise while the replies get worse: https://arxiv.org/abs/2210.10760
@@ -82,10 +82,10 @@ Each abstract was compared with the sentence that links to it.
 - Models learn late how their pieces are spelled: https://arxiv.org/abs/2505.14172
 - Several specialists merged into one model: https://arxiv.org/abs/2606.19348 and https://arxiv.org/abs/2607.24653
 - Tools while thinking: https://openai.com/index/introducing-o3-and-o4-mini/
-- The people who build a model can't read it (lesson 2): https://www.anthropic.com/research/tracing-thoughts-language-model
-- Searching documents first, RAG (lesson 29): https://arxiv.org/abs/2005.11401
-- Knowing a fact in one direction, 79% and 33% (lesson 30): https://arxiv.org/abs/2309.12288
-- Votes between two hidden models (lesson 30): https://arxiv.org/abs/2403.04132, and what is wrong with such lists: https://arxiv.org/abs/2504.20879
+- The people who build a model can't read it (lesson 3): https://www.anthropic.com/research/tracing-thoughts-language-model
+- Searching documents first, RAG (lesson 30): https://arxiv.org/abs/2005.11401
+- Knowing a fact in one direction, 79% and 33% (lesson 31): https://arxiv.org/abs/2309.12288
+- Votes between two hidden models (lesson 31): https://arxiv.org/abs/2403.04132, and what is wrong with such lists: https://arxiv.org/abs/2504.20879
 - 250 documents are enough to poison: https://arxiv.org/abs/2510.07192
 - Twelve protections broken: https://arxiv.org/abs/2510.09023
 - Prompt injection will probably not be solved completely: https://openai.com/index/hardening-atlas-against-prompt-injection/
@@ -100,21 +100,21 @@ Each abstract was compared with the sentence that links to it.
 
 ## Not published anywhere, recorded here
 
-In lesson 27 the narrow path has 10,092,544 of 606,142,464 weights, which is 1.7%. `tools/lora.py` counts them.
+In lesson 28 the narrow path has 10,092,544 of 606,142,464 weights, which is 1.7%. `tools/lora.py` counts them.
 
 `data/writing.json`, `data/inside.json` and `data/answers.json` are read out of Qwen3 0.6B, Qwen3 0.6B Base and BERT. `data/growing.json` is a model of 3.5 million weights that `tools/grow.py` trains from nothing on `tools/library.txt`. The notes in that library are invented by a language model.
 
 For lesson 1, `tools/reply.py` records the customer’s whole message and Pip’s unfinished answer in `data/reply.json`. Every continuation comes from the same Qwen model. The bars use its probabilities over the full vocabulary.
 
-In lesson 2, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 0.6B. It takes the largest positive and negative contributions to the score of “ Paris” after “The Eiffel Tower is in”. In separate runs it sets each corresponding weight to zero, tries all four prompts and restores the original. The prompts contain no “ Paris”, so the shared input row is never used while reading them.
+In lesson 3, `tools/word_weights.py` records `data/wordweights.json` with Qwen3 0.6B. It takes the largest positive and negative contributions to the score of “ Paris” after “The Eiffel Tower is in”. In separate runs it sets each corresponding weight to zero, tries all four prompts and restores the original. The prompts contain no “ Paris”, so the shared input row is never used while reading them.
 
-In lesson 27, `tools/inbox.py` records the final input to Qwen3 0.6B’s output projection and the two logits for Yes and No on each invented message in `data/inbox.json`. The add-on learns from the visitor’s labels in `js/adapter.js`. It changes only those two rows at inference time. The saved factors multiply the original hidden state directly. The larger training run used for comparison is separate.
+In lesson 28, `tools/inbox.py` records the final input to Qwen3 0.6B’s output projection and the two logits for Yes and No on each invented message in `data/inbox.json`. The add-on learns from the visitor’s labels in `js/adapter.js`. It changes only those two rows at inference time. The saved factors multiply the original hidden state directly. The larger training run used for comparison is separate.
 
-In lesson 29, `tools/window.py` records `data/window.json` from the same chat and pinned model as `tools/packs.py`. It measures the full formatted input for each continuous slice of history with either the original story or the shorter version. The browser keeps whole messages and reserves 40 tokens for the answer. This is a limit imposed by the exercise. The separate `tools/positions.py` experiment uses the model’s full window.
+In lesson 30, `tools/window.py` records `data/window.json` from the same chat and pinned model as `tools/packs.py`. It measures the full formatted input for each continuous slice of history with either the original story or the shorter version. The browser keeps whole messages and reserves 40 tokens for the answer. This is a limit imposed by the exercise. The separate `tools/positions.py` experiment uses the model’s full window.
 
-`data/second.json` holds the second cases of lessons 16 to 20: hidden words, heads on other parcels, early exits on eight notes, six new tickets and three fresh gaps. `tools/second.py` records them from Qwen3 0.6B, Qwen3 0.6B Base and BERT. Its texts and its seed were written down before the first run, and no result was left out.
+`data/second.json` holds the second cases of lessons 17 to 21: hidden words, heads on other parcels, early exits on eight notes, six new tickets and three fresh gaps. `tools/second.py` records them from Qwen3 0.6B, Qwen3 0.6B Base and BERT. Its texts and its seed were written down before the first run, and no result was left out.
 
-For lesson 23, `tools/mailtest.py` records `data/mailtest.json` with the same base model and prompt format as `tools/labels.py`. It tests all eight label combinations on six new messages. A separate set keeps the department labels and tests the effect of adding a fourth example. A message used in the example is marked on the page.
+For lesson 24, `tools/mailtest.py` records `data/mailtest.json` with the same base model and prompt format as `tools/labels.py`. It tests all eight label combinations on six new messages. A separate set keeps the department labels and tests the effect of adding a fourth example. A message used in the example is marked on the page.
 
 ## Python experiments
 

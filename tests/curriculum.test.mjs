@@ -12,11 +12,11 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 test('each job on the published map opens the promised lesson and activity', () => {
   const guide = read('course.md');
   const slugs = course.map(l => l.slug);
-  assert.equal(new Set(slugs).size, 33);
+  assert.equal(new Set(slugs).size, 34);
   assert.deepEqual(parts.map(({ lessons }) => lessons.map(({ text }) => text.slug).join(' ')), [
-    'next model history',
-    'route neuron loss descent stride layer backpropagation exam',
-    'library pieces counting rows attention heads',
+    'next history model rules',
+    'library pieces route neuron loss descent stride layer backpropagation exam',
+    'counting rows attention heads',
     'layers chances bert reading scale base',
     'replies preference practice lora',
     'sure memory uneven tools attacks',

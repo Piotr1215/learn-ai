@@ -7,16 +7,19 @@ export const chapters = [
     gain: "why a plausible offer still needs checking",
     jobs: [
       ["next", "Predict Pip’s first offer"],
+      ["history", "See how word guessing became a chat"],
       ["model", "Change the offer Pip suggests"],
-      ["history", "Catch a complaint that uses different words"],
+      ["rules", "Catch a complaint that uses different words"],
     ],
   },
   {
     title: "Train Pip to sort requests",
-    brief: "Give Pip a refund case to practise on. Then teach him when two messages have the same cause.",
+    brief: "Prepare the pages Pip will read. Then teach him how to help a customer and when to group messages together.",
     gain: "how to teach Pip from mistakes and check him on requests he hasn’t practised",
     before: [["weights", "model"]],
     jobs: [
+      ["library", "Prepare the pages Pip will learn from"],
+      ["pieces", "Fit a pickup notice into a short message"],
       ["route", "Train Pip on a refund request"],
       ["neuron", "Spot a second report of the same problem"],
       ["loss", "Catch a costly mistake"],
@@ -33,8 +36,6 @@ export const chapters = [
     gain: "how a model can use the surrounding words to work out who gets which item",
     before: [["weights", "model"], ["layers", "layer"]],
     jobs: [
-      ["library", "Prepare the pages Pip will learn from"],
-      ["pieces", "Fit a pickup notice into a short message"],
       ["counting", "Keep a hungry cat out of an order update"],
       ["rows", "Find a cup when someone asks for a mug"],
       ["attention", "Work out which words belong together"],

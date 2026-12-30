@@ -116,6 +116,7 @@ export const words = {
   'Language model': wiki('Language_model'), LLM: wiki('Large_language_model'), Chance: wiki('Probability'),
   Weights: wiki('Artificial_neuron'), Interpretability: sources.tracing[2], '0.6B, 70B': sources.qwen[2], 'Open-weight model': wiki('Open-source_artificial_intelligence'),
   'Machine learning': wiki('Machine_learning'), 'Deep learning': wiki('Deep_learning'), Transformer: sources.transformer[2],
+  'Word matching': sources.eliza[2],
   Pretraining: sources.gpt1[2], 'Base model': sources.qwenbase[2], 'Fine-tuning': wiki('Fine-tuning_(deep_learning)'), RLHF: wiki('Reinforcement_learning_from_human_feedback'),
   'Training data': sources.fineweb[2], Corpus: sources.fineweb[2], Deduplication: sources.fineweb[2], 'Knowledge cutoff': wiki('Knowledge_cutoff'), Token: wiki('Byte-pair_encoding'), Tokenizer: sources.subwords[2],
   'Bigram model': wiki('Word_n-gram_language_model'), Neuron: wiki('Artificial_neuron'), Bias: wiki('Artificial_neuron'), Label: wiki('Labeled_data'),

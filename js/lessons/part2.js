@@ -1,4 +1,5 @@
 // Preparing text and cutting it into tokens. The counts come from data/growing.json, which tools/grow.py works out from tools/library.txt.
+import { numberOf } from '../structure.js';
 import { flow } from '../diagram.js';
 import { bars, bits, cards, facts } from '../kit.js';
 
@@ -8,7 +9,7 @@ export const library = {
   name: 'Training data',
   title: 'Choosing training data',
   question: 'What data does a model train on?',
-  where: ['So far you have picked out clues for Pip. To learn from the words themselves he needs useful examples. Start with the pages customers read before collecting an order.'],
+  where: ['Writing a new rule for every complaint would take forever. To learn from examples instead, Pip needs something to read. Start with the pages customers use before collecting an order.'],
   idea: ['Imagine that someone brings you a box of pages from nearby shops. Between the adverts and repeated news stories are the opening days and the last pickup time. You need to keep those details while getting rid of the clutter.'],
   task: 'Prepare training text for a shop assistant. Keep useful shop information, including opening days and pickup times.',
   done: 'Pip gets the text you kept. You can trace every missing fact or repeated line to a choice at the door.',
@@ -26,7 +27,7 @@ export const library = {
     '## Checking the corpus',
     'The text left for pretraining is called the ==corpus==. The filter counted words in common with each page you labelled. A pickup notice looked like a menu because it started with links. Removing just those lines can save the useful part.',
     'Open the file you made. It uses [JSON Lines](jsonlines), a way of storing one page per line. Each line has a field called text. ==Only what’s inside that field goes to the tokenizer==, a program that [turns the text into numbers](traininputs). The English translation of the opening notice was there to help you. The file keeps the French original.',
-    'The final check searched your file for the opening days and pickup time. A model still has to learn from that text. In lesson 25 you will judge replies from a model that has already learned to write.',
+    `The final check searched your file for the opening days and pickup time. In lesson ${numberOf('pieces')} you’ll see how a program splits text into pieces. In lesson ${numberOf('route')} Pip’s word counter can learn the pickup time from your file if you stay in this tab.`,
     '## The end of its knowledge',
     'For training, a program can join the pages into one long stream of pieces and cut it into sections that fit the model. What the model will know about the world at this stage, it picks up in there. It can also put clues together and work out something that no page says. But it has read nothing that was written after the library was closed. That is why ==every model has a date on which its knowledge ends==.',
   ],
@@ -41,13 +42,13 @@ export const library = {
     ask: 'A model knows nothing about a film that came out last week. Why?',
     options: [
       { say: 'It is too small to remember every single film.', why: 'The size isn’t the reason. Even the largest model has only read what was in its library.' },
-      { say: 'The library was closed before the film came out.', right: true, why: 'Yes. After that date nothing new gets in by itself. A chat can still talk about the film if it searches the web, because then the text is put in front of it. That is a different thing, and lesson 28 shows it.' },
+      { say: 'The library was closed before the film came out.', right: true, why: `Yes. After that date nothing new gets in by itself. A chat can still talk about the film if it searches the web, because then the text is put in front of it. That is a different thing, and lesson ${numberOf('sure')} shows it.` },
       { say: 'The pages about the film were dropped as spam.', why: 'That could happen to one page. But if the film is new, no page about it was there when the library was made.' },
     ],
   },
   words: [
     ['Training data', 'The texts a model learns from. In this course we call them the library.'],
-    ['Corpus', 'A collection of texts. Here it is the text you keep for pretraining.'],
+    ['Corpus', 'The collection of texts you keep for a model to read.'],
     ['Deduplication', 'Finding and removing repeated copies of the same text.'],
     ['Knowledge cutoff', 'The date after which nothing was added to the library.'],
   ],
@@ -131,9 +132,9 @@ export const counting = {
   ],
   real: [
     '[Models that count pairs, triples and longer groups](ngrams) were not a toy. For decades they suggested the next word on phones and helped programs to understand speech.',
-    'How good is such a sheet? We made a much larger one from the shop notes of lesson 13, and counted pieces instead of words. Then we tried it on notes that it had never read. The score says how wrong its guesses are, so lower is better. Lesson 6 shows how it is worked out.',
+    `How good is such a sheet? We made a much larger one from the shop notes of lesson ${numberOf('pieces')}, and counted pieces instead of words. Then we tried it on notes that it had never read. The score says how wrong its guesses are, so lower is better. Lesson ${numberOf('loss')} shows how it is worked out.`,
     bars([{ name: 'Pure guessing', share: 6.9, words: '6.9' }, { name: 'The large sheet', share: 2.8, words: '2.80', tone: 'picked' }], { max: 6.9 }),
-    'Keep the 2.80 in mind. In lesson 21 a small network will try to beat it.',
+    `Keep the 2.80 in mind. In lesson ${numberOf('reading')} a small network will try to beat it.`,
   ],
   sources: ['ngrams', 'guessing'],
   watch: ['makemore', 348, 'a model that counts pairs'],

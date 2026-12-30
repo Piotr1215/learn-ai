@@ -1,6 +1,6 @@
 # Learn AI
 
-A static page: a course of 33 lessons about how language models work and learn. `course.md` holds the story, the analogy and the rules for a lesson. A change to the story goes in there first.
+A static page: a course of 34 lessons about how language models work and learn. `course.md` holds the story, the analogy and the rules for a lesson. A change to the story goes in there first.
 
 The reader uses AI as a chat and has never seen the inside. If a person who works in marketing cannot follow a lesson, the lesson is wrong. The same page is shown on a big screen during talks.
 

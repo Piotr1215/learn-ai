@@ -73,7 +73,7 @@ test('the learner decides what the code does and a new run gets a clean interpre
 test('lesson slugs keep the same examples when the curriculum is reordered', () => {
   const shuffled = [...course].reverse().map((lesson, i) => ({...lesson, number:i+1}));
   const book = notebook(shuffled);
-  assert.equal(book.cells.length, 99);
+  assert.equal(book.cells.length, course.length * 3);
   for (const [i, lesson] of shuffled.entries()) {
     assert.equal(book.cells[i*3+1].source, examples[lesson.slug].code);
     assert.ok(book.cells[i*3+2].source.includes(`python/${lesson.slug}.py`));

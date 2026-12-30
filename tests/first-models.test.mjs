@@ -23,9 +23,10 @@ const usual = 'What should I do?';
 
 test('4: the same customer and receipt stand on the board from the first screen to practice', () => {
   const steps = trained(replies[0]);
-  for (let i = 0; i <= steps.length; i += 1) assert.match(view(route, ...steps.slice(0, i)).board, /One of my two mugs arrived broken\. What should I do\?/);
+  for (let i = 0; i < steps.length; i += 1) assert.match(view(route, ...steps.slice(0, i)).board, /One of my two mugs arrived broken\. What should I do\?/);
   assert.match(view(route).board, /2 mugs × €8, delivery €4<br><b>Paid €20/);
-  assert.match(view(route).board, /data-carry[^>]*>⠿ 8,826 old notes/);
+  assert.match(view(route).board, /data-act="read"[^>]*>Let Pip read the shop’s notes/);
+  for (let i = 0; i <= steps.length; ++i) assert.doesNotMatch(view(route, ...steps.slice(0, i)).board, /data-carry|data-drop/);
 });
 
 test('4: reading changes what the model would write to this customer, but does not make it helpful', () => {
@@ -39,11 +40,27 @@ test('4: reading changes what the model would write to this customer, but does n
   assert.equal(route.act(run(route, ['read'], ['pause']), 'reply', 'x', undefined, data).at, 0, 'the reply waits until the reading is over');
 });
 
-test('4: the first letter opens the next stage and the reply box stays in its place', () => {
-  const place = (v) => [...v.board.matchAll(/<(?:div class="(?:side-by-side|read-meter)"|label class="field")/g)].map(([x]) => x);
-  const before = view(route, ['read'], ['finish']), after = view(route, ['read'], ['finish'], ['reply', 'P']);
-  assert.deepEqual([before.at, after.at], [0, 1]);
-  assert.deepEqual(place(before), place(after));
+test('drafting leaves the original prediction in place until the learner teaches Pip', () => {
+  const ready = run(route, ['read'], ['finish']);
+  const before = route.draw(ready, data);
+  assert.match(before.board, /For example, “Please send a photo of the damage.”/);
+  assert.match(before.board, /type="submit"[^>]*data-act="teach"[^>]* disabled>Teach Pip this reply/);
+  for (const invalid of ['', ' ', '🫖', '!?...']) {
+    const empty = route.act(ready, 'reply', invalid, null, data);
+    assert.equal(route.act(empty, 'teach', '', null, data), empty);
+  }
+  const typed = route.act(ready, 'reply', 'Please send photo of the damage', null, data);
+  const after = route.draw(typed, data);
+  assert.deepEqual([typed.at, typed.seen, typed.running], [0, 0, false]);
+  assert.equal(after.board.split('id="f-reply"')[0], before.board.split('id="f-reply"')[0]);
+  assert.match(after.board, /data-act="teach" data-value="">Teach Pip this reply/);
+  assert.match(after.board, /still a draft/);
+  const shown = route.act(typed, 'teach', '', null, data);
+  assert.deepEqual([shown.at, shown.seen, shown.running], [1, 1, true]);
+  assert.match(route.draw(shown, data).board, /lamp.*Your reply.*Please send photo of the damage/);
+  const done = route.act(shown, 'finish', '', null, data);
+  assert.match(route.draw(done, data).board, /Pip’s reply after practice.*Please send photo of the damage\./);
+  assert.equal(route.act(done, 'edit', '', null, data).reply, typed.reply);
 });
 
 test('4: the learner’s own words are what the model learns, and an empty reply teaches nothing', () => {
@@ -51,13 +68,27 @@ test('4: the learner’s own words are what the model learns, and an empty reply
     assert.ok(view(route, ...taught(reply)).board.toLowerCase().includes('<span>draft b</span>' + reply.toLowerCase()), reply);
     assert.ok(learnt(writeReply(data.pages, ['lamp', 'teapot', 'plate'].map((x) => [`My ${x} arrived broken. ${usual}`, reply]), `Two of my three bowls arrived broken. ${usual}`)), reply);
   }
-  const empty = view(route, ...taught('Hello.'), ['reply', '  ']);
-  assert.match(empty.head, /needs a reply/);
-  assert.doesNotMatch(empty.board, /data-act="(teach|prefer)"/);
-  assert.match(view(route, ...taught(replies[0])).board, /After “i do \?” · please × 3, from your examples · ella × 2/);
+  const empty = view(route, ...taught('Hello.'), ['edit'], ['reply', '  ']);
+  assert.match(empty.board, /data-act="teach"[^>]* disabled/);
+  assert.doesNotMatch(empty.board, /data-act="prefer"/);
+  assert.doesNotMatch(view(route, ...taught(replies[0])).board, /please × 3|ella × 2/);
 });
 
-test('4: the case is right by luck, the new customer shows it, and other numbers repair it', () => {
+test('the practice order names each unit and shows why changing only the price does not fix a tie', () => {
+  const initial = view(route, ...trained(replies[0]));
+  assert.match(initial.board, /How many mugs broke\?/);
+  assert.match(initial.board, /data-act="test"[^>]*>Test Pip on a new order of bowls/);
+  assert.doesNotMatch(initial.board, /<input|data-carry|data-drop/);
+  const custom = [...trained(replies[0]), ['order'], ...numbers(2, 1, 13, 7)];
+  const example = view(route, ...custom);
+  for (const label of ['Mugs bought', 'Mugs broken', 'Price per mug (€)', 'Delivery fee (€)']) assert.ok(example.board.includes(label));
+  assert.match(example.board, /2 mugs × €13 \+ €7 delivery = <b>€33 paid/);
+  assert.match(example.board, /1 × €13 = <b>€13/);
+  assert.match(example.head, /Two rules pay €13/);
+  assert.match(view(route, ...custom, ['receipt', 2, 'broken']).head, /Only one rule/);
+});
+
+test('the case is right by luck, the new customer shows it, and other numbers repair it', () => {
   const ways = (...n) => { const [bought, broken, price, delivery] = n; const { title, ties, total } = practise({ bought, broken, price, delivery }); return [title, ties, total]; };
   assert.deepEqual(ways(2, 1, 8, 4), ['Price of one item', 2, 7]);
   assert.deepEqual(ways(2, 2, 8, 0), ['Everything the customer paid', 2, 26]);
@@ -66,7 +97,9 @@ test('4: the case is right by luck, the new customer shows it, and other numbers
   assert.match(view(route, ...trained(replies[0])).copy, /Only one mug broke/);
   for (const [change, says] of [[[], /would lose €7/], [numbers(2, 2, 8, 0), /pay €12 too much/]]) {
     const wrong = [...trained(replies[0]), ...change, ['test'], ['finish']];
-    assert.match(view(route, ...wrong).head, /lucky answer/);
+    assert.match(view(route, ...wrong).head, /Pip is €(7 short|12 over)/);
+    assert.ok(view(route, ...wrong).review);
+    assert.match(view(route, ...wrong).board, /Practice order · mugs/);
     assert.match(view(route, ...wrong).board, says);
     assert.ok(!view(route, ...wrong).done);
     const fixed = view(route, ...wrong, ...numbers(3, 2, 6, 3));
@@ -88,10 +121,10 @@ test('4: the reply to the new customer is written word by word from the counts, 
     assert.match(v.board, k ? /sorry about the damage\. Please send your order number\. Then we’ll refund <mark>€14/ : /sorry about the damage\. Please send us a photo of the damage\. Then we’ll refund <mark>€14/);
     assert.doesNotMatch(v.board, /same day/);
     const other = view(route, ...good(reply), ['finish'], ['ask', 'Can you help?']);
-    assert.match(other.head, /lost/);
+    assert.match(other.head, /stumps Pip/);
     assert.match(other.board, /Two of my three bowls arrived broken\. Can you help\?[\s\S]*Tom, I hope/);
     assert.match(view(route, ...good(reply), ['finish'], ['ask', 'What now?']).board, /never seen these three pieces/);
-    assert.match(view(route, ...good(reply), ['finish'], ['ask', 'So what should I do?']).head, /can handle/);
+    assert.match(view(route, ...good(reply), ['finish'], ['ask', 'So what should I do?']).head, /refunds both/);
   }
 });
 

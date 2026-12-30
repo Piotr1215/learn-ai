@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { library, crawl, prepare } from '../js/play/collection.js';
+import { route, writeReply } from '../js/play/first-day.js';
 import { pathBar, push, travel } from '../js/journey.js';
 
 const web = JSON.parse(readFileSync(new URL('../data/crawl.json', import.meta.url)));
@@ -17,6 +18,19 @@ const audited = act(labelled, 'finish');
 const end = run(audited, 'clean finish');
 const raw = s => pages({ ...s, trim: false, unique: false, english: false });
 const file = s => decodeURIComponent(draw(s).board.match(/charset=utf-8,([^"]+)"/)[1]);
+
+test('only a clean file reaches pretraining and the pickup time comes from the actual pages', () => {
+  const { pages: prepared } = draw(end);
+  assert.deepEqual(prepared, file(end).trim().split('\n').map(line => JSON.parse(line).text));
+  assert.equal(draw(audited).pages, undefined);
+  const pages = Array(550).fill('What should I do? Ella can help.');
+  assert.equal(writeReply(pages, [], 'Last pickup is at').text, '');
+  const reading = route.act(route.start(), 'read', '', '', { pages, prepared });
+  const ready = route.act(reading, 'finish', '', '', { pages });
+  assert.equal(writeReply(ready.pages, [], 'Last pickup is at').text, '4 pm.');
+  assert.match(route.draw(ready, { pages }).copy, /Last pickup is at.*4 pm/);
+  assert.equal(pages.length, 550);
+});
 
 test('one crawl collects three sites, following a cycle only once. Inspect a paused delivery', () => {
   const opening = draw(library.start());

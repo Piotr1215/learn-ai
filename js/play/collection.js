@@ -1,5 +1,6 @@
-// Lesson 12. All the sites and pages are invented. The filter, counts and
+// All the sites and pages are invented. The filter, counts and
 // source checks run here. There is no trained language model in this job.
+import { numberOf } from '../structure.js';
 import { escape } from '../html.js';
 import { choice, go, look, more, quiet, slip } from '../kit.js';
 
@@ -218,7 +219,7 @@ function tokenPreview(pickup) {
     `<span><code>${escape(piece.replaceAll(' ', '␣'))}</code><b>${pickup.input_ids[i]}</b></span>`).join('');
   return more('See the numbers for the pickup notice',
     `<p>${text(pickup.text)}</p><div class="input-pieces">${inputs}</div>` +
-    quiet(`Recorded with ${escape(pickup.model)}. Each piece has a number. The ␣ mark means a space. Lesson 13 shows how the pieces are chosen.`) +
+    quiet(`Recorded with ${escape(pickup.model)}. Each piece has a number. The ␣ mark means a space. Lesson ${numberOf('pieces')} shows how the pieces are chosen.`) +
     '<p class="sub run-local">To convert every page, save <a download href="tools/prepare.py">prepare.py</a> beside training.jsonl. With uv installed, run <code>uv run prepare.py training.jsonl</code>. The first run downloads the tokenizer.</p>');
 }
 
@@ -256,9 +257,9 @@ function result(s, data, pickup) {
       compare(s, data, picked) + (ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
       (ready ? tokenPreview(pickup) : '') + rules(s) + labelList).replaceAll('<details>', '<details name="collection-inspector">'),
     copy: '<p><b>Automatic checks on your text</b></p>' + checked +
-      (ready ? '<p>Each line holds one page. Only its <b>text</b> goes to the program that turns words into numbers. French pages keep their original wording.</p>' + quiet('These checks search the text. No model has been trained yet.') :
+      (ready ? '<p>Each line holds one page. Next you’ll see how text becomes pieces a model can read. When you train Pip on refunds in this visit, he’ll read your file alongside the old shop notes.</p>' + quiet('These checks search the text. No model has been trained yet.') :
         quiet(fixLabels ? 'Sort the flagged example again. The filter will rerun on the same collection.' : 'Change the cleanup rules to keep both facts without the clutter.')),
-    actions: '', done: ready,
+    pages: ready ? picked.map(r => r.line) : undefined, actions: '', done: ready, review: !ready,
   };
 }
 

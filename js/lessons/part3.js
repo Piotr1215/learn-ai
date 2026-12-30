@@ -1,4 +1,5 @@
 // Learning from examples and mistakes. The numbers written here come from js/math.js and are checked in the tests.
+import { numberOf } from '../structure.js';
 import { flow, loop } from '../diagram.js';
 import { bars, cards, table } from '../kit.js';
 
@@ -112,7 +113,7 @@ export const descent = {
     'With two weights the hill becomes a landscape, and at each place there are two slopes, one for each direction. With four weights nobody can draw it any more, and nothing changes. ==Each weight has its own slope, and all of them take their step at the same moment.== Here the model uses eight pairs to compute one average loss. It updates all four weights in one step.',
     '{3}',
     '## A training step',
-    'Going down step by step is called gradient descent. One training step uses a group of examples, called a batch, to update the weights once. One pass through all the training examples is an epoch. For our eight pairs the average loss falls from 0.69 to 0.07 in a hundred steps. In lesson 5 you chose which clue the model could use. Now it changed all four weights. ==It only followed the slopes.==',
+    `Going down step by step is called gradient descent. One training step uses a group of examples, called a batch, to update the weights once. One pass through all the training examples is an epoch. For our eight pairs the average loss falls from 0.69 to 0.07 in a hundred steps. In lesson ${numberOf('neuron')} you chose which clue the model could use. Now it changed all four weights. ==It only followed the slopes.==`,
     '## Small hollows',
     'Our hill has a single low place. Other hills have several, and then the walk can end in one that isn’t the deepest. For very large models it turned out to be [a smaller problem than people feared](hollows). With so many directions there is nearly always one that still leads down.',
   ],
@@ -156,7 +157,7 @@ export const stride = {
     '## The rate and the hill',
     'In the task, the same rate did different things on two hills. The step is the rate times the slope. ==On a steep hill a rate can be too large, and on a gentle one the same rate can be fine or even too small.== Nobody can read the right rate from the number alone.',
     '## Small, regular and large steps',
-    'We also let the neuron from lesson 5 walk down its own hill, three times, with steps of different size.',
+    `We also let the neuron from lesson ${numberOf('neuron')} walk down its own hill, three times, with steps of different size.`,
     table(['Boots', 'After 100 steps', 'What happened'], ['Small, 0.05', 'loss 0.50', 'It goes down nicely and very slowly.'], ['Regular, 1', 'loss 0.07', 'Every step helps.'], ['Large, 10', 'found its way back', 'After three steps the loss is 1.19, much higher than at the start.']),
     'The large walk jumped over the valley. In this small example it was lucky. ==In a large model such a jump can ruin days of work.==',
     '## Careful, fast, careful',
@@ -239,7 +240,7 @@ export const blame = {
   short: 'Backpropagation walks from the mistake back to the beginning and finds out how much every weight had to do with it.',
   happened: [
     '## Forwards',
-    'Forwards first. The clue was 2. Times the first weight, 3, makes 6. Times the second weight, 0.5, makes the guess, 3. The right answer was 5. The loss is the distance times itself, so 2 times 2, which is 4. This is another way to measure a mistake than the bill in lesson 6, and it is easier to work out by hand.',
+    `Forwards first. The clue was 2. Times the first weight, 3, makes 6. Times the second weight, 0.5, makes the guess, 3. The right answer was 5. The loss is the distance times itself, so 2 times 2, which is 4. This is another way to measure a mistake than the bill in lesson ${numberOf('loss')}, and it is easier to work out by hand.`,
     '{1}',
     '## The question at each place',
     'You pushed the weights and watched the loss. The computer goes backwards, and at each place it asks the same question as on the hill: ==if this number were a tiny bit larger, what would the loss do?== Try it with the guess. With 3.01 instead of 3, the loss is 3.9601 instead of 4. It fell by about four times as much as the guess rose, so the answer is −4. The minus says that a larger guess lowers the loss.',
@@ -298,7 +299,7 @@ export const exam = {
     '## Mail that comes later',
     'You looked into the drawer and then decided. From then on the drawer has had a say in your choice. ==So the first shift is a fresh test, with messages that nobody had used for anything.==',
     '## When it happens',
-    'Overfitting gets more likely ==when a model has many weights and few examples==. In lesson 7 there were four weights and eight pairs, so there was not much room for learning by heart. A network with a million weights could store our eight pairs easily and be useless on the ninth. The best cure is more and more varied examples.',
+    `Overfitting gets more likely ==when a model has many weights and few examples==. In lesson ${numberOf('descent')} there were four weights and eight pairs, so there was not much room for learning by heart. A network with a million weights could store our eight pairs easily and be useless on the ninth. The best cure is more and more varied examples.`,
     '## Where to put the line',
     'The neuron gives a score between 0 and 1. Somebody has to say from which score on a pair counts as “same”.',
     '{6}',

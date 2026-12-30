@@ -53,6 +53,18 @@ for turn in range(4):
     print("after round", turn + 1, weights)`,
     why: "This is Rosenblatt’s rule on toy data, without his starting lean. It changes the weights only after a wrong guess. It works for a single neuron. The backpropagation experiment shows how layers in the middle learn.",
   },
+  rules: {
+    full: {"title": "Check a replacement rule on customer mail.", "try": "Try --phrase handle to see who gets an unnecessary offer.", "dependencies": []},
+    title: "Which shoppers get a replacement?",
+    try: 'Change "snapped off" to "handle". Which shopper gets an offer by mistake?',
+    code: `extra = "snapped off"
+mail = ["The handle snapped off.", "The mug is broken.", "How do I get the sticker off the handle?"]
+for text in mail:
+    words = " " + text.lower().replace("?", "").replace(".", "") + " "
+    offer = " broken " in words or " " + extra + " " in words
+    print(text, "Offer a mug" if offer else "No offer")`,
+    why: "The spaces keep broken from matching unbroken. This small example only removes question marks and full stops.",
+  },
   route: {
     full: {"title": "Teach Pip using examples and a checked refund.", "try": "Try --broken 2 to make the training receipt distinguish one item from every broken item.", "dependencies": []},
     title: "The same table, trained twice",

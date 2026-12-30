@@ -62,6 +62,7 @@ function drawActivity() {
   clearTimeout(frame);
   const { state, past } = visit();
   const view = open.play.draw(state, data);
+  if (!stage && open.slug === 'library') visit().pages = view.pages;
   if (view.pulse) {
     const activity = open, session = visit();
     frame = setTimeout(() => {
@@ -70,13 +71,18 @@ function drawActivity() {
       if (!session.state.running) say(open.play.tell(session.state, data));
     }, view.pulse);
   }
+  const goal = $('.goal');
+  if (goal.textContent !== (view.goal ?? open.task)) goal.textContent = view.goal ?? open.task;
   const track = $('.work-path');
   track.hidden = !view.path || view.path.length < 2;
   morph(track, pathBar(visit(), view));
   const redo = $('[data-go=redo]');
   redo.hidden = !visit().future.length;
-  morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div></div>`);
-  morph($('.after-work'), view.done && !stage ? '<a href="#read" data-go="read">Read what happened ↓</a>' : '');
+  const next = course[open.number];
+  const onward = next ? `<a class="choice" href="#${next.slug}">Next lesson →</a>` : '';
+  const after = !stage && (next || view.done)
+    ? `${view.done ? '<b class="yes">✓ Exercise complete</b>' : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" href="#read" data-go="read">Read what happened ↓</a>${onward}` : '';
+  morph($('.stage'), `<div class="artboard">${view.board}</div><div class="task"><p class="hint">${view.hint}</p><h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
   if (view.done && !stage && !kept.done.includes(open.slug)) keep({ done: [...kept.done, open.slug] });
@@ -113,6 +119,11 @@ const link = (n) => course[n - 1]?.slug;
 const sourceList = ({ sources: keys, watch }) => `<div class="sources"><h3>Sources</h3><ul>${keys.map((k) => `<li>${out(sources[k][2], sources[k][0])}<span>${sources[k][1]}</span></li>`).join('')}${watch ? `<li>${out(film(talks[watch[0]], watch[1]), `Video: ${watch[2]}`)}<span>Andrej Karpathy, “${talks[watch[0]][0]}”${watch[1] ? `, from ${clock(watch[1])}` : ''}</span></li>` : ''}</ul></div>`;
 const term = (word) => out(words[word], word);
 
+function vocabulary(lesson) {
+  if (!lesson.words.length) return '';
+  return `<section class="new-words" aria-labelledby="terms"><h2 id="terms">New words</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl></section>`;
+}
+
 const check = ({ ask, options }) => `<section class="paper check"><h2>Check yourself</h2><p>${ask}</p><div class="row">${options.map((o, i) => `<button type="button" class="choice" data-check="${i}">${o.say}</button>`).join('')}</div><div class="answer" role="status"></div></section>`;
 
 function drawAnswer() {
@@ -138,16 +149,16 @@ function lessonPage(lesson, code) {
   return `<article class="lesson"><section class="opening">${steps(lesson)}<h1 tabindex="-1">${lesson.question}</h1>
       ${lesson.first && lesson.number > 1 ? `<p class="about">${part.brief}</p>${before(part)}` : ''}${paragraphs(lesson.where)}
       <div class="shopline"><img src="drawings/apprentice-${lesson.part + 1}.svg" alt="" width="240" height="240"><div><h2>In the shop</h2>${paragraphs(lesson.idea)}</div></div></section>
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : 'Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div><div class="after-work"></div></section>
+    ${stage ? '' : vocabulary(lesson)}
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${lesson.slug === 'whole' ? 'Final quiz' : '<span class="concept">' + escape(lesson.name) + '</span>Try it: ' + escape(lesson.job)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
-      ${lesson.words.length ? `<section><h2>New words</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl></section>` : ''}
       <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${escape(next.mission)}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;
 }
 
-const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">The whole lesson</a>${course[number] ? `<a href="#${course[number].slug}-stage">Lesson ${number + 1}</a>` : ''}</div>`;
+const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">The whole lesson</a>${course[number] ? `<a class="choice" href="#${course[number].slug}-stage">Next lesson →</a>` : ''}</div>`;
 
 async function startActivity(lesson) {
   data = null;
@@ -155,6 +166,7 @@ async function startActivity(lesson) {
     const needs = lesson.play.needs ?? [];
     const files = Object.fromEntries(await Promise.all(needs.map(async (name) => [name, await recording(name)])));
     if (open !== lesson) return;
+    if (!stage && lesson.slug === 'route') files.prepared = visits.get('library')?.pages;
     data = files;
     drawActivity();
   } catch (error) {
@@ -195,7 +207,7 @@ function route() {
   } else main.innerHTML = home({ ...kept, lost });
   scrollTo(0, 0);
   if (addresses[slug]) { show(addresses[slug]); return; }
-  if (view === 'try' && open) $('.paper').scrollIntoView();
+  if (view === 'try' && open) ($('.new-words') || $('.paper')).scrollIntoView();
   else if (view === 'code' && open) { $('.notebook').scrollIntoView(); }
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
@@ -248,6 +260,8 @@ document.addEventListener('click', (event) => {
   if (event.target === panel) panel.close();
   if (event.target.closest('dialog a')) panel.close();
   if (!button) return;
+  // Enter in a draft field activates its form's submit button. Keep the action in this lesson.
+  if (button.type === 'submit') event.preventDefault();
   const { act: name, value, name: which, check: picked, go } = button.dataset;
   if (name && data) {
     const before = { words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
