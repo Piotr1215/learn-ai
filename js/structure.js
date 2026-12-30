@@ -52,7 +52,7 @@ export const chapters = [
       ["chances", "Separate a new draw from a change in temperature"],
       ["bert", "Test which side of a gap a model can use"],
       ["reading", "Turn a sentence into training examples"],
-      ["scale", "Plan the next training run"],
+      ["scale", "Estimate a training bill and predict what the model will learn"],
       ["base", "Route unfamiliar mail by example"],
     ],
   },

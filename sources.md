@@ -1,5 +1,7 @@
 # Sources
 
+Lesson 23 compares the [Olmo 3 estimate in section 2.4](https://arxiv.org/pdf/2512.13961#page=7) with hypothetical rentals. The reported time includes evaluation and post-training. The extra cards and waiting time are our assumptions. Separately, `tools/more_text.py` trained a fixed-size transformer on five subsets of `tools/library.txt` with three seeds per size. `data/more-text.json` includes the lowest validation loss per run, its step, the loss on the same validation notes at step 800 and a comparison with `tools/other-text.txt` (the site plan at `4cec6aa`). The same validation set selected and measured each best checkpoint. The tokenizer was shared across runs and learnt from the full training split. These measurements do not vary model size or establish a general scaling law.
+
 Lesson 21 uses `data/which-side.json` from `tools/which_side.py`. For each set of three beginnings and three endings, BERT fills all nine gaps. Qwen3 0.6B Base predicts once for each beginning. We reuse that prediction beside different endings to show exactly which words were available. The final continuation exercise uses `data/gap.json` from `tools/gap.py`.
 
 Lesson 19 uses `data/stop-early.json` from `tools/stop_early.py`. It reads a preview from Qwen3 0.6B after each of layers 24 to 27 and compares it with the normal output at layer 28. Each continuation takes the likeliest piece at the same chosen depth twelve times. This experiment runs the full model to extract intermediate states. It measures agreement, without timing the run or scoring the writing.

@@ -759,6 +759,9 @@ details:has(#f-own) .field{margin-bottom:.55em}
 details:has(#f-own) .handover :is(span,strong){min-width:0;overflow-wrap:anywhere}
 details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .surprise i{display:block;height:1em;min-width:3px;background:var(--blue);border-radius:.2em}
+.plan-bars div{grid-template-columns:8em 1fr}
+.plan-bars .on i{background:var(--gold);outline:1px solid var(--edge)}
+.plan-bars .forecast i{background:transparent;border:2px dashed var(--act)}
 .notices{margin:0;padding-left:1.5em;display:grid;gap:.3em}
 .notices li::marker{color:var(--muted);font-size:var(--sm)}
 

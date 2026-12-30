@@ -1,57 +1,12 @@
-// Share a training run across cards. Change the page that a base model goes on with.
+// Change the page that a base model goes on with.
 import { escape } from '../html.js';
-import { bars, choice, count, look, quiet, slider, slip, stats, table } from '../kit.js';
+import { choice, look, slip, table } from '../kit.js';
 
 export { reading } from './library.js';
+export { scale } from './plan.js';
 
 // A recording can stop in the middle of a word. It is cut after the last whole one.
 const wholeText = (text, size = 95) => { const t = text.replace(/\s+/g, ' ').trim(); return t.length > size ? `${t.slice(0, t.lastIndexOf(' ', size))} …` : t; };
-
-// 22. Olmo 3, section 2.4. The cluster was reserved for about 56 days through evaluation.
-// This is an illustration of sharing a rental budget, not a speed estimate for real hardware.
-const cardDays = 56 * 1024;
-const duration = (days) => days >= 730 ? `about ${Math.round(days / 365.25)} years` : `${count(days)} ${days === 1 ? 'day' : 'days'}`;
-export const orders = [{ name: 'Be ready in 60 days', deadline: 60 }, { name: 'Now in 30 days', deadline: 30 }, { name: 'Read more text', deadline: 30 }];
-export const budget = 6000000;
-export const estimate = (at, power, work = 1) => {
-  const { deadline } = orders[at], cards = 2 ** power, days = (cardDays * work) / cards;
-  return { cards, days, deadline, price: cardDays * work * 24 * 2, fit: days > deadline ? 'late' : days * 2 <= deadline ? 'spare' : 'ok' };
-};
-const cardsOf = (n) => `${count(n)} ${n === 1 ? 'card' : 'cards'}`;
-export const scale = {
-  start: () => ({ at: 0, power: [0, null, null], work: 1 }),
-  act(state, name, value, which) {
-    const { at, power, work } = state, n = Number(value);
-    // A later plan starts from the one before it.
-    if (name === 'stage' && orders[value]) return n === at ? state : { ...state, at: n, power: power.map((p, i) => p ?? (i <= n ? power.slice(0, i).findLast((x) => x !== null) : null)) };
-    if (name !== 'set') return state;
-    if (which === 'cards') return n === power[at] ? state : { ...state, power: power.map((p, i) => (i === at ? n : p)) };
-    return which === 'work' && at === 2 && n !== work ? { ...state, work: n } : state;
-  },
-  draw({ at, power, work }) {
-    const amount = at === 2 ? work : 1, plan = estimate(at, power[at], amount), { cards, days, deadline, price, fit } = plan;
-    const over = price > budget, dollars = `$${count(price)}`, span = Math.max(days, deadline);
-    const board = slip('Olmo 3 · training plan', `<p>${at === 2 ? `Move both sliders. Read as much as you can within ${deadline} days and $${count(budget)}.` : 'Move the graphics card slider to meet the deadline.'} We’ll use a rental price of $2 per card per hour.</p>`)
-      + look(slip(`The run takes ${duration(days)}`, `<div class="plan-time">${bars([{ name: 'Your plan', share: days / span, words: duration(days), tone: fit === 'late' ? '' : 'picked' }, { name: 'Deadline', share: deadline / span, words: `${deadline} days` }])}</div>${quiet(`${cardsOf(cards)} × ${count(days)} days × $48 a day = <b>${dollars}</b>`)}`))
-      + slider('cards', 'Graphics cards', { min: 0, max: 12, step: 1, value: power[at], words: count(cards) }) + (at === 2 ? slider('work', 'Text to read, compared with the first plan', { min: 0.5, max: 3, step: 0.5, value: work, words: `${work} ×` }) : '')
-      + quiet('A simplified estimate, calculated here. The cards split the work evenly, and each step right doubles them.');
-    const job = { path: orders.map((o) => o.name), at, freeSteps: true, actions: '', board };
-    if (at === 2) {
-      const done = fit === 'ok' && work === 2;
-      return { ...job, done, hint: `Limits: 30 days and $${count(budget)}`, head: over ? 'Too expensive.' : fit === 'late' ? 'It won’t be ready in time.' : done ? 'That’s the most text you can pay for.' : work < 2 ? 'There’s money left for more text.' : 'You’d book cards that you don’t need.',
-        copy: over ? `<p>The bill is ${dollars}. More or fewer cards don’t change it. Which slider does?</p>` : fit === 'late' ? `<p>It takes ${duration(days)}. More cards make it faster for the same bill.</p>`
-          : done ? '<p>More cards bought time. More text is more work, and every card hour of it has to be paid.</p><p>More weights do the same: twice the weights and twice the text make four times the work.</p>' : work < 2 ? `<p>The bill is ${dollars}. Use as much of the available text as the deadline and budget allow.</p>` : '<p>Half as many cards would also be done in time, for the same bill. In a real run, more cards lose more time sharing results.</p>' };
-    }
-    const good = fit === 'ok';
-    return { ...job, hint: `Finish in ${deadline} days with as few cards as possible`, head: good ? (at ? 'Half the wait, the same bill.' : `${cardsOf(cards)} do it in ${duration(days)}.`) : fit === 'late' ? `${duration(days)} is too long.`.replace(/^a/, 'A') : 'You’d book cards that you don’t need.',
-      copy: good ? (at ? '<p>Twice as many cards work half as long. You pay for the same number of card hours.</p><p>In step 3 you also decide how much the model reads.</p>' : '<p>The real team also reserved 1,024 cards for about 56 days, including final checks.</p><p>Now a message arrives: the model has to be ready in 30 days. What will the bill do? See step 2.</p>')
-        : fit === 'late' ? `<p>${at ? 'You have half the time now.' : 'More cards can share this work.'} Increase the card count and compare the time with the bill.</p>` : '<p>Half as many cards would also be done in time, for the same bill. Other teams need cards, too.</p>' };
-  },
-  tell({ at, power, work }) {
-    const { cards, days, price } = estimate(at, power[at], at === 2 ? work : 1);
-    return `${cardsOf(cards)}. ${duration(days)}. The bill is $${count(price)}.`;
-  },
-};
 
 // 23. First ask the base model something. Then change the page it goes on with. Every reply is recorded: tools/labels.py for the three
 // labels, tools/mailtest.py for the other messages and for a fourth example.

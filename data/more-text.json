@@ -1,0 +1,154 @@
+{
+ "model": {
+  "weights": 3454464,
+  "steps": 800,
+  "every": 20
+ },
+ "held": 464,
+ "library": {
+  "sha256": "b324e6016d4ac3133f95a6aebad9a3d1e0e114339b17d9c4f76bc61553497e71"
+ },
+ "other": {
+  "text": "tools/other-text.txt",
+  "sha256": "dcafd596daa871145c55325dbec0f5227411b37d4ff5ab78cdb95d9038d5629f",
+  "paragraphs": 93,
+  "pieces": 9804
+ },
+ "sizes": [
+  {
+   "share": 0.0625,
+   "notes": 551,
+   "runs": [
+    {
+     "seed": 1,
+     "lowest": 3.392,
+     "step": 120,
+     "other": 6.485,
+     "last": 5.265
+    },
+    {
+     "seed": 2,
+     "lowest": 3.364,
+     "step": 120,
+     "other": 6.538,
+     "last": 5.211
+    },
+    {
+     "seed": 3,
+     "lowest": 3.348,
+     "step": 120,
+     "other": 6.535,
+     "last": 5.215
+    }
+   ]
+  },
+  {
+   "share": 0.125,
+   "notes": 1103,
+   "runs": [
+    {
+     "seed": 1,
+     "lowest": 3.108,
+     "step": 160,
+     "other": 6.438,
+     "last": 4.838
+    },
+    {
+     "seed": 2,
+     "lowest": 3.098,
+     "step": 160,
+     "other": 6.47,
+     "last": 4.885
+    },
+    {
+     "seed": 3,
+     "lowest": 3.116,
+     "step": 140,
+     "other": 6.384,
+     "last": 4.855
+    }
+   ]
+  },
+  {
+   "share": 0.25,
+   "notes": 2206,
+   "runs": [
+    {
+     "seed": 1,
+     "lowest": 2.771,
+     "step": 220,
+     "other": 6.386,
+     "last": 4.392
+    },
+    {
+     "seed": 2,
+     "lowest": 2.785,
+     "step": 200,
+     "other": 6.242,
+     "last": 4.407
+    },
+    {
+     "seed": 3,
+     "lowest": 2.791,
+     "step": 200,
+     "other": 6.156,
+     "last": 4.453
+    }
+   ]
+  },
+  {
+   "share": 0.5,
+   "notes": 4413,
+   "runs": [
+    {
+     "seed": 1,
+     "lowest": 2.48,
+     "step": 280,
+     "other": 6.003,
+     "last": 3.885
+    },
+    {
+     "seed": 2,
+     "lowest": 2.494,
+     "step": 280,
+     "other": 6.03,
+     "last": 3.876
+    },
+    {
+     "seed": 3,
+     "lowest": 2.487,
+     "step": 260,
+     "other": 5.924,
+     "last": 3.876
+    }
+   ]
+  },
+  {
+   "share": 1.0,
+   "notes": 8826,
+   "runs": [
+    {
+     "seed": 1,
+     "lowest": 2.25,
+     "step": 420,
+     "other": 5.911,
+     "last": 2.865
+    },
+    {
+     "seed": 2,
+     "lowest": 2.254,
+     "step": 400,
+     "other": 5.903,
+     "last": 2.904
+    },
+    {
+     "seed": 3,
+     "lowest": 2.259,
+     "step": 400,
+     "other": 5.856,
+     "last": 2.92
+    }
+   ]
+  }
+ ]
+}
