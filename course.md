@@ -71,6 +71,19 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 33 | See two letters waiting for collection at a mail desk. Predict what a drafts-only rule will do, then close the outgoing mail slot. Read the text still sticking out of each envelope. Start over and give the assistant keys to the filing cabinet. Keep the delivery date without exposing the code. Tear permissions from a festival pass and test whether a concert enquiry can be handled safely. |
 | 34 | Bring back inference, context and tool use. Write a message on a strip of paper. Put the five parts of a writing machine in order. A part that comes too early says what it is missing. Then turn the crank and watch your own words get cut, get their places, look back, and meet the chances. Draw a ball and see one piece printed. Ask what has to go in for the second piece: that piece alone, the old message, or the whole strip. Then let the strip go round. Compare the same question about an observatory with and without a tool result. The strip changes while the machine stays the same. Explain why a fresh chat has no name. The optional final quiz can also be opened directly and resumed independently. |
 
+## Two lanes
+
+The course teaches in two lanes. The first takes one idea at a time, and each lesson has its own picture. The second puts the ideas together in a model that the reader trains and opens up. Some ideas only make sense because of another one, and the second lane shows why.
+
+The model of the second lane is a TLM, a tiny language model, at `#tlm`. It is real: `js/tiny.js` trains it in the browser from random weights, and nothing on the page is recorded. It has one layer with one head, knows 20 words and reads 24 made-up sentences. The page says so, because a reader must not take it for a chat assistant.
+
+1. The reader sees a random guess, then trains the model and watches the guess settle. Twelve sentences that it never reads are the test.
+2. The reader bets which word the model looks back at, and then sees where it looks.
+3. Where a model looks doesn’t prove why it answers. So the reader cuts the link and tries other places. Without the link every place gets the same word.
+4. After that, every word can be opened and every link can be cut.
+
+A part joins the model only when the reader can first watch the model fail without it. Two layers and more heads did not help with the sentences we tried, so the model has one of each. The sums use only arithmetic that all browsers round alike, so the same start gives the same model everywhere. This is a trial and no lesson links to it yet. Next come the training sentences as cards that the reader sorts.
+
 ## One sentence through five lessons
 
 Lessons 15 to 19 end with the machine that the reader puts together in lesson 34. This is a trial. If it helps readers, the other lessons get it too. The page calls it an AI that finds the next word, and each box says what it does, because a reader may start at any lesson. Headings state the finding in plain words.

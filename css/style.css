@@ -2659,3 +2659,33 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
  .sf-engine svg{width:1.8em;height:1.8em}
  .sf-engine .wm-gap span{grid-column:1/3;font-size:1.2em;padding-left:.4em}
 }
+
+/* The tiny language model (#tlm). The brighter a word, the more the chosen word looks at it. */
+.tl-page{padding:1.6em 0 3em}
+.tl-page h1{margin:.1em 0 .35em}
+.tl-lead{margin-bottom:1.2em}
+.tl-bench{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.6em 2.4em;align-items:start}
+.tl-words{display:flex;flex-wrap:wrap;gap:.5em .35em;list-style:none;margin:0 0 1.1em;padding:0;font:700 1.25em/1.3 var(--serif)}
+.tl-words li:before{content:none}
+.tl-words li>*{position:relative;display:block;min-height:48px;padding:.4em .5em .6em;border:2px solid transparent;border-radius:.4em;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--gold) calc(var(--look,0)*100%),#F1EBDA)}
+.tl-words button{border-color:#A79E86;cursor:pointer}
+.tl-words button:hover{border-color:var(--ink);text-decoration:none}
+.tl-words i{position:absolute;left:.4em;right:.4em;bottom:.2em;height:.18em;border-radius:1em;background:var(--ink);transform:scaleX(var(--look,0));transform-origin:left}
+.tl-words .who>*{background:var(--ink);border-color:var(--gold);color:#FFF6DF}
+.tl-words .later>*{background:none;color:var(--muted)}
+.tl-words .gone>*{border:2px dashed var(--red);text-decoration:line-through}
+.tl-words .tl-guess>*{background:var(--act);color:var(--on)}
+.tl-dots{display:flex;flex-wrap:wrap;gap:.35em;margin:.4em 0}
+.tl-dots i{width:1em;height:1em;border:2px solid var(--good);border-radius:50%}
+.tl-dots .on{background:var(--good)}
+.tl-test{margin-top:1.4em}
+.tl-says h2{margin:0 0 .3em;font-size:1.5em}
+.tl-says .sf-ask{margin:1em 0 .5em;font-weight:700}
+.tl-says>.primary{margin-top:1em}
+.tl-says .sf-ask+.primary{margin-top:.2em}
+.tl-chips{gap:8px;margin:.8em 0}
+.tl-chips .choice{min-height:48px;padding:7px 13px}
+.tl-data{margin-top:1.4em}
+.tl-data ul{margin:1em 0 0;padding-left:1.2em;columns:2;column-gap:2em;font-size:var(--sm)}
+@media(max-width:760px){.tl-bench{grid-template-columns:minmax(0,1fr)}.tl-data ul{columns:1}}
+@media(prefers-reduced-motion:no-preference){.tl-words i,.tl-words li>*{transition:transform .35s,background-color .35s}}

@@ -10,6 +10,7 @@ import { more } from './kit.js';
 import { catalogue, codeSection, connectCell, leaveCell } from './notebook.js';
 import { morph } from './morph.js';
 import * as machine from './sofar.js';
+import * as tlm from './tlm.js';
 import { sources, talks, words } from './sources.js';
 import { clock, film, out, reading } from './text.js';
 
@@ -266,6 +267,10 @@ function route() {
     document.title = 'Python experiments | Learn AI';
     main.innerHTML = catalogue(course, parts);
     connectCell(main, course);
+  } else if (slug === 'tlm') {
+    document.title = 'Your tiny language model | Learn AI';
+    main.innerHTML = tlm.page();
+    tlm.open($('.tlm'), say);
   } else main.innerHTML = home({ ...kept, lost });
   scrollTo(0, 0);
   if (addresses[slug]) { show(addresses[slug]); return; }

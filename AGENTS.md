@@ -18,6 +18,7 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 - An activity has `start()`, `act(state, name, value, which, data)`, `draw(state, data)` and `tell(state, data)`, and `needs` for its recordings. A state is a plain object and is never changed in place, so Undo works everywhere. `draw` returns the board, the task beside it and `done` when the task is finished. `tell` is the sentence for a screen reader.
 - `js/kit.js` has the parts that activities share. The activity supplies the illustration that explains its own idea.
 - In the lesson text, `words` names the concepts the reader uses in the activity. Put extra terms in `readingWords`. Both go in the glossary.
+- `js/tiny.js` is the tiny language model that trains in the browser, `js/tlm.js` its page at `#tlm`. Its sums use only `+ - * /` and `Math.sqrt`, so that every browser learns the same model. No `Math.exp`, `Math.pow` or `Math.random` in there.
 - `js/app.js` does routing, undo, focus and the panels behind About, Curriculum and Glossary. `#descent` opens a lesson, `#descent-try` opens it at the concepts just before the task, `#descent-stage` shows only the question and the task for a talk.
 
 ## Teaching

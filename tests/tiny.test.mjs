@@ -1,0 +1,72 @@
+// The tiny language model: its arithmetic, its training, and every sentence that the page says about it.
+import assert from 'node:assert/strict';
+import { test as check } from 'node:test';
+import { create, ending, exp, learn, lessons, moods, numbers, places, ranked, read, score, sentence, step, STEPS, test, vocab } from '../js/tiny.js';
+import { begin, change, draw, page } from '../js/tlm.js';
+
+const trained = (seed) => { const model = create(seed); for (let k = 0; k < STEPS; k++) step(model); return model; };
+const model = trained(1);
+const plain = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const go = (...moves) => moves.reduce((s, m) => change(s, ...[m].flat()), begin());
+
+check('its own exp agrees with the usual one', () => { for (let x = -60; x <= 1; x += 0.37) assert.ok(Math.abs(exp(x) / Math.exp(x) - 1) < 1e-11, String(x)); assert.equal(exp(-Infinity), 0); });
+check('every weight moves the way that measuring says', () => {
+  const m = create(3); for (let k = 0; k < 20; k++) step(m);
+  const ids = numbers([...sentence('lake', 'dark'), 'fish']);
+  const loss = () => read(m, ids.slice(0, -1)).guesses.reduce((s, g, i) => s - Math.log(g[ids[i + 1]]) / 10, 0);
+  learn(m, ids);
+  for (const [name, w] of Object.entries(m.weights)) for (let i = 0; i < w.length; i += 11) {
+    const was = w[i]; w[i] = was + 1e-5; const up = loss(); w[i] = was - 1e-5; const down = loss(); w[i] = was;
+    assert.ok(Math.abs((up - down) / 2e-5 - m.slope[name][i]) < 1e-6, `${name} ${i}`);
+  }
+});
+check('it is tested on sentences that it never reads', () => {
+  const key = (s) => `${s.place} ${s.mood}`, seen = new Set(lessons.map(key));
+  assert.equal(lessons.length, 24); assert.equal(test.length, 12); assert.equal(vocab.length, 20);
+  assert.ok(test.every((s) => !seen.has(key(s))));
+});
+check('a reader who starts again never gets a broken model', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const m = seed === 1 ? model : trained(seed); assert.equal(score(m), test.length, `start ${seed}`);
+    for (const p of places) for (const o of moods) assert.equal(ranked(read(m, numbers(sentence(p, o))).guesses[9])[0].word, ending(p), `start ${seed}: ${p} ${o}`);
+  }
+});
+check('it looks mostly at the place, and without that link every place is the same to it', () => {
+  const guesses = new Set();
+  for (const p of places) {
+    const looks = read(model, numbers(sentence(p, 'quiet'))).looks[9];
+    assert.equal(looks.indexOf(Math.max(...looks)), 1, p); assert.ok(looks[1] > 0.5, `${p}: ${looks[1]}`);
+    guesses.add(JSON.stringify(read(model, numbers(sentence(p, 'quiet')), (i, j) => i === 9 && j === 1).guesses[9]));
+  }
+  assert.equal(guesses.size, 1);
+});
+check('the page hides where it looks until the reader has bet', () => {
+  assert.match(plain(draw(begin(), create(1))), /knows nothing yet/);
+  const before = draw(go('train', 'trained'), model);
+  assert.doesNotMatch(before, /it looks here|--look:0\.[1-9]|class="who"/);
+  assert.match(plain(draw(go('train', 'trained', ['word', 6]), model)), /It looks mostly at “river”\. You picked “bank”/);
+  assert.match(plain(draw(go('train', 'trained', ['word', 1]), model)), /You saw that coming/);
+});
+check('the cut is only explained after the reader has tried both kinds of place', () => {
+  const cut = ['train', 'trained', ['word', 1], 'cutPlace'];
+  assert.doesNotMatch(plain(draw(go(...cut, ['place', 'lake']), model)), /really is how it knows/);
+  assert.match(plain(draw(go(...cut), model)), /It still says “fish”.*just lucky/);
+  assert.match(plain(draw(go(...cut, ['place', 'city']), model)), /Now every place gets “(fish|money)”/);
+});
+check('every word can be opened and every link can be cut', () => {
+  const free = go('train', 'trained', ['word', 1], 'cutPlace', ['place', 'city'], 'explore');
+  assert.deepEqual(free.cuts, []);
+  for (let who = 0; who < 10; who++) {
+    let s = change(free, 'word', who);
+    for (let j = 0; j < who; j++) s = change(s, 'link', j);
+    assert.doesNotMatch(draw(s, model), /NaN|undefined/, `word ${who}`);
+  }
+  assert.equal(change(free, 'again').seed, 2);
+  assert.doesNotMatch(page(), /NaN|undefined/);
+});
+
+check('it only uses sums that every browser rounds alike', async () => {
+  const { readFileSync } = await import('node:fs');
+  const code = readFileSync(new URL('../js/tiny.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.floor', 'Math.imul', 'Math.sqrt']);
+});

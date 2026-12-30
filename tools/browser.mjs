@@ -2,6 +2,7 @@
 // Serve only files from the checkout. Nothing is sent to the public site.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import * as tiny from '../js/tiny.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
@@ -141,6 +142,41 @@ async function playAt(browser, width, height, colorScheme) {
   } finally { await page.context().close(); }
 }
 
+// Train the tiny model on its page, bet, cut the link and open the whole model. It has to be the same model as in Node, weight for weight.
+async function tinyAt(browser, width, height, colorScheme) {
+  const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(20000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    await route.fulfill({ path: fileURLToPath(new URL('.' + (url.pathname === '/' ? '/index.html' : url.pathname), root)) });
+  });
+  let here = 'start';
+  const fine = async () => {
+    assert.deepEqual(errors, []);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.tlm button, .tlm h2, .tl-words li')].filter(el => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 1 || (el.matches('button') && r.height < 44); }).map(el => el.textContent)), []);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, 'Page scrolls sideways');
+  };
+  try {
+    await page.goto(`${origin}/#tlm`);
+    for (const [press, head] of [['[data-tlm=train]', /finish the sentence/], ['[data-tlm=word][data-value="6"]', /mostly at “river”/], ['[data-tlm=cutPlace]', /It still says “fish”/], ['[data-tlm=place][data-value=city]', /every place gets/], ['[data-tlm=explore]', /What does “of” see/], ['[data-tlm=word][data-value="3"]', /What does “quiet” see/], ['[data-tlm=link]', /What does “quiet” see/], ['[data-tlm=again]', /knows nothing yet/]]) {
+      await page.locator('.tlm [data-tlm]').first().waitFor();
+      await fine();
+      here = press;
+      await page.locator(`.tlm ${press}`).first().click();
+      await page.locator('.tlm h2').filter({ hasText: head }).waitFor();
+    }
+    await fine();
+    const weights = await page.evaluate(async () => { const t = await import(new URL('js/tiny.js', document.baseURI).href), m = t.create(1); for (let k = 0; k < t.STEPS; k++) t.step(m); return Object.values(m.weights).map(w => [...w]); });
+    const own = tiny.create(1); for (let k = 0; k < tiny.STEPS; k++) tiny.step(own);
+    assert.deepEqual(weights, Object.values(own.weights).map(w => [...w]), 'The browser learns another model than Node');
+    console.log(`${width}×${height} ${colorScheme}: tiny model`);
+  } catch (e) {
+    throw new Error(`${width}×${height} ${colorScheme} · tiny model, ${here}: ${e.message}`, { cause: e });
+  } finally { await page.context().close(); }
+}
+
 // Press the suggested change in each Python cell. The original result has to stand beside the new one.
 async function cellsAt(browser, width, height, colorScheme) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' });
@@ -178,6 +214,7 @@ async function cellsAt(browser, width, height, colorScheme) {
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
+  await Promise.all([tinyAt(browser, 360, 760, 'dark'), tinyAt(browser, 1440, 900, 'light')]);
   await Promise.all([cellsAt(browser, 360, 760, 'dark'), cellsAt(browser, 1440, 900, 'light')]);
   for (const [w, h] of [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
     const themes = w === 768 || w === 1024 ? ['dark'] : ['light', 'dark'];
