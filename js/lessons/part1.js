@@ -114,6 +114,8 @@ export const file = {
   },
   words: [
     ['Weights', 'Numbers a model learns. Each works like a volume setting for a signal.'],
+  ],
+  readingWords: [
     ['Interpretability', 'Research into what the numbers inside a model do together.'],
     ['0.6B, 70B', 'How many weights a model has. B stands for billion.'],
     ['Open-weight model', 'A model whose file of numbers anybody can download and run.'],

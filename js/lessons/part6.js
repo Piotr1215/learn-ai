@@ -55,6 +55,8 @@ export const replies = {
   },
   words: [
     ['Supervised fine-tuning, SFT', 'More training on chosen examples of questions with good answers.'],
+  ],
+  readingWords: [
     ['System prompt', 'A hidden note at the start of a conversation, with rules and facts for the model.'],
     ['Mid-training', 'A stage between the library and the folder, with a smaller amount of especially useful text.'],
   ],
@@ -162,6 +164,8 @@ export const preference = {
   words: [
     ['RLHF', 'Reinforcement learning from human feedback. People choose, a judge learns their choices, the model practises for the judge’s marks.'],
     ['Reward model', 'The judge. A model that gives a mark to a reply.'],
+  ],
+  readingWords: [
     ['DPO', 'Learning from choices without a separate judge.'],
   ],
 };
@@ -219,6 +223,8 @@ export const practice = {
   words: [
     ['Reward function', 'A rule that gives an attempt a score. A training program uses it to make higher-scoring replies more likely.'],
     ['Reinforcement learning, RL', 'Try many times. What led to a good result becomes more likely.'],
+  ],
+  readingWords: [
     ['Reasoning model', 'A model that writes notes for itself before it answers.'],
     ['Chain of thought', 'The steps that a model writes down on the way to an answer.'],
     ['Distillation', 'One model learns from the answers of another.'],
@@ -267,7 +273,6 @@ export const adapter = {
     table(['Mistakes on new pairs', 'Before', 'After'], ['Grouped in error (of 392)', '177', '20'], ['Separated in error (of 309)', '118', '12']),
     'We used the same 701 new pairs both times and grouped a pair when the score reached 0.91. These are the results of that run.',
   ],
-  more: ['How many weights does a small add-on need?', 'One table in that separate run has 1,024 × 3,072 weights. Our add-on had rank 16. Its two tables had 1,024 × 16 and 16 × 3,072 weights. That makes 65,536 extra weights for a table of 3,145,728. The 1.7% above is for the whole model.'],
   more: ['How many weights does a small add-on need?', 'One table in that separate run has 1,024 × 3,072 weights. Our add-on had rank 16. Its two tables had 1,024 × 16 and 16 × 3,072 weights. That makes 65,536 extra weights for a table of 3,145,728. The 1.7% above is for the whole model.'],
   sources: ['lora'],
   check: {

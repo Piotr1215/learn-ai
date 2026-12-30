@@ -208,6 +208,10 @@ export const layers = {
     ],
   },
   words: [
+    ['Layer', 'One stage in a network. It takes the working version of each piece and passes an updated version to the next stage.'],
+    ['Early exit', 'Using an answer from an intermediate layer and skipping the remaining layers.'],
+  ],
+  readingWords: [
     ['Feed-forward', 'The second step in a layer. A small network works on each piece alone.'],
     ['Mixture of experts', 'Many such networks in a layer, of which only a few are used for each piece.'],
   ],
@@ -259,9 +263,12 @@ export const chances = {
     ],
   },
   words: [
-    ['Softmax', 'The calculation that turns scores into chances that add up to 100%.'],
-    ['Temperature', 'How daring the draw is. Low means the likeliest piece nearly always wins.'],
-    ['Inference', 'Using a trained model, in contrast to training it.'],
+    ['Sampling', 'Drawing the next piece from the choices a model offers. Each piece gets a share of the wheel.'],
+    ['Temperature', 'A setting that reshapes the wheel. Turning it down gives the leading choices more room.'],
+    ['Inference', 'Using a trained model to make a prediction with the weights it has learned.'],
+  ],
+  readingWords: [
+    ['Softmax', 'The calculation that turns scores into chances that add up to one.'],
   ],
 };
 

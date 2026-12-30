@@ -141,9 +141,9 @@ const link = (n) => course[n - 1]?.slug;
 const sourceList = ({ sources: keys, watch }) => `<div class="sources"><h3>Sources</h3><ul>${keys.map((k) => `<li>${out(sources[k][2], sources[k][0])}<span>${sources[k][1]}</span></li>`).join('')}${watch ? `<li>${out(film(talks[watch[0]], watch[1]), `Video: ${watch[2]}`)}<span>Andrej Karpathy, “${talks[watch[0]][0]}”${watch[1] ? `, from ${clock(watch[1])}` : ''}</span></li>` : ''}</ul></div>`;
 const term = (word) => out(words[word], word);
 
+const definitions = items => `<dl class="terms">${items.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl>`;
 function vocabulary(lesson) {
-  if (!lesson.words.length) return '';
-  return `<section class="new-words" aria-labelledby="terms"><h2 id="terms">Concepts you will learn</h2><dl class="terms">${lesson.words.map(([w, m]) => `<dt>${term(w)}</dt><dd>${m}</dd>`).join('')}</dl></section>`;
+  return `<section class="new-words" aria-labelledby="terms"><h2 id="terms">Concepts you will learn</h2>${definitions(lesson.words)}</section>`;
 }
 
 const check = ({ ask, options }) => `<section class="paper check"><h2>Check yourself</h2><p>${ask}</p><div class="row">${options.map((o, i) => `<button type="button" class="choice" data-check="${i}">${o.say}</button>`).join('')}</div><div class="answer" role="status"></div></section>`;
@@ -182,7 +182,8 @@ function lessonPage(lesson, code) {
     ${stage ? '' : vocabulary(lesson)}
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal" tabindex="-1">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
-    <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}</section>
+    <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}
+      ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
       <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${escape(next.name)}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;

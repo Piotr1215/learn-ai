@@ -68,5 +68,6 @@ export const course = parts.flatMap((part, p) => part.lessons.map(({ text, play,
 
 // A word that two lessons explain has one entry, with the fuller explanation of the later lesson and links to both.
 const words = new Map();
-for (const lesson of course) for (const [word, meaning] of lesson.words) words.set(word.toLowerCase(), { word, meaning, lessons: [...words.get(word.toLowerCase())?.lessons ?? [], lesson] });
+export const allTerms = lesson => [...lesson.words, ...(lesson.readingWords ?? [])];
+for (const lesson of course) for (const [word, meaning] of allTerms(lesson)) words.set(word.toLowerCase(), { word, meaning, lessons: [...words.get(word.toLowerCase())?.lessons ?? [], lesson] });
 export const glossary = [...words.values()].sort((a, b) => a.word.localeCompare(b.word, 'en'));

@@ -93,7 +93,8 @@ export const loss = {
       { say: 'The second.', right: true, why: 'Yes. It was very sure of something wrong. Its loss is 4.6, the loss of the first is 0.92.' },
     ],
   },
-  words: [['Loss', 'A measure of how surprising the actual answer was to the model. Lower is better.'], ['Loss function', 'The rule that gives a guess its loss. Here it uses the chance the model gave the right answer.'], ['Fitness function', 'A rule for ranking candidates so you can keep the better ones. Higher fitness is better.'], ['Cross-entropy', 'A loss that grows steeply when the model gives the actual word very little chance.']],
+  words: [['Loss', 'A measure of how surprising the actual answer was to the model. Lower is better.'], ['Loss function', 'The rule that gives a guess its loss. Here it uses the chance the model gave the right answer.'], ['Fitness function', 'A rule for ranking candidates so you can keep the better ones. Higher fitness is better.']],
+  readingWords: [['Cross-entropy', 'A loss that grows steeply when the model gives the actual word very little chance.']],
 };
 
 export const descent = {
@@ -146,6 +147,8 @@ export const descent = {
     ['Gradient descent', 'Move every weight a little against its slope, and repeat.'],
     ['Training step', 'Compare a set of guesses with the answers, then update the weights that are allowed to change once.'],
     ['Batch', 'The set of examples used in a training step.'],
+  ],
+  readingWords: [
     ['Epoch', 'One pass through all the training examples. If they fit into ten batches and you update once per batch, one epoch takes ten steps.'],
   ],
 };
@@ -291,6 +294,7 @@ export const blame = {
   words: [
     ['Backpropagation', 'A way to find how sensitive an error is to each learned connection.'],
     ['Forward pass, backward pass', 'First work out the prediction and its loss. Then trace the effects of small changes backwards.'],
+    ['Optimiser', 'The part of the training program that uses those effects to change the weights.'],
   ],
 };
 

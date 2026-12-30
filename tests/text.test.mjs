@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { course, parts } from '../js/course.js';
+import { allTerms, course, glossary, parts } from '../js/course.js';
 import { sources, talks, words } from '../js/sources.js';
 import { clock, film, reading } from '../js/text.js';
 import { stamped } from '../tools/stamp.mjs';
@@ -24,6 +24,17 @@ test('lesson pages introduce concepts before the activity', () => {
   const page = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.match(page, /<h2 id="terms">Concepts you will learn<\/h2>/);
   assert.doesNotMatch(page, />New words</);
+  assert.match(page, /vocabulary\(lesson\)}\s*<section class="paper" aria-labelledby="try">/);
+  assert.match(page, /More terms from the reading', definitions\(lesson\.readingWords\)/);
+  for (const lesson of course) {
+    assert.ok(lesson.words.length, lesson.slug);
+    const names = allTerms(lesson).map(([w]) => w);
+    assert.equal(new Set(names).size, names.length, lesson.slug);
+    for (const name of names) {
+      const match = glossary.find(item => item.word === name);
+      assert.ok(match?.lessons.includes(lesson), `${lesson.slug}: ${name}${!match ? ' is missing from the glossary' : ' has no link back'}`);
+    }
+  }
 });
 
 test('lessons, exercises and notebooks stand on their own without the old narrator', () => {
@@ -61,7 +72,7 @@ test('every lesson names its sources, and every source is used and written down'
 });
 
 test('every new word leads to something to read', () => {
-  const all = new Set(course.flatMap((l) => l.words.map(([w]) => w)));
+  const all = new Set(course.flatMap((l) => allTerms(l).map(([w]) => w)));
   for (const word of all) assert.ok(words[word]?.startsWith('https://'), word);
   for (const word of Object.keys(words)) assert.ok(all.has(word), `${word} is in no lesson`);
 });

@@ -52,7 +52,8 @@ export const memory = {
       { say: 'Ask the model if it remembers.', why: 'That gives you another generated reply. To find out what was actually sent, inspect the request.' },
     ],
   },
-  words: [['Context', 'The information available to the model for this answer.'], ['Context window', 'The limit on tokens the model can use at once, including its answer.'], ['KV cache', 'The keys and values that attention can reuse for earlier tokens.'], ['Retrieval, RAG', 'A program searches your documents for passages that match the question and puts them into the context. RAG stands for retrieval-augmented generation.']],
+  words: [['Context', 'The information available to the model for this answer.'], ['Context window', 'The limit on tokens the model can use at once, including its answer.'], ['Retrieval, RAG', 'A program searches your documents for passages that match the question and puts them into the context. RAG stands for retrieval-augmented generation.']],
+  readingWords: [['KV cache', 'The keys and values that attention can reuse for earlier tokens.']],
 };
 
 export const uneven = {
@@ -152,6 +153,8 @@ export const tools = {
   },
   words: [
     ['Tool use', 'A model can ask a program to do something, such as looking up a train time.'],
+  ],
+  readingWords: [
     ['Agent', 'A model that works on a task with tools in many steps, by itself.'],
     ['Multimodal', 'Able to work with text, pictures and sound.'],
   ],
@@ -200,8 +203,11 @@ export const attacks = {
   },
   words: [
     ['Prompt injection', 'An order hidden in a text that the model reads for you.'],
+    ['Permissions', 'The limits an app puts on what an assistant can read or do. Reading a file and sending a message need separate permission.'],
+  ],
+  readingWords: [
     ['Jailbreak', 'A trick by the user to get around the rules of a model.'],
-    ['Data poisoning', 'Prepared texts that are meant to end up in the training data.'],
+    ['Data poisoning', 'Deliberately planting misleading examples in training data to change how a model behaves.'],
   ],
 };
 
@@ -238,5 +244,9 @@ export const whole = {
   ],
   sources: ['transformer', 'instruct', 'films', 'illustrated'],
   watch: ['deep', 12106, 'the whole way once more'],
-  words: [],
+  words: [
+    ['Inference', 'Using a trained model to predict the next piece. During an ordinary reply the learned weights stay fixed.'],
+    ['Context', 'The information the model gets for this prediction. A saved conversation can contain more than the model receives.'],
+    ['Tool use', 'A model can request a lookup. A separate program can run it and give the result to the model as new context.'],
+  ],
 };
