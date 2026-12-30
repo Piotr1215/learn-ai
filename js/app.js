@@ -106,7 +106,7 @@ function drawActivity() {
     : 'Come back in this tab to resume. Reloading clears your examples.';
   const note = open.slug === 'model' ? `<p class="sub save-note">${saving}</p>` : '';
   const after = !stage && (next || view.done)
-    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" ${machine.grows(open.slug) && view.done ? 'href="#sofar" data-go="read">Add the part to your machine ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}` : '';
+    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" ${machine.grows(open.slug) && view.done ? 'href="#sofar" data-go="read">Add this step to the AI ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}` : '';
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint">${view.hint}</p>`;
   morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);

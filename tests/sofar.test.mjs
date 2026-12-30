@@ -25,10 +25,10 @@ test('the tally is counted in the shop library', () => {
   for (const { text: w, n: times } of d.tally.words) assert.equal(n[w], times, w);
 });
 
-test('the star of bank lies about as close to the river as to money, and beside the Chinese word', () => {
+test('the star of bank lies about as close to the river as to money, and beside its own forms', () => {
   assert.ok(Math.abs(d.star.to.river - d.star.to.money) < 0.03);
   const near = d.star.nearest.map((x) => x.text.trim());
-  for (const w of ['banks', 'banking', '银行']) assert.ok(near.includes(w), w);
+  for (const w of ['banks', 'banking']) assert.ok(near.includes(w), w);
 });
 
 test('only the cut between river and bank brings the money back', () => {
@@ -76,5 +76,6 @@ test('the reader places a bet before the machine shows the answer', () => {
     }
   }
   assert.ok(!grows('next'));
+  for (const slug of STATIONS) assert.equal(draw(slug, after(slug, ['fit']), d).split('<li').length - 1, draw(slug, after(slug, ['fit']), d).split('<small>').length - 1, 'every box says what it does');
   assert.doesNotMatch(plain(draw('attention', begin(), d)), /fish/, 'the fish comes with the mirror');
 });

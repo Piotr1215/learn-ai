@@ -71,9 +71,9 @@ A person understands, wants something and remembers yesterday. A model calculate
 | 33 | See two letters waiting for collection at a mail desk. Predict what a drafts-only rule will do, then close the outgoing mail slot. Read the text still sticking out of each envelope. Start over and give the assistant keys to the filing cabinet. Keep the delivery date without exposing the code. Tear permissions from a festival pass and test whether a concert enquiry can be handled safely. |
 | 34 | Bring back inference, context and tool use. Write a message on a strip of paper. Put the five parts of a writing machine in order. A part that comes too early says what it is missing. Then turn the crank and watch your own words get cut, get their places, look back, and meet the chances. Draw a ball and see one piece printed. Ask what has to go in for the second piece: that piece alone, the old message, or the whole strip. Then let the strip go round. Compare the same question about an observatory with and without a tool result. The strip changes while the machine stays the same. Explain why a fresh chat has no name. The optional final quiz can also be opened directly and resumed independently. |
 
-## One machine, one sentence
+## One sentence through five lessons
 
-Lessons 15 to 19 end with the machine that the reader puts together in lesson 34. This is a trial. If it helps readers, the other lessons get it too.
+Lessons 15 to 19 end with the machine that the reader puts together in lesson 34. This is a trial. If it helps readers, the other lessons get it too. The page calls it an AI that finds the next word, and each box says what it does, because a reader may start at any lesson. Headings state the finding in plain words.
 
 “The river was quiet. The bank was full of” goes through the machine, and so does its twin with “city”. Each lesson keeps its own picture, and the machine shows where that picture belongs. First comes what the machine can’t do yet. The reader fits the new part, bets on whether it notices the word that differs, and sees both sentences. The last line names what is still missing, which is the question of the next lesson.
 
