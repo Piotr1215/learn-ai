@@ -1,7 +1,8 @@
 // Prints an exercise as a reader meets it, screen by screen on the shortest way to the end. Run `make storyboard LESSON=next`.
 // It passes no judgement and fails nothing. Read it as somebody who has never seen the lesson, and ask on every screen:
 // why am I asked this, what will this button do, what did my answer mean, and which picture do I take with me?
-import { controls, recordings } from './teaching.mjs';
+import { along, controls, recordings } from './teaching.mjs';
+import { ways } from './ways.mjs';
 
 const plain = (html = '') => html.replace(/<svg[^>]*aria-label="([^"]*)"[\s\S]*?<\/svg>/g, ' [picture: $1] ').replace(/<svg[\s\S]*?<\/svg>/g, ' [picture] ')
   .replace(/<\/(p|div|li|dt|dd|tr|h\d|label|blockquote|section|summary)>|<br>/g, ' / ').replace(/<[^>]+>/g, ' ')
@@ -31,8 +32,8 @@ export function walk(play, data, limit = 6000) {
   return back(best.here);
 }
 
-export function storyboard({ play }, data) {
-  return walk(play, data).map(({ view, state, press }, n) => {
+export function storyboard({ play, slug }, data) {
+  return (ways[slug] ? along(play, data, ways[slug]) : walk(play, data)).map(({ view, state, press }, n) => {
     const buttons = [...board(view).matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(([, tag, words]) => ({
       act: /data-act="([^"]*)"/.exec(tag)?.[1], value: plain(/data-value="([^"]*)"/.exec(tag)?.[1]), name: /data-name="([^"]*)"/.exec(tag)?.[1], words: plain(words) || plain(/aria-label="([^"]*)"/.exec(tag)?.[1]), off: /\sdisabled\b/.test(tag) }));
     const groups = Map.groupBy(buttons.filter((b) => b.act && !b.off), (b) => `${b.act} ${b.name ?? ''}`), notes = [];

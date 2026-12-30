@@ -28,6 +28,7 @@ Let movement show a part of the mechanism. Give the same evidence in a still fra
 - An exercise declares its puzzle, and `tools/teaching.mjs` walks over its screens to see that the result stays hidden until the reader has committed: `puzzle: { commit: ['expect'], reveals: [{ text: 'is not a good present', from: 'first-word' }] }`. `commit` names actions, `from` the recording that holds the words. Use a list for more than one puzzle.
 - The same tool holds the other rules, each with a bad example in `tests/teaching.test.mjs`. A mistake that comes back becomes a rule there, with its bad example.
 - `tools/teaching-debts.json` lists the lessons that broke a rule when the checks arrived. It may only get shorter. Never add to it and never loosen a rule to get a lesson through.
+- An exercise with hundreds of screens gets a way through it in `tools/ways.mjs`. The checks and the storyboard press it like a reader, so the end is checked too.
 - When someone must type before they can continue, label the field and link the reason to it with `aria-describedby`. Give them a way to proceed if they have no basis for a guess.
 - Read the storyboard with fresh eyes. Why does this question matter? Can a reader tell what their action will do? Did the result explain their choice? Which picture can they take away? Judge the suggestions on their merits.
 - The tool can't tell whether a puzzle makes anybody curious. A person who doesn't know the answer has to try it.

@@ -7,6 +7,7 @@
 // result away. With `from`, they have to be in that recording. Without it, they are ours, and `invented: true` says so.
 import { readFileSync } from 'node:fs';
 import { pathBar } from '../js/journey.js';
+import { ways } from './ways.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 export const rules = {
@@ -60,6 +61,19 @@ export function explore(play, data, { allow = () => true, limit = 400, from = [p
   return { screens: [...seen.values()], whole: !queue.length };
 }
 
+// The screens on a known way through an exercise that is too long for the limit. Every press has to be a control that is on the screen.
+export function along(play, data, way) {
+  const screens = [];
+  for (let state = play.start({}); way && screens.length < 200;) {
+    const view = play.draw(state, data), press = view.done ? null : way(state);
+    if (press && !moves(state, view).some(([act, value, name]) => act === press[0] && value === press[1] && (press[2] === undefined || name === press[2]))) throw new Error(`the way presses ${press}, which is not on the screen`);
+    screens.push({ state, view, press });
+    if (!press) break;
+    state = play.act(state, press[0], press[1], press[2], data);
+  }
+  return screens;
+}
+
 // A field that holds the reader back: something has to be typed, and until then no button does anything.
 // Fields in a builder don’t count, as long as another button works or the field has no button at all.
 export function held(play, state, view, data) {
@@ -82,13 +96,17 @@ const needs = [
   [/\b(type|write)\b/i, 'text field', /<textarea|<input(?![^>]*type="(?:range|radio|checkbox|number)")/],
 ];
 
-function puzzles(lesson, data, limit) {
+function puzzles(lesson, data, limit, known) {
   const { play } = lesson, found = [], list = [play.puzzle ?? []].flat();
   if (!list.length) return [['prediction', '']];
   const intro = text([lesson.title, lesson.name, lesson.job, lesson.question, lesson.task, ...(lesson.words ?? []).flat(), ...lesson.where ?? [], ...lesson.idea ?? [], ...(lesson.picture ?? []).flat()].join(' '));
   const every = explore(play, data, { limit });
+  every.screens.push(...known);
   list.forEach(({ commit, reveals }, i) => {
     const place = `puzzle ${i + 1}`, before = explore(play, data, { limit, allow: (act) => !commit.includes(act) }).screens;
+    // On the known way, everything up to the first commitment comes before the result, and so does all that can be done from there.
+    const first = known.findIndex(({ press }) => press && commit.includes(press[0]));
+    if (first >= 0) before.push(...known.slice(0, first + 1), ...explore(play, data, { limit, from: [known[first].state], allow: (act) => !commit.includes(act) }).screens);
     for (const { text: words, from, invented } of reveals) {
       const secret = text(words);
       if (from ? !text(JSON.stringify(data[from] ?? '').replace(/\\n/g, ' ')).includes(secret) : !invented) found.push(['invented', `${place}: “${words}”`]);
@@ -106,8 +124,9 @@ function puzzles(lesson, data, limit) {
   return found;
 }
 
-export function review(lesson, data, { limit = 400 } = {}) {
-  const { play, task = '' } = lesson, found = puzzles(lesson, data, limit), { screens } = explore(play, data, { limit });
+export function review(lesson, data, { limit = 400, way = ways[lesson.slug] } = {}) {
+  const { play, task = '' } = lesson, known = along(play, data, way), found = puzzles(lesson, data, limit, known), { screens } = explore(play, data, { limit });
+  screens.push(...known);
   const add = (rule, where = '') => { if (!found.some(([known]) => known === rule)) found.push([rule, where]); };
   const quoted = text(JSON.stringify((play.needs ?? []).map((name) => data[name])).replace(/\\n/g, ' '));
   const first = screens[0].view, boards = screens.map(({ view }) => screen(view));

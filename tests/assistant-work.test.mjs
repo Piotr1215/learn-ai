@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { replies, sunday, sure } from '../js/play/part6.js';
+import { replies } from '../js/play/part6.js';
+import { sure } from '../js/lessons/part6.js';
 
 // The sums of one attempt, one per line, as the model wrote them.
 const sums = (text) => text.replace(/\\text\{[^}]*\}|\\,|[$*]/g, ' ').replace(/\\times/g, '×').replace(/\\%/g, '%').split('\n').flatMap((line) => line.match(/[\d.]+%? *(?:[+×-] *[\d.]+ *)= *[\d.]+/g) ?? []).map((sum) => sum.replace(/\s+/g, ' ').replace(' - ', ' − ').trim());
@@ -47,22 +48,15 @@ test('24: the recorded answers have the habit of the folder, in all sixteen fold
   }
 });
 
-test('25: the box reads each recorded answer about Sunday correctly', () => {
-  const { desks, papers, questions } = data.desk;
-  assert.match(papers.new, /Wednesday to Saturday/);
-  assert.equal(questions.both, 'What does a mug cost, and are you open on Sunday?');
-  for (const [bits, said] of Object.entries(desks)) {
-    const [careful, old, now] = [...bits].map((b) => b === '1');
-    for (const key of ['both', 'mug', 'sunday']) assert.ok(said[key].ended);
-    assert.ok(/7\.50/.test(said.both.text) && /7\.50/.test(said.mug.text));
-    for (const split of [false, true]) {
-      const { claim } = sunday({ careful, old, new: now, split });
-      const text = (split ? said.sunday : said.both).text.replaceAll('*', '');
-      const closed = /not open on Sunday|Sunday is not open|not open on Sunday/.test(text);
-      const open = !closed && /open on Sunday|Sunday is open/.test(text);
-      assert.equal(claim, closed ? 'closed' : open ? 'open' : null, `${bits} ${split}: ${text}`);
-    }
-  }
+test('29: what the lesson says about opening hours is in the recordings', () => {
+  const { desks, papers } = data.desk, text = sure.happened.join(' '), answers = JSON.parse(readFileSync(new URL('../data/answers.json', import.meta.url)));
+  assert.match(papers.new, /Wednesday to Saturday, 10 to 18/);
+  assert.match(desks['000'].both.text, /\*\*Yes\*\*, I am open on \*\*Sunday\*\*/);
+  assert.match(desks['001'].both.text, /You are open on Sunday/);
+  assert.match(desks['001'].sunday.text, /^No, I am not open on Sunday/);
+  assert.match(answers.base.questions['What time does the shop open?'].text, /9:00 AM/);
+  assert.doesNotMatch(answers.chat.questions['What time does the shop open?'].text, /\d/);
+  for (const words of ['Wednesday to Saturday', '9:00 AM', 'Yes, I am open on Sunday']) assert.ok(text.includes(words), words);
 });
 
 test('27: only attempts with steps reach the total on the till', () => {

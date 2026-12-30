@@ -1,6 +1,6 @@
 // Moving an object and pressing a tray do the same thing. No native file
 // drops or external data, just a pointer within the active exercise.
-export function enableSorting(root) {
+export function enableSorting(root, place) {
   let drag = null, released;
   // A named piece is also a button. A drag to its matching frame selects
   // that piece once. Never turn a cancelled drag into a vote on release.
@@ -50,7 +50,10 @@ export function enableSorting(root) {
     const named = Boolean(node.dataset.carry);
     if (named && copy.isConnected) released = node;
     clear();
-    if (over) (named ? node : over).click();
+    // In a palette the target gives the position and the piece supplies
+    // the material. Direct placement is one undoable change.
+    if (named && over?.dataset.act && place) place(over.dataset.act, over.dataset.value, node.dataset.value);
+    else if (over) (named ? node : over).click();
   });
   root.addEventListener('lostpointercapture', clear);
   root.addEventListener('pointercancel', clear);

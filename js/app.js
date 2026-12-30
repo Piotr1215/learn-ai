@@ -15,7 +15,7 @@ import { clock, film, out, reading } from './text.js';
 const $ = (selector, from = document) => from.querySelector(selector);
 const main = $('main');
 const panel = $('dialog');
-enableSorting(main);
+enableSorting(main, act);
 const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('');
 const say = (text) => { $('#status').textContent = ''; requestAnimationFrame(() => { $('#status').textContent = text; }); };
 

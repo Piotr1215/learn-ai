@@ -74,7 +74,7 @@ export const chapters = [
     gain: "when to supply evidence, use a tool or require a person’s approval",
     before: [["tokens", "pieces"], ["fine-tuning", "replies"]],
     jobs: [
-      ["sure", "Check the opening hours and price"],
+      ["sure", "Fill the holes in an old floor"],
       ["memory", "Fit the right details in the context window"],
       ["uneven", "Check a sign before ordering letters"],
       ["tools", "Check whether a tool ran"],

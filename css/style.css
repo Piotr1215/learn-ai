@@ -656,6 +656,52 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
 @media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+/* A floor of small stones. A new stone drops into its place, and the old drawing unrolls. */
+.mosaic{position:relative;width:100%;max-width:21em;aspect-ratio:10/12;margin:0 auto;background:#CDBF9F;border:.3em solid #A8987A;border-radius:.3em;overflow:hidden}
+.onstage .mosaic{max-width:13.5em}
+.tile{display:block;border-radius:18%;background:var(--ink-of)}
+.tile.k{--ink-of:#4A3B32}.tile.r{--ink-of:#C8553D}.tile.c{--ink-of:#F8EFDB}.tile.g{--ink-of:#E5A93C}.tile.b{--ink-of:#2F6F8F}.tile.l{--ink-of:#8CC3D0}
+.mosaic>*{position:absolute;left:calc(var(--c) * 10%);top:calc(var(--r) * 100% / 12)}
+.mosaic>.tile{width:10%;height:calc(100% / 12);min-height:0;padding:0;border:1.5px solid #CDBF9F;background-clip:padding-box;box-shadow:inset 0 -2px 2px #0002;transform:rotate(var(--turn,0deg))}
+.mosaic>button.tile{cursor:pointer;transition:background-color .2s}
+.mosaic>.empty{background-color:#8F8268;box-shadow:inset 0 3px 4px #0006;transform:none}
+.mosaic>button.empty:hover{background-color:#A5967A}
+.mosaic>.plaster{background-color:#E3DED2;border-color:#E3DED2;border-radius:0;box-shadow:none;transform:none}
+.stones{display:grid;grid-template-columns:repeat(6,minmax(0,2.75em));justify-content:center;gap:.4em;margin-top:.9em}
+.stone{height:2.75em;min-height:0;padding:.45em;border:2px solid transparent;border-radius:.5em;background:none;cursor:pointer}
+.stone .tile{height:100%;box-shadow:inset 0 -3px 3px #0003,0 0 0 1px #ffffff70,0 1px 3px #0005}
+.stone:hover{border-color:var(--line)}
+.stone[aria-pressed=true]{border-color:var(--act);background:var(--wash)}
+.seal,.patch{width:calc(var(--w) * 10%);height:calc(var(--h) * 100% / 12);min-height:2em;padding:0;border:3px dashed #142F36;border-radius:.3em;background:none;outline:2px solid #ffffffb0;cursor:pointer}
+.mosaic .patch{min-width:24px;min-height:24px}
+.mosaic .landing{box-shadow:0 0 0 4px var(--gold);background:#fff8}
+.shard,.stone{touch-action:none;user-select:none;cursor:grab}
+.shard.carrying,.stone.carrying{background:var(--slip);border-color:var(--act)}
+.mosaic .tile.k,.shard .tile.k,.stone .tile.k{background-image:radial-gradient(#fff8 11%,transparent 14%)}
+.mosaic .tile.l,.shard .tile.l,.stone .tile.l{background-image:linear-gradient(transparent 46%,#fff9 46% 54%,transparent 54%)}
+.seal:hover,.patch:hover{background:#ffffff59}
+.seal:after{content:"";position:absolute;inset:0;width:min(1.9em,100%);height:auto;max-height:100%;aspect-ratio:1;margin:auto;border-radius:47% 53% 50% 50%/52% 48% 54% 46%;background:#A32638;box-shadow:inset 0 0 0 .28em #C23A4C,0 2px 4px #0006;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.7,.5,1)}
+.seal[aria-pressed=true]:after{transform:none}
+.compared{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:start}
+.shards{display:flex;justify-content:center;align-items:center;gap:.7em;margin-top:.9em}
+.shard{display:grid;gap:2px;min-height:0;padding:.4em;border:2px solid transparent;border-radius:.5em;background:none;cursor:pointer;transition:transform .2s}
+.shard.sea{grid-template-columns:repeat(2,auto)}
+.shard .tile{width:1.35em;height:1.35em;box-shadow:inset 0 -2px 2px #0003,0 0 0 1px #ffffff70}
+.shard:hover{border-color:var(--line)}
+.shard[aria-pressed=true]{border-color:var(--act);background:var(--wash);transform:translateY(-.25em)}
+.compared .patch,.compared .seal{min-height:0}
+@media(max-width:600px){html:not(.onstage) .compared{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:.7em}}
+.archive-drawing{filter:drop-shadow(0 4px 5px #0005)}
+.mosaic.sketch{background:#EAD9B4;border-color:#EAD9B4;clip-path:polygon(0 0,46% 0,50% 5%,47% 9%,53% 13%,50% 18%,60% 16%,68% 19%,74% 14%,82% 17%,88% 10%,100% 12%,100% 100%,0 100%)}
+.sketch>.tile{opacity:.9;filter:sepia(.3);border-color:#EAD9B4;box-shadow:none}
+.sketch>.torn{background:none}
+@media(prefers-reduced-motion:no-preference){
+.laid{animation:drop .32s cubic-bezier(.3,1.5,.5,1) both}
+.archive-drawing{animation:unroll .9s cubic-bezier(.3,0,.2,1);transform-origin:top}
+@keyframes drop{from{transform:translateY(-1.4em) rotate(25deg) scale(1.25);opacity:0}}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0);transform:translateY(-.8em)}to{clip-path:inset(0 0 0 0)}}
+}
+@media(prefers-reduced-motion:reduce){.mosaic>button.tile,.seal:after,.shard{transition:none}}
 /* A finished cloth with clear layers on it. Threads run in from their ends, colour opens where two of them meet, and a layer lifts off as one sheet. */
 .loom{--cell:calc(100% / 6);display:grid;grid-template:2.75em auto / 2.75em minmax(0,1fr);width:100%;max-width:25em;margin:0 auto}
 .cloth-test{display:grid;grid-template-columns:2fr 3fr;gap:.8em;align-items:center}

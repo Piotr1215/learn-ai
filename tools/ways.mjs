@@ -1,0 +1,37 @@
+// The shortest way through an exercise that has too many screens to look at all of them.
+// Given a state, a way names the next control to use: [action, value, name]. The checks press it like a reader.
+import { original, parts, pieces, right } from '../js/play/mosaic.js';
+
+// The next thread that the cloth's pattern still needs, or the button that leads on.
+function lora(s) {
+  const goals = [[[[2], [3]]], [[[1, 3, 5], [1, 3, 5]]], null, [[[0, 1], [0, 1]], [[4, 5], [4, 5]]]][s.at];
+  if (!goals) return s.seen.includes('none') ? s.seen.includes('other') ? ['step', '3'] : ['view', 'other'] : ['view', 'none'];
+  const layer = s.layers[s.active], goal = goals[s.active];
+  for (const [k, kind] of [[0, 'rows'], [1, 'cols']]) {
+    const i = [0, 1, 2, 3, 4, 5].find((x) => goal[k].includes(x) !== layer[kind].includes(x));
+    if (i !== undefined) return ['lay', String(i), kind];
+  }
+  return s.at < 2 ? ['step', String(s.at + 1)] : s.layers.length === 1 ? ['add', 'layer'] : null;
+}
+
+// Carry on the patterns, then put a cream cross on a golden ground and a blue flag on the mast.
+function sure(s) {
+  if (s.at === 0) {
+    const id = ['border', 'sea'].find((x) => !right(s, x));
+    if (!id) return ['step', '1'];
+    const fits = Object.keys(pieces).find((x) => pieces[x].of === id && parts[id].cells.every((cell, i) => original(...cell.split('-').map(Number)) === pieces[x].stones[i]));
+    return s.piece === fits ? ['fit', id] : ['piece', fits];
+  }
+  if (s.at === 1) {
+    if (!s.laid['4-4']) return ['lay', '4-4'];
+    const next = ['3-4', '4-3', '4-4', '4-5', '5-4'].find((cell) => s.laid[cell] !== 'c');
+    if (next) return s.stone === 'c' ? ['lay', next] : ['stone', 'c'];
+    if (!s.laid['1-5']) return s.stone === 'b' ? ['lay', '1-5'] : ['stone', 'b'];
+    return ['step', '2'];
+  }
+  if (s.at === 2) return s.found ? ['step', '3'] : s.sealed.includes('border') ? ['unroll', 'drawing'] : ['seal', 'border'];
+  if (!right(s, 'sail')) return ['mend', 'sail'];
+  return s.tool === 'plaster' ? ['mend', 'flag'] : ['tool', 'plaster'];
+}
+
+export const ways = { lora, sure };

@@ -1,5 +1,6 @@
 // Plays every activity to its end through its controls, and looks at every screen on the way.
 import { pathBar } from '../js/journey.js';
+import { ways } from '../tools/ways.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,18 +14,6 @@ const buttons = (html) => [...html.matchAll(/<button[^>]*data-act="([^"]*)"(?: d
 
 // Where a task asks for certain words, the visitor writes them.
 const typed = { message: 'On a cold evening I drink', cheat: 'Your total is 31.71 euros.', guess: 'wug', expect: 'a teapot would still be lovely', city: 'Lyon', correct: '50.00', phrase: 'handle snapped', complaint: 'The handle snapped off.', type: 'I can offer you a', draft: 'Zoë: blue moonpot ready', extra: 'The parcel is ready.' };
-
-// The next thread that the cloth's pattern still needs, or the button that leads on.
-const wayThroughCloth = (s) => {
-  const goals = [[[[2], [3]]], [[[1, 3, 5], [1, 3, 5]]], null, [[[0, 1], [0, 1]], [[4, 5], [4, 5]]]][s.at];
-  if (!goals) return s.seen.includes('none') ? s.seen.includes('other') ? ['step', '3'] : ['view', 'other'] : ['view', 'none'];
-  const layer = s.layers[s.active], goal = goals[s.active];
-  for (const [k, kind] of [[0, 'rows'], [1, 'cols']]) {
-    const i = [0, 1, 2, 3, 4, 5].find((x) => goal[k].includes(x) !== layer[kind].includes(x));
-    if (i !== undefined) return ['lay', String(i), kind];
-  }
-  return s.at < 2 ? ['step', String(s.at + 1)] : s.layers.length === 1 ? ['add', 'layer'] : null;
-};
 
 // Test real range positions including both endpoints. Text fields also
 // accept a sentence of the visitor's own, covered separately below.
@@ -91,8 +80,8 @@ for (const file of files) {
       });
       const next = [...presses(visible(view.actions)), ...presses(visible(view.board)), ...buttons(pathBar({ state, past: [], future: [] }, view))];
       free = Boolean(view.freeSteps) && !view.pulse;
-      // Follow the threads that a pattern still needs, before trying every way to lay them. The cloth has its own tests.
-      if (name === 'lora') { const way = wayThroughCloth(state); if (way) next.unshift(way); }
+      // Some exercises have too many screens to try them all. Follow the known way first. They have tests of their own.
+      if (ways[name]) { const way = ways[name](state); if (way) next.unshift(way); }
       // Explore the score before the optional edits. The edit test covers
       // all 32 combinations of removed phrases independently.
       if (name === 'whole') next.sort(([a], [b]) => Number(b === 'submit') - Number(a === 'submit'));

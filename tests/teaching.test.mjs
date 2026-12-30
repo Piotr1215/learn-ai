@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
 import { home } from '../js/home.js';
 import { storyboard } from '../tools/storyboard.mjs';
-import { compare, controls, debts, opening, review, rules, survey, table } from '../tools/teaching.mjs';
+import { along, compare, controls, debts, opening, review, rules, survey, table } from '../tools/teaching.mjs';
 
 const button = (act, value = '', words = act) => `<button type="button" data-act="${act}" data-value="${value}">${words}</button>`;
 const recording = { talk: { source: { model: 'Qwen/Qwen3-0.6B' }, reply: 'No, a teapot is not a good present.' } };
@@ -117,4 +117,16 @@ test('a lesson number in a text comes from the course order', () => {
     const lines = readFileSync(new URL(`../${folder}/${file}`, import.meta.url), 'utf8').split('\n');
     lines.forEach((line, i) => assert.doesNotMatch(line.replace(/(^|\s)\/\/.*$/, ''), /\blessons? \d/i, `${folder}/${file}:${i + 1} types a lesson number by hand. Use numberOf().`));
   }
+});
+
+test('a known way shows a result that lies too deep for the limit, and may press only what is on the screen', () => {
+  const deep = { ...good.play, start: () => ({ n: 0 }), needs: [], puzzle: { commit: ['open'], reveals: [{ text: 'the end of the corridor', invented: true }] },
+    act: (s, act, value) => (act === 'on' && s.n < 9 ? { ...s, n: s.n + 1 } : act === 'open' && value === 'door' && s.n === 9 ? { ...s, open: true } : s),
+    draw: (s) => ({ hint: '', head: s.open ? 'The end of the corridor.' : 'A corridor', copy: '', done: Boolean(s.open), board: s.n < 9 ? button('on') : button('open', 'door') }), tell: () => '' };
+  const way = (s) => (s.n < 9 ? ['on', ''] : ['open', 'door']), rulesOf = (play, options) => new Set(review({ ...good, slug: 'deep', task: 'Go on.', play }, {}, { limit: 5, ...options }).map((x) => x.rule));
+  assert.ok(rulesOf(deep).has('hidden'));
+  assert.deepEqual([...rulesOf(deep, { way })], []);
+  const early = { ...deep, draw: (s) => ({ ...deep.draw(s), copy: s.n === 9 ? 'This is the end of the corridor' : '' }) };
+  assert.ok(rulesOf(early, { way }).has('early'));
+  assert.throws(() => along(deep, {}, () => ['open', 'door']), /not on the screen/);
 });
