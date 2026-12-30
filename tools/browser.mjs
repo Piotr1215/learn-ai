@@ -1,0 +1,103 @@
+// Play the same paths as the storyboard through Chrome, including touch and the presentation view.
+// Serve only files from the checkout. Nothing is sent to the public site.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { fileURLToPath } from 'node:url';
+import { course } from '../js/course.js';
+import { along, recordings, text } from './teaching.mjs';
+import { walk } from './storyboard.mjs';
+import { ways } from './ways.mjs';
+
+const origin = 'https://course.test';
+const root = new URL('../', import.meta.url);
+const picked = process.argv.slice(2);
+const lessons = course.filter(l => !picked.length || picked.includes(l.slug));
+for (const slug of picked) assert(lessons.some(l => l.slug === slug), `Unknown lesson: ${slug}`);
+const paths = lessons.map(({ play, slug, number }) => {
+  const data = recordings(play.needs ?? []);
+  const path = ways[slug] ? along(play, data, ways[slug]) : walk(play, data);
+  assert(path.at(-1)?.view.done, `Add a path for ${slug} to tools/ways.mjs`);
+  return { slug, number, path };
+});
+
+async function press(page, [action, value, name], touch) {
+  const target = `[data-act=${JSON.stringify(action)}]` + (name ? `[data-name=${JSON.stringify(name)}]` : '');
+  const input = page.locator(`:is(input,textarea)${target}`);
+  if (await input.count()) return input.fill(value);
+  const match = value ? `[data-value=${JSON.stringify(value)}]` : '';
+  const button = page.locator(`button${target}${match}:visible`).first();
+  if (touch) await button.tap();
+  else await button.click();
+}
+
+// Read actual laid-out boxes. An intentionally wide drawing inside a small viewport
+// must stay inside the control the learner can reach.
+function inspect({ first, stage }) {
+  const q = s => document.querySelector(s), problems = [];
+  if (first && !stage) {
+    if (q('#terms')?.textContent !== 'Concepts you will learn' || !q('.new-words dt') || !q('.new-words + .paper')) problems.push('Missing concepts above the exercise');
+    if (q('.new-words')?.getBoundingClientRect().top < q('header').getBoundingClientRect().bottom - 1) problems.push('Header covers the concepts');
+  }
+  if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('Page scrolls sideways');
+  if (stage && document.documentElement.scrollHeight > innerHeight) problems.push('Presentation needs scrolling');
+  for (const el of document.querySelectorAll('.paper :is(button,input,select,.slip,.label,.task,.artboard,mark,.row,.sub,svg,.choice,.primary)')) {
+    const rect = el.getBoundingClientRect();
+    if (!rect.width) continue;
+    const clipped = el.clientWidth && el.scrollWidth > el.clientWidth + 2 && !el.matches('input,.sr');
+    if (clipped || rect.left < -1 || rect.right > innerWidth + 1) {
+      problems.push(`${el.localName}.${el.getAttribute('class') || ''} overflows: ${el.textContent.trim().slice(0, 40)}`);
+    }
+  }
+  return problems;
+}
+
+async function playAt(browser, width, height, colorScheme) {
+  const touch = width === 360, stage = width === 1920;
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch, colorScheme, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(7500);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    const file = new URL('.' + (url.pathname === '/' ? '/index.html' : url.pathname), root);
+    if (url.origin === origin && file.href.startsWith(root.href)) {
+      try { await route.fulfill({ path: fileURLToPath(file) }); return; }
+      catch (e) { errors.push(e.message); }
+    } else errors.push(`Unexpected request: ${url}`);
+    await route.abort();
+  });
+  let here = '';
+  try {
+    for (const { slug, number, path } of paths) {
+      here = slug;
+      await page.goto(`${origin}/#${slug}-${stage ? 'stage' : 'try'}`);
+      await page.waitForFunction(n => document.querySelector('.lesson .kicker')?.innerText.startsWith(`Lesson ${n} ·`) && document.querySelector('.artboard'), number);
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark');
+      for (const [i, { view, press: move }] of path.entries()) {
+        here = `${slug} screen ${i + 1}${move ? ' before ' + move.join(' ') : ''}`;
+        const issues = await page.evaluate(inspect, { first: i === 0, stage });
+        assert.deepEqual([...errors, ...issues], []);
+        if (move) await press(page, move, touch);
+        else {
+          assert.equal(text(await page.locator('.task h3').innerText()), text(view.head));
+          if (!stage) {
+            assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
+            if (number < course.length) assert(await page.locator(`.after-work a[href="#${course[number].slug}"]`).isVisible());
+          }
+        }
+      }
+    }
+    console.log(`${width}×${height} ${colorScheme}: ${paths.length} complete`);
+  } catch (e) {
+    throw new Error(`${width}×${height} ${colorScheme} · ${here}: ${e.message}`, { cause: e });
+  } finally { await page.context().close(); }
+}
+
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  for (const [w, h] of [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
+    const themes = w === 768 || w === 1024 ? ['dark'] : ['light', 'dark'];
+    await Promise.all(themes.map(theme => playAt(browser, w, h, theme)));
+  }
+} finally { await browser.close(); }

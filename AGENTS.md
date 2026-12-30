@@ -38,7 +38,9 @@ Let movement show a part of the mechanism. Give the same evidence in a still fra
 
 ```bash
 npm run stamp   # after every change in js/ or css/, so that no browser mixes old and new files
-make check      # all tests. CI, the commit hook and the push hook run the same
+make check      # offline tests shared by CI and both hooks
+npm ci --ignore-scripts  # once for the browser checks, with Chrome installed
+make browser    # play the storyboards in Chrome, or set LESSON=next for one lesson
 make teaching   # what each lesson still gets wrong; LESSON=next for one
 make storyboard LESSON=next   # the lesson as a reader meets it, with leads for a critical read
 make paid       # after a repair: takes it off the list
@@ -46,4 +48,4 @@ make hooks      # once per clone
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-`tests/play.test.mjs` plays every activity over all its buttons. Look at a changed lesson at 360 px, at 1440x900 and, with `-stage`, at 1920x1080, in light and dark.
+`tests/play.test.mjs` tries actions directly. CI also follows a route through each exercise in Chrome at phone, tablet, desktop and talk sizes. It checks the layout at each stop and the way out at the end. Look at a changed lesson at 360 px, at 1440x900 and, with `-stage`, at 1920x1080, in light and dark.

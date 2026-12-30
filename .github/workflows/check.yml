@@ -21,3 +21,5 @@ jobs:
         with:
           node-version: 22
       - run: .githooks/check-tree HEAD HEAD^
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: make browser
