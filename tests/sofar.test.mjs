@@ -35,6 +35,7 @@ test('only the cut between river and bank brings the money back', () => {
   assert.deepEqual(['of', 'bank', 'full'].map((c) => river.cut[c][0].text), ['birds', 'money', 'a']);
   assert.ok(river.cut.of.slice(0, 3).some((x) => x.text === 'water'));
   assert.ok(river.cut.bank.slice(0, 3).some((x) => x.text === 'water'), 'a little water still gets through');
+  assert.equal(city.cut.bank[0].text, 'people', 'the same cut changes little in the other sentence');
   assert.equal(river.heads.length, 16);
   assert.deepEqual([river.heads[12].word, river.heads[6].word], ['full', 'bank']);
   for (const h of [12, 6]) assert.ok(river.heads[h].share > 0.5);
@@ -47,6 +48,13 @@ test('the guesses part for good between layers 18 and 21', () => {
   assert.ok(apart.slice(18).every(Boolean), 'from layer 19 on they always differ');
   assert.ok(apart.slice(0, 17).some(Boolean), 'and the text says that they had differed before');
   assert.deepEqual(STOPS.map((n) => river.layers[n - 1]), ['dust', 'dust', 'people', 'water', 'fish', 'fish', 'fish']);
+});
+
+test('the lessons say that the pair was picked, and only after the bet', () => {
+  for (const [slug, bet, words] of [['attention', 'yes', /We picked this pair/], ['heads', 'bank', /same cut leaves “people”/], ['layers', 'mid', /clear case that we picked/]]) {
+    assert.doesNotMatch(tell(slug, after(slug, ['fit']), d), words);
+    assert.match(tell(slug, after(slug, ['fit'], ['pick', bet]), d), words);
+  }
 });
 
 test('the reader places a bet before the machine shows the answer', () => {

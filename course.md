@@ -85,6 +85,8 @@ Lessons 15 to 19 end with the machine that the reader puts together in lesson 34
 | 18 | Sixteen mirrors side by side | Cut the link from “river” to “bank”, and the money is back. |
 | 19 | 28 layers | After layer 18 both still guess people. Then the river turns into water and fish. |
 
+The pair is a clear case that we picked, and lessons 17 and 19 say so after the bet. Lesson 18 adds that the same cut changes little in the sentence about the city.
+
 A lesson that adds no part gets no machine for the sake of it. A talk leaves the machine out.
 
 ## Rules for every lesson

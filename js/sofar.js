@@ -76,7 +76,7 @@ const steps = {
     says: () => ['Now the words can look back.', 'The cloth is off. From here on you see what the whole Qwen3 0.6B writes. A bigger word is a likelier one. With the cloth on, it was thinking of money.'],
     ask: 'Swap “river” for “city”. Will the mirror notice?', options: yesNo('It will', 'It won’t'), right: 'yes',
     after: (d) => both(d, 'next'),
-    then: ['One word far back changes the ending.', 'The last eight pieces are the same in both sentences. The machine can only tell them apart by looking back.'],
+    then: ['One word far back changes the ending.', 'The last eight pieces are the same in both sentences. The machine can only tell them apart by looking back. We picked this pair because it shows that clearly. In most of the first ten pairs we tried, the ending hardly changed.'],
     more: () => next('heads', 'Somebody looked at the river. Was it the last word, or another one on the way?'),
   },
   heads: {
@@ -87,7 +87,7 @@ const steps = {
     after: (d, pick) => loom('river', pick) + strip('river', { out: d.lines.river.cut[pick][0].text }) + sized(d.lines.river.cut[pick]),
     wrong: { of: ['The river still gets through.', 'The last word can’t see “river” any more, and birds and water still come out. Another word must have brought the river along.'],
       full: ['Now it has lost the thread of the sentence.', 'Without “full”, the last word starts something else. That isn’t the river’s thread. Cut another one.'] },
-    then: ['The river travels through “bank”.', 'Cut that one thread, and the money is back. “Bank” had looked at the river, and a later look at “bank” could pass it on. A little water still gets through some other way.'],
+    then: ['The river travels through “bank”.', 'Cut that one thread, and the money is back. “Bank” had looked at the river, and a later look at “bank” could pass it on. A little water still gets through some other way. In the sentence about the city, the same cut leaves “people” in front, so one cut doesn’t tell you what a link does everywhere.'],
     more: () => next('layers', 'First “bank” has to look, then “of”. One round of looking can’t do both.'),
   },
   layers: {
@@ -96,7 +96,7 @@ const steps = {
     says: () => ['The guess ripens on the way up.', 'We let the machine guess early, after every third layer from the 12th and once more at the end. Read it from the bottom up. Further down it was mostly junk.'],
     ask: 'Swap “river” for “city”. Where will the two guesses part for good?', options: [['low', 'By layer 12'], ['mid', 'Between layers 18 and 21'], ['top', 'Only at the top']], right: 'mid',
     after: (d) => pair((w) => strip(w, { out: d.lines[w].next[0].text })) + tower(d, twins),
-    then: ['After layer 18, both still say “people”.', 'Then the river turns people into water, and water into fish. In a few layers further down the guesses had already differed for a moment. An early guess shows only what the machine would print there. It may carry more than that.'],
+    then: ['After layer 18, both still say “people”.', 'Then the river turns people into water, and water into fish. In a few layers further down the guesses had already differed for a moment. An early guess shows only what the machine would print there. It may carry more than that. This pair is a clear case that we picked. Other sentences can take another course.'],
     more: () => next('chances', '“Fish” is ahead, but birds and stones are possible, too. Who decides?'),
   },
 };
