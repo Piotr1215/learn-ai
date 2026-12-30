@@ -246,12 +246,12 @@ for name, topic in sorted(practice.items()) + test:
   rows: {
     full: {"title": "Search with recorded cosine scores.", "try": "Change THRESHOLDS to see which suggestions appear for both customers.", "dependencies": ["numpy"]},
     title: "Comparing two rows",
-    try: "Add \"cafe\" with a row of your own. Can you make it like “shop” and like “mug”? Change target to compare with “mug”.",
+    try: "Add \"bat\" with a row of your own. Can you make it like “cat” and like “bus”? Change target to compare with “milk”.",
     code: `import math
-# Toy rows. We chose the columns: sells, for drinks, is alive
-rows = {"shop": [9, 2, 0], "store": [7, 3, 0],
-        "mug": [1, 9, 0], "cat": [0, 1, 9]}
-target = "shop"
+# Toy rows. We chose the columns: sleeps, can be poured, has wheels
+rows = {"cat": [9, 1, 0], "kitten": [8, 0, 0],
+        "milk": [0, 9, 0], "bus": [1, 0, 9]}
+target = "cat"
 
 def alike(a, b):
     total = sum(x * y for x, y in zip(a, b))

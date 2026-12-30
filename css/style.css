@@ -656,6 +656,31 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
 @media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+/* A night sky of words. A star glides from where it was to where the last note pulled it. */
+.nightsky{position:relative;width:100%;max-width:34em;aspect-ratio:100/70;margin:0 auto .8em;background:radial-gradient(ellipse at 50% 110%,#34507A,#182644 60%,#101A33);border-radius:.6em;overflow:hidden}
+.onstage .nightsky{max-width:19em;margin-bottom:.4em}
+.skynotes{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:.7em}
+.skynotes p{flex:1 1 13em;margin:0;padding:.45em .8em .55em;background:#FFF9DF;border-left:.25em solid #F3D266;color:#142F36}
+.skynotes small{display:block;color:#46606B}
+.skynotes mark{color:#142F36}
+.onstage .skynotes{margin-bottom:.3em}
+.nightsky>svg{position:absolute;inset:0;width:100%;height:100%}
+.stardust{fill:#C9D6EE}
+.ties path{fill:none;stroke:#F3D266;stroke-width:.5;stroke-dasharray:1.2 1.2;opacity:.85}
+.wordstar{position:absolute;transform:translate(-50%,-50%);min-height:0;padding:.1em .5em .1em .3em;background:#182644cc;border:1px solid transparent;border-radius:1em;color:#F4F7FF;font:600 1em/1.4 var(--sans,inherit);white-space:nowrap}
+.wordstar:before{content:"✦";margin-right:.25em;color:#F3D266}
+button.wordstar{cursor:pointer;min-height:2.3em;border-color:#7F97C4}
+button.wordstar:hover{border-color:#F3D266}
+.wordstar.glow{background:#F3D266;border-color:#F3D266;color:#182644}
+.wordstar.glow:before{color:#182644}
+.hole{display:inline-block;min-width:3.5em;border-bottom:.15em dashed currentColor;font-weight:700}
+@media(max-width:36rem){.wordstar{font-size:.82em}}
+@media(prefers-reduced-motion:no-preference){
+.wordstar.drawn{animation:glide 1.6s cubic-bezier(.4,0,.2,1)}
+.ties{animation:knot .5s 1.5s both}
+@keyframes glide{from{left:var(--u);top:var(--v)}}
+@keyframes knot{from{opacity:0}}
+}
 /* Footpaths in the snow, seen from above. A path gets wider with every walk, and a figure follows it. */
 .snowfield{position:relative;width:100%;max-width:34em;aspect-ratio:100/70;margin:0 auto;background:#EAF1F7;border:1px solid #C3D2DF;border-radius:.6em;overflow:hidden}
 .onstage .snowfield{max-width:22em}

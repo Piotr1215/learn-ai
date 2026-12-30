@@ -3,19 +3,15 @@
   "history",
   "layer",
   "exam",
-  "rows",
   "whole"
  ],
  "slider": [
-  "layer",
-  "rows"
+  "layer"
  ],
  "verdict": [
-  "layer",
-  "rows"
+  "layer"
  ],
  "numbers": [
-  "exam",
-  "rows"
+  "exam"
  ]
 }

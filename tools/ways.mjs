@@ -62,4 +62,13 @@ function counting(s) {
   return s.at === 2 ? ['step', '3'] : ['guess', 'milk'];
 }
 
-export const ways = { lora, sure, memory, uneven, counting };
+// Fill three gaps, read the library, help the kitten, then the opposites and the bat.
+function rows(s) {
+  const words = ['cat', 'kitten', 'bus', 'car', 'milk', 'tea', 'hot', 'cold'];
+  if (s.at === 0) return s.filled < 3 ? ['star', words[s.filled * 2 + (s.pick ? 1 : 0)]] : s.library ? ['step', '1'] : ['library', 'all'];
+  if (s.at === 1) return s.guess ? ['step', '2'] : ['guess', 'none'];
+  if (s.at === 2) return !s.bet ? ['bet', 'far'] : s.filled < 4 ? ['star', words[s.pick ? 7 : 6]] : s.swap ? ['step', '3'] : ['swap', 'both'];
+  return ['read', s.read.length ? 'ball' : 'cave'];
+}
+
+export const ways = { lora, sure, memory, uneven, counting, rows };

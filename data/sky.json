@@ -1,0 +1,531 @@
+{
+ "source": {
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "text": "input table, each word as one piece with a space before it"
+ },
+ "several_pieces": [],
+ "pairs": [
+  {
+   "words": [
+    "cat",
+    "kitten"
+   ],
+   "score": 0.429
+  },
+  {
+   "words": [
+    "cat",
+    "bus"
+   ],
+   "score": 0.084
+  },
+  {
+   "words": [
+    "cat",
+    "milk"
+   ],
+   "score": 0.064
+  },
+  {
+   "words": [
+    "hot",
+    "cold"
+   ],
+   "score": 0.455
+  },
+  {
+   "words": [
+    "hot",
+    "tea"
+   ],
+   "score": 0.078
+  },
+  {
+   "words": [
+    "bus",
+    "car"
+   ],
+   "score": 0.191
+  },
+  {
+   "words": [
+    "bus",
+    "diesel"
+   ],
+   "score": 0.118
+  },
+  {
+   "words": [
+    "milk",
+    "tea"
+   ],
+   "score": 0.22
+  },
+  {
+   "words": [
+    "sofa",
+    "couch"
+   ],
+   "score": 0.539
+  },
+  {
+   "words": [
+    "bat",
+    "cat"
+   ],
+   "score": 0.184
+  },
+  {
+   "words": [
+    "bat",
+    "racket"
+   ],
+   "score": 0.126
+  }
+ ],
+ "nearest": {
+  "cat": [
+   {
+    "text": " Cat",
+    "score": 0.79
+   },
+   {
+    "text": "cat",
+    "score": 0.769
+   },
+   {
+    "text": "Cat",
+    "score": 0.744
+   },
+   {
+    "text": "_cat",
+    "score": 0.704
+   },
+   {
+    "text": "(cat",
+    "score": 0.7
+   },
+   {
+    "text": "\tcat",
+    "score": 0.692
+   },
+   {
+    "text": "-cat",
+    "score": 0.667
+   },
+   {
+    "text": " cats",
+    "score": 0.654
+   }
+  ],
+  "kitten": [
+   {
+    "text": " kittens",
+    "score": 0.729
+   },
+   {
+    "text": " puppy",
+    "score": 0.547
+   },
+   {
+    "text": "猫咪",
+    "score": 0.539
+   },
+   {
+    "text": "\tcat",
+    "score": 0.454
+   },
+   {
+    "text": " cats",
+    "score": 0.451
+   },
+   {
+    "text": "貓",
+    "score": 0.451
+   },
+   {
+    "text": "(cat",
+    "score": 0.448
+   },
+   {
+    "text": " kitty",
+    "score": 0.448
+   }
+  ],
+  "bus": [
+   {
+    "text": " Bus",
+    "score": 0.753
+   },
+   {
+    "text": "Bus",
+    "score": 0.708
+   },
+   {
+    "text": "_bus",
+    "score": 0.668
+   },
+   {
+    "text": "bus",
+    "score": 0.656
+   },
+   {
+    "text": " buses",
+    "score": 0.645
+   },
+   {
+    "text": "\tbus",
+    "score": 0.605
+   },
+   {
+    "text": ".bus",
+    "score": 0.578
+   },
+   {
+    "text": "(bus",
+    "score": 0.555
+   }
+  ],
+  "car": [
+   {
+    "text": " Car",
+    "score": 0.782
+   },
+   {
+    "text": "car",
+    "score": 0.761
+   },
+   {
+    "text": "Car",
+    "score": 0.756
+   },
+   {
+    "text": "_car",
+    "score": 0.728
+   },
+   {
+    "text": "(car",
+    "score": 0.714
+   },
+   {
+    "text": ".car",
+    "score": 0.708
+   },
+   {
+    "text": " cars",
+    "score": 0.693
+   },
+   {
+    "text": "车",
+    "score": 0.64
+   }
+  ],
+  "milk": [
+   {
+    "text": " Milk",
+    "score": 0.793
+   },
+   {
+    "text": "牛奶",
+    "score": 0.615
+   },
+   {
+    "text": "奶",
+    "score": 0.491
+   },
+   {
+    "text": " dairy",
+    "score": 0.478
+   },
+   {
+    "text": " Dairy",
+    "score": 0.417
+   },
+   {
+    "text": " sữa",
+    "score": 0.384
+   },
+   {
+    "text": "乳",
+    "score": 0.382
+   },
+   {
+    "text": "奶粉",
+    "score": 0.367
+   }
+  ],
+  "tea": [
+   {
+    "text": " Tea",
+    "score": 0.815
+   },
+   {
+    "text": "茶",
+    "score": 0.722
+   },
+   {
+    "text": " teas",
+    "score": 0.608
+   },
+   {
+    "text": "tea",
+    "score": 0.607
+   },
+   {
+    "text": "茶叶",
+    "score": 0.569
+   },
+   {
+    "text": "喝茶",
+    "score": 0.479
+   },
+   {
+    "text": "Te",
+    "score": 0.475
+   },
+   {
+    "text": " coffee",
+    "score": 0.468
+   }
+  ],
+  "hot": [
+   {
+    "text": " Hot",
+    "score": 0.81
+   },
+   {
+    "text": "Hot",
+    "score": 0.771
+   },
+   {
+    "text": "hot",
+    "score": 0.706
+   },
+   {
+    "text": "_hot",
+    "score": 0.638
+   },
+   {
+    "text": "-hot",
+    "score": 0.607
+   },
+   {
+    "text": ".hot",
+    "score": 0.598
+   },
+   {
+    "text": "热",
+    "score": 0.581
+   },
+   {
+    "text": " HOT",
+    "score": 0.573
+   }
+  ],
+  "cold": [
+   {
+    "text": "cold",
+    "score": 0.824
+   },
+   {
+    "text": " Cold",
+    "score": 0.783
+   },
+   {
+    "text": "Cold",
+    "score": 0.782
+   },
+   {
+    "text": "冷",
+    "score": 0.712
+   },
+   {
+    "text": " colder",
+    "score": 0.621
+   },
+   {
+    "text": " холод",
+    "score": 0.584
+   },
+   {
+    "text": " chilly",
+    "score": 0.537
+   },
+   {
+    "text": "寒冷",
+    "score": 0.533
+   }
+  ],
+  "bat": [
+   {
+    "text": " Bat",
+    "score": 0.686
+   },
+   {
+    "text": "Bat",
+    "score": 0.632
+   },
+   {
+    "text": "bat",
+    "score": 0.62
+   },
+   {
+    "text": " bats",
+    "score": 0.578
+   },
+   {
+    "text": " BAT",
+    "score": 0.501
+   },
+   {
+    "text": "BAT",
+    "score": 0.439
+   },
+   {
+    "text": "蝙",
+    "score": 0.395
+   },
+   {
+    "text": " batt",
+    "score": 0.367
+   }
+  ],
+  "racket": [
+   {
+    "text": "롹",
+    "score": 0.306
+   },
+   {
+    "text": "쨉",
+    "score": 0.293
+   },
+   {
+    "text": "럐",
+    "score": 0.291
+   },
+   {
+    "text": "띳",
+    "score": 0.29
+   },
+   {
+    "text": "댸",
+    "score": 0.289
+   },
+   {
+    "text": "ﯜ",
+    "score": 0.288
+   },
+   {
+    "text": "랒",
+    "score": 0.288
+   },
+   {
+    "text": "봊",
+    "score": 0.287
+   }
+  ],
+  "sofa": [
+   {
+    "text": " sofas",
+    "score": 0.732
+   },
+   {
+    "text": " Sofa",
+    "score": 0.706
+   },
+   {
+    "text": " couch",
+    "score": 0.539
+   },
+   {
+    "text": "沙发",
+    "score": 0.522
+   },
+   {
+    "text": "沙发上",
+    "score": 0.41
+   },
+   {
+    "text": " Couch",
+    "score": 0.395
+   },
+   {
+    "text": "🛋",
+    "score": 0.388
+   },
+   {
+    "text": " upholstery",
+    "score": 0.376
+   }
+  ],
+  "couch": [
+   {
+    "text": " Couch",
+    "score": 0.625
+   },
+   {
+    "text": " sofa",
+    "score": 0.539
+   },
+   {
+    "text": " sofas",
+    "score": 0.446
+   },
+   {
+    "text": " Sofa",
+    "score": 0.408
+   },
+   {
+    "text": "沙发",
+    "score": 0.349
+   },
+   {
+    "text": "🛋",
+    "score": 0.334
+   },
+   {
+    "text": "沙发上",
+    "score": 0.313
+   },
+   {
+    "text": " cushions",
+    "score": 0.304
+   }
+  ],
+  "diesel": [
+   {
+    "text": " Diesel",
+    "score": 0.734
+   },
+   {
+    "text": "柴油",
+    "score": 0.691
+   },
+   {
+    "text": "Dies",
+    "score": 0.474
+   },
+   {
+    "text": " gasoline",
+    "score": 0.415
+   },
+   {
+    "text": "iesel",
+    "score": 0.371
+   },
+   {
+    "text": " petrol",
+    "score": 0.36
+   },
+   {
+    "text": "汽油",
+    "score": 0.354
+   },
+   {
+    "text": "天然气",
+    "score": 0.333
+   }
+  ]
+ }
+}

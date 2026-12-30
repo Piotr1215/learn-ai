@@ -37,7 +37,7 @@ export const chapters = [
     before: [["weights", "model"], ["layers", "layer"]],
     jobs: [
       ["counting", "Follow footpaths in the snow"],
-      ["rows", "Find a cup when someone asks for a mug"],
+      ["rows", "Arrange a night sky of words"],
       ["attention", "Follow a word back to its clues"],
       ["heads", "Look at parallel attention heads"],
     ],
