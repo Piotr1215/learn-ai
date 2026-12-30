@@ -1237,28 +1237,54 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .loss-slice>div span+span{text-align:right}
 .loss-slice figcaption i{width:.9em;height:.9em;border-radius:50%;border:2px solid var(--fg);background:var(--card)}
 .loss-slice figcaption .arrive{background:var(--gold);margin-left:.5em}
-.onstage .training-example .slip{padding:.45em .65em}
-.training-examples,.training-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:start}
-.training-columns>*{min-width:0}
-.training-result,.training-settings{display:grid;gap:.45em}
-.training-examples .pair{grid-template-columns:1fr}
-.training-example .grouped{outline:2px solid var(--act);border-radius:10px;gap:0}
-.training-example .grouped .slip:first-child{border-radius:10px 10px 0 0;border-bottom:0}
-.training-example .grouped .slip:last-child{border-radius:0 0 10px 10px;border-top:1px dashed var(--edge)}
-.training-example .separated .slip{outline:2px solid var(--act)}
-@media(max-width:980px){.training-examples,.training-columns{grid-template-columns:1fr}}
-.onstage .stage:has(.training-columns),.onstage .stage:has(.training-examples){grid-template-columns:minmax(0,1fr) 21em}
-.onstage .training-columns .drawing{max-height:17vh}
-.onstage .training-labels .choice,.onstage .training-controls .choice{padding:.32em .5em;min-height:44px}
-.onstage .look:has(.training-columns),.onstage .look:has(.training-examples){gap:.35em}
-
-.training-live{font-weight:700;color:var(--act)}
-.training-settings .training-live{display:none}
-.onstage .training-result h4{margin:0}
-.onstage .training-columns:has(.training-settings){font-size:.88em;line-height:1.28}
-.onstage .training-result .slip{padding:.45em .65em}
-.onstage .training-columns:has(.training-settings) .drawing{max-height:14vh}
-@media(max-width:980px){.training-settings .training-live{display:block}}
+/* A decision belongs to one pair of reports. The balance has two
+   moving pans and one fixed pivot, with the low end holding the answer. */
+.file-pair{background:var(--slip);padding:1em;border:1px solid var(--edge);border-radius:.5em}
+.file-pair .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:1em;transition:gap .4s}
+.file-pair .pair .slip{position:relative;background:var(--card);height:auto;padding:.75em}
+.file-pair .pair.grouped{gap:0;outline:2px solid var(--act);border-radius:.5em}
+.file-pair .grouped .slip:first-child:after{content:"";position:absolute;top:-.72em;right:.7em;width:.6em;height:1.75em;border:.14em solid var(--act);border-radius:.5em;transform:rotate(22deg);z-index:2;box-shadow:0 2px 3px #0003}
+.file-pair .separated .slip{box-shadow:0 .23em 0 var(--edge)}
+.file-pair .separated .slip:first-child{transform:rotate(-2deg)}
+.file-pair .separated .slip:last-child{transform:rotate(2deg)}
+.file-pair #pair-ask{font-weight:700;margin:1.15em 0 .45em}
+.pin-board{display:grid;gap:.45em}
+.pin-file{position:relative;padding:.7em;border:2px solid var(--edge);border-radius:.45em;display:grid;grid-template-columns:minmax(0,1fr) 7.3em;align-items:center;text-align:left;background:var(--slip);color:var(--fg);cursor:pointer}
+.pin-file>span span{display:block;line-height:1.35}
+.pin-file>span span+span{border-top:1px dashed var(--edge);margin-top:.25em;padding-top:.25em}
+.pin-file strong{font-size:var(--sm);color:var(--act);justify-self:center}
+.pin-file[aria-pressed=true]{border-color:var(--act)}
+.pin-file[aria-pressed=true]:before{content:"";position:absolute;left:1.7em;top:-.34em;width:.7em;height:.7em;border-radius:50%;box-shadow:0 3px 1px #0005;background:var(--gold);border:1px solid #633b20}
+.scale-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em}
+.clue-scale{border:1px solid var(--edge);background:var(--slip);border-radius:.6em;padding:.6em;text-align:center}
+.clue-scale p{margin:.5em 0 0}
+.weigh-face{height:8.6em;position:relative;display:grid}
+.weigh-face:after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);border:1.45em solid transparent;border-top:0;border-bottom:2.8em solid var(--edge)}
+.weigh-arm{position:absolute;bottom:2.45em;inset-inline:17%;height:.3em;border-radius:.2em;background:var(--fg);transform:rotate(var(--tilt));transition:transform .65s cubic-bezier(.35,.03,.35,1.3)}
+.weigh-pan{position:absolute;bottom:100%;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;transform-origin:50% 100%;transform:translateX(-50%) rotate(var(--tilt));width:54%;border-bottom:.22em solid var(--fg);transition:transform .65s cubic-bezier(.35,.03,.35,1.3);font-size:var(--sm)}
+.weigh-pan:first-child{left:0}
+.weigh-pan:last-child{left:100%}
+.mass{display:grid;place-items:center;min-height:1.3em;height:calc(1.05em + var(--lift));width:95%;background:#FCC367;color:#142F36;font-weight:700;border-radius:.28em;border:1px solid #142F36}
+.mass.bias{background:#B1E3D8}
+.weigh-ends{font-size:var(--sm);display:flex;justify-content:space-between;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ .file-pair .slip{transition:transform .35s ease}
+ .pin-file:before,.mass{animation:land-signal .36s ease-out both}
+ @keyframes land-signal{from{transform:translateY(-.8em);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.weigh-arm,.weigh-pan,.file-pair .pair{transition:none}}
+@media(max-width:680px){
+ .file-pair{padding:.68em}
+ .file-pair .pair,.pin-file,.scale-pair{grid-template-columns:1fr}
+ .file-pair .pair{grid-auto-rows:1fr}
+ .pin-file strong{justify-self:start;margin-top:.3em}
+ .clue-scale{font-size:.9em}
+ .weigh-face{height:7.3em}
+}
+.onstage .pin-board,.onstage .file-pair{font-size:.94em}
+.onstage .stage:has(.clue-scale) .look{gap:.42em}
+.onstage .clue-scale{font-size:.9em;padding:.35em}
+.onstage .weigh-face{height:7.9em}
 
 /* Lesson 13. One multiplication at each stop. Lesson 14. The first shift. */
 .stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:.6em}

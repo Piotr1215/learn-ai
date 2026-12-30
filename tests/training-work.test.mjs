@@ -17,20 +17,32 @@ const playSteps = (play, s, ...moves) => moves.reduce((x, [name, value]) => {
   return out;
 }, s);
 
-test('5: labels and clue change live held-out predictions without mutating state', async () => {
-  const { trainClue } = await import('../js/play/predictions.js');
-  const { score } = await import('../js/math.js');
-  const { unseen } = await import('../js/data.js');
-  let s = playSteps(neuron, neuron.start(), ['label','0:one'], ['label','1:two'], ['set',60]);
-  s = neuron.act(s,'set',60,'steps');
-  assert.ok(path(neuron,s).done);
-  assert.equal(path(neuron,s).actions,'');
-  const before = score(trainClue(s.labels,s.clue,s.steps),unseen[6].clues);
-  const changed = playSteps(neuron,s,['label','0:two']);
-  const after = score(trainClue(changed.labels,changed.clue,changed.steps),unseen[6].clues);
-  assert.notEqual(before,after);
-  assert.notEqual(path(neuron,s).board,path(neuron,changed).board);
-  assert.equal(neuron.act(changed,'label','0:one').labels[0],true);
+test('an identical clue cannot separate two reports, even with other labels', async () => {
+  const { weigh } = await import('../js/play/predictions.js');
+  const board = (a,b) => playSteps(neuron, neuron.start(),
+    ['label','0:'+a],['step','next'],['label','1:'+b],['step','train']);
+  for (const a of ['one','two']) for (const b of ['one','two']) {
+    const s = board(a,b);
+    const wrong = playSteps(neuron,s,['pin','0'],['pin','1']);
+    assert.equal(neuron.act(wrong,'step','balance'),wrong);
+    const shown = playSteps(neuron,s,['pin','2'],['pin','0'],['step','balance']);
+    assert.equal(shown.at,3);
+    const [x,y] = weigh(shown.labels,0);
+    assert.deepEqual([x.same,x.bias,x.push],[y.same,y.bias,y.push]);
+    assert.notEqual(x.want,y.want);
+    let trial = playSteps(neuron,shown,['clue','2'],['lift','lift']);
+    assert.equal(path(neuron,trial).done,false);
+    trial = neuron.act(trial,'lift','restore');
+    assert.equal(path(neuron,trial).done,a==='one' && b==='two');
+    const fixed = neuron.act(trial,'fix','team');
+    assert.ok(path(neuron,fixed).done);
+    assert.equal(path(neuron,fixed).actions,'');
+    assert.deepEqual(fixed.labels,[a==='one',b==='one']);
+  }
+  assert.notEqual(weigh([true,false],2)[0].same,weigh([false,true],2)[0].same);
+  assert.deepEqual(weigh([true,false],2,true).map(x=>x.push),[0,0]);
+  assert.deepEqual(weigh([true,false],2).map(x=>x.same),[true,false]);
+  assert.deepEqual(weigh([true,false],1).map(x=>x.same),[true,true]);
 });
 
 test('a count of winners misses both a gain on the cat and a loss on the dog', async () => {

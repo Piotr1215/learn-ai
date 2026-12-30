@@ -1,7 +1,6 @@
 {
  "prediction": [
   "history",
-  "neuron",
   "layer",
   "exam",
   "counting",
@@ -20,7 +19,6 @@
   "rows"
  ],
  "numbers": [
-  "neuron",
   "exam",
   "rows"
  ]
