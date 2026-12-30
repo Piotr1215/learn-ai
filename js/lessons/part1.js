@@ -5,13 +5,13 @@ import { cards, facts, table } from '../kit.js';
 
 export const next = {
   slug: 'next',
-  job: 'write a notice one piece at a time',
+  job: 'predict the next word in a customer reply',
   name: 'Next word',
   title: 'Guess the next word',
   question: 'What happens when I press Send?',
   where: ['You have probably asked ChatGPT, Claude or Gemini something and watched the answer appear, a few letters at a time. It looks as if somebody were typing. This lesson shows what happens in that moment. You need nothing for it except your feeling for language.'],
-  idea: ['Imagine that you run a small shop. You sell mugs, teapots and other gifts, at the counter and by post. You have just hired an apprentice, and he will be with you through the whole course. On his first morning there is a note on the counter that somebody left unfinished. He is new and has no idea whether the shop is open. But he has read a great many notes in his life, and so he has a feeling for what usually comes next.'],
-  task: 'Finish the note twice. Change one piece and see what the model expects next.',
+  idea: ['Imagine that you run a small shop. You sell mugs, teapots and other gifts, at the counter and by post. You have just hired an apprentice, and he will be with you through the whole course. On his first morning, a customer asks about collecting an order. The apprentice starts a reply. “Your order is ready. The shop is…” He is new and has no idea whether the shop is open. He has read enough messages to guess what usually comes next.'],
+  task: 'A customer asks about pickup. Choose a word after “The shop is” and watch the model’s suggestions change.',
   done: 'The first piece stayed fixed. A later choice changed the rest because the model guessed again from the longer note.',
   short: 'A chat writes by guessing the next small piece of text, adding it, and guessing again.',
   happened: [
@@ -60,13 +60,13 @@ export const next = {
 
 export const file = {
   slug: 'model',
-  job: 'change a model’s weights',
+  job: 'check whether the model still says “Paris”',
   name: 'The model',
   title: 'What a model is',
   question: 'Where does the guess come from?',
   where: ['You saw a model give “open” a chance of 13.9%. It must have got that from somewhere. If you could open the computer and look, what would you find? A list of rules? A copy of the internet?'],
   idea: ['Imagine that the apprentice has no notes, no phone and no books at the counter. Everything he can do is in his head, as thousands of small habits. Nobody wrote those habits down for him. They grew while he was reading. You cannot open the head and find the sentence “after ‘the shop is’, say ‘open’ ”. You only see what he does.'],
-  task: 'Find a damaged copy that writes English but loses Paris, then put the original back.',
+  task: 'Predict what happens when you remove some of the model’s numbers. Check its answer before and after.',
   done: 'The damaged copy lost the fact while keeping fluent text. Returning to the intact recording brings back the original answer.',
   short: 'A model is a very large file of numbers and a small program that calculates with them. The texts it learned from are not stored in it as sentences.',
   happened: [
@@ -109,13 +109,13 @@ export const file = {
 
 export const route = {
   slug: 'route',
-  job: 'train a shop assistant',
+  job: 'teach an assistant to handle broken orders',
   name: 'The stations',
   title: 'How a chat model is trained',
   question: 'How does an empty file become a chat?',
   where: ['You know what a model does, and that everything it learned sits in a file of numbers. You have also seen that it took decades until this worked. What remains is the way from random numbers to a chat that answers you politely. This lesson shows the whole way from above. The rest of the course walks along it slowly.'],
   idea: ['Now go back to the very beginning and train your apprentice yourself. He starts with nothing, he cannot even read. First he reads a whole library, and nobody explains anything. Then an experienced colleague shows him good replies to customers. Then you read two of his replies at a time and say which is better. And at the end he practises tasks with a known answer, on his own, until he gets them right.'],
-  task: 'Train a model to handle a broken order. Check what it learns from the library, a colleague, your ratings and the till.',
+  task: 'Give the assistant examples and rate its replies. Check whether it refunds the right amount on a new order.',
   done: 'You trained a word model on shop notes and good replies. Your preferences shaped the wording and the till rewarded a method that worked on a new order.',
   short: 'A chat model reads first, then studies good replies, then learns what people prefer, and then practises. It is the same file of numbers all the way.',
   happened: [

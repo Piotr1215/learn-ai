@@ -24,35 +24,44 @@ export const next = {
         return `${t.startsWith(' ') && t !== ' ' ? ' ' : ''}<mark class="${current && i === pieces.length - 1 ? 'new' : ''}">${word}</mark>`;
       }).join('');
       const top = nodes.at(-1).top[0];
-      return `<p class="draft still">${escape(writing.tree.text)}${text}…</p>` + (ids.length === 3 ? `<p>Next guess: <b>${said(top.text)}</b> · ${percent(top.chance)}</p>` : '');
+      return `<p class="draft still">${escape(writing.tree.text)}${text}…</p>` + (ids.length === 3 ? `<p>Model’s next guess: <b>${said(top.text)}</b> · ${percent(top.chance)}</p>` : '');
     };
     const nodes = path(picks);
     const now = nodes.at(-1);
     const last = nodes.at(-2)?.top.find(x => x.id === picks.at(-1));
     const other = saved ? slip('Your first version', note(saved)) : '';
-    const draft = slip(saved ? 'Your new version' : 'Note on the counter', note(picks, true));
+    const draft = slip(saved ? 'Your new version' : 'Reply to the customer', note(picks, true));
     if (picks.length === 3) {
       const best = now.top[0], old = saved && path(saved).at(-1).top[0];
       const same = old && old.id === best.id;
+      // Compare the predictions immediately after the changed choice.
+      // The final guesses above can also depend on a different third pick.
+      const following = ids => {
+        const [, first, second] = path(ids);
+        const word = first.top.find(x => x.id === ids[1]).text;
+        const prediction = second.top[0];
+        return `After ${said(word)}, the model gave ${said(prediction.text)} the highest chance (${percent(prediction.chance)}).`;
+      };
       return { board: look(other + draft), hint: saved ? 'Same start' : 'Your first version', done: Boolean(saved),
-        head: saved ? (same ? 'The same piece leads again.' : 'The model has a different next guess.') : `Next it expects ${said(best.text)}.`,
-        copy: saved ? `<p>${same ? 'Two different notes can still lead to the same next piece.' : 'You changed the note, so the model gave the next pieces different chances.'} It uses everything written so far and does this again after every piece.</p>`
-          : 'Keep this draft. Go back to your second choice and take the note in a different direction.',
-        actions: saved ? '' : go('branch', '', 'Save and change the second piece') };
+        head: saved ? 'What changed after your second choice?' : `Next it expects ${said(best.text)}.`,
+        copy: saved ? `<p>${following(saved)} ${following(picks)}</p>` + quiet(`After your third choice, ${same ? 'the same suggestion leads in both drafts' : 'different suggestions lead in the two drafts'}. The model uses the whole reply so far each time.`)
+          : 'Keep this draft and return to your second choice. Choose something else and compare the suggestions.',
+        actions: saved ? '' : go('branch', '', 'Save draft and change my second choice') };
     }
     const change = saved && picks.length === 1;
     const digits = now.top.every(x => /^\d+$/.test(x.text));
     const options = now.top.filter(x => !change || x.id !== saved[1]);
     const pick = x => `<button type="button" class="pick-piece" data-act="pick" data-value="${x.id}"><span>${x.text === ' ' ? '␣ space' : escape(label(x.text))}</span><span class="piece-track" aria-hidden="true"><i style="width:${(100*x.chance/now.top[0].chance).toFixed(2)}%"></i></span><b>${percent(x.chance)}</b></button>`;
-    const board = look(draft + `<h3>${digits ? 'Choose the first digit' : 'Choose the next piece'}</h3><div class="piece-list">${options.map(pick).join('')}</div>`);
+    const board = look(draft + `<h3>${digits ? 'Choose the first digit' : picks.length ? 'What comes next?' : 'Choose the next word'}</h3><div class="piece-list">${options.map(pick).join('')}</div>`);
     const space = options.some(x => x.text === ' ');
-    const help = digits ? 'The space you added makes room for a number. For example, 9 could start “9:00”. Pick a digit to add it to the note.'
-      : change ? `Last time you picked ${said(now.top.find(x => x.id === saved[1]).text)}. Try a different piece and see what happens to the choices that follow.`
-      : space ? 'The symbol ␣ stands for one space. It can be a piece on its own. What might follow it?'
-      : 'The model has given each possible piece a chance. Pick any of the five shown and watch the choices change.';
-    return { board, hint: change ? 'Rewind to your second choice' : `Piece ${picks.length + 1} of 3`,
-      head: digits ? 'Why numbers now?' : change ? 'Try another version.' : last ? `You added ${said(last.text)}.` : 'How does the note go on?',
-      copy: `<p>${help}</p>${quiet('These are the model’s chances for the next piece. Other possibilities share the rest.')}`, actions: '' };
+    const help = !picks.length ? 'Pick the word you would put in the reply. The model will use your choice to predict what comes next.'
+      : change ? `Last time you picked ${said(now.top.find(x => x.id === saved[1]).text)}. Choose another option. Which suggestion now comes first?`
+      : digits ? 'You added a space. Now the model expects a number. Choose a digit that could start a time, such as 9 for “9:00”.'
+      : space ? 'Choose what to add next. The ␣ symbol adds one space. Even a space can change the next prediction.'
+      : 'Choose the next suggestion to add it to the reply. A word, a comma or a full stop can each count as one piece of text.';
+    return { board, hint: change ? 'Same start · new second choice' : `Choice ${picks.length + 1} of 3 · recorded predictions`,
+      head: digits ? 'Why numbers now?' : change ? 'Try another version.' : last ? `You added ${said(last.text)}.` : 'What would you say to the customer?',
+      copy: `<p>${help}</p>${quiet('Each percentage is the chance the model gave that suggestion. Other options share the rest.')}`, actions: '' };
   },
   tell: ({ picks }, { writing }) => {
     const now = picks.reduce((node, id) => node.next[id], writing.tree);
@@ -128,5 +137,5 @@ export const history = {
 
 export { route } from './first-day.js';
 
-withTrail(next, ['Write a note', 'Change one choice', 'Compare both notes'], (s) => !s.saved ? 0 : s.picks.length < 3 ? 1 : 2);
+withTrail(next, ['Choose the next word', 'Change one choice', 'Compare both drafts'], (s) => !s.saved ? 0 : s.picks.length < 3 ? 1 : 2);
 withTrail(model, ['Predict', 'Test damaged copies', 'Restore the original'], (s) => !s.guess ? 0 : s.found ? 2 : 1);

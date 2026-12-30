@@ -4,13 +4,13 @@ import { bits, cards, facts, table } from '../kit.js';
 
 export const replies = {
   slug: 'replies',
-  job: 'teach the assistant by example',
+  job: 'teach the assistant to answer customer mail',
   name: 'Fine-tuning',
   title: 'Fine-tuning: learning from good replies',
   question: 'How does a reader become an assistant?',
   where: ['In the last lesson you changed what the base model wrote by giving it examples in the question. What if it could learn from those examples once and answer new questions without seeing the examples again? Giving a trained model more practice on chosen examples is called fine-tuning.'],
   idea: ['The apprentice has read the whole library, and today is his first day at the counter. An experienced colleague puts a folder down: a few thousand letters from customers, and under each one the reply that a good colleague would write. The apprentice does the same exercise as always, covers the next word and guesses. Only the pages are different now.'],
-  task: 'Choose the replies your assistant learns from, train it, and test it on letters it has never seen. Go on until you’d send every reply.',
+  task: 'Choose example replies for the assistant to learn from. Check its answers to new customers against shop policy.',
   done: 'Your assistant answers new letters the way your folder does.',
   short: 'The assistant comes from a folder of good conversations. The learning is the same as before, only the text is different.',
   happened: [
@@ -50,13 +50,13 @@ export const replies = {
 
 export const sure = {
   slug: 'sure',
-  job: 'check an answer against its sources',
+  job: 'check the facts before sending a reply',
   name: 'Making things up',
   title: 'Hallucination: why it makes things up',
   question: 'Why can it sound sure and be wrong?',
   where: ['The model answers now, in a friendly voice and without hesitation. That is exactly the problem. In the folder, every question has a confident answer. What does the model do with a question that it has no answer to?'],
   idea: ['A customer calls: “When are you open on Saturday?” The apprentice has read ten thousand notes from other shops, and in most of them the shop opens at nine. In the folder, a good colleague always answers at once and in a friendly way. So the apprentice says: “We open at nine!” He isn’t lying. He has simply never seen anyone say “I don’t know, let me check”.'],
-  task: 'A customer asks two questions. Check the model’s answer against the papers on the desk, and send a reply only when they support it.',
+  task: 'Check the opening hours and the price against the shop’s records. Decide whether you can send the reply.',
   done: 'You have found an invented answer and sent one you can prove.',
   short: 'For the model there are only likely sentences. A likely one that is false sounds exactly like a true one.',
   happened: [
@@ -96,13 +96,13 @@ export const sure = {
 
 export const preference = {
   slug: 'preference',
-  job: 'teach the model which replies you prefer',
+  job: 'teach the assistant which reply is more helpful',
   name: 'RLHF',
   title: 'RLHF: the better of two',
   question: 'How do you teach something you cannot write down?',
   where: ['For the folder, somebody has to write the perfect reply. For opening hours that is easy. But what is the perfect apology to a customer whose gift arrived broken on her birthday? Most people couldn’t write it. But show them two apologies, and they know at once which one is better.'],
   idea: ['You have no time to write letters. But you can read two drafts in ten seconds and tap on the better one. After a few hundred taps it is clear what you like. So you hire a second apprentice, whose only job is to guess which draft you would prefer. From then on, the first one can practise day and night, and you can sleep.'],
-  task: 'Say which replies you prefer, see what the apprentice makes of it for another customer, and correct what goes wrong.',
+  task: 'Pick the better reply in each pair. Check what the assistant learned when another customer writes in.',
   done: 'You taught a judge your taste and corrected what it had misunderstood.',
   short: 'People choose the better of two replies, a second model learns their taste, and the chat model practises for its marks.',
   happened: [
@@ -145,13 +145,13 @@ export const preference = {
 
 export const practice = {
   slug: 'practice',
-  job: 'set a reward for correct totals',
+  job: 'teach a model to calculate a bill',
   name: 'Practice',
   title: 'Reasoning models: learning by practice',
   question: 'Where do models that think come from?',
   where: ['The judge could be fooled because it was only a copy of somebody’s taste. For some tasks we don’t need taste. A sum is right or wrong. A program runs or it doesn’t. What if the model practises on those, with a judge that nobody can fool?'],
   idea: ['The apprentice remembers how he learned to do sums at school. The book explained something. Then it showed a solved example. And then came the exercises, with the solutions at the back. That was the part where he really learned it: he tried, looked at the back, and tried another way. In the shop, the library was the explanation and the folder was the solved examples. Now you put a pile of orders on the counter, with the right total on the back of each.'],
-  task: 'Write the rule that rewards the model, let it practise, and try it on a new bill. Then find the mistake in an attempt that failed.',
+  task: 'Choose how to check the model’s answers. Let it practise, then compare a new total with the till.',
   done: 'You’ve seen where the written steps come from, and what they are good for.',
   short: 'With tasks that can be checked, a model practises until it finds its own way to the answer. The long thinking comes from there.',
   happened: [
@@ -197,13 +197,13 @@ export const practice = {
 
 export const adapter = {
   slug: 'lora',
-  job: 'train a priority inbox with LoRA',
+  job: 'teach your inbox to flag urgent messages',
   name: 'LoRA',
   title: 'Fine-tuning with LoRA',
   question: 'Can you teach a model a new job without changing its original weights?',
   where: ['You already have a trained model. Giving it more practice on examples from your own work is called fine-tuning. With a large model, updating every weight can take a lot of memory. LoRA lets you keep the original model and train a small add-on.'],
   idea: ['The apprentice marks everything urgent. A driver waiting at the door goes on the same pile as a question about green teapots. You could sort the pile yourself every morning. Instead, you decide which messages deserve a star and teach him from your examples.'],
-  task: 'Train a priority inbox for your shop. Give it examples, then try it on messages you kept out of training.',
+  task: 'Mark the messages you would answer first. Train the model and see which new messages it puts at the top.',
   done: 'You tested your add-on and used it on a fresh delivery of mail.',
   short: 'LoRA is a way to fine-tune a model. The original weights still do their work. A few new weights learn a correction that gets added to their result.',
   happened: [

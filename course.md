@@ -37,7 +37,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
-| 1 | Finish an order notice one piece at a time. Follow the changing choices, then take another branch and compare the two finished notes. |
+| 1 | Choose what comes after “The shop is” in a reply to a customer. See how each choice changes the next predictions. Change the second choice and compare both drafts. |
 | 2 | Test a model before and after damaging copies of its weights. Work out what is lost first, then restore the original and check the same prompt. |
 | 3 | Take the shop through the timeline. Put each machine to work on a concrete order, inspect the result and carry its limitation to the next year. Keep the line of years and the working examples. |
 | 4 | Let the apprentice read the entire training library. Compare his draft with a colleague’s examples. Grade his replies in pairs. Give him practice receipts with known refunds, then try the result on a fresh order. |
@@ -80,7 +80,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 5. Every lesson has the same parts, in the same order:
    - Where we are: what we know, and what is still missing.
    - The idea, in the shop.
-   - Try it. Name the job in the heading, such as “Try it: prepare data for model training”. Say what the visitor can check in the sentence below it. Keep “Final quiz” for the exam. Act out the preceding shop scene in order. Supply the materials, let the learner perform the human role and show the machine doing its own work. Give the learner a result they can try on a fresh case.
+   - Try it. Name a job a chat user can recognise in the heading, such as “Try it: predict the next word in a customer reply”. The sentence below it should tell the visitor what to do first and what change to look for. Use words they already know, even when they open the activity directly. Keep “Final quiz” for the exam. Act out the preceding shop scene in order. Supply the materials, let the learner perform the human role and show the machine doing its own work. Give the learner a result they can try on a fresh case.
    - What happened: the full explanation. It opens with one or two sentences that say the whole lesson (`short`). Then come stops with a plain heading. In each stop the sentence that matters is marked, or a small picture carries it: steps with arrows, two cards side by side, a table, bars, large numbers or a drawing. A stop has one or two short paragraphs, never a wall of text.
    - In a real model: a card of its own colour, with the real name, real sizes, who had the idea and when, and at its end the sources and a place in a talk where it is explained.
    - Check yourself: one question with an answer that explains. A right answer begins with “Yes”, and the page puts “Not quite.” before a wrong one.
@@ -94,7 +94,7 @@ The visitor is the person building the shop assistant. Each lesson gives them a 
 
 What the visitor can explain afterwards: a chat reply is made one small piece at a time by a program that learned from text.
 
-1. Guess the next word. Finish the shop's note three times and compare with a real model. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
+1. Guess the next word. Choose one of the model’s suggestions for a pickup message. Change one choice and see how the model’s next guess changes. An LLM does one thing: it reads the text so far and gives every possible next piece a chance.
 2. What a model is. Two things on a disk: a large file of numbers and a small program that uses them. Nobody typed the numbers in. Where do they come from? The visitor deletes numbers until Paris is gone and the English is still there.
 3. A short history. A line of years to walk along. Every stop shows an idea, what it could do and the weakness that the next one repaired: written rules, counting words, a single artificial neuron, backpropagation, spam filters, places for words, attention, the transformer, BERT and GPT, ChatGPT, models that practise.
 4. How an apprentice is trained. Show each event in the shop story as it happens. A small word model reads all the training notes and learns from the colleague’s replies. The visitor compares pairs of drafts. The apprentice then tries ways of calculating refunds and the till scores each attempt. The last order uses the resulting answer, preferences and calculation.

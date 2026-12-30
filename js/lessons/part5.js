@@ -3,13 +3,13 @@ import { bars, cards, stats, table } from '../kit.js';
 
 export const reading = {
   slug: 'reading',
-  job: 'choose when to stop training',
+  job: 'choose which version of a model to keep',
   name: 'Pretraining',
   title: 'Pretraining: reading the library',
   question: 'Where do the weights come from?',
   where: ['Now everything is on the table. A library cut into pieces. A network with embeddings, attention and layers. A loss, backpropagation and gradient descent. All the weights are still random. It is time to press the button.'],
   idea: ['The apprentice sits down in the library with a strip of paper that covers everything to the right. He reads up to the strip, guesses the next word, moves the strip by one word and sees whether he was right. Then again, on every line of every page. Nobody has to stand beside him and mark the exercises. The book itself has the answers.'],
-  task: 'Replay the training of our shop model. Choose where to stop so it does well on new notes.',
+  task: 'Compare the model at different points in training. Choose the version that makes fewer mistakes on new notes.',
   done: 'You stopped before it learned the library by heart.',
   short: 'In pretraining, every position of every text is an exercise whose solution is already printed. Step by step, scattered guesses turn into language.',
   happened: [
@@ -48,13 +48,13 @@ export const reading = {
 
 export const scale = {
   slug: 'scale',
-  job: 'budget a training run',
+  job: 'plan a training run on a deadline',
   name: 'Costs',
   title: 'What the training costs',
   question: 'Why can only a few companies do this?',
   where: ['Our small model learned to write notes about mugs on a laptop. To write about everything, it needs a larger library, and to make use of a larger library, it needs more weights. What does that cost?'],
   idea: ['You could give the apprentice ten times as many books. But then he also needs a larger head to keep it all, and much more time. If you only do one of them, something is wasted: a big head with few books learns them by heart, and a small head with many books forgets most of them.'],
-  task: 'Find the smallest setting that gets the work done in 60 days or less.',
+  task: 'Choose how many graphics cards to rent. Check the cost and whether the model will be ready in 60 days.',
   done: 'You made the wait shorter and kept the same bill.',
   short: 'With more weights and more text, a model gets better along a curve that you can estimate in advance. That is why so much money goes into it.',
   happened: [
@@ -96,13 +96,13 @@ export const scale = {
 
 export const base = {
   slug: 'base',
-  job: 'route mail with examples',
+  job: 'teach a model to route customer mail',
   name: 'Base model',
   title: 'The base model',
   question: 'What can it do after all that reading?',
   where: ['The library is read, the graphics cards are quiet, and the file with the weights is saved. This is the moment when you would expect a chat. Let us ask it something.'],
   idea: ['The apprentice comes out of the library for the first time. He has read everything, and he has never spoken to anybody. A customer steps up to the counter and asks a question. The apprentice thinks: I know this kind of page. And he goes on with the page.'],
-  task: 'Ask the base model a question and see what it writes. Then get it to send a customer message to the right department.',
+  task: 'Show the model which department handles each request. Check where it sends a new message.',
   done: 'It does something useful now, and you only changed the page in front of it.',
   short: 'A base model continues documents. It isn’t an assistant, but it can already pick up a pattern from a few examples.',
   happened: [

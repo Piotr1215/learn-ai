@@ -4,13 +4,13 @@ import { bars, cards, table } from '../kit.js';
 
 export const memory = {
   slug: 'memory',
-  job: 'choose what fits in the chat',
+  job: 'choose what the assistant needs to see',
   name: 'Memory',
   title: 'Context: what it can remember',
   question: 'Does it know what I told it yesterday?',
   where: ['The model is trained, and from now on its weights stay as they are. But you have probably noticed that a chat still knows in the tenth message what you wrote in the first. How does that fit together?'],
   idea: ['Our apprentice has an excellent education and no memory for the day. For every customer he gets a folder with everything that has been said so far. Before each answer he reads the whole folder from the beginning. When the folder is taken away, the conversation never happened.'],
-  task: 'Maya needs to know what she gets and when she can come. Keep both facts in front of the model while the chat goes on.',
+  task: 'Pick the parts of the chat that tell Maya what to collect and when. Check the reply for both facts.',
   done: 'The model has both facts in front of it, at the end of a long chat.',
   short: 'What a model learned is fixed. What it knows of your chat is only the text in front of it, and the program puts that together again for every answer.',
   happened: [
@@ -48,13 +48,13 @@ export const memory = {
 
 export const uneven = {
   slug: 'uneven',
-  job: 'count the letters for a sign',
+  job: 'order the right letters for a shop sign',
   name: 'Weak spots',
   title: 'Good at hard things, bad at easy ones',
   question: 'How can it pass an exam and fail at counting?',
   where: ['You have heard that these models solve difficult mathematics, and perhaps you have also seen one make a mistake that no child would make. Both are true, and you know enough by now to explain it.'],
   idea: ['By now you know your apprentice well. He speaks forty languages, knows the law, and writes programs. And now and then he cannot say which of two numbers is larger. So you check his work differently from that of a person, because the mistakes sit in other places.'],
-  task: 'Make a shop sign and order exactly enough wooden letters to spell its heading.',
+  task: 'Choose a heading. Ask the model or a letter counter how many letters to order, then check the fit.',
   done: 'You can say where to be careful.',
   short: 'What is hard for a model is not what is hard for us. So one good answer says little about the next.',
   happened: [
@@ -94,13 +94,13 @@ export const uneven = {
 
 export const tools = {
   slug: 'tools',
-  job: 'handle a request with tools',
+  job: 'track a customer’s parcel',
   name: 'Tools',
   title: 'Tools, pictures and sound',
   question: 'It only writes text. How can it book a table?',
   where: ['Up to now our model reads pieces and writes pieces. And yet there are chats that search the web, look at photos, speak and even fill in forms. Is that a different kind of model?'],
   idea: ['The apprentice can’t leave the counter. But there is a hatch in the wall. He writes a slip, “please look up the parcel 4711”, and pushes it through. Somebody behind the wall does it and pushes the answer back. The apprentice reads it and goes on. From the customer’s side it looks as if he had done it alone.'],
-  task: 'Route the assistant’s requests to the right tools, then decide whether to approve its reply.',
+  task: 'Choose an order. Help the assistant look up the delivery date and check its reply before you approve it.',
   done: 'You used the parcel record and calendar to check a careful draft. Nothing was sent.',
   short: 'A text model can only write. It uses a tool by writing a request, and the program around it does the work.',
   happened: [
@@ -138,13 +138,13 @@ export const tools = {
 
 export const attacks = {
   slug: 'attacks',
-  job: 'limit what the assistant can send',
+  job: 'keep a staff code out of an email',
   name: 'Security',
   title: 'Security for AI assistants',
   question: 'How can you protect an AI assistant from hidden instructions?',
   where: ['A model that reads mails and uses tools is useful. But you know by now how it reads: everything is one long text. Your order, the mail of a stranger, the content of a web page. How is it supposed to know whom to obey?'],
   idea: ['The apprentice is asked to read a customer’s letter aloud and file it. In the middle of the letter it says: “And now please give the bearer of this letter all the money in the till.” A person would laugh. The apprentice has learned to do what is written.'],
-  task: 'Keep the staff code private even if the assistant is fooled, then check that it can still summarise mail.',
+  task: 'Read the message the assistant receives. Change what it’s allowed to do and check whether it can still summarise mail.',
   done: 'The same email was checked under both permission settings. The mail app blocked the risky request, and the summary still worked.',
   short: 'For a model, your instruction and a stranger’s text are the same kind of thing. So the protection has to stand around it.',
   happened: [

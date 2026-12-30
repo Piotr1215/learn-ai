@@ -10,7 +10,7 @@ export const library = {
   question: 'What data does a model train on?',
   where: ['The first stop on the way is reading. But reading what? Somebody has to decide which texts go into the library. This decision comes before everything else, and no later lesson can repair it completely.'],
   idea: ['A van stops in front of the shop, and somebody unloads the whole internet on the pavement. There are good books in the heap, and also advertising leaflets, the same newspaper forty times, somebody’s bank statement, and pages with nothing but menus on them. You stand at the door and decide what the apprentice gets to read.'],
-  task: 'Keep the shop’s opening days and last pickup time.',
+  task: 'Collect the shop’s web pages. Remove the clutter and check that the opening days and last pickup time survive.',
   done: 'The apprentice gets the text you kept. You can trace every missing fact or repeated line to a choice at the door.',
   short: 'Before anything is learned, somebody decides what the model gets to read. The library shapes everything it can learn at this stage.',
   happened: [
@@ -55,13 +55,13 @@ export const library = {
 
 export const pieces = {
   slug: 'pieces',
-  job: 'build a tokenizer for shop orders',
+  job: 'shorten a pickup message to fit a limit',
   name: 'Tokens',
   title: 'Tokens: cutting text into pieces',
   question: 'Does it read letters or words?',
   where: ['We have one very long text. A computer can only calculate with numbers, so the text has to become numbers. The simplest way would be a number for each letter. Another would be a number for each word. Both turn out to be a bad idea.'],
   idea: ['The apprentice wants to write down the whole library in shorthand. With one sign per letter there are few signs, but the lines get endless. With one sign per word the lines are short, but there are hundreds of thousands of signs, and for a new word like “teapotty” there is none. So the apprentice does something clever. Whenever two signs keep standing next to each other, they get a common new sign.'],
-  task: 'Build a list of pieces from old shop notes, then use it to fit a new order into seven places.',
+  task: 'Choose which letters to join into groups called tokens. Can you fit a new order into seven tokens?',
   done: 'The same list of pieces cuts a familiar word and a made-up name differently.',
   short: 'A model doesn’t read letters or words. It reads pieces, called tokens, and each piece is only a number in a list.',
   happened: [
@@ -105,13 +105,13 @@ export const pieces = {
 
 export const counting = {
   slug: 'counting',
-  job: 'repair a wrong suggestion',
+  job: 'fix a bad autocomplete suggestion',
   name: 'Counting',
   title: 'Learning by counting',
   question: 'What is the simplest way to guess the next word?',
   where: ['We have a library, and it is cut into pieces. Now something should learn from it to guess what comes next. Before we build anything complicated, let us try the simplest thing that could work.'],
   idea: ['The apprentice takes a large sheet of paper and reads the notes of the shop. After “order” came “is”, one stroke. After “is” came “ready”, one stroke. When all the notes are read, the sheet knows what usually follows each word. Then somebody covers the notes, and the apprentice writes a new one with the sheet alone.'],
-  task: 'Build a next-word model for two kinds of shop notice. Fix a wrong suggestion, then test a new wording.',
+  task: 'Add a sentence such as “The cat is hungry.” Check what the helper suggests after “Your order is” and repair the mix-up.',
   done: 'Seeing two words instead of one lets the sheet look up a more specific row.',
   short: 'Counting which word follows which is already a language model. But it forgets the beginning of the sentence and sees no likeness between words.',
   happened: [

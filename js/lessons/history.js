@@ -4,13 +4,13 @@ import { cards } from '../kit.js';
 
 export const history = {
   slug: 'history',
-  job: 'test machines from different years',
+  job: 'see how AI handled shop requests over time',
   name: 'History',
   title: 'A short history',
   question: 'How did programs learn to do this?',
   where: ['A program that guesses the next word from a file of numbers. Nobody woke up one morning with this idea. It took about seventy years, and most of the steps are easy to understand, because each one repairs a weakness of the one before. You will meet all of them again in this course, and then you will build them yourself.'],
   idea: ['Think of the shop over the years. First there is a sheet with fixed answers beside the telephone. Then somebody counts what customers usually ask. Then the first apprentice comes who learns from examples, and each new one can do something that the last one couldn’t.'],
-  task: 'Give the machine of each year a small job from your shop, and predict what it does.',
+  task: 'Start with the first year and predict how the machine would handle a shop request. Check what it gets right.',
   done: 'You have arrived in the present.',
   // `job` is the box before the answer and `result` the box after it: * lights a piece up. An option is what it says, why, and whether it is right.
   stops: [

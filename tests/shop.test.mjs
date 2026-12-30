@@ -159,3 +159,19 @@ test('each choice shows its own chance, including the digits after a visible spa
   };
   walk(data.writing.tree, next.start());
 });
+
+test('the first cue tells a chat user where to start and the comparison isolates the second choice', () => {
+  const opening = next.draw(next.start(), data);
+  assert.match(opening.board, /Reply to the customer.*The shop is.*Choose the next word/);
+  assert.match(opening.copy, /Pick the word.*predict.*percentage/);
+  let s = next.start();
+  for (const id of [1431,1787,13]) s = press(next, s, 'pick', id);
+  s = press(next, s, 'branch', '');
+  for (const id of [7877,11]) s = press(next, s, 'pick', id);
+  const comparison = next.draw(s, data);
+  for (const [id,word] of [[1787,'open'], [7877,'closed']]) {
+    const guess = data.writing.tree.next[1431].next[id].top[0];
+    assert.ok(comparison.copy.includes('After “' + word + '”'));
+    assert.ok(comparison.copy.includes((guess.chance * 100).toFixed(1) + '%'));
+  }
+});

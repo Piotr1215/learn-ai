@@ -4,7 +4,7 @@ import { bars, cards, table } from '../kit.js';
 
 export const neuron = {
   slug: 'neuron',
-  job: 'train a neuron to sort repairs',
+  job: 'teach a model to spot duplicate repair requests',
   name: 'Neuron',
   title: 'An artificial neuron',
   question: 'How can a program learn a habit?',
@@ -13,7 +13,7 @@ export const neuron = {
     'A language model has too many of them to watch. So we leave the note on the counter for a while and take a much smaller job, with four numbers. That is small enough to look at, and nothing about the method changes when there are billions.',
   ],
   idea: ['The shop has a pile of messages. Two of them may be about the same problem, and then one repair is enough. The apprentice should learn to say “same” or “different”. He gets three clues for each pair: is it the same person, the same topic, the same cause? What he doesn’t know is how much each clue should count.'],
-  task: 'Teach the sorter when to group messages, then try it on new requests for repairs.',
+  task: 'Decide whether two messages need one repair or two. Check how the model groups new requests.',
   done: 'You saw how your labels and choice of clue affected the model on new mail.',
   short: 'An artificial neuron multiplies each clue with a weight and adds everything up. Learning means changing the weights.',
   happened: [
@@ -53,13 +53,13 @@ export const neuron = {
 
 export const loss = {
   slug: 'loss',
-  job: 'measure the cost of a wrong guess',
+  job: 'see what a confident mistake costs',
   name: 'Loss',
   title: 'Loss: how wrong was the guess?',
   question: 'How does it notice that it is wrong?',
   where: ['You could compare the sorter’s guesses with the team’s labels. How can the program tell whether its latest change helped? It needs a number that is large when the guess was bad and small when it was good.'],
   idea: ['The apprentice gets no lecture after a mistake, only a bill. A wrong guess made carefully costs a little. A wrong guess made with great confidence costs a lot. After a while he learns to be confident only when there is a reason for it.'],
-  task: 'Make three repair decisions. Open the loss receipt and find out how to make a mistake less costly.',
+  task: 'Decide which messages belong together. Change how sure you are about a wrong answer and compare the penalty.',
   done: 'You changed one guess and recalculated the average loss.',
   short: 'The loss is one number that says how wrong a guess was. Training means making it smaller.',
   happened: [
@@ -94,13 +94,13 @@ export const loss = {
 
 export const descent = {
   slug: 'descent',
-  job: 'use the slope to update weights',
+  job: 'find a way to reduce prediction errors',
   name: 'Gradient descent',
   title: 'Gradient descent: a walk down in the fog',
   question: 'Which way should a weight turn?',
   where: ['Now a single number says how wrong we are. We could make it smaller by trying: turn a weight a little to the right, better, a little more, worse again. With four weights that takes a minute. With billions, trying is hopeless. Can we know the right direction before we move?'],
   idea: ['It is evening, and the apprentice still has a parcel to deliver. The customer lives down in the valley behind the shop, and there is thick fog on the hill. He cannot see the valley. But he can feel with his feet how the ground tilts, right where he stands. So he takes a step in the direction that goes down, stops, and feels again. He needs no map. He can find his weights in the same way: the height of the hill is the bill from the last lesson, and down in the valley the bill is small.'],
-  task: 'Use the slope to find the valley floor in fog, then try the same rule with four weights.',
+  task: 'Try a step in either direction. Compare two ways down the hill, then use what you learned to sort repair requests.',
   done: 'The sorter used its new weights on a pair it hadn’t seen.',
   short: 'Work out for every weight whether the loss rises or falls, move each one a little downhill, and repeat.',
   happened: [
@@ -144,13 +144,13 @@ export const descent = {
 
 export const stride = {
   slug: 'stride',
-  job: 'compare learning rates',
+  job: 'choose how big a step to take in training',
   name: 'Step size',
   title: 'Learning rate: how big should a step be?',
   question: 'Why not take bigger steps and be done sooner?',
   where: ['The slope tells you the direction. And on steep ground, our rule takes a longer step than on flat ground, sometimes one that is too long. But how long is right? Somebody has to choose the size of the boots.'],
   idea: ['The next evening there is another parcel for the valley, and the fog is still there. With tiny steps the apprentice will arrive, but the customer waits all night. With giant steps he jumps across the valley and lands on the opposite side, perhaps higher than before. It is the same with his weights. After each bill he has to know how far to turn them.'],
-  task: 'Deliver a parcel in five steps, then see what happens if you take longer steps.',
+  task: 'Try two step sizes from the same starting point. Check which gets the parcel closer to the door.',
   done: 'You tested two step sizes on the same hill and chose one for tomorrow.',
   short: 'The learning rate says how far each step goes. Too small takes forever, too large jumps across the valley.',
   happened: [
@@ -182,13 +182,13 @@ export const stride = {
 
 export const layer = {
   slug: 'layer',
-  job: 'build a discount checker',
+  job: 'decide who qualifies for a discount',
   name: 'Neurons in layers',
   title: 'Neural networks: why a single neuron is not enough',
   question: 'What can a single neuron never learn?',
   where: ['A neuron can learn its weights, and you know how. So why not take one neuron with a great many clues and be done? Because there are simple rules that it cannot learn, whatever its weights are. You will find one now.'],
   idea: ['The shop has a rule at the till. A customer with a voucher gets a discount. A customer with a loyalty card gets a discount too. But the two cannot be combined, so somebody who shows both gets none. Every apprentice understands this in ten seconds.'],
-  task: 'Test the shop’s discount on four customers, then connect two helpers to fix the mistake.',
+  task: 'Check who gets a discount. Find a customer the first rule gets wrong and try a second rule.',
   done: 'The network gives the right discount decision for every customer.',
   short: 'A single neuron adds up its clues, and for some rules that isn’t enough. Neurons in between turn the clues into better clues, and that is why networks have layers.',
   happened: [
@@ -227,7 +227,7 @@ export const layer = {
 
 export const blame = {
   slug: 'backpropagation',
-  job: 'trace an error back to the weights',
+  job: 'correct a model’s wrong guess',
   name: 'Backpropagation',
   title: 'Backpropagation: who was to blame?',
   question: 'How do the layers in the middle learn?',
@@ -236,7 +236,7 @@ export const blame = {
     'To see the method we take the plainest network there is: one clue, two weights, one after the other, and no curve in between. It is simpler than the rule at the till, so that you can follow every number.',
   ],
   idea: ['A parcel arrived late, and you want to know why. You don’t question everybody at once. You start at the end. The driver says: I was late because I left late. So you go to the warehouse, and they say: we packed late because the list came late. At each desk you ask one question: how much of the delay came through you? Then you go on to the desk before.'],
-  task: 'Bring the guess closer to 5 by working out which weight needs the bigger change.',
+  task: 'Change one weight at a time. Find which change brings the prediction closer to 5.',
   done: 'You changed both weights in one step and checked the loss.',
   short: 'Backpropagation walks from the mistake back to the beginning and finds out how much every weight had to do with it.',
   happened: [
@@ -284,13 +284,13 @@ export const blame = {
 
 export const exam = {
   slug: 'exam',
-  job: 'test two models on new mail',
+  job: 'choose a model to sort repair requests',
   name: 'Exam',
   title: 'Overfitting: did it learn or memorise?',
   question: 'What does it do with messages it has never seen?',
   where: ['The loss on our eight pairs is close to zero. That sounds like success. But there is a boring way to reach it: learn the eight answers by heart. How can you tell the difference?'],
   idea: ['You wouldn’t test an apprentice with the same exercises he has just practised. You would keep a few back, in a drawer, and take them out at the end.'],
-  task: 'Test two apprentices on new mail, hire one and check their first shift.',
+  task: 'Test both models on messages they haven’t seen. Pick one and check its first shift.',
   done: 'You checked the apprentice’s work against the repair team’s decision.',
   short: 'Only examples the model has never seen show whether it learned something or just memorised.',
   happened: [
