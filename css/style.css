@@ -1797,3 +1797,38 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .animal-race{--marker:2em;padding:.35em .65em}
 .onstage .animal-lane{margin-top:.25em}
 .onstage .stride-choice{padding:.32em}
+
+/* Practice prints and an underwater camera. Keep the location card legible as the fish moves. */
+.reef-album,.reef-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em;margin:.55em 0}
+.reef-album>div{border:.3em solid #FFF9DC;border-radius:.28em;color:#173843;box-shadow:0 .13em #C7B784;text-align:center;background:#FFF9DC}
+.reef-album>div:nth-child(odd){transform:rotate(-1.1deg)}
+.reef-album>div:nth-child(even){transform:rotate(1.1deg)}
+.reef-album svg{display:block;width:100%;height:5.2em}
+.reef-album svg,.reef-tank{background:radial-gradient(ellipse at 30% 0%,#3B9C9C,#185163 76%,#12344A)}
+.reef-tank{position:relative;display:grid;min-height:12.5em;place-items:center;overflow:hidden;border-radius:.7em;color:white;isolation:isolate}
+.reef-tank::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(108deg,transparent 0 12%,#BFFDF21A 16%,transparent 23% 29%);mask-image:linear-gradient(black,transparent 93%)}
+.reef-tank::after{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 85% 58%,transparent .29em,#9AE8E5 .3em .35em,transparent .4em),radial-gradient(circle at 88% 40%,transparent .16em,#9AE8E5 .17em .2em,transparent .25em),radial-gradient(circle at 18% 68%,transparent .25em,#9AE8E5 .26em .32em,transparent .35em)}
+.reef-tank>span{position:absolute;top:.45em;left:.7em;right:.7em;text-align:center;font-size:.86em;font-weight:700}
+.reef-tank strong{position:absolute;bottom:.6em;right:.7em;background:#FFF7DF;color:#193843;padding:.15em .7em;border-radius:.2em;transform:rotate(-2deg)}
+.reef-swim{width:min(65%,15em)}
+.reef-swim svg{display:block;width:100%}
+.reef-results>div{background:var(--slip);border:1px solid var(--line);border-radius:.5em;display:grid;place-items:center;padding:.5em .4em}
+.reef-results span{font-size:var(--sm)}
+.reef-original{display:flex;align-items:center;font-size:var(--sm);color:var(--muted);gap:.7em}
+.reef-original svg{width:3.2em;flex:none}
+.onstage .reef-tank{min-height:10em}
+.onstage .reef-swim{max-width:11em}
+.onstage .reef-album svg{height:4.6em}
+@media(prefers-reduced-motion:no-preference){
+ .reef-album>div{animation:reef-print .5s both}
+ .reef-album>div:nth-child(even){animation-delay:.15s}
+ .reef-swim{animation:reef-arrival 1.15s ease-out both}
+ .reef-tank .reef-tail{transform-origin:20% 50%;animation:reef-flick .42s ease-in-out alternate 8}
+ .reef-tank::after{animation:reef-air 3s ease-out both}
+ .reef-tank strong{animation:reef-tag .5s both}
+ @keyframes reef-print{from{transform:translateY(.8em) rotate(-8deg);opacity:0}}
+ @keyframes reef-arrival{from{transform:translate(-140%,20%) rotate(-7deg)}75%{transform:translate(4%,-6%)}}
+ @keyframes reef-flick{to{transform:scaleX(.63) skewY(4deg)}}
+ @keyframes reef-air{from{transform:translateY(60%);opacity:.2}}
+ @keyframes reef-tag{from{transform:perspective(10em) rotateX(90deg)}}
+}

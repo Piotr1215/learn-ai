@@ -27,7 +27,7 @@ export const chapters = [
       ["stride", "Set the size of each correction"],
       ["layer", "Separate gift tags with a pair of cuts"],
       ["backpropagation", "Trace a mistake back through a network"],
-      ["exam", "Test Pip on a new batch of requests"],
+      ["exam", "Test two underwater cameras"],
     ],
   },
   {

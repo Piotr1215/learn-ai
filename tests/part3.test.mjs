@@ -6,7 +6,8 @@ import { laps } from '../js/play/footprints.js';
 import { fits, practiseAt, rates, stroll, trace } from '../js/play/rates.js';
 import { network, newcomer, single, pass } from '../js/play/layers.js';
 import { measure, net, reversed } from '../js/play/backwards.js';
-import { mistakes, rightOf, rules, sample } from '../js/play/hiring.js';
+import { rightOf, rules, sample } from '../js/play/hiring.js';
+import { album, cameras, dive, fresh, swap } from '../js/play/reef.js';
 import { chain, chainStep, customers } from '../js/lab.js';
 import { shift, training, unseen } from '../js/data.js';
 import { meanLoss, train } from '../js/math.js';
@@ -20,11 +21,10 @@ const from = (play, ...moves) => press(play, play.start(), ...moves);
 const near = (a, b, by = 1e-9) => assert.ok(Math.abs(a - b) < by, `${a} and ${b}`);
 const all = (view) => view.head + view.copy + view.board + view.hint;
 
-const marks = (html, sign) => (html.match(new RegExp(sign, 'g')) ?? []).length;
-
-test('11 to 14: nothing to press on the right', () => {
-  assert.equal(layer.draw(layer.start()).actions, '');
-  for (const moves of [[], [['file', 'same']], Array(4).fill(['file', 'same']), [...Array(4).fill(['file', 'same']), ['hire', 'a']], [...Array(4).fill(['file', 'same']), ['hire', 'a'], ['check', 0]]]) assert.equal(exam.draw(from(exam, ...moves)).actions, '');
+test('the layers and overfitting lessons keep actions on the board', () => {
+  for (const [activity, first] of [[layer, ['punch','1']], [exam,['test','new']]]) {
+    for (const state of [activity.start(),from(activity,first)]) assert.equal(activity.draw(state).actions,'');
+  }
 });
 
 test('11: the optional quadratic example has the exact expected losses', () => {
@@ -168,39 +168,45 @@ test('explain the unequal changes before the chain rule, and update separately f
   assert.equal(chain({...net,clue:0}).sensitivity.first,0);
 });
 
-test('14: the learner sorts first, then sees both copies, and the first shift is other mail', () => {
+test('14: both optional classifiers match the reading on training and unseen mail', () => {
   const text = (p) => p.a[1] + p.b[1], used = new Set([...training, ...unseen].map(text));
   assert.ok(shift.every((p) => !used.has(text(p))));
   assert.deepEqual(['a', 'b'].map((who) => [training, unseen, shift].map((pairs) => rightOf(who, pairs))), [[8, 10, 3], [8, 5, 2]]);
   assert.deepEqual(sample.map((p) => [rules.a(p) === p.onCall, rules.b(p) === p.onCall]), [[true, true], [true, false], [false, true], [true, false]]);
-  let s = from(exam);
-  for (const pair of sample) {
-    assert.ok(!exam.draw(s).board.includes(pair.why), 'the cause stays hidden until the pair is sorted');
-    s = press(exam, s, ['file', 'same']);
-    assert.ok(exam.draw(s).board.includes(pair.why));
-    assert.match(exam.draw(s).board, pair.onCall ? /You <span class="yes">/ : /You <span class="no">/);
-  }
-  assert.equal(s.at, 1);
 });
 
-test('14: both copies answer the first shift, and the verdict follows from what was read', () => {
-  for (const hired of ['a', 'b']) {
-    const working = from(exam, ...Array(4).fill(['file', 'different']), ['hire', hired]), before = exam.draw(working);
-    assert.doesNotMatch(before.board, /✓|✗/);
-    for (const p of shift) assert.ok(!before.board.includes(p.why));
-    shift.forEach((p, i) => {
-      const view = exam.draw(press(exam, working, ['check', i]));
-      assert.ok(view.done);
-      assert.equal(/You caught/.test(view.head), rules[hired](p) !== p.onCall);
-      assert.equal(marks(view.board, '✗'), 2 * shift.length - rightOf('a', shift) - rightOf('b', shift));
-      for (const i of mistakes(hired, shift)) assert.ok(view.copy.includes(shift[i].name));
-    });
+test('both cameras fit the album, but the field photos and the edits separate their rules', () => {
+  const { jade, amber } = cameras(album);
+  for (const f of album) {
+    assert.equal(jade(f), f.reef);
+    assert.equal(amber(f), f.reef);
   }
+  for (const f of [dive,fresh]) {
+    assert.equal(jade(f),f.reef);
+    assert.notEqual(amber(f),f.reef);
+  }
+  for (const i of [0,1,2]) {
+    assert.equal(jade(swap(dive,i)) !== jade(dive),i === 2);
+    assert.equal(amber(swap(dive,i)) !== amber(dive),i !== 2);
+  }
+  const retrained = cameras([...album,dive]);
+  assert.equal(retrained.amber(dive),dive.reef);
+  assert.notEqual(retrained.amber(fresh),fresh.reef);
+  assert.equal(retrained.jade(fresh),fresh.reef);
 });
 
-test('14 names what the simulation calculates and reveals', () => {
-  const firstShift = from(exam, ...Array(4).fill(['file', 'different']), ['hire', 'a'], ['check', 0]);
-  const result = exam.draw(firstShift);
-  assert.match(result.copy, /invented, labelled cases/);
-  assert.match(result.copy, /reveals all four outcomes/);
+test('a learner needs independent evidence before choosing, and a fresh dive after training', () => {
+  const same = from(exam,['test','old']), ready = press(exam,same,['test','new']);
+  assert.ok(!exam.draw(same).done);
+  assert.doesNotMatch(exam.draw(ready).board,/Field tag · Cove/);
+  assert.equal(press(exam,ready,['choose','jade']), ready);
+  for (const who of ['jade','amber']) {
+    const chosen = press(exam,ready,['field','show'],['choose',who]);
+    assert.match(exam.draw(chosen).copy,who === 'jade' ? /matches the field tag/ : /chose the reef/);
+    const edited = press(exam,chosen,['step','2'],['swap','2']);
+    assert.equal(press(exam,edited,['teach','add']),edited);
+    const more = press(exam,edited,['swap','1'],['teach','add'],['check','same']);
+    assert.ok(!exam.draw(more).done);
+    assert.ok(exam.draw(press(exam,more,['check','fresh'])).done);
+  }
 });

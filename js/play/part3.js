@@ -10,7 +10,8 @@ export { descent } from './gradient.js';
 export { stride, stroll } from './rates.js';
 export { layer } from './layers.js';
 export { blame } from './backwards.js';
-export { exam, recall } from './hiring.js';
+export { recall } from './hiring.js';
+export { exam } from './reef.js';
 export { lora } from './cloth.js';
 
 // Pictures for the reading part below an activity.

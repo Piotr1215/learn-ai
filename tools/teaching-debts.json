@@ -1,9 +1,5 @@
 {
  "prediction": [
-  "history",
-  "exam"
- ],
- "numbers": [
-  "exam"
+  "history"
  ]
 }
