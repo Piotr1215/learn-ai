@@ -114,7 +114,7 @@ test('the start page says why the course exists and what produced the examples, 
   const start = home({ done: [] });
   assert.match(start, /People and language models learn in very different ways/);
   assert.match(start, /Qwen3 0.6B/);
-  assert.match(start, /critical thinking/);
+  assert.match(start, /easy to mix up.*think critically/);
   assert.match(start, /Neural Networks: Zero to Hero.*Deep Dive into LLMs/);
   const made = about();
   assert.match(made, /AI tools disclaimer.*?GPT 6\.3 Astra and Claude Opus 5\.6.*?I have chosen the content/s);

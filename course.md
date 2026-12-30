@@ -10,7 +10,7 @@ Working name: Learn AI. Heading of the start page: An interactive course on how 
 
 The opening distinguishes how people and language models learn. Name Qwen3 0.6B as the small model used for recorded experiments.
 
-The start page says in the first person why the course exists: people mix up the basic concepts of AI, and understanding them makes critical thinking possible. It also says that Andrej Karpathy’s videos inspired the course and links the series Neural Networks: Zero to Hero and the talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
+The start page says in the first person why the course exists: the basic ideas behind AI are easy to mix up, and knowing how the tools work makes it easier to think critically about what they say. The ideas are confusing. Never describe the readers as the problem. It also says that Andrej Karpathy’s videos inspired the course and links the series Neural Networks: Zero to Hero and the talk Deep Dive into LLMs. His series teaches people who program. This course goes over similar ground for people who don't.
 
 About has an AI tools disclaimer. It credits GPT 6.3 Astra and Claude Opus 5.6, says what the author decides and reviews, and explains how the lessons are made and checked. It names the date in `sources.md` when the sources were last checked, and what no check can catch.
 

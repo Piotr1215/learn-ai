@@ -23,7 +23,7 @@ export const home = ({ last, done, lost }) => {
       </figure></div>
 
     <section class="why"><h2>Why I made this course</h2>
-      <p>I kept seeing developers, non-technical colleagues and conference audiences struggle with the basic concepts of AI, and often mix them up. I believe we need to understand these concepts to unlock our cognitive superpower: critical thinking.</p>
+      <p>The basic ideas behind AI are easy to mix up. I notice it again and again when I talk with developers, non-technical colleagues and people at conferences. I made this course to help untangle them. When we know how these tools work, it’s easier to think critically about what they tell us.</p>
       <p>The course was hugely inspired by Andrej Karpathy’s videos: the series <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ">Neural Networks: Zero to Hero</a> and the talk <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs</a>.</p></section>
 
     <section class="groups"><h2>Course curriculum</h2>
