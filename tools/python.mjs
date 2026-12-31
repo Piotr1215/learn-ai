@@ -14,7 +14,7 @@ export const edits = {
   descent: ['signal = 1.0', 'signal = -1.0'],
   stride: ['steps = 2\n', 'steps = 20\n'],
   backpropagation: ['target = 1', 'target = 0'],
-  exam: ['steps = 100', 'steps = 5'],
+  exam: ['add_questions = False', 'add_questions = True'],
   rows: ['THRESHOLDS = (0.25, 0.35)', 'THRESHOLDS = (0.15, 0.25)'],
   attention: ['SPOTS = (2, 7)', 'SPOTS = (3, 6)'],
   heads: ['SETTINGS = ("none", "14.5", "14.7")', 'SETTINGS = ("none", "3.3", "3.13")'],

@@ -34,7 +34,7 @@ export const chapters = [
       ["descent", "Correct a prediction with gradient descent"],
       ["backpropagation", "Trace a mistake back through a network"],
       ["stride", "Set the size of each correction"],
-      ["exam", "Test two underwater cameras"],
+      ["exam", "Test your model on new questions"],
     ],
   },
   {

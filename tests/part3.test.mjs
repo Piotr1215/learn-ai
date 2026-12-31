@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { exam } from '../js/play/part3.js';
 import { fits, practiseAt, rates, stroll, trace } from '../js/play/rates.js';
 import { rightOf, rules, sample } from '../js/play/hiring.js';
-import { album, cameras, dive, fresh, swap } from '../js/play/reef.js';
 import { chain } from '../js/lab.js';
 import { shift, training, unseen } from '../js/data.js';
 import { meanLoss, train } from '../js/math.js';
@@ -77,40 +76,4 @@ test('14: both optional classifiers match the reading on training and unseen mai
   assert.ok(shift.every((p) => !used.has(text(p))));
   assert.deepEqual(['a', 'b'].map((who) => [training, unseen, shift].map((pairs) => rightOf(who, pairs))), [[8, 10, 3], [8, 5, 2]]);
   assert.deepEqual(sample.map((p) => [rules.a(p) === p.onCall, rules.b(p) === p.onCall]), [[true, true], [true, false], [false, true], [true, false]]);
-});
-
-test('both cameras fit the album, but the field photos and the edits separate their rules', () => {
-  const { jade, amber } = cameras(album);
-  for (const f of album) {
-    assert.equal(jade(f), f.reef);
-    assert.equal(amber(f), f.reef);
-  }
-  for (const f of [dive,fresh]) {
-    assert.equal(jade(f),f.reef);
-    assert.notEqual(amber(f),f.reef);
-  }
-  for (const i of [0,1,2]) {
-    assert.equal(jade(swap(dive,i)) !== jade(dive),i === 2);
-    assert.equal(amber(swap(dive,i)) !== amber(dive),i !== 2);
-  }
-  const retrained = cameras([...album,dive]);
-  assert.equal(retrained.amber(dive),dive.reef);
-  assert.notEqual(retrained.amber(fresh),fresh.reef);
-  assert.equal(retrained.jade(fresh),fresh.reef);
-});
-
-test('a learner needs independent evidence before choosing, and a fresh dive after training', () => {
-  const same = from(exam,['test','old']), ready = press(exam,same,['test','new']);
-  assert.ok(!exam.draw(same).done);
-  assert.doesNotMatch(exam.draw(ready).board,/Field tag · Cove/);
-  assert.equal(press(exam,ready,['choose','jade']), ready);
-  for (const who of ['jade','amber']) {
-    const chosen = press(exam,ready,['field','show'],['choose',who]);
-    assert.match(exam.draw(chosen).copy,who === 'jade' ? /matches the field tag/ : /chose the reef/);
-    const edited = press(exam,chosen,['step','2'],['swap','2']);
-    assert.equal(press(exam,edited,['teach','add']),edited);
-    const more = press(exam,edited,['swap','1'],['teach','add'],['check','same']);
-    assert.ok(!exam.draw(more).done);
-    assert.ok(exam.draw(press(exam,more,['check','fresh'])).done);
-  }
 });

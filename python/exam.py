@@ -2,50 +2,46 @@
 # requires-python = ">=3.10"
 # dependencies = ["torch==2.16.0", "numpy"]
 # ///
-"""Choose a repair sorter on validation examples, then try fresh work.
-Try changing the training steps from 100 to 5 and compare both validation counts.
+"""Train a small classifier and test it on the two questions.
+Change add_questions to True. What can the model now do with the questions it never practised?
 """
-import re
-from _training import DATA, fit, predict, show
+import torch
+from torch import nn
 
-training = DATA["training"]
-validation = DATA["unseen"]
-fresh = DATA["shift"][0]
-steps = 100
-weights = fit(training, steps=steps)
+torch.set_num_threads(1)
+add_questions = False
+practice = [("the cat is", "purring"), ("the dog is", "barking")]
+if add_questions:
+    practice += [("is my cat", "purring"), ("is my dog", "barking")]
+test = [("is the cat", "purring"), ("is the dog", "barking")]
+assert not {line for line, _ in test} & {line for line, _ in practice}
 
-
-def words(pair):
-    text = " ".join((pair["a"][1], pair["b"][1], pair["a"][0], pair["b"][0])).lower()
-    return set(re.findall(r"[a-z’]+", text))
-
-
-def remembered(pair):
-    """Repeat the label of the practised pair with the most words in common."""
-    asked = words(pair)
-    def similarity(example):
-        known = words(example)
-        return len(asked & known) / len(asked | known)
-    return max(training, key=similarity)["onCall"]
+# A small classifier gives each word its own weight at each position.
+# The same word in a new position has a separate weight.
+vocabulary = "the cat dog is my".split()
+endings = ["purring", "barking"]
 
 
-def neuron(pair):
-    return predict(weights, pair) >= 0.5
+def inputs(rows):
+    x = torch.zeros(len(rows), 3, len(vocabulary))
+    for row, (line, _) in enumerate(rows):
+        for slot, word in enumerate(line.split()):
+            x[row, slot, vocabulary.index(word)] = 1
+    return x.flatten(1)
 
 
-models = [("trained neuron", neuron), ("word-matching memory", remembered)]
-scores = []
-for name, model in models:
-    practice = sum(model(pair) == pair["onCall"] for pair in training)
-    correct = sum(model(pair) == pair["onCall"] for pair in validation)
-    print(f"{name}: practice {practice}/{len(training)}, validation {correct}/{len(validation)}")
-    scores.append(correct)
-# A tie keeps the first model. Neither validation nor fresh labels trained either model.
-chosen = max(range(len(models)), key=lambda i: scores[i])
-name, model = models[chosen]
-print(f"Chosen on validation: {name}")
-print("Fresh first shift, held back until now:")
-if chosen == 0:
-    show(fresh, predict(weights, fresh))
-else:
-    print(f"{fresh['a'][0]} and {fresh['b'][0]}: model {'one' if model(fresh) else 'two'} repairs; team {'one' if fresh['onCall'] else 'two'}. {fresh['why']}")
+model = nn.Linear(3 * len(vocabulary), 2, bias=False)
+nn.init.zeros_(model.weight)
+optimiser = torch.optim.SGD(model.parameters(), lr=0.3)
+labels = torch.tensor([endings.index(word) for _, word in practice])
+for _ in range(20):
+    optimiser.zero_grad()
+    loss = nn.functional.cross_entropy(model(inputs(practice)), labels)
+    loss.backward()
+    optimiser.step()
+
+for name, lines in [("Practice", practice), ("Held out", test)]:
+    print(name)
+    for (line, target), scores in zip(lines, model(inputs(lines)).detach()):
+        guess = "tie" if scores[0] == scores[1] else endings[int(scores.argmax())]
+        print(f"  {line} ...   guessed {guess}, wanted {target}")

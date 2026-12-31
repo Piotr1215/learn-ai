@@ -271,20 +271,28 @@ print("weights after", bark, purr, clue)`,
     why: "Each ending contributes to the slope for the earlier weight. Changing the wanted word reverses the three directions. The original weights stay in place until the last three updates.",
   },
   exam: {
-    full: {"title": "Choose a repair sorter on validation examples, then try fresh work.", "try": "Try changing the training steps from 100 to 5 and compare both validation counts.", "dependencies": ["torch==2.16.0", "numpy"]},
-    title: "Check a rule on unseen cases",
-    try: "Empty the test list, so that only the practice messages get checked. How good does the shortcut look now?",
-    from: "One camera in the exercise knew the practice album by heart. Here `remembered` does the same with customers.",
-    swap: ["test = [(\"Maya\", \"card\"), (\"Jo\", \"voucher\")]", "test = []"],
-    code: `practice = {"Maya": "voucher", "Bea": "card"}
-test = [("Maya", "card"), ("Jo", "voucher")]
-def remembered(name):
-    return practice.get(name, "unknown")
+    full: {"title": "Train a small classifier and test it on the two questions.", "try": "Change add_questions to True. What can the model now do with the questions it never practised?", "dependencies": ["torch==2.16.0", "numpy"]},
+    title: "Test a different word order",
+    try: "Set add_questions to True. Both test questions still use the word “the”. What changes?",
+    from: "As in the exercise, `test` holds the questions we keep out. This smaller model learns a weight for each word in each position. Positive favours purring and negative favours barking.",
+    swap: ["add_questions = False", "add_questions = True"],
+    code: `add_questions = False
+practice = [("the cat is", 1), ("the dog is", -1)]
+if add_questions:
+    practice += [("is my cat", 1), ("is my dog", -1)]
+test = ["is the cat", "is the dog"]
+weight = {}
+for line, sign in practice:
+    for key in enumerate(line.split()):
+        weight[key] = weight.get(key, 0) + sign
 
-for name, topic in sorted(practice.items()) + test:
-    guess = remembered(name)
-    print(name, "predicted", guess, "correct:", guess == topic)`,
-    why: "This deliberately bad classifier memorises each customer’s first topic. The examples it already knows give a flattering impression of how well it will work.",
+for line in ["the cat is", "the dog is"] + test:
+    score = 0
+    for key in enumerate(line.split()):
+        score += weight.get(key, 0)
+    guess = "purring" if score > 0 else "barking"
+    print(line, guess if score else "tie")`,
+    why: "The animal moves from second place to third. Without practice questions, neither animal has a weight in third place. A tie means the model favours neither ending.",
   },
   rows: {
     full: {"title": "Search with recorded cosine scores.", "try": "Change THRESHOLDS to (0.15, 0.25) and see what else a search for a mug shows.", "dependencies": ["numpy"]},

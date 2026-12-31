@@ -143,6 +143,10 @@ async function playAt(browser, width, height, colorScheme) {
           const line = page.locator(selector);
           assert(await line.isVisible() && (await line.innerText()).trim(), `Missing instructions at ${selector}`);
         }
+        if (slug==='exam' && await page.locator('.exam-options').count()) {
+          const order = width<=980 ? '.task .copy + .exam-options' : '.artboard > .exam-options';
+          assert(await page.locator(order).isVisible(), 'The learner sees the explanation before the next choice on a phone');
+        }
         if (move) await press(page, move, touch);
         else {
           // Some findings depend on what the reader's model practised in the lessons before.

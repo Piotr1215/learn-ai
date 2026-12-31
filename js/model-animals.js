@@ -34,3 +34,11 @@ export function animalStart(model) {
 export function oneWeight(prepared) {
   return trial(prepared,catProbe(),0.05);
 }
+
+// A question rearranges the same three words. Keep both tests out of practice.
+export function animalTest() {
+  const prior=animalRecipe('stride');
+  const questions=prior.cards.map(({words})=>({text:'Is the '+words[1],target:words[3]}));
+  const varied=prior.cards.map(({words})=>({words:['is','my',words[1],words[3]],from:3}));
+  return {...prior,id:'exam',rate:0.3,cards:[...prior.cards,...varied],probes:questions};
+}

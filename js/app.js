@@ -99,15 +99,15 @@ function saveQuiz({ state }) {
 // cancel the pending frame. A whole run is one action in the undo history.
 let frame, visibleStep;
 const stacked = matchMedia('(max-width:980px)');
-// Keep a lone continuation below the explanation in reading order on phones.
+// Keep the next decision below the explanation in reading order on phones.
 // The action belongs to the stage in both layouts, so keyboard controls still work.
 function placeContinuation() {
-  const button = $('.stage .artboard > button.primary[data-act="step"]:last-child, .stage .task > button.primary[data-act="step"]');
-  if (!button) return;
-  const hadFocus = document.activeElement === button;
-  if (stacked.matches) $('.after-work').before(button);
-  else if (button.parentElement.matches('.task')) $('.artboard').append(button);
-  if (hadFocus) button.focus({ preventScroll: true });
+  const control = $('.stage .artboard > button.primary[data-act="step"]:last-child, .stage .task > button.primary[data-act="step"], .stage [data-after-reading]');
+  if (!control) return;
+  const focused = document.activeElement;
+  if (stacked.matches) $('.after-work').before(control);
+  else if (control.parentElement.matches('.task')) $('.artboard').append(control);
+  if (control.contains(focused)) focused.focus({ preventScroll: true });
 }
 stacked.addEventListener('change', () => {
   const hint = $('.stage .hint');
@@ -123,11 +123,13 @@ function pointer(session) {
   const round = session.rounds.get(session.state);
   return book.rounds.includes(round) ? round : null;
 }
+// The first round in these exercises supplies the example that the reader tests next.
+const firstPractice = id => id === 'dog' || id === 'animals';
 function sessionReport(view, round, recipe) {
   if (stage) return '';
   const slug = open.slug;
   if (round) {
-    if (!view.done) return round.recipe.id === 'dog' && round === book.last()
+    if (!view.done) return firstPractice(round.recipe.id) && round === book.last()
       ? `<section class="exercise-model"><button type="button" class="text-button" data-go="revert">Undo training round ${round.after.round}</button></section>` : '';
     // Lesson 2 trains twice. Compare with the model from before both rounds.
     const earlier = round.recipe.id === 'extra' && book.rounds[book.rounds.indexOf(round)-1];
@@ -153,7 +155,7 @@ async function trainExercise(recipe, commit) {
   box.innerHTML = working('Training your model…');
   $('button',box).focus({preventScroll:true});
   try {
-    const title = recipe.id === 'dog' ? 'The dog is barking' : recipe.id === 'extra' ? 'One more example' : name;
+    const title = recipe.id === 'dog' ? 'The dog is barking' : recipe.id === 'animals' ? 'Cat and dog sentences' : recipe.id === 'extra' ? 'One more example' : name;
     const round = await book.train(slug,title,recipe,showProgress(box),open.play.bookmark?.(owner.state));
     if (!round || !box.isConnected) return;
     if (commit) commit();
@@ -162,7 +164,7 @@ async function trainExercise(recipe, commit) {
     drawActivity();
     $('.stage').inert = false;
     box.replaceChildren();
-    const result = recipe.id === 'dog' ? $('.task h3') : $('.exercise-model');
+    const result = firstPractice(recipe.id) ? $('.task h3') : $('.exercise-model');
     if (result) {
       result.tabIndex=-1;
       result.focus({preventScroll:true});
@@ -207,6 +209,7 @@ function forget(erase) {
     if (visits.has('library')) visits.get('library').pages=undefined;
   }
   if (!book.rounds.some(r=>r.slug==='loss' && r.recipe.id==='dog')) visits.delete('loss');
+  if (visits.get('exam')?.state.warmed && !book.rounds.some(r=>r.slug==='exam' && r.recipe.id==='animals')) visits.delete('exam');
   if (!erase) return;
   forgetModelCells();
   for(const lesson of course) if (lesson.play.usesModel) visits.delete(lesson.slug);
@@ -246,7 +249,7 @@ function drawActivity() {
   const { state, past } = visit();
   if (open.play.usesModel && !stage) {
     const current = pointer(visit());
-    const result = current && current.recipe.id !== 'dog';
+    const result = current && !firstPractice(current.recipe.id);
     data.model = snapshot(result ? current.before : book.model);
     data.after = result ? snapshot(current.after) : undefined;
   }
@@ -311,7 +314,7 @@ function act(name, value, which, { quiet, again } = {}) {
     if (open.slug==='model' && now.rounds.has(previous)) now.rounds.set(next,now.rounds.get(previous));
     saveQuiz(now);
   };
-  if (!stage && (open.slug==='model' || (open.slug==='loss' && name==='practise'))) {
+  if (!stage && (open.slug==='model' || (open.slug==='loss' && name==='practise') || (open.slug==='exam' && name==='prime'))) {
     const recipe=exerciseRecipe(book.model,name,next);
     if(recipe) {trainExercise(recipe,commit);return;}
   }

@@ -25,8 +25,8 @@ const jobs = {
     'Read the message. Guess what the neuron from the last lesson answers.'],
   backpropagation: ['Find which way to move thousands of weights without testing them one at a time.',
     'Choose a weight to test. Two extra guesses will tell you which way it should move.'],
-  exam: ['Check whether a model can recognise something it has never practised.',
-    'Both cameras passed on familiar photos. Choose a test that could tell their performance apart.'],
+  exam: ['Find out whether the model can finish a question after practising sentences.',
+    'Choose which pair of lines will tell you something new.'],
   counting: ['Find out why a phone might suggest diesel for a cat.',
     'Read “The cat drinks milk.” Starting at “the”, select each next word in order. Watch the route the phone can learn.'],
   rows: ['See how a model might suggest a drink for a kitten after reading mostly about cats.',
@@ -89,12 +89,14 @@ export const background = {
 };
 export const modelNow = slug => background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
   slug === 'rows' || slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :
+  slug === 'exam' ? 'You test it, then train it on more examples.' :
   slug === 'loss' ? 'You train it on the dog sentence, then correct its guess for the cat.' :
   slug === 'model' ? 'You train it in this exercise.' : 'You train it at the end of this exercise.';
 export const purpose = slug => jobs[slug][0];
 export const firstMove = slug => jobs[slug][1];
 
 export function instruction(lesson, view, state, data) {
+  if (lesson.slug==='exam' && view.goal) return view.goal;
   if (state.quiz) return view.goal || 'Choose the answer you would give a friend. Read the explanation before you go on.';
   if (view.done) return 'Compare your result with the goal. Continue when you’re ready.';
   const first = lesson.play.start();

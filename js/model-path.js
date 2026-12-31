@@ -2,11 +2,10 @@
 // not the widget or the technical term that will solve it.
 import { keyboard } from './data.js';
 import { ask, encode, label, recipes, prepare, lines, drinkIds } from './shared-model.js';
-import { animalRecipe } from './model-animals.js';
+import { animalRecipe, animalTest } from './model-animals.js';
 import { correction } from './model-evidence.js';
 import { examLesson } from './model-exam.js';
 import { laterLesson, laterNeeds } from './model-later.js';
-import { album, dive, fresh } from './play/reef.js';
 import { pairs, sorted } from './play/mail.js';
 
 export const questions = {
@@ -22,7 +21,7 @@ export const questions = {
   descent: 'Which way should we change a weight to reduce the error?',
   backpropagation: 'Do we have to test every weight one by one?',
   stride: 'We know which way to go. How far should we go?',
-  exam: 'Did our model learn a pattern or just the examples?',
+  exam: 'It can finish a sentence. Can it finish a question?',
   counting: 'What can a model tell from just the last word?',
   rows: 'How can a model use what it learned about one word to help with another?',
   attention: 'Which earlier word matters for this prediction?',
@@ -59,7 +58,7 @@ export const openProblem = {
   descent: 'We found a direction for one weight. Repeating those tests for every weight would be slow.',
   backpropagation: 'The cat sentence and the dog sentence share weights. A big correction for the cat might spoil the dog’s answer.',
   stride: 'We keep checking the same lines we train on. A good score there can hide a problem.',
-  exam: 'Scoring well can hide a shortcut. Let’s test a simple one. Could we ignore all but the last word?',
+  exam: '“The cat is” and “The dog is” both end in “is”. How did our model know to give them different endings?',
   counting: 'Counting treats every word as a separate sign. A model needs a way to see that “cat” and “kitten” are alike.',
   rows: 'Each word has its own numbers. The model still needs to decide which earlier words to use here.',
   attention: 'Our model shares out its attention in just one way at a time.',
@@ -250,18 +249,14 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
       ...(slug === 'neuron' ? { steps: 160, rehearse: 0.25 } : { steps: 500, rate: 0.03, rehearse: 0.1 }),
       probes: (slug === 'neuron' ? [rows[0], rows[4]] : [rows[1], rows[3], rows[0], rows[2]]).map(probe) };
   }
-  if (slug === 'exam') {
-    const text = ({clues:[g,s,f]})=>[g?'gold':'blue',s?'striped':'spotted',f?'forked':'round'].join(' ');
-    const target = p => p.reef ? 'reef':'cove';
-    const probes = [dive,fresh].map(p=>({text:text(p),target:target(p)}));
-    return {id:slug,cards:[...album,dive].map(p=>encode(text(p)+' '+target(p))),steps:120,rehearse:0.25,probes};
-  }
+  if (slug === 'exam') return animalTest();
   if (['counting','rows','attention'].includes(slug)) return needsBanks(model) ? recipes.banks() : null;
   if (slug === 'stride') return animalRecipe(slug,model,state?.kept);
   if (Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;
   return null;
 }
 export function exerciseRecipe(model, name, next) {
+  if (name==='prime' && next.warmed) return {...animalRecipe('stride'),id:'animals'};
   if (name==='practise' && next.at===1) return animalRecipe('dog');
   if (name==='train' && next.at===1) return recipes.drinks(next.drinks,model);
   if (name==='teach' && next.at===2) return recipes.extra(next.drinks,next.trained,model);
