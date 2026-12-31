@@ -295,7 +295,9 @@ function drawActivity() {
     'Check your file below. Select “Train on my file” to see what your model learns from it.' :
     'Check the practice lines below, then select “Train my model” to compare its guesses.' :
     instruction(open,view,state,data);
-  $('.instructions-now').textContent = instructions;
+  const discuss = stage && view.done && !state.quiz;
+  $('.task-label').textContent = discuss ? 'Discuss' : 'What to do';
+  $('.instructions-now').textContent = discuss ? questions[open.slug] : instructions;
   $('.goal-purpose').textContent = state.quiz ? 'Use what you learned to explain a new example.' : purpose(open.slug);
   const track = $('.work-path');
   track.hidden = !view.path || view.path.length < 2;
@@ -424,7 +426,7 @@ function lessonPage(lesson, code) {
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools">${stage ? '' : '<button type="button" data-go="help">Help me understand</button>'}<button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b>What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p>${stage ? '' : `<p class="${background[lesson.slug] ? 'is-background' : ''}"><b>Your model</b> <span class="model-now">${escape(modelNow(lesson.slug))}</span></p>`}</div>${stage ? '' : '<div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools">${stage ? '' : '<button type="button" data-go="help">Help me understand</button>'}<button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b class="task-label">What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p>${stage ? '' : `<p class="${background[lesson.slug] ? 'is-background' : ''}"><b>Your model</b> <span class="model-now">${escape(modelNow(lesson.slug))}</span></p>`}</div>${stage ? '' : '<div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code) + (background[lesson.slug] ? '' : modelSection())}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}${further(lesson)}
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>

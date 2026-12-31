@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { start, teach, pack } from '../js/shared-model.js';
-import { exerciseRecipe, openProblem } from '../js/model-path.js';
+import { exerciseRecipe, openProblem, questions } from '../js/model-path.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { background } from '../js/instructions.js';
@@ -168,6 +168,9 @@ async function playAt(browser, width, height, colorScheme) {
           const line = page.locator(selector);
           assert(await line.isVisible() && (await line.innerText()).trim(), `Missing instructions at ${selector}`);
         }
+        const discuss = stage && view.done && !state.quiz;
+        assert.equal(await page.locator('.task-label').innerText(), discuss ? 'Discuss' : 'What to do');
+        if (discuss) assert.equal(await page.locator('.instructions-now').innerText(), questions[slug]);
         if(slug==='attention' && await page.locator('.look-words').count()) {
           const widths=await page.locator('.look-words .chance-bar').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().width));
           assert(widths.length===18 && Math.max(...widths)-Math.min(...widths)<1,'Every word uses the same scale for both attention bars');
