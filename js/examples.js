@@ -649,7 +649,7 @@ for action in requests:
     full: {"title": "Check a few course questions and a sales draft.", "try": "Try --answers 1 1 0 --cut 3 4 to compare choices and remove unsupported promises.", "dependencies": []},
     title: "Check a draft against a plan",
     try: "Add \"free delivery\" to the approved plan. Which claim in the draft still needs checking?",
-    from: "The machine in the exercise writes. Checking what it wrote is another job, and this program does a small part of it.",
+    from: "The model in the exercise writes. Checking what it wrote is another job, and this program does a small part of it.",
     swap: ["plan = [\"all mugs\", \"20% off\"]", "plan = [\"all mugs\", \"20% off\", \"free delivery\"]"],
     code: `plan = ["all mugs", "20% off"]
 draft = ["20% off", "all mugs", "until Friday", "free delivery"]

@@ -26,13 +26,12 @@ function reading(s) {
   return s.tests.length < 2 ? ['test', s.tests.length ? 'new' : 'practice'] : ['keep', 'early'];
 }
 
-// Build the machine, turn the crank, try both doors, and explain the new case after one wrong idea.
+// Put the parts in order after one that comes too early, feed the text back in, write to the end, and explain the new case after one wrong idea.
 function whole(s) {
   if (s.quiz) return undefined;
-  if (s.at === 0) return ['send', 'message'];
-  if (s.at === 1) return s.placed === 5 ? ['step', '2'] : !s.placed && !s.slip ? ['part', 'map'] : ['part', ['cutter', 'map', 'back', 'chances', 'printer'][s.placed]];
-  if (s.at === 2) return s.turn < 4 ? ['crank', String(s.turn + 1)] : s.turn === 4 ? ['ball', 'sure'] : s.ran ? ['step', '3'] : s.feed === 'strip' ? ['run', 'all'] : ['feed', s.feed ? 'strip' : 'piece'];
-  if (s.at === 3) return s.tried.length === 2 ? ['step', '4'] : ['door', s.tried.length ? 'open' : 'shut'];
+  if (s.at === 0) return ['ask', '0'];
+  if (s.at === 1) return s.placed === 5 ? ['step', '2'] : !s.placed && !s.slip ? ['part', 'rows'] : ['part', ['tokens', 'rows', 'attention', 'chances', 'pick'][s.placed]];
+  if (s.at === 2) return s.feed !== 'all' ? ['feed', s.feed ? 'all' : 'piece'] : s.n === 14 ? ['step', '3'] : ['write', s.n < 3 ? 'next' : 'rest'];
   return ['explain', s.guess ? '1' : '0'];
 }
 

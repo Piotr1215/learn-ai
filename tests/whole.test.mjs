@@ -1,20 +1,22 @@
-// The writing machine of the last lesson, and the quiz that opens from it. Saved quizzes from before must still open.
+// The last lesson writes a reply with the reader's own model, and the quiz that opens from it. Saved quizzes from before must still open.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { balls, cases, example, order, pieces, whole } from '../js/play/machine.js';
+import { cases, order, practised, whole, write, writer } from '../js/play/whole.js';
+import { ask, encode, recipes, start, teach } from '../js/shared-model.js';
+import { fullRecipe } from '../js/model-path.js';
 import { quiz } from '../js/final.js';
 import { questions } from '../js/quiz.js';
 import { along } from '../tools/teaching.mjs';
 import { ways } from '../tools/ways.mjs';
 
-const data = { joins: JSON.parse(readFileSync(new URL('../data/joins.json', import.meta.url))) };
+const voices = JSON.parse(readFileSync(new URL('../data/voices.json', import.meta.url))), data = {};
 const press = (state, ...moves) => moves.reduce((s, [act, value]) => whole.act(s, act, value), state);
 const steps = along(whole, data, ways.whole).map(({ state }) => state), at = (n) => steps.find((s) => s.at === n);
 
 test('the parts only go in one order, and each part that comes too early gets a reason of its own', () => {
   for (let slot = 0; slot < order.length; slot += 1) {
-    const s = press(whole.start(), ['send', 'message'], ...order.slice(0, slot).map((id) => ['part', id])), heads = [];
+    const s = press(whole.start(), ['ask', '0'], ...order.slice(0, slot).map((id) => ['part', id])), heads = [];
     for (const id of order.slice(slot + 1)) { const next = press(s, ['part', id]); assert.equal(next.placed, slot); heads.push(whole.draw(next, data).head); }
     assert.ok(heads.every((x) => x && !/undefined/.test(x)));
     assert.equal(new Set(heads).size, heads.length);
@@ -22,7 +24,7 @@ test('the parts only go in one order, and each part that comes too early gets a 
   }
 });
 
-test('direct quiz access and the machine can trade places without losing either trail', () => {
+test('direct quiz access and the exercise can trade places without losing either trail', () => {
   const q = press(whole.start(), ['quiz', 'open'], ['answer', '1'], ['next', '']);
   const atStart = press(q, ['quiz', 'close']);
   assert.match(whole.draw(atStart, data).board, /Resume the final quiz/);
@@ -34,7 +36,7 @@ test('direct quiz access and the machine can trade places without losing either 
 
 test('opening the quiz midway through the illustration keeps the earlier answers and the place in the illustration', () => {
   const q = press(whole.start(), ['quiz','open'], ['answer','1'], ['next','']);
-  const working = press(q,['quiz','close'],['send','message'],['part','cutter']);
+  const working = press(q,['quiz','close'],['ask','1'],['part','tokens']);
   const resumed = press(working,['quiz','open']);
   assert.deepEqual(resumed.quiz,q.quiz);
   assert.equal(whole.resume(resumed.moves).state.quiz.at,1);
@@ -51,7 +53,7 @@ test('a saved attempt keeps the original questions and the verdict precedes its 
   assert.match(fresh.copy,/href="#next"/);
   for(const view of [earlier,fresh]){
     assert.equal(view.head,'Not quite.');
-    assert.doesNotMatch(view.board,/data-act="next"|Build the writing machine/);
+    assert.doesNotMatch(view.board,/data-act="next"|Follow a reply through the model/);
     assert(view.copy.indexOf('data-act="next"')>view.copy.indexOf('</p>'));
   }
 });
@@ -78,35 +80,8 @@ test('finish a quiz on a phone: a resumed retry keeps the first score and only m
   assert.match(quiz.draw(finished).hint, /23 of 25/);
 });
 
-test('both tool routes are required, in either order, and do not alter the installed parts', () => {
-  const start = at(3);
-  for (const [first, second] of [['open', 'shut'], ['shut', 'open']]) {
-    const tried = press(start, ['door', first]);
-    assert.equal(press(tried, ['step', '4']), tried);
-    const both = press(tried, ['door', second]);
-    const v = whole.draw(both, data);
-    assert.equal(both.placed, start.placed);
-    assert.match(v.board, /midnight/); assert.match(v.board, /closed today/i);
-    assert.equal(press(both, ['step', '4']).at, 4);
-  }
-});
-
-test('the reader’s own words go through every part, whatever they are, and nothing gets lost', () => {
-  for (const text of ['', 'a', 'I love cats', '<img src=x>&"', 'Zoë 🫖 母亲', 'x'.repeat(70)]) {
-    let s = press(whole.start(), ['text', text], ['send', 'message']);
-    assert.equal(pieces(s, data).join(''), text || example);
-    for (let i = 0; i < 40 && !whole.draw(s, data).done; i += 1) {
-      const view = whole.draw(s, data);
-      assert.doesNotMatch(view.board + view.copy + view.head, /<img|undefined|NaN/);
-      s = whole.act(s, ...ways.whole(s));
-    }
-    assert.ok(whole.draw(s, data).done);
-  }
-  for (const id of Object.keys(balls)) assert.ok(whole.draw(press(at(2), ['crank', '1'], ['crank', '2'], ['crank', '3'], ['crank', '4'], ['ball', id], ['run', 'all']), data).board.replace(/<[^>]*>/g, '').includes(balls[id].join('')));
-});
-
 test('the lesson counts as solved only after the right explanation of a new case', () => {
-  const s = at(4), right = cases.findIndex((x) => x.right);
+  const s = at(3), right = cases.findIndex((x) => x.right);
   assert.equal(cases.filter((x) => x.right).length, 1);
   assert.ok(steps.slice(0, -1).every((x) => !whole.draw(x, data).done));
   for (const [i, x] of cases.entries()) if (!x.right) { const view = whole.draw(press(s, ['explain', String(i)]), data); assert.ok(!view.done); assert.ok(view.copy.includes(x.why)); }
@@ -124,24 +99,45 @@ test('a quiz saved before the machine existed opens where it was left, and a new
   for (const bad of [null, {}, [], [['answer', '<b>0</b>']], [[1, 2]], [['text', 'hi']]]) assert.deepEqual(whole.resume(bad).state, whole.start());
 });
 
-test('what the reader types is not among the things that get saved', () => {
-  const s = press(whole.start(), ['text', 'my secret'], ['send', 'message'], ['part', 'cutter']);
-  assert.doesNotMatch(JSON.stringify(s.moves), /secret/);
-  assert.equal(whole.resume(s.moves).state.placed, 1);
+test('the page trains its copy on the same questions and answers as the lesson about replies', () => {
+  assert.deepEqual(practised, voices.examples[0][0]);
+  const { model, own } = writer({});
+  assert.equal(own, false);
+  for (const [q, a] of practised) assert.deepEqual(write(model, q).map((x) => x.word), encode(a), q);
 });
 
-test('the reader says what goes back in before the reply grows, and an older saved trail still opens', () => {
-  const first = press(at(2), ['crank', '1'], ['crank', '2'], ['crank', '3'], ['crank', '4'], ['ball', 'happy']);
-  assert.doesNotMatch(whole.draw(first, data).board, /data-act="run"/);
-  assert.doesNotMatch(whole.draw(first, data).copy, /strip goes back|next pass/);
-  for (const id of ['piece', 'message']) {
-    const view = whole.draw(press(first, ['feed', id]), data);
-    assert.match(view.copy, /“Happy”/);
-    assert.doesNotMatch(view.board, /data-act="run"|\{ball\}/);
+test('a model that practised the replies writes them itself, in either voice, and stays as it was', () => {
+  for (const ways of ['0', '1']) {
+    const model = teach(start(), fullRecipe('replies', { model: start(), state: { ways }, data: { voices } })).model, before = JSON.stringify(model.weights);
+    assert.equal(writer({ model }).own, true);
+    for (const [i, [q]] of practised.entries()) {
+      const passes = write(model, q);
+      assert.ok(passes.length > 2 && /^[.!]$/.test(passes.at(-1).word), q);
+      const s = press(whole.start(), ['ask', String(i)], ...order.map((id) => ['part', id]), ['step', '2'], ['feed', 'all'], ['write', 'rest']), view = whole.draw(s, { model });
+      assert.equal(view.head, 'The reply is finished.');
+      assert.match(view.copy, new RegExp(`ran ${passes.length} times`));
+    }
+    assert.equal(JSON.stringify(model.weights), before);
   }
-  const fed = press(first, ['feed', 'piece'], ['feed', 'strip']);
-  assert.match(whole.draw(fed, data).head, /whole strip/);
-  assert.match(whole.draw(fed, data).board, /data-act="run"/);
-  assert.ok(press(first, ['run', 'all']).ran, 'a trail from before this question');
-  assert.deepEqual(whole.resume(JSON.parse(JSON.stringify(press(fed, ['run', 'all']).moves))).state.feed, 'strip');
+});
+
+test('a model that never practised the replies is not asked to answer', () => {
+  const { model } = teach(start(), recipes.drinks(['tea', 'coffee'], start()));
+  assert.equal(writer({ model }).own, false);
+  assert.match(whole.draw(whole.start(), { model }).copy, /copy that has will answer/);
+});
+
+test('each wrong idea for the second word shows what the model really does with it', () => {
+  const { model } = writer({}), first = press(whole.start(), ['ask', '2'], ...order.map((id) => ['part', id]), ['step', '2']);
+  const alone = whole.draw(press(first, ['feed', 'piece']), data), again = whole.draw(press(first, ['feed', 'question']), data);
+  assert.ok(alone.copy.includes(`“${ask(model, ['bees']).word}”`));
+  assert.match(again.copy, /“Bees” once more/);
+  for (const view of [alone, again]) assert.doesNotMatch(view.board, /data-act="write"/);
+  assert.match(whole.draw(press(first, ['feed', 'piece'], ['feed', 'all']), data).board, /data-act="write"/);
+});
+
+test('quiz answers behind a trail of the old writing machine survive', () => {
+  const trail = [['send', 'message'], ...['cutter', 'map', 'back', 'chances', 'printer'].map((id) => ['part', id]), ['step', '2'], ['crank', '1'], ['ball', 'sure'], ['feed', 'strip'], ['run', 'all'], ['quiz', 'open'], ['answer', '1'], ['next', ''], ['answer', '0']];
+  const { state } = whole.resume(trail);
+  assert.deepEqual(state.quiz.moves, [['answer', '1'], ['next', ''], ['answer', '0']]);
 });

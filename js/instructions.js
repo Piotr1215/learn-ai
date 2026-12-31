@@ -65,8 +65,8 @@ const jobs = {
     'Choose a word. Then guess what the model writes when it can ask a program for help.'],
   attacks: ['Check which permissions an app needs to protect a private detail.',
     'Decide what saving every message as a draft would protect. Then stop outgoing mail and check what was already written.'],
-  whole: ['Explain how a chat turns your question into an answer and when it needs help from another program.',
-    'Use the example or type a short message. Press “Build the machine for this message” to follow the reply.']
+  whole: ['Explain how a chat turns your question into a whole reply.',
+    'Choose a question. You’ll follow it all the way to the last word of the reply.']
 };
 // Lessons that explain something a reader needs to know, but don't train the reader's model.
 // tests/kinds.test.mjs compares this list with what each exercise really does.
@@ -85,7 +85,7 @@ export const background = {
   uneven: 'It shows what a trained model can and can’t see.',
   tools: 'It shows how a trained model gets help from a program.',
   attacks: 'It shows how to limit what a trained model may do.',
-  whole: 'It puts the parts from the other lessons together.',
+  whole: 'It uses the weights you trained in the other lessons to write a reply.',
 };
 export const modelNow = slug => background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
   slug === 'rows' || slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :

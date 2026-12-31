@@ -5,6 +5,6 @@ export { tools } from './counter.js';
 
 export { attacks, mailDemo } from './permissions.js';
 
-export { whole } from './machine.js';
+export { whole } from './whole.js';
 
 export { memory } from './chatlog.js';
