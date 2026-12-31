@@ -2,7 +2,7 @@
 // takes a model and gives back a new one. The sums are in tiny.js. A wide model trains with the same sums in engine.js.
 import { keyboard } from './data.js';
 import { away, drive, kernel, network } from './engine.js';
-import { LONGEST, SIZE, count, create, dice, ending, grow, isWide, learn, lessons, lookScale, numbers, read, sentence, shapes, slopes, step, widthOf } from './tiny.js';
+import { LONGEST, SIZE, addNeurons, count, create, dice, ending, grow, isWide, learn, lessons, lookScale, neuronsOf, numbers, read, sentence, shapes, slopes, step, widthOf } from './tiny.js';
 
 // We tried many random starts and picked one that shows the lessons clearly. The page has to say so.
 export const START = 222;
@@ -12,6 +12,8 @@ export const sizes = [{ width: 176, about: 100_000 }, { width: 312, about: 300_0
 // Version 1 is a small model with 64-bit numbers, version 2 a wide one with 32-bit numbers.
 const VERSION = 1, WIDE = 2, BATCH = 8, RATE = 0.01;
 const tables = ['word', 'place', 'ask', 'offer', 'give', 'say'];
+// A model that had the lesson on layers has two more.
+const tablesOf = (m) => (m.weights.up ? [...tables, 'up', 'down'] : tables);
 
 // Words, numbers and signs are one entry each. A space can't be part of a word from a text, so a typed drink never mixes with one.
 export const encode = (text) => (Array.isArray(text) ? [...text] : text.toLowerCase().replace(/'/g, '’').match(/[\p{L}\p{M}]+(?:’[\p{L}\p{M}]+)*’?|\d+|[^\s\p{L}\p{M}\d]/gu) ?? []);
@@ -36,7 +38,7 @@ export function start(seed = START, { width = WIDTH } = {}) {
   if (!Number.isSafeInteger(width) || width < SIZE || width % 8) throw new Error('The width has to be a multiple of eight, from 16.');
   return { ...create(seed, false, [], [], width), labels: {}, learned: [], round: 0 };
 }
-const copy = (part) => part && Object.fromEntries(tables.map((name) => [name, part[name].slice()]));
+const copy = (part) => part && Object.fromEntries(Object.entries(part).map(([name, list]) => [name, list.slice()]));
 const clone = (m) => ({ ...m, weights: copy(m.weights), slope: copy(m.slope), speed: copy(m.speed), size: copy(m.size), fade: [...m.fade], roll: dice(m.roll.at()), labels: { ...m.labels } });
 
 // A long line is read through a window that moves on by one word, because the model sees only so many words at once.
@@ -85,10 +87,10 @@ function addition(m, rank, net) {
   };
 }
 // The sums of tiny.js behind the same few calls as the kernel. Small models use it, and wide ones in a browser that can't run the kernel.
-function byHand(m) {
+function byHand(m, only) {
   return {
-    step(cards, rate) { let i = 0; step(m, cards.length, rate, () => { const { words, from } = cards[i]; i += 1; return { words: words.map((id) => m.words[id]), from }; }); },
-    slopes(cards) { m.slope ??= slopes(m); for (const { words, from } of cards) learn(m, words, from); const g = m.slope.say.slice(); for (const name of tables) m.slope[name].fill(0); return g; },
+    step(cards, rate) { let i = 0; step(m, cards.length, rate, () => { const { words, from } = cards[i]; i += 1; return { words: words.map((id) => m.words[id]), from }; }, only); },
+    slopes(cards) { m.slope ??= slopes(m); for (const { words, from } of cards) learn(m, words, from); const g = m.slope.say.slice(); for (const name of tablesOf(m)) m.slope[name].fill(0); return g; },
     say() {},
     last: (cards) => cards.map(({ words }) => { const row = read(m, words.slice(0, -1)).guesses.at(-1), want = words.at(-1); return row.some((x) => x > row[want]) ? 0 : row[want]; }),
   };
@@ -100,8 +102,8 @@ function plainly(m, cards, onlySay) {
   m.slope ??= slopes(m);
   const job = { slope: null, step(rate) {
     for (const { words, from } of cards) learn(m, numbers(words, m.words), from);
-    job.slope = Object.fromEntries(tables.map((name) => [name, m.slope[name].map((x) => x / cards.length)]));
-    for (const name of tables) {
+    job.slope = Object.fromEntries(tablesOf(m).map((name) => [name, m.slope[name].map((x) => x / cards.length)]));
+    for (const name of tablesOf(m)) {
       const w = m.weights[name], g = job.slope[name];
       if (onlySay === undefined) { for (let i = 0; i < w.length; i++) w[i] -= rate * g[i]; }
       else if (name === 'say') w[onlySay] -= rate * g[onlySay];
@@ -127,11 +129,12 @@ export function previewRate(model, recipe) {
 }
 
 // The model just before a lesson: it has the new words, and nothing is trained. It also works on a snapshot whose dice were put back.
-export function prepare(model, { cards, probes = [], words = [], labels = {}, initialWords = [] }) {
+export function prepare(model, { cards, probes = [], words = [], labels = {}, initialWords = [], neurons = 0 }) {
   const m = clone(model), fresh = cards.flatMap(cut);
   if (!fresh.length) throw new Error('There is nothing to learn from.');
   // A correction opened directly must use the exact word order of the preview.
   grow(m, [...initialWords, ...fresh.flatMap((x) => x.words), ...words, ...probes.flatMap((p) => [...encode(p.tokens ?? p.text), p.target])]);
+  if (neurons && !neuronsOf(m)) addNeurons(m, neurons);
   for (const [word, name] of Object.entries(labels)) if (!Object.hasOwn(m.labels, word)) m.labels[word] = name;
   return m;
 }
@@ -144,7 +147,9 @@ const listed = (card) => (Array.isArray(card) ? { words: card, from: 1 } : card)
 const letters = (word) => /[\p{L}\p{N}]/u.test(word);
 // Two lines that say the same up to their last word and then disagree. The newer one is right.
 export function disagree(a, b) {
-  const x = listed(a).words, y = listed(b).words;
+  const { words: x, from } = listed(a), { words: y, from: other } = listed(b);
+  // Two different replies to the same message, whatever their length.
+  if (from > 1 && from === other && x.slice(0, from).every((word, i) => word === y[i])) return x.length !== y.length || x.some((word, i) => word !== y[i]);
   if (x.length !== y.length) return false;
   const at = x.findIndex((word, i) => word !== y[i]);
   return at > 0 && x.slice(at + 1).every((word, i) => word === y[at + 1 + i] && !letters(word));
@@ -162,15 +167,19 @@ function ends(card, words) {
 // `replaces` names earlier lessons that this one makes out of date. `adapter` leaves the base alone and trains a small addition, with as many layers as it says.
 // `method: 'gradient'` makes plain corrections on all the cards at once, without older lines.
 // `until: 'learned'` stops as soon as the new lines are right. `until: 'held'` also waits for the older lines that were right before.
-// Then `steps` is the most it may take, `kept` is the number of those older lines and `lost` has the ones that are wrong now.
+// `neurons: 64` adds a layer of neurons to a model that has none, and `only: 'neurons'` keeps everything else still.
+// `balanced: 8` puts all the new lines and 8 older ones in every step. With `until`, `steps` is the most it may take, `kept` is the number of those older lines and `lost` has the ones that are wrong now.
 export function teachSteps(model, input) {
-  const { id, cards, steps, rehearse = 0, rate = RATE, probes = [], words = [], labels = {}, initialWords, replaces = [], adapter = 0, method, onlySay, until } = input;
+  const { id, cards, steps, rehearse = 0, rate = RATE, probes = [], words = [], labels = {}, initialWords, replaces = [], adapter = 0, method, onlySay, until, neurons = 0, only, balanced } = input;
   if (model.frozen) throw new Error('This snapshot can only be looked at.');
   if (method !== undefined && (method !== 'gradient' || adapter)) throw new Error('There is no such way to train.');
   if (until !== undefined && (!['learned', 'held'].includes(until) || method)) throw new Error('There is no such way to stop.');
+  if (neurons && (!isWide(model) || !Number.isSafeInteger(neurons) || neurons < 8 || neurons % 8)) throw new Error('The number of neurons has to be a multiple of eight, in a wide model.');
+  if (only !== undefined && (only !== 'neurons' || method || adapter || !neurons && !neuronsOf(model))) throw new Error('There is no such part to train.');
+  if (balanced !== undefined && (method || !Number.isSafeInteger(balanced) || balanced < 0 || cards.flatMap(cut).length + balanced > 16)) throw new Error('One step can hold 16 lines.');
   const restricted = Object.hasOwn(input, 'onlySay');
   if (restricted && (method !== 'gradient' || !Number.isSafeInteger(onlySay) || onlySay < 0)) throw new Error('Invalid output weight.');
-  const recipe = { id, cards, probes, words, labels, replaces, method, initialWords, reviewLater: input.reviewLater }, before = prepare(model, recipe), m = clone(before);
+  const recipe = { id, cards, probes, words, labels, replaces, method, initialWords, reviewLater: input.reviewLater, neurons }, before = prepare(model, recipe), m = clone(before);
   if (restricted && onlySay >= before.weights.say.length) throw new Error('Invalid output weight.');
   const fresh = cards.flatMap(cut), learned = remember(model.learned, recipe);
   // A wide model doesn't practise an older line that a newer lesson has corrected. The small one did, and its saved rounds have to stay as they are.
@@ -178,18 +187,18 @@ export function teachSteps(model, input) {
   const older = distinct(packs.slice(0, -1).flatMap((pack, i) => (isWide(m) ? pack.filter((old) => !packs.slice(i + 1).some((later) => later.some((card) => disagree(old, card)))) : pack)));
   const again = distinct(older.flatMap(cut)), number = (list) => list.map(({ words: line, from }) => ({ words: numbers(line, m.words), from }));
   const simple = method ? plainly(m, fresh, onlySay) : null, module = isWide(m) && !simple ? kernel() : null;
-  const plan = { fresh: number(fresh), again: number(again), rehearse, rate, steps, until, ends: until ? cards.map((card) => ends(card, m.words)) : [], older: until ? older.map((card) => ends(card, m.words)) : [], roll: null };
-  const numbersOf = () => ({ S: widthOf(m), V: m.words.length, weights: m.weights, speed: m.speed, size: m.size, fade: m.fade });
+  const plan = { fresh: number(fresh), again: number(again), rehearse, rate, steps, until, balanced, ends: until ? cards.map((card) => ends(card, m.words)) : [], older: until ? older.map((card) => ends(card, m.words)) : [], roll: null };
+  const numbersOf = () => ({ S: widthOf(m), V: m.words.length, H: neuronsOf(m), only, weights: m.weights, speed: m.speed, size: m.size, fade: m.fade });
   let net, small, run, plain = 0, synced = 0, elsewhere = null;
   // Nothing is set up before the first step, because the worker does it on its own side.
   const begin = () => {
     if (run || simple) return;
-    net = module ? network(module, numbersOf()) : byHand(m);
+    net = module ? network(module, numbersOf()) : byHand(m, only);
     if (adapter) small = addition(m, Number(adapter), net);
     run = drive(small ?? net, plan, () => m.roll);
   };
   if (adapter) begin();
-  const adopt = ({ weights, speed, size, fade }, at) => { Object.assign(m, { weights, speed, size, fade: [...fade] }); m.read += (at - synced) * BATCH; m.steps += at - synced; synced = at; };
+  const adopt = ({ weights, speed, size, fade }, at) => { Object.assign(m, { weights, speed, size, fade: [...fade] }); m.read += (at - synced) * (balanced === undefined ? BATCH : plan.fresh.length + (plan.again.length ? balanced : 0)); m.steps += at - synced; synced = at; };
   const at = () => (simple ? plain : elsewhere ? elsewhere.at : run ? run.at : 0), done = () => (simple ? plain >= steps : elsewhere ? true : run ? run.done : steps <= 0);
   // The kernel keeps the numbers while it works. They come back when somebody looks.
   const sync = () => { if (module && run && !small && synced < run.at) adopt(net.take(), run.at); return m; };
@@ -267,12 +276,17 @@ export const recipes = {
 // The exact numbers as text, for a snapshot or a store. Without `learning` it is smaller, and enough to look at an old round.
 const write = (list) => { const bytes = new Uint8Array(list.buffer, list.byteOffset, list.byteLength); let out = ''; for (let i = 0; i < bytes.length; i += 4096) out += String.fromCharCode(...bytes.subarray(i, i + 4096)); return btoa(out); };
 const load = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer;
-const each = (part, f) => Object.fromEntries(tables.map((name) => [name, f(part[name])]));
+const each = (part, f) => Object.fromEntries(Object.entries(part).map(([name, list]) => [name, f(list)]));
 function describe(m, learning) {
   if (learning && !m.speed) throw new Error('This snapshot can only be looked at.');
-  return { version: isWide(m) ? WIDE : VERSION, ...(isWide(m) ? { width: widthOf(m) } : {}), words: [...m.words], labels: { ...m.labels }, round: m.round, read: m.read, steps: m.steps, learned: structuredClone(m.learned),
+  return { version: isWide(m) ? WIDE : VERSION, ...(isWide(m) ? { width: widthOf(m), ...(neuronsOf(m) ? { neurons: neuronsOf(m) } : {}) } : {}), words: [...m.words], labels: { ...m.labels }, round: m.round, read: m.read, steps: m.steps, learned: structuredClone(m.learned),
     // A read-only preview can meet a word for the first time, too.
     dice: m.roll.at(), ...(learning ? { fade: [...m.fade] } : {}) };
+}
+// The size of every table, in the order in which they are kept.
+function layout({ version, width, neurons, words }) {
+  const S = version === WIDE ? width : SIZE, all = shapes(words.length, S);
+  return neurons ? { ...all, up: [S, neurons], down: [neurons, S] } : all;
 }
 // `parts(part, name)` gives the bytes of one table. Damaged data gives null, and never a model with holes in it.
 function build(saved, learning, parts) {
@@ -282,11 +296,13 @@ function build(saved, learning, parts) {
   if (!Array.isArray(saved.learned) || ![saved.round, saved.read, saved.steps].every(Number.isInteger)) return null;
   if (saved.dice !== undefined && !Number.isInteger(saved.dice) || wide && saved.dice === undefined) return null;
   if (learning && (!Number.isInteger(saved.dice) || !Array.isArray(saved.fade) || saved.fade.length !== 2 || !saved.fade.every((x) => Number.isFinite(x) && x >= 0 && x <= 1))) return null;
-  const sizesOf = shapes(saved.words.length, S), empty = wide ? { weights: {}, slope: null, speed: null, size: null, read: 0, steps: 0, fade: [1, 1], roll: dice(0), blind: false, cards: [], words: [...saved.words] } : create(1, false, [], saved.words);
+  const H = saved.neurons ?? 0;
+  if (H && !wide || !Number.isSafeInteger(H) || H < 0 || H % 8 || H > 4096) return null;
+  const sizesOf = layout(saved), empty = wide ? { weights: {}, slope: null, speed: null, size: null, read: 0, steps: 0, fade: [1, 1], roll: dice(0), blind: false, cards: [], words: [...saved.words] } : create(1, false, [], saved.words);
   const m = { ...empty, labels: { ...saved.labels }, learned: structuredClone(saved.learned), round: saved.round, read: saved.read, steps: saved.steps };
   for (const part of learning ? ['weights', 'speed', 'size'] : ['weights']) {
     m[part] = {};
-    for (const name of tables) {
+    for (const name of Object.keys(sizesOf)) {
       const list = new Table(parts(part, name)), [rows, columns] = sizesOf[name];
       if (list.length !== rows * columns || !list.every(Number.isFinite)) return null;
       m[part][name] = list;
@@ -304,7 +320,7 @@ export function unpack(saved) {
 }
 // The same without the detour through text, for a store that takes bytes. `meta` is plain data and `bytes` one buffer.
 export function packBytes(m, { learning = true } = {}) {
-  const lists = (learning ? ['weights', 'speed', 'size'] : ['weights']).flatMap((part) => tables.map((name) => m[part]?.[name])), meta = { ...describe(m, learning), learning };
+  const lists = (learning ? ['weights', 'speed', 'size'] : ['weights']).flatMap((part) => tablesOf(m).map((name) => m[part]?.[name])), meta = { ...describe(m, learning), learning };
   const all = new Uint8Array(lists.reduce((n, list) => n + list.byteLength, 0));
   let at = 0;
   for (const list of lists) { all.set(new Uint8Array(list.buffer, list.byteOffset, list.byteLength), at); at += list.byteLength; }
@@ -312,10 +328,10 @@ export function packBytes(m, { learning = true } = {}) {
 }
 export function unpackBytes({ meta, bytes }) {
   try {
-    const shape = shapes(meta.words.length, meta.version === WIDE ? meta.width : SIZE), unit = meta.version === WIDE ? 4 : 8;
+    const shape = layout(meta), unit = meta.version === WIDE ? 4 : 8;
     let at = 0;
     const m = build(meta, meta.learning === true, (_, name) => { const size = shape[name][0] * shape[name][1] * unit, part = bytes.slice(at, at + size); at += size; return part; });
     return at === bytes.byteLength ? m : null;
   } catch { return null; }
 }
-export { SIZE, LONGEST, count, isWide, lookScale, widthOf };
+export { SIZE, LONGEST, count, isWide, lookScale, neuronsOf, widthOf };

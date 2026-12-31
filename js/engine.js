@@ -4,22 +4,23 @@
 import { bytes } from './kernel.js';
 import { dice } from './tiny.js';
 
-// One model in the memory of the kernel. `job` has plain numbers only: the width S, the number of words V and the tables.
-export function network(module, { S, V, weights, speed, size, fade }, BATCH = 8, LONGEST = 11) {
+// One model in the memory of the kernel. `job` has plain numbers only: the width S, the number of words V, the
+// number of neurons H and the tables. `only: 'neurons'` keeps everything but the layer of neurons still.
+export function network(module, { S, V, H = 0, only, weights, speed, size, fade }, BATCH = 16, LONGEST = 11) {
   const k = new WebAssembly.Instance(module, {}).exports, N = BATCH * (LONGEST - 1), base = k.__heap_base.value;
-  const vp = (V + 7) & ~7, P = V * S + LONGEST * S + 3 * S * S + S * vp, need = base + 4 * (4 * P + 5 * N + 10 * N * S + 2 * N * vp + N * LONGEST) + 4096;
+  const vp = (V + 7) & ~7, P = V * S + LONGEST * S + 3 * S * S + S * vp + 2 * S * H, need = base + 4 * (4 * P + 5 * N + 10 * N * S + 2 * N * vp + N * LONGEST + 2 * N * (H + S)) + 4096;
   const missing = Math.ceil((need - k.memory.buffer.byteLength) / 65536);
   if (missing > 0) k.memory.grow(missing);
-  k.setup(base, S, V, N);
+  k.setup(base, S, V, N, H);
   const real = (i, n) => new Float32Array(k.memory.buffer, k.at(i), n), whole = (i) => new Int32Array(k.memory.buffer, k.at(i), N);
   const parts = { weights: real(0, P), slope: real(1, P), speed: real(2, P), size: real(3, P) };
   const ids = whole(4), goal = whole(5), pos = whole(6), line = whole(7), part = real(8, N), out = real(9, N * vp);
-  const say = P - S * vp, at = { word: 0, place: V * S, ask: (V + LONGEST) * S, offer: (V + LONGEST) * S + S * S, give: (V + LONGEST) * S + 2 * S * S };
+  const say = P - 2 * S * H - S * vp, at = { word: 0, place: V * S, ask: (V + LONGEST) * S, offer: (V + LONGEST) * S + S * S, give: (V + LONGEST) * S + 2 * S * S, ...(H ? { up: P - 2 * S * H, down: P - S * H } : {}) };
   // The kernel keeps the output table in rows of a multiple of eight.
   const put = (to, tables) => { for (const name in at) to.set(tables[name], at[name]); for (let s = 0; s < S; s++) to.set(tables.say.subarray(s * V, (s + 1) * V), say + s * vp); };
   const get = (from) => {
     const tables = {};
-    for (const name in at) tables[name] = from.slice(at[name], at[name] + (name === 'word' ? V : name === 'place' ? LONGEST : S) * S);
+    for (const name in at) tables[name] = from.slice(at[name], at[name] + (name === 'word' ? V : name === 'place' ? LONGEST : name === 'up' || name === 'down' ? H : S) * S);
     tables.say = new Float32Array(S * V);
     for (let s = 0; s < S; s++) tables.say.set(from.subarray(say + s * vp, say + s * vp + V), s * V);
     return tables;
@@ -36,7 +37,8 @@ export function network(module, { S, V, weights, speed, size, fade }, BATCH = 8,
   return {
     step(cards, rate) {
       k.slopes(load(cards), scale); fades = [fades[0] * 0.9, fades[1] * 0.99];
-      k.adjust(cards.length, fades[0], fades[1], rate, rate * inner, rate * inner / 10, rate * inner);
+      const rest = only ? 0 : rate;
+      k.adjust(cards.length, fades[0], fades[1], rest, rest * inner, rest * inner / 10, rest * inner, rate * inner);
     },
     // For the add-on: the slopes of the output table alone, and a new output table.
     slopes(cards) { parts.slope.fill(0); k.slopes(load(cards), scale); const g = new Float32Array(S * V); for (let s = 0; s < S; s++) g.set(parts.slope.subarray(say + s * vp, say + s * vp + V), s * V); parts.slope.fill(0); return g; },
@@ -57,7 +59,8 @@ export function network(module, { S, V, weights, speed, size, fade }, BATCH = 8,
 
 // Picks the lines for each step and decides when to stop. `until`: 'learned' waits for the new lines, 'held' also for the older ones.
 // `ends` and `older` have a list for each line, with everything it has to get right there: every word of a reply, or the end of a sentence.
-export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, older, roll }, dice, BATCH = 8) {
+// With `balanced: 8` every step has all the new lines and 8 older ones. Then no new line has to wait for its turn.
+export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, older, balanced, roll }, dice, BATCH = 8) {
   const r = dice(roll), pick = (deck) => deck[Math.floor(r() * deck.length)], next = () => pick(again.length && r() < rehearse ? again : fresh);
   // The weakest answer of each line. 0 means that another word came first somewhere.
   const weakest = (lines) => { const all = net.last(lines.flat()); let n = 0; return lines.map((line) => line.reduce((low, _) => { const x = all[n]; n += 1; return x < low ? x : low; }, 1)); };
@@ -67,7 +70,7 @@ export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, o
   return {
     next(n = 1) {
       for (; n > 0 && at < steps && !ready; n--) {
-        net.step(Array.from({ length: BATCH }, next), rate); at += 1;
+        net.step(balanced === undefined ? Array.from({ length: BATCH }, next) : [...fresh, ...Array.from({ length: again.length ? balanced : 0 }, () => pick(again))], rate); at += 1;
         if (until && at % 5 === 0) ready = weakest(ends).every((x) => x > 0.9) && (until !== 'held' || !lost().length);
       }
     },

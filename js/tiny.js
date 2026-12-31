@@ -90,6 +90,16 @@ export function grow(model, words) {
   model.words = [...model.words, ...add];
   return model;
 }
+// A layer of neurons between the looking and the last table. `up` tells each neuron what to add up, and `down` is what it adds to the
+// row. All of `down` starts at zero, so the model answers exactly as it did without the layer until the neurons learn.
+export function addNeurons(model, many) {
+  const S = widthOf(model), Table = model.weights.word.constructor, k = fit(S);
+  for (const part of ['weights', 'slope', 'speed', 'size']) if (model[part]) Object.assign(model[part], { up: new Table(S * many), down: new Table(many * S) });
+  const { up } = model.weights;
+  for (let i = 0; i < up.length; i++) up[i] = chance(model.roll) * k;
+  return model;
+}
+export const neuronsOf = (model) => (model.weights.up ? model.weights.up.length / widthOf(model) : 0);
 // Slopes are added up in 64 bits. A wide model has them only while it learns.
 export const slopes = (model) => Object.fromEntries(Object.entries(model.weights).map(([name, t]) => [name, new Float64Array(t.length)]));
 export const count = (model) => Object.values(model.weights).reduce((n, w) => n + w.length, 0);
@@ -122,9 +132,11 @@ export function read(model, ids, cut = () => false) {
     looks.push(chances(scores));
     for (let j = 0; j <= i; j++) for (let k = 0; k < S; k++) mixed[i * S + k] += looks[i][j] * give[j * S + k];
   }
-  const scores = through(mixed, w.say, V, S);
+  // A neuron stays silent when its sum is below zero.
+  const H = neuronsOf(model), neurons = H ? through(mixed, w.up, H, S).map((v) => (v > 0 ? v : 0)) : null, last = H ? through(neurons, w.down, S, H).map((v, i) => v + mixed[i]) : mixed;
+  const scores = through(last, w.say, V, S);
   const guesses = Array.from({ length: n }, (_, i) => chances(scores.subarray(i * V, (i + 1) * V)));
-  return { x, ask, offer, give, looks, mixed, guesses };
+  return { x, ask, offer, give, looks, mixed, ...(H ? { neurons, last } : {}), guesses };
 }
 export const ranked = (guess, words = vocab) => guess.map((share, i) => ({ word: words[i], share })).sort((a, b) => b.share - a.share);
 
@@ -173,14 +185,27 @@ export function learn(model, ids, from = 1) {
     share(looks, i * LONGEST, i + 1);
     for (let j = 0; j <= i; j++) { const l = looks[i * LONGEST + j]; for (let k = 0; k < S; k++) mixed[i * S + k] += l * give[j * S + k]; }
   }
+  const H = neuronsOf(model), neurons = new Float64Array(n * H), dNeurons = new Float64Array(n * H), last = H ? new Float64Array(n * S) : mixed;
+  if (H) {
+    for (let i = 0; i < n; i++) row(mixed, i, w.up, neurons, H, S);
+    for (let i = 0; i < neurons.length; i++) if (!(neurons[i] > 0)) neurons[i] = 0;
+    for (let i = 0; i < n; i++) row(neurons, i, w.down, last, S, H);
+    for (let i = 0; i < last.length; i++) last[i] += mixed[i];
+  }
   dMixed.fill(0); dAsk.fill(0); dOffer.fill(0); dGive.fill(0);
   let wrong = 0;
   for (let i = from - 1; i < n; i++) {
     const o = i * V, goal = ids[i + 1];
-    row(mixed, i, w.say, guesses, V, S); share(guesses, o, V);
+    row(last, i, w.say, guesses, V, S); share(guesses, o, V);
     wrong += (1 - guesses[o + goal]) / counted;
     for (let j = 0; j < V; j++) guesses[o + j] = (guesses[o + j] - (j === goal ? 1 : 0)) / counted;
-    for (let k = 0; k < S; k++) { const m = mixed[i * S + k], r = k * V; let s = 0; for (let j = 0; j < V; j++) { const d = guesses[o + j]; g.say[r + j] += d * m; s += d * w.say[r + j]; } dMixed[i * S + k] = s; }
+    for (let k = 0; k < S; k++) { const m = last[i * S + k], r = k * V; let s = 0; for (let j = 0; j < V; j++) { const d = guesses[o + j]; g.say[r + j] += d * m; s += d * w.say[r + j]; } dMixed[i * S + k] = s; }
+  }
+  if (H) {
+    const goBack = (a, d, table, slope, out, columns, rows) => { for (let i = 0; i < n; i++) for (let k = 0; k < rows; k++) { const x = a[i * rows + k], r = k * columns; let s = 0; for (let j = 0; j < columns; j++) { const e = d[i * columns + j]; slope[r + j] += x * e; s += e * table[r + j]; } out[i * rows + k] += s; } };
+    goBack(neurons, dMixed.slice(), w.down, g.down, dNeurons, S, H);
+    for (let i = 0; i < neurons.length; i++) if (!(neurons[i] > 0)) dNeurons[i] = 0;
+    goBack(mixed, dNeurons, w.up, g.up, dMixed, H, S);
   }
   dx.set(dMixed);
   for (let i = 0; i < n; i++) {
@@ -198,12 +223,13 @@ export function learn(model, ids, from = 1) {
 
 // One step: read a few sentences, then move every weight a little (the Adam rule). `next` picks a sentence.
 const any = (model) => ({ words: model.cards[Math.floor(model.roll() * model.cards.length)] });
-export function step(model, batch = 8, rate = 0.01, next = any) {
+export function step(model, batch = 8, rate = 0.01, next = any, only) {
   const deep = rate * inner(widthOf(model));
   model.slope ??= slopes(model);
   for (let b = 0; b < batch; b++) { const { words, from } = next(model); learn(model, numbers(words, model.words), from); }
   model.read += batch; model.steps += 1; model.fade[0] *= 0.9; model.fade[1] *= 0.99;
   for (const [name, w] of Object.entries(model.weights)) {
+    if (only && name !== 'up' && name !== 'down') { model.slope[name].fill(0); continue; }
     const pace = name === 'ask' || name === 'offer' ? deep / 10 : name === 'word' || name === 'place' ? rate : deep; // first learn what the words say, then where to look
     const g = model.slope[name], m = model.speed[name], v = model.size[name], a = 1 - model.fade[0], b = 1 - model.fade[1];
     for (let i = 0; i < w.length; i++) {

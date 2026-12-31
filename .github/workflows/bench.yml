@@ -12,12 +12,10 @@ jobs:
       matrix:
         width: [176]
         seed: [222, 108, 7, 1, 5, 9]
-        variant: ['', 'car', 'calm', 'car calm']
+        variant: ['', 'keep=0.4 rate=0.03 one=2.5', 'keep=0.6 rate=0.03 one=2.5']
         include:
-          - {width: 16, seed: 222, variant: ''}
-          - {width: 312, seed: 222, variant: ''}
-          - {width: 312, seed: 222, variant: 'car calm'}
-          - {width: 568, seed: 222, variant: ''}
+          - {width: 312, seed: 222, variant: 'keep=0.4 rate=0.03 one=2.5'}
+          - {width: 568, seed: 222, variant: 'keep=0.4 rate=0.03 one=2.5'}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -32,22 +30,6 @@ jobs:
         with:
           node-version: 22
       - run: node bench/paths.mjs "$WIDTH_OF" "$SEED" "$VARIANT"
-  rates:
-    strategy:
-      matrix:
-        width: [16, 176, 312]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      WIDTH_OF: ${{ matrix.width }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: node bench/rates.mjs "$WIDTH_OF"
   browser:
     strategy:
       fail-fast: false

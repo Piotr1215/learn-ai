@@ -146,6 +146,54 @@ test('only lines that differ in their last word disagree', () => {
   assert.equal(d('The cat drinks milk', 'The bus drinks diesel'), false);
   assert.equal(d('The cat drinks milk', 'The cat drinks milk'), false);
   assert.equal(d('The cat drinks milk', 'The cat drinks cold milk'), false);
+  const reply = (says) => ({ words: S.encode(`My mug is broken. ${says}`), from: 5 });
+  assert.equal(S.disagree(reply('Send a mug'), reply('No mug')), true); assert.equal(S.disagree(reply('Send a mug'), reply('Send a mug')), false);
+});
+
+const messages = [['my mug is broken .', 'send a mug'], ['my mug is not broken .', 'no mug'], ['my mug is whole .', 'no mug'], ['my mug is not whole .', 'send a mug']];
+const layer = { id: 'layer', cards: messages.map(([ask, says]) => ({ words: S.encode(`${ask} ${says}`), from: S.encode(ask).length })), neurons: 64, only: 'neurons', balanced: 8, steps: 600, until: 'held', probes: messages.map(([text, says]) => ({ text, target: S.encode(says)[0] })) };
+const parts = [...tables, 'up', 'down'];
+
+test('a new layer of neurons changes no answer until it learns, and then it solves “not”', async () => {
+  const before = S.prepare(wide, layer), job = S.teachSteps(wide, layer);
+  assert.equal(S.neuronsOf(wide), 0); assert.equal(S.neuronsOf(before), 64); assert.equal(S.count(before) - S.count(S.prepare(wide, { ...layer, neurons: 0 })), 2 * 64 * S.WIDTH);
+  const ask = (m) => S.ask(m, 'the cat drinks').shares.slice(0, wide.words.length);
+  assert.deepEqual(ask(before), ask(S.prepare(wide, { ...layer, neurons: 0 })));
+  while (!job.done) job.next();
+  assert.ok(job.at < 600, `${job.at} steps`); assert.deepEqual(job.lost, []);
+  for (const [ask, says] of messages) { const line = S.encode(ask), from = line.length; for (const word of S.encode(says)) { assert.equal(S.ask(job.model, line).word, word, ask); line.push(word); } assert.ok(line.length > from); }
+  for (const part of ['weights', 'speed', 'size']) for (const name of tables) assert.deepEqual(job.model[part][name], before[part][name], `${part} ${name} kept still`);
+  assert.ok(job.model.weights.down.some((x) => x !== 0)); assert.equal(S.ask(job.model, messages[0][0]).neurons.length, 5 * 64);
+  assert.equal(job.model.read - before.read, 12 * job.at);
+  const away = S.teachSteps(wide, layer); assert.equal(await inWorker(away), true); same(away.model, job.model);
+  for (const name of parts) assert.deepEqual(away.model.weights[name], job.model.weights[name]);
+  // Saving keeps the layer, and the next lesson trains all of it.
+  const next = { ...lessons[1], steps: 40 }, on = S.teach(job.model, next).model;
+  for (const back of [S.unpack(JSON.parse(JSON.stringify(S.pack(job.model)))), S.unpackBytes(S.packBytes(job.model))]) { const again = S.teach(back, next).model; for (const part of ['weights', 'speed', 'size']) for (const name of parts) assert.deepEqual(again[part][name], on[part][name]); }
+  for (const name of parts) assert.ok(on.weights[name].some((x, i) => x !== job.model.weights[name][i]), name);
+  assert.deepEqual(S.prepare(S.slim(wide), layer).weights, before.weights);
+  assert.equal(S.teachSteps(job.model, layer).before.weights.up.length, 64 * S.WIDTH, 'the layer is added once');
+});
+
+test('the kernel and the sums in 64 bits agree on the layer, and its slopes are the real ones', () => {
+  const start = S.teach(wide, layer).model, recipe = { ...layer, only: undefined, balanced: undefined, until: undefined, steps: 10 }, fast = S.teach(start, recipe).model, slow = S.prepare(start, recipe), cards = layer.cards;
+  for (let i = 0; i < 10; i++) step(slow, 8, 0.01, (m) => { m.roll(); return cards[Math.floor(m.roll() * cards.length)]; }); // the first roll asks for an older line
+  for (const name of parts) { let off = 0, most = 0; fast.speed[name].forEach((x, i) => { off = Math.max(off, Math.abs(x - slow.speed[name][i])); most = Math.max(most, Math.abs(x)); }); assert.ok(off < 1e-5 && most > 20 * off, `${name}: ${off} of ${most}`); }
+  const one = { ...layer, method: 'gradient', until: undefined, only: undefined, balanced: undefined, steps: 1, rate: 0.01, cards: [cards[1]] }, { before, slope } = S.teach(start, one);
+  const loss = (m) => { const line = cards[1].words; let sum = 0; for (let i = cards[1].from; i < line.length; i++) sum -= Math.log(S.ask(m, line.slice(0, i)).shares[m.words.indexOf(line[i])]) / (line.length - cards[1].from); return sum; };
+  for (const name of parts) { const i = slope[name].reduce((best, g, j) => (Math.abs(g) > Math.abs(slope[name][best]) ? j : best), 0), at = (d) => { const list = Float64Array.from(before.weights[name]); list[i] += d; return loss({ ...before, weights: { ...before.weights, [name]: list } }); }; assert.ok(Math.abs((at(1e-5) - at(-1e-5)) / 2e-5 - slope[name][i]) < 1e-5 + 1e-3 * Math.abs(slope[name][i]), name); }
+});
+
+test('only a wide model takes a layer', () => {
+  assert.throws(() => S.teachSteps(S.start(1, { width: 16 }), layer), /wide model/);
+  assert.throws(() => S.teachSteps(wide, { ...layer, neurons: 0 }), /no such part/);
+  assert.throws(() => S.teachSteps(wide, { ...layer, balanced: 20 }), /16 lines/);
+});
+
+test('a correction after the layer lesson still works, against the lesson too', () => {
+  const m = S.teach(wide, layer).model, job = S.teachSteps(m, S.recipes.correction('My mug is broken.', 'No mug', { reply: true }));
+  while (!job.done) job.next();
+  assert.ok(job.at < 300, `${job.at} steps`); assert.equal(says(job.model, 'my mug is broken .'), 'no'); assert.equal(says(job.model, 'my mug is not whole .'), 'send'); assert.deepEqual(job.lost, []);
 });
 
 test('an addition to a wide model learns and leaves the rest alone', () => {
