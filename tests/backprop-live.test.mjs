@@ -129,6 +129,9 @@ test('saved result compares the real before and after without a second update',(
   const a=chance(round.before), b=chance(round.model);
   const direction=b>a?/\b(?:fell|fall|lower|decreased|decrease|smaller|down)\b/i:b<a?/\b(?:rose|rise|higher|increased|increase|larger|up)\b/i:/\b(?:same|unchanged|equal)\b/i;
   assert.match(text,direction);
+  assert.match(text,/The dog is/);
+  assert.ok(text.includes(ask(round.model,'The dog is').word));
+  assert.doesNotMatch(text,/negative signal|positive signal/);
   assert.deepEqual(snapshot(round.before),savedBefore);
   assert.deepEqual(snapshot(round.model),savedAfter);
   assert.deepEqual(snapshot(model),before);

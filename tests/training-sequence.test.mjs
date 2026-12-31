@@ -58,10 +58,12 @@ for(const [date,trained] of [['31 May',1],['1 June',0]]) test(`From the ${date} 
   assert.ok(!model.words.includes('purring'));
   train(exerciseRecipe(model,'practise',{at:1}));
   assert.equal(guess('The dog is'),'barking');
+  assert.equal(guess('The cat is'),'barking','the mistake comes from practising the dog sentence');
   for(const slug of ['loss','descent','backpropagation']) {
     const before=chances();
     lesson(slug);
     assert.ok(chances()>before,slug);
+    assert.equal(guess('The dog is'),'barking',slug+' kept the original answer');
   }
   for(const slug of ['scale','replies','preference','practice','lora']) {
     const recipe=fullRecipe(slug,{model,state:{},data});

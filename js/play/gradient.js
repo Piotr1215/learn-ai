@@ -33,12 +33,25 @@ function measure(model) {
 }
 const scene = data => measure(data.model);
 
-const said = (m, word) => (word === '.' ? 'a full stop' : word === ',' ? 'a comma' : `“${escape(display(m, word))}”`);
+const written = (m, word) => escape(word === 'i' ? 'I' : display(m, word));
+const said = (m, word) => (word === '.' ? 'a full stop' : word === ',' ? 'a comma' : `“${written(m, word)}”`);
 const fixed = (v) => (Object.is(Number(v.toFixed(2)), -0) ? 0 : v).toFixed(2).replace('-', '−');
 const amount = (n) => (n ? `${Math.abs(n) <= 2 ? 'a little ' : Math.abs(n) >= 8 ? 'much ' : ''}${side(n)}` : 'original');
 const side = (d) => (d < 0 ? 'smaller' : 'larger');
-// The word the model writes now, and how much of the bar “purring” has.
-const guess = (m, p, label) => `<div class="one-weight-guess"><p><span class="sub">${label}</span> The cat is <mark>${p.word === '.' ? '.' : escape(display(m, p.word))}</mark></p><p><span>Chance of “purring”</span><span class="chance-bar" role="img" aria-label="${pct(p.chance)}"><i style="width:${(100 * p.chance).toFixed(1)}%"></i></span></p></div>`;
+function guess(m, p, label, scale = 1) {
+  const miss = p.word === probe.target ? '' : ' class="miss"';
+  return `<div class="one-weight-guess"><p><span class="sub">${label}</span> The cat is <mark${miss}>${written(m, p.word)}</mark></p>
+    <p><span>${scale === 1 && p.chance > 0 && p.chance < 0.05 ? 'Small chance' : 'Chance'} of “purring”</span><span class="chance-bar" role="img" aria-label="${pct(p.chance)}"><i style="width:${(p.chance / scale * 100).toFixed(4)}%"></i></span></p></div>`;
+}
+
+// Reuse one scale for both bars. A chance of 0.001 would otherwise be less than a pixel wide.
+function comparison(m, now, after) {
+  const largest = Math.max(now.chance, after.chance);
+  const zoom = largest > 0 && largest < 0.05;
+  const scale = zoom ? largest : 1;
+  return guess(m, now, 'Before', scale) + guess(m, after, 'After one step', scale)
+    + (zoom ? '<p class="sub">Both chances are small. We’ve enlarged both bars by the same amount so you can see the change.</p>' : '');
+}
 
 function detail({ m, x, now }, after) {
   return more('Which weight is it?', `<p>${escape(weightName(m, 'say', x.row, x.column))}. It carries one of the model’s signals to the score for “purring”.</p>
@@ -98,7 +111,7 @@ export const descent = withDog({
     const after = { d: weight - now.weight, weight, word: answer.word, chance: answer.target, loss: wrongness(answer.target) };
     const better = after.loss < now.loss;
     return { ...base, at: 2, done: true, goal: 'Compare the circle where you started with the diamond where you landed.',
-      board: look(chart(all, { low: -REACH, high: REACH, after }) + guess(data.after, now, 'Before') + guess(data.after, after, 'After one step')),
+      board: look(chart(all, { low: -REACH, high: REACH, after }) + comparison(data.after, now, after)),
       hint: 'Your own model · one training step', head: better ? 'One real step downhill.' : 'This step didn’t lower the loss.',
       copy: `<p>The circle marks the start. The diamond shows where the optimiser moved the weight. ${better ? 'That gave “purring” more chance.' : 'The chance of “purring” didn’t improve.'}${after.word === now.word ? ' The first choice stayed the same.' : ''}</p>
         <p>Testing both directions for all <b>${count(x.total)} weights</b> would take <b>${count(2 * x.total)} predictions</b> for one step.</p>`,

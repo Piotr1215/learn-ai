@@ -5,7 +5,8 @@ const words = ['the', 'cat', 'is', 'purring', 'dog', 'barking'];
 const cat = () => ({ words: ['the', 'cat', 'is', 'purring'], from: 3 });
 const catProbe = () => ({ text: 'The cat is', target: 'purring' });
 
-export const rates={tiny:0.001,middle:0.1,large:1.5};
+// The largest rate is a two-step preview. Only the smaller rates can be kept.
+export const rates={tiny:0.001,middle:0.1,large:2};
 export function animalRecipe(slug,model,selection) {
   if (slug === 'counting') {
     const prior=animalRecipe('stride');
@@ -19,12 +20,12 @@ export function animalRecipe(slug,model,selection) {
   }
   if (slug === 'descent') {
     const test=oneWeight(animalStart(model));
-    // One weight alone does little. A step of this size is large enough to see on the chart, and the loss still goes down.
-    return { ...animalRecipe('loss'), id:slug, onlySay:test.index, rate:0.5 };
+    // A large change to the shared output weight can make both animals purr.
+    return { ...animalRecipe('loss'), id:slug, onlySay:test.index, rate:0.25 };
   }
   if (slug === 'dog') return {
     id:slug, method:'gradient', reviewLater:true, cards:[{words:['the','dog','is','barking'],from:3}],
-    initialWords:[...words], probes:[{text:'The dog is',target:'barking'}], steps:50, rate:0.03
+    initialWords:[...words], probes:[{text:'The dog is',target:'barking'}], steps:50, rate:0.11
   };
   if (slug === 'loss' || slug === 'backpropagation') return {
     id: slug, method: 'gradient', reviewLater: true, cards: [cat()],

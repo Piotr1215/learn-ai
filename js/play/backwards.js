@@ -101,8 +101,9 @@ function diagram(s,net,work,after,tests) {
   const costs=2*(s.both?2:s.first?1:0);
   const summary=after?'One training step':back?complete?`One backward pass · ${count(work.total)} slopes`:'Backward pass · no new guesses':
     costs?`${costs} extra guesses · ${costs/2} of ${count(work.total)} weights checked`:'Forward pass · one prediction';
-  const word=escape(display(after||net, after?prediction(after,probe).word:work.guess.word));
-  return look(`<div class="trace-line"><p><span>${after?'After training':'Prediction'}</span> The cat is <mark>${word}</mark></p>
+  const predicted=after?prediction(after,probe).word:work.guess.word;
+  const word=escape(predicted==='i'?'I':display(after||net,predicted));
+  return look(`<div class="trace-line"><p><span>${after?'After training':'Prediction'}</span> The cat is <mark${predicted===probe.target?' class="hit"':''}>${word}</mark></p>
     <p><span>Training word</span> <b>purring</b></p></div>
     <div class="signal-map${back?' reverse':''}">${row('cat')}${fork(back,false)}
     <div class="signal-split">${endings.map(row).join('')}</div>${fork(back,true)}
@@ -172,16 +173,16 @@ export const blame = withDog({
       copy:`<p>For “cat”, we add up the effects through all the endings. ${effect(work.paths[s.first],work.links.cat.slope)}</p><p>One backward pass found ${count(work.total)} slopes. The weights haven’t moved yet. The optimiser uses those slopes to update them.</p>`,
       why:'Apply the slopes and check the loss on “purring”.'};
     const a=wrongness(work.guess.target),b=wrongness(prediction(after,probe).target);
-    const change=endings.map(k=>after.weights.say[work.links[k].index]-net.weights.say[work.links[k].index]);
-    const moved=change[0]*change[1]<0;
-    const sign=work.signal<0?'negative':'positive';
-    const weightEffect=work.signal<0?'a smaller weight raises':'a larger weight raises';
+    const dog={text:'The dog is',target:'barking'};
+    const earlier=prediction(net,dog).word, later=prediction(after,dog).word;
+    const check=earlier===later?`It still picks ${describe(later)}.`:`It changed from ${describe(earlier)} to ${describe(later)}.`;
     const final=prediction(after,probe).word;
     const hint=final===raw?`Before and after · ${first}`:
       `Before · ${first} &nbsp; After · ${describe(final)}`;
     return {...base,hint,board:picture,head:b<a?'One backward pass guided the whole update.':b>a?'The loss rose.':'The loss stayed the same.',
-      goal:'Compare the two weights for the endings.',
-      copy:`<p>Backpropagation found the slopes. The optimiser then changed the weights. ${b<a?'The loss fell, so “purring” is more likely.':b>a?'The loss rose on this step.':'The loss stayed the same.'}</p>${moved?`<p>The two ending weights moved in opposite directions. Both received the same ${sign} signal, so ${weightEffect} the score it feeds.</p>`:''}`,
+      goal:'Check what happened to both animals after the correction.',
+      copy:`<p>Backpropagation found the slopes. The optimiser then changed the weights. ${b<a?'The loss fell, so “purring” is more likely.':b>a?'The loss rose on this step.':'The loss stayed the same.'}</p>
+        <p>Both lines use the same weights. What about <b>“The dog is …”</b>? ${check}</p>`,
       result:`<div class="training-result" data-round="${after.round}">${details(net,work,after,tests)}</div>`};
   },
 });

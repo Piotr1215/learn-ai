@@ -2091,7 +2091,8 @@ main>[role=status]{animation:show-late .01s 2s both}
 .one-weight-ends{display:flex;justify-content:space-between;gap:.5em;font-size:var(--sm);font-weight:700}
 .one-weight-guess{margin-top:.6em;padding:.5em .8em;background:var(--slip);border-radius:.5em}
 .one-weight-guess p{margin:0;font:700 1.08em/1.4 var(--serif)}
-.one-weight-guess mark{background:var(--mint);color:var(--ink)}
+.one-weight-guess mark,.trace-line mark.hit{background:var(--mint);color:var(--ink)}
+.one-weight-guess mark.miss{background:var(--marker);color:var(--fg)}
 .one-weight-guess .sub{font:700 var(--sm)/1.4 Lato,Arial,sans-serif;margin-right:.6em}
 .one-weight-guess .chance-bar i{background:var(--good);transition:none}
 .one-weight-guess p+p{display:grid;grid-template-columns:auto 1fr;gap:.8em;align-items:center;margin-top:.25em;font:var(--sm)/1.4 Lato,Arial,sans-serif}

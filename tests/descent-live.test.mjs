@@ -38,7 +38,7 @@ test('descent chooses the live trial weight and changes only that output weight'
     const index=trial(prepared,probe,0.05).index, recipe=makeRecipe(model);
     assert.equal(recipe.method,'gradient');
     assert.equal(recipe.onlySay,index);
-    assert.equal(recipe.rate,0.5);
+    assert.equal(recipe.rate,0.25);
     assert.equal(recipe.steps,1);
     assert.equal(recipe.cards.length,1);
     const card=recipe.cards[0], words=Array.isArray(card)?card:card.words;
@@ -168,4 +168,19 @@ test('direct links practise the dog once, keep those weights and never use a dis
     assert.match(play.draw(first,{}).hint,/Example model/);
     assert.deepEqual(snapshot(model),original);
   }
+});
+
+test('a very small improvement is visible on a labelled common scale even when both guesses are wrong',()=>{
+  const model=trained(), {before,model:after}=teach(model,makeRecipe(model));
+  const choice=trial(before,probe,0.05).slope<0?'higher':'lower';
+  const s=descent.resumeRound('descent',{choice});
+  const result=inspect(s,{model:before,after});
+  const chances=[before,after].map(m=>prediction(m,probe).target);
+  assert.ok(chances[1]<0.05 && chances[1]>chances[0]);
+  assert.match(result.board,/Both chances are small/);
+  const widths=[...result.board.matchAll(/<i style="width:([0-9.]+)%"/g)].map(m=>Number(m[1]));
+  assert.equal(widths.length,2);
+  assert.ok(widths[1]>widths[0] && widths[0]>0);
+  assert.ok(Math.abs(widths[0]/widths[1]-chances[0]/chances[1])<0.001);
+  assert.equal(result.board.match(/<mark class="miss">barking<\/mark>/g)?.length,2);
 });

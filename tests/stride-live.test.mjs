@@ -43,8 +43,8 @@ const equalOutcome=(actual,expected)=>{
   close(actual.loss,expected.loss);
 };
 
-for(const mode of ['direct','trained']) test(`${mode} previews measure two real steps from identical weights`,()=>{
-  const checkpoints=mode==='direct'?[start()]:path();
+for(const mode of ['direct','after descent','trained']) test(`${mode} previews measure two real steps from identical weights`,()=>{
+  const checkpoints=mode==='direct'?[start()]:mode==='after descent'?path().slice(0,-1):path();
   const model=checkpoints.at(-1), saved=checkpoints.map(snapshot);
   const frozen=unpack(pack(model,{learning:false})), frozenBefore=snapshot(frozen);
   const compared=compareRates(model), frozenCompared=compareRates(frozen);
@@ -59,7 +59,7 @@ for(const mode of ['direct','trained']) test(`${mode} previews measure two real 
   assert.equal(recipe.cards.length,2);
   assert.deepEqual(recipe.cards.map(c=>[c.words.join(' '),c.from]).sort(),[['the cat is purring',3],['the dog is barking',3]]);
   for(const probe of [cat,dog]) assert.ok(recipe.probes.some(p=>p.text===probe.text && p.target===probe.target));
-  for(const [key,rate] of [['tiny',0.001],['middle',0.1],['large',1.5]]) {
+  for(const [key,rate] of [['tiny',0.001],['middle',0.1],['large',2]]) {
     const expected=teach(model,{...recipe,steps:2,rate});
     assert.deepEqual(expected.before.words,prepared.words);
     assert.equal(compared[key].rate,rate);
@@ -97,7 +97,7 @@ for(const mode of ['direct','trained']) test(`${mode} reader compares rates and 
     const rejected=act(compared,'keep',wrong,data);
     const feedback=viewOf(rejected,data);
     assert.equal(feedback.done,false);
-    assert.notEqual(fullRecipe('stride',{model,state:rejected})?.rate,1.5);
+    assert.notEqual(fullRecipe('stride',{model,state:rejected})?.rate,2);
     assert.match(visible(feedback),/\b(?:try|other|again|not|instead|worse|smaller|larger)\b/i);
     state=act(rejected,'keep','middle',data);
     assert.equal(viewOf(state,data).done,true);
