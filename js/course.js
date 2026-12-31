@@ -68,7 +68,7 @@ export const course = parts.flatMap((part, p) => part.lessons.map(({ text, play,
 export const experiments = extensions.map(({slug, parent, mission, idea}) => {
   const { text, play } = activities.get(slug);
   const { part, number } = course.find(l => l.slug === parent);
-  return { ...text, play, mission, idea, optional:true, parent, part, number,
+  return { ...text, play, mission, summary:idea, optional:true, parent, part, number,
     first:false, last:false, figures:p3.figures[slug] ?? {} };
 });
 export const allActivities = [...course, ...experiments];

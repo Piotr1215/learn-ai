@@ -478,6 +478,7 @@ async function cellsAt(browser, width, height, colorScheme) {
       await page.goto(`${origin}/#${slug}-code`);
       const cell = page.locator('.notebook.painted');
       await cell.locator('.change-me').first().waitFor();
+      assert.equal(await cell.locator('.cell-intro h3').textContent(), examples[slug].title, 'Opened the Python cell for ' + slug);
       const code = await cell.locator('textarea').inputValue();
       await cell.locator('[data-cell=swap]').click();
       await cell.locator('.out-first').waitFor();

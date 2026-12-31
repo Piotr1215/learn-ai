@@ -83,7 +83,8 @@ test('the opening shows the route, including the point where training stops', ()
   assert.deepEqual(experiments.map(x=>x.slug),['stride','exam','counting','heads']);
   for (const extra of experiments) {
     const parent=course.find(l=>l.slug===extra.parent);
-    assert.ok(parent && extra.idea && extra.play && extra.optional);
+    assert.ok(parent && extra.summary && extra.play && extra.optional);
+    assert.ok(Array.isArray(extra.idea) && extra.idea.length, extra.slug + ' still has opening paragraphs');
     assert.equal(parent.number,extra.number);
     assert.ok(home({last:extra.slug,done:[parent.slug]}).includes(`href="#${course[parent.number].slug}">Continue with lesson`));
   }

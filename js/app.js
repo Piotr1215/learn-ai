@@ -404,7 +404,7 @@ function tryHeading(lesson) {
 function further(lesson) {
   const extra = experiments.find(x => x.parent === lesson.slug);
   if (!extra) return '';
-  return `<aside class="further"><h3>${escape(extra.name)}</h3><p>${escape(extra.idea)}</p>
+  return `<aside class="further"><h3>${escape(extra.name)}</h3><p>${escape(extra.summary)}</p>
     <a href="#${extra.slug}-try">Optional experiment · ${escape(extra.mission)} →</a></aside>`;
 }
 function lessonPage(lesson, code) {
