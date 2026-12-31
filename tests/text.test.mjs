@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { allTerms, course, glossary, parts } from '../js/course.js';
+import { allTerms, course as path, allActivities as course, glossary, parts } from '../js/course.js';
 import { sources, talks, words } from '../js/sources.js';
 import { clock, film, reading } from '../js/text.js';
 import { stamped } from '../tools/stamp.mjs';
@@ -49,7 +49,7 @@ test('no raw marks are left, and every link goes somewhere', () => {
     const page = happened + real;
     assert.doesNotMatch(page, /==|\]\(|undefined|\{\d\}|## /, l.slug);
     for (const [, href] of page.matchAll(/href="([^"]+)"/g)) assert.ok(href.startsWith('https://') || course.some((x) => `#${x.slug}` === href) || (href === 'tools/inbox.py' && existsSync(new URL(`../${href}`, import.meta.url))), `${l.slug}: ${href}`);
-    for (const [, n] of page.matchAll(/[Ll]esson (\d+)<\/a>/g)) assert.notEqual(Number(n), l.number, `${l.slug} links to itself`);
+    for (const [, n] of page.matchAll(/[Ll]esson (\d+)<\/a>/g)) assert.notEqual(slug(Number(n)), l.slug, `${l.slug} links to itself`);
   }
 });
 
@@ -91,7 +91,7 @@ test('no title or heading counts for the sound of it', () => {
 
 test('a part names only words that an earlier part has explained', () => {
   parts.forEach((part, p) => {
-    assert.equal(Boolean(part.before), p > 0 && p < parts.length - 1, part.title); // the first part needs nothing, the review needs everything
+    assert.equal(Boolean(part.before), p > 0, part.title);
     for (const [word, slug] of part.before ?? []) {
       const lesson = course.find((x) => x.slug === slug);
       assert.ok(lesson?.part < p, `${part.title}: ${slug} does not come before it`);
@@ -125,8 +125,8 @@ test('each Try it heading names the job', () => {
   const jobs = course.map(lesson => lesson.job);
   assert.equal(new Set(jobs).size, jobs.length);
   for (const job of jobs) assert.match(job, /^[a-z]+ .+/);
-  assert.equal(course.at(-1).slug, 'whole');
-  assert.deepEqual(course.slice(0, 4).map(l => l.slug), ['library', 'model', 'next', 'pieces']);
+  assert.equal(path.at(-1).slug, 'whole');
+  assert.deepEqual(path.slice(0, 4).map(l => l.slug), ['library', 'pieces', 'rows', 'uneven']);
   assert.match(course[0].task, /training file/);
   assert.equal(course.find(l => l.slug === 'library').question, 'What data does a model train on?');
   assert.equal(course.find(l => l.slug === 'library').job, 'prepare data for model training');

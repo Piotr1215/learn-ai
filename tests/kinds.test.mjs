@@ -1,7 +1,7 @@
 // A lesson either trains the reader's model or says that it is background. The page may not claim the wrong one.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { course } from '../js/course.js';
+import { allActivities as course } from '../js/course.js';
 import { background, modelNow } from '../js/instructions.js';
 import { exerciseRecipe, fullRecipe } from '../js/model-path.js';
 import { start } from '../js/shared-model.js';
@@ -22,4 +22,16 @@ test('the row “Your model” tells the truth about every lesson', () => {
     assert.equal(Boolean(recipe), !background[slug], `${slug}: ${modelNow(slug)}`);
   }
   assert.ok(exerciseRecipe && !background.model);
+});
+
+test('the last stage uses fixed weights, including on the way to the final quiz', () => {
+  const last = course.find(l=>l.slug==='whole').part;
+  for (const lesson of course.filter(l=>l.part===last)) {
+    assert.match(modelNow(lesson.slug),/Inference keeps your weights fixed/);
+    assert.ok(background[lesson.slug], lesson.slug);
+  }
+  for(const slug of ['reading','replies','preference','practice','lora']) {
+    assert.ok(course.find(l=>l.slug===slug).part<last);
+    assert.ok(!background[slug]);
+  }
 });

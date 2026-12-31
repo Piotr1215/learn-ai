@@ -1,4 +1,4 @@
-// Lessons 29 to 32 are part 6, using a language model. Lesson 33 is part 7, the review.
+// Context, the limits of a model, tools, permissions and the final reply.
 import { numberOf } from '../structure.js';
 import { flow, loop, sequence } from '../diagram.js';
 import { bars, cards, table } from '../kit.js';
@@ -142,7 +142,7 @@ export const tools = {
     '## Agents',
     'If you repeat this, you get an agent: the model looks at the task, asks for a tool, reads the result, and decides what to do next, until it thinks that it is finished. It can work for minutes or hours like that. It can also run in the wrong direction for hours, because ==each step builds on the one before==.',
     '## Pictures and sound',
-    'With pictures and sound the trick is the one from Part 3: ==turn it into pieces.==',
+    'Pictures and sound can also be ==split into pieces.==',
     cards(['A picture', 'is [cut into small squares](pictures), and each square gets a row of numbers, just as a word does.'], ['Sound', 'is cut into short slices.', 'blue']),
     'After that attention works on all of them together, and “what is in this photo?” becomes the same exercise as always.',
     '## Speaking and painting',

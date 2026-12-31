@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { course } from '../js/course.js';
+import { allActivities as course } from '../js/course.js';
 import { about, home } from '../js/home.js';
 import { storyboard } from '../tools/storyboard.mjs';
 import { along, compare, controls, debts, opening, review, rules, survey, table } from '../tools/teaching.mjs';

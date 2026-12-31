@@ -91,7 +91,7 @@ input[type=search]{font:inherit;width:100%;padding:.55em;border-radius:8px;color
 li::marker{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 
 /* Start page */
-.hero{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:5%;padding:clamp(20px,3vw,54px) 0}
+.hero{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:5%;padding:clamp(20px,3vw,54px) 0}
 .hero h1{font-size:clamp(2rem,3.1vw,3.4rem);max-width:32ch;margin-bottom:.4em}
 .hero .row{margin:1em 0 .7em}
 .plain{max-width:46em;margin:0 auto clamp(2.6em,4vw,4em)}
@@ -105,30 +105,28 @@ main>.plain:first-child{margin-top:3em}
 .why{margin-bottom:clamp(1.8em,3vw,3em);border-top:1px solid var(--line);padding-top:1.2em}
 .why p{margin-top:.5em;max-width:76ch}
 .info h4{margin:1.3em 0 -.4em}
-.groups{margin:0 0 clamp(2.8em,4.5vw,4.4em);border-top:1px solid var(--line);padding-top:1.2em}
-.groups>p{margin-top:.5em;max-width:none}
-.groups ol{list-style:none;padding:0;margin-top:1em;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17em),1fr));gap:.8em}
-.groups a{display:block;height:100%;padding:.9em 1em;color:var(--fg);text-decoration:none;background:var(--card);border:1.5px solid var(--edge);border-radius:14px}
-.groups a:hover{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
-.groups a>span>*{display:block}
-.groups b{margin:.22em 0 .4em;text-wrap:balance;font:700 1.12em/1.22 var(--serif)}
-.groups a>span>span:not(.kicker):not(.sub){font-size:var(--sm);line-height:1.38;margin:.25em 0 .35em}
-
-/* The printed word and the open-ended reply */
-.two-pages{margin:0;border-left:.38em solid var(--gold);background:var(--card);border-radius:.2em .8em .8em .2em;box-shadow:0 6px var(--lift);padding:1.2em}
-.two-pages figcaption{font-weight:700;color:var(--muted)}
-.two-pages div{padding-top:.75em}
-.two-pages div+div{margin-top:1em;border-top:1px solid var(--line)}
-.two-pages h2{color:var(--act);font:900 var(--sm)/1.4 Lato;letter-spacing:0}
-.two-pages h2+p{font:700 1.25em/1.5 var(--serif);margin:.1em 0}
-.two-pages p+p{font-size:var(--sm);margin:0}
-.two-pages div+div mark{background:var(--mint)}
-@media(max-width:700px){.two-pages{margin-top:1.2em}}
+.course-route{min-width:0;padding:1em 1.2em;background:var(--card);border-radius:1em;border:1px solid var(--line);box-shadow:0 5px var(--lift)}
+.course-route h2{color:var(--muted);font:700 var(--sm)/1.4 Lato,Arial,sans-serif;letter-spacing:0;padding-bottom:.5em}
+.course-route ol{display:grid;list-style:none;padding:0}
+.course-route li{position:relative}
+.course-route li:not(:last-child)::before{content:'';position:absolute;inset:1.55em auto -1.55em .95em;border-left:2px solid var(--edge)}
+.course-route a{position:relative;display:grid;grid-template-columns:1.95em 1fr;align-items:start;gap:.8em;padding:.6em 0;color:var(--fg);text-decoration:none}
+.route-number{display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--edge);border-radius:50%;background:var(--card);font-weight:900}
+.course-route [aria-current] .route-number{color:var(--ink);border-color:var(--gold);background:var(--gold)}
+.course-route a:hover b,.course-route a:focus-visible b{color:var(--act);text-decoration:underline;text-underline-offset:4px}
+.course-route b{font:700 1.06em/1.3 var(--serif)}
+.route-length{display:inline-block;margin-left:.7em;color:var(--act);font-size:var(--sm)}
+.route-explain{display:block;color:var(--muted);font-size:var(--sm);line-height:1.38;margin-top:.18em}
+@media(max-width:980px){.hero{display:block}.course-route{margin-top:1.3em;padding:1em}.course-route a{gap:.65em}.route-length{margin-left:0;display:block}}
+@media(min-width:981px) and (max-width:1220px){.route-length{display:block;margin-left:0}}
 
 /* The opening puzzle and a small worked example */
 .steps details{margin:0;border:0;padding:0}
 .steps summary{color:var(--muted)}
 .steps summary:hover{color:var(--act)}
+.puzzle .stage-brief{margin:.4em 0 .9em;color:var(--muted);font-size:var(--sm)}
+.further{margin:1.6em 0;border-left:4px solid var(--act);padding:.8em 1em;background:var(--card);border-radius:0 .45em .45em 0}
+.further h3{margin:0}.further p{margin:.5em 0}.further a{font-size:var(--sm);font-weight:700}
 .steps details ol{margin-bottom:.4em}
 .puzzle:not(:has(.sketch)){max-width:var(--prose);margin:0 auto}.onstage .puzzle:not(:has(.sketch)){max-width:none}html:not(.onstage) .puzzle:has(.sketch){display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:6%;padding-block:.8em}
 .parallel{margin-top:.7em;color:var(--muted);max-width:55ch}
@@ -1772,6 +1770,11 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
 .exercise-model .view-model{gap:.5em;margin-inline-end:.65em;margin-top:.7em}
 @media(max-width:540px){.exercise-model .view-model{width:100%;margin-inline-end:0}.exercise-model .view-model+.text-button{display:flex;margin-inline:auto}}
 .exercise-model .practice-list{font-size:.86em}
+.row-trial{margin:.75em 0;gap:.45em}
+.row-trial button{flex:1;padding-inline:.55em}
+.row-trial button[aria-pressed=true]{background:var(--act);color:var(--on)}
+.row-values{font-size:var(--sm);font-variant-numeric:tabular-nums}
+.row-values b{display:block;color:var(--act)}
 .model-detail>summary{display:flex;align-items:center;list-style:none;padding-inline:0;gap:.5em}
 .model-detail>summary:before{content:'+'}
 .model-detail[open]>summary:before{content:'−'}

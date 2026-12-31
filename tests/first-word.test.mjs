@@ -22,7 +22,8 @@ test('the first exercise names the training-file goal without the retired chat p
   const opening = first.play.draw(first.play.start(), { crawl: load('crawl'), pickup: load('pickup') });
   assert.doesNotMatch(JSON.stringify(first) + JSON.stringify(opening), /be the model behind the door|two chats share one slot/i);
   const teapot = course.find(lesson => lesson.slug === 'next');
-  assert.equal(teapot.number, 3);
+  assert.equal(teapot.number, 22);
+  assert.ok(teapot.first, 'the first inference lesson writes a reply');
   assert.doesNotMatch(JSON.stringify([teapot.question, teapot.mission, teapot.task, view()]), /be the model behind the door|two chats share one slot/i);
 });
 

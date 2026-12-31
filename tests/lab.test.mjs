@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { course } from '../js/course.js';
+import { allActivities as course } from '../js/course.js';
 import { training } from '../js/data.js';
 import { chain, chainStep, draw, follows, height, join, learnTaste, letters, mark, prefers, slope } from '../js/lab.js';
 

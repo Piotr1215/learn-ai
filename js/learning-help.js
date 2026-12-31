@@ -1,7 +1,7 @@
 // A reader can ask for help without a network call. The optional site tool
 // is registered only for the exact text the reader chose to share.
 import { escape as e } from './html.js';
-import { course, allTerms } from './course.js';
+import { allActivities as course, allTerms, lessonLabel } from './course.js';
 import { questions } from './model-path.js';
 import { plain } from './text.js';
 
@@ -15,10 +15,10 @@ export function factsPage(slug, sources) {
     <label>Find an idea or source<input type="search" data-find-fact placeholder="Try attention or gradient"></label>
     <p role="status" data-fact-count></p>
     ${course.map(l=>`<section class="fact-entry" data-fact="${l.slug}">
-      <p class="kicker">Lesson ${l.number}</p><h2 tabindex="-1">${e(l.name)}</h2>
+      <p class="kicker">${lessonLabel(l)}</p><h2 tabindex="-1">${e(l.name)}</h2>
       <p>${e(plain(l.short))}</p><details${l === match ? ' open':''}><summary>Sources and definitions</summary>
       <dl class="terms">${allTerms(l).map(([w,s])=>`<dt>${e(w)}</dt><dd>${e(plain(s))}</dd>`).join('')}</dl>
-      ${sources(l)}</details><a href="#${l.slug}">Open lesson ${l.number} →</a></section>`).join('')}</article>`;
+      ${sources(l)}</details><a href="#${l.slug}">Open ${lessonLabel(l).toLowerCase()} →</a></section>`).join('')}</article>`;
 }
 export function findFacts(root, value) {
   const query = value.toLowerCase().trim();
@@ -44,7 +44,7 @@ const clean = node => node?.innerText?.replace(/\s+/g,' ').trim() ?? '';
 export function helpContext(main, lesson) {
   const read = sel => clean(main.querySelector(sel));
   const inside = !lesson;
-  const title = inside ? 'Inside your model' : `Lesson ${lesson.number} · ${lesson.name}`;
+  const title = inside ? 'Inside your model' : `${lessonLabel(lesson)} · ${lesson.name}`;
   const goal = read('.goal-purpose') || (inside ? 'How did my model’s prediction change?' : questions[lesson.slug]);
   const result = !!main.querySelector(inside ? '.model-answer' : '.after-work .yes');
   const instructions = read('.instructions-now') || (inside ?

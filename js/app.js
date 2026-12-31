@@ -2,7 +2,7 @@
 import { pathBar, push, travel, readingArea } from './journey.js';
 import { enableSorting } from './sorting.js';
 import { step } from './diagram.js';
-import { course, glossary, parts } from './course.js';
+import { course, allActivities, experiments, lessonLabel, glossary, parts } from './course.js';
 import { recording } from './data-files.js';
 import { about, home } from './home.js';
 import { escape } from './html.js';
@@ -11,7 +11,7 @@ import { catalogue, codeSection, fileNote, stepNote, connectCell, leaveCell, for
 import { morph } from './morph.js';
 import { ModelHistory } from './model-history.js';
 import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path.js';
-import { roundResult, practiceLines } from './model-report.js';
+import { roundResult, rowResult, practiceLines } from './model-report.js';
 import { prepare, pack, unpack } from './shared-model.js';
 import { mountInspector, modelSection, working, showProgress } from './tlm.js';
 import { purpose, instruction, background, modelNow } from './instructions.js';
@@ -131,7 +131,7 @@ function sessionReport(view, round, recipe) {
   if (round) {
     if (!view.done) return firstPractice(round.recipe.id) && round === book.last()
       ? `<section class="exercise-model"><button type="button" class="text-button" data-go="revert">Undo this training</button></section>` : '';
-    // Lesson 2 trains twice. Compare with the model from before both rounds.
+    // Model weights trains twice. Compare with the model from before both rounds.
     const earlier = round.recipe.id === 'extra' && book.rounds[book.rounds.indexOf(round)-1];
     const since = earlier && earlier.slug === slug ? earlier.before : undefined;
     return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
@@ -224,7 +224,7 @@ function forget(erase) {
   if (visits.get('exam')?.state.warmed && !book.rounds.some(r=>r.slug==='exam' && r.recipe.id==='animals')) visits.delete('exam');
   if (!erase) return;
   forgetModelCells();
-  for(const lesson of course) if (lesson.play.usesModel) visits.delete(lesson.slug);
+  for(const lesson of allActivities) if (lesson.play.usesModel) visits.delete(lesson.slug);
   for(const v of visits.values()) { v.rounds=new WeakMap();v.inputs=new WeakMap(); }
   visits.delete('model');visits.delete('reading');
 }
@@ -303,10 +303,19 @@ function drawActivity() {
   const onward = next ? `<a class="choice" href="#${next.slug}">Next lesson →</a>` : '';
   const report = sessionReport(view,current,recipe);
   const ready = view.done && !recipe;
-  if (ready && !stage) complete(open.slug);
+  const endStage = open.last && next;
+  const heading = endStage ? `Next stage · ${parts[next.part].title}` : 'The next problem';
+  const problem = endStage ? parts[open.part].transition : openProblem[open.parent ?? open.slug];
+  if (current && ready) {
+    $('.instructions-now').textContent = open.slug==='rows' ?
+      'Try the numbers for “cat” and “bus”. Does the same line still get the same answer?' :
+      'Select “View my model” to compare its answers before and after training.';
+    $('.model-now').textContent = current === book.last() ? 'You’ve trained it on these examples.' : 'This result is saved. Your latest model has had more training.';
+  } else if (!stage) $('.model-now').textContent = modelNow(open.slug);
+  if (ready && !stage && !open.optional) complete(open.slug);
   showModel();
   const after = stage || state.quiz ? '' : `${report}${ready ? '<b class="yes">✓ Exercise complete</b>' : ''}
-    ${ready && next ? `<div class="next-problem"><p class="measure-caption">The next problem</p><p>${escape(openProblem[open.slug])}</p><p><b>${escape(questions[next.slug])}</b></p></div>${onward}` : ''}
+    ${ready && next ? `<div class="next-problem"><p class="measure-caption">${escape(heading)}</p><p>${escape(problem)}</p><p><b>${escape(questions[next.slug])}</b></p></div>${onward}` : ''}
     ${recipe ? '' : `<a class="choice" data-go="read" href="#read">Read what happened ↓</a>`}`;
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint" tabindex="-1">${view.hint}</p>`;
@@ -380,7 +389,7 @@ function drawAnswer() {
 }
 
 // The part this lesson belongs to, and its place in it.
-const steps = (lesson) => `<nav class="steps" aria-label="Part ${lesson.part + 1}"><details><summary>Part ${lesson.part + 1} · ${parts[lesson.part].title}</summary><ol>${course.filter((x) => x.part === lesson.part).map((x) => `<li${kept.done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}"${x === lesson ? ' aria-current="page"' : ''}><b>${x.number}</b><span>${x.name}</span></a></li>`).join('')}</ol>${before(parts[lesson.part])}</details></nav>`;
+const steps = (lesson) => `<nav class="steps" aria-label="Stage ${lesson.part + 1}"><details><summary>Stage ${lesson.part + 1} of ${parts.length} · ${parts[lesson.part].title}</summary><ol>${course.filter((x) => x.part === lesson.part).map((x) => `<li${kept.done.includes(x.slug) ? ' class="done"' : ''}><a href="#${x.slug}"${x === lesson ? ' aria-current="page"' : ''}><b>${x.number}</b><span>${x.name}</span></a></li>`).join('')}</ol>${before(parts[lesson.part])}</details></nav>`;
 
 const sketch = (picture) => `<dl class="sketch">${picture.map(([label, sample]) =>
   `<div><dt>${escape(label)}</dt><dd>${escape(sample).replace(/\*([^*]+)\*/g, '<mark>$1</mark>')}</dd></div>`).join('')}</dl>`;
@@ -392,18 +401,25 @@ function tryHeading(lesson) {
   return `<span class="concept">${escape(lesson.name)}</span>Try it: ${escape(lesson.job)}`;
 }
 
+function further(lesson) {
+  const extra = experiments.find(x => x.parent === lesson.slug);
+  if (!extra) return '';
+  return `<aside class="further"><h3>${escape(extra.name)}</h3><p>${escape(extra.idea)}</p>
+    <a href="#${extra.slug}-try">Optional experiment · ${escape(extra.mission)} →</a></aside>`;
+}
 function lessonPage(lesson, code) {
   const part = parts[lesson.part];
   const next = course[lesson.number];
-  const end = !lesson.last ? '' : next ? `<p class="gain"><b>Part ${lesson.part + 1} complete.</b> You’ve seen ${part.gain}.</p>` : '<p class="gain">Explain to a colleague which parts of an assistant’s work you would check and why.</p>';
+  const end = !lesson.last ? '' : next ? `<p class="gain"><b>Stage ${lesson.part + 1} complete.</b> You’ve seen ${part.gain}.</p>` : '<p class="gain">Explain to a colleague which parts of an assistant’s work you would check and why.</p>';
   return `<article class="lesson"><section class="opening">${stage ? '' : steps(lesson)}
-      <div class="puzzle"><div><p class="kicker">Lesson ${lesson.number} · ${escape(lesson.name)}</p><h1 tabindex="-1">${lesson.question}</h1>
+      <div class="puzzle"><div><p class="kicker">${lessonLabel(lesson)} · ${escape(lesson.name)}</p>
+      ${stage ? '' : lesson.optional ? `<p class="sub"><a href="#${lesson.parent}-read">← Back to ${escape(course[lesson.number-1].name)}</a></p>` : lesson.first ? `<p class="stage-brief">${escape(part.brief)}</p>` : ''}<h1 tabindex="-1">${lesson.question}</h1>
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools">${stage ? '' : '<button type="button" data-go="help">Help me understand</button>'}<button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b>What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p>${stage ? '' : `<p class="${background[lesson.slug] ? 'is-background' : ''}"><b>Your model</b> <span class="model-now">${escape(modelNow(lesson.slug))}</span></p>`}</div>${stage ? '' : '<div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code) + (background[lesson.slug] ? '' : modelSection())}
-    <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}
+    <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}${further(lesson)}
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
@@ -440,17 +456,17 @@ function route() {
   const moved = { rules: 'neuron', route: 'reading' }[slug];
   if (moved) { location.replace(`#${moved}${view ? `-${view}` : ''}`); return; }
   const from = open && !stage ? { href: `#${open.slug}-try`, label: `Back to ${open.name}` } : courseHome;
-  open = course.find((x) => x.slug === slug) ?? null;
+  open = allActivities.find((x) => x.slug === slug) ?? null;
   if (slug === 'tlm') $('.model-link').setAttribute('aria-current','page');
   else $('.model-link').removeAttribute('aria-current');
   stage = Boolean(open) && view === 'stage';
   visits.delete('stage');
   sliding = null;
   document.documentElement.classList.toggle('onstage', stage);
-  $('.place').textContent = open ? `Lesson ${open.number} of ${course.length}` : '';
+  $('.place').textContent = open?.optional ? 'Optional experiment' : open ? `Lesson ${open.number} of ${course.length}` : '';
   document.title = open ? `${open.title} | Learn AI` : 'Learn AI';
   if (open) {
-    if (!stage) keep({ last: open.slug });
+    if (!stage) keep({ last: open.parent ?? open.slug });
     if(view==='quiz' && open.slug==='whole' && !visit().state.quiz) {
       const session=visit();
       session.state=open.play.act(session.state,'quiz','open');
@@ -471,8 +487,8 @@ function route() {
     drawAnswer();
   } else if (slug === 'python') {
     document.title = 'Python experiments | Learn AI';
-    main.innerHTML = catalogue(course, parts);
-    connectCell(main, course, () => visits.get('library')?.pages);
+    main.innerHTML = catalogue(allActivities, parts);
+    connectCell(main, allActivities, () => visits.get('library')?.pages);
   } else if (slug === 'tlm') {
     document.title = 'Your tiny language model | Learn AI';
     data = null;
@@ -484,7 +500,7 @@ function route() {
   } else main.innerHTML = home({ ...kept, lost, rounds:book.rounds.length, hasFile:Boolean(book.sheet) });
   scrollTo(0, 0);
   if (addresses[slug]) { show(addresses[slug]); return; }
-  const target = slug.startsWith('facts-') && course.find(x=>x.slug===slug.slice(6));
+  const target = slug.startsWith('facts-') && allActivities.find(x=>x.slug===slug.slice(6));
   if (target) {const entry = $(`[data-fact="${target.slug}"]`); $('h2',entry).focus({preventScroll:true});entry.scrollIntoView();}
   else if (view === 'read' && open) { $('#read').focus({preventScroll:true});$('#read').scrollIntoView(); }
   else if (view === 'try' && open) ($('.new-words') || $('.paper')).scrollIntoView();
@@ -497,17 +513,17 @@ function mapEntry(lesson) {
   const status = here ? 'You are here' : kept.done.includes(lesson.slug) ? 'Done' : '';
   return `<li><a href="#${lesson.slug}${stage ? '-stage' : ''}"${here ? ' aria-current="page"' : ''}>
     <span class="mission">${escape(lesson.name)}</span>
-    <span class="map-topic">${escape(lesson.mission)}${background[lesson.slug] ? ' <span class="map-status">Background</span>' : ''}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
+    <span class="map-topic">${escape(lesson.mission)}${background[lesson.slug] && lesson.part !== parts.length-1 ? ' <span class="map-status">Background</span>' : ''}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
   </a></li>`;
 }
 
 function mapPanel() {
-  const previous = open && course[open.number - 2];
+  const previous = open && course[open.number - (open.optional ? 1 : 2)];
   const back = previous ? `<p class="previous"><a href="#${previous.slug}${stage ? '-stage' : ''}">Previous lesson: ${escape(previous.name)}</a></p>` : '';
   const groups = parts.map((part, p) => {
     const lessons = course.filter(x => x.part === p);
     return `<li><span class="chapter-number" aria-hidden="true">${p + 1}</span>
-      <div><h3>Part ${p + 1}. ${escape(part.title)}</h3><p class="sub">${escape(part.brief)}</p>
+      <div><h3>Stage ${p + 1}. ${escape(part.title)}</h3><p class="sub">${escape(part.brief)}</p>
       <ol start="${lessons[0].number}">${lessons.map(mapEntry).join('')}</ol></div></li>`;
   }).join('');
   return `${back}<ol class="map">${groups}</ol><p><a href="#home">Start page</a></p>`;
@@ -515,7 +531,7 @@ function mapPanel() {
 
 const wordList = (find) => {
   const found = glossary.filter(({ word, meaning }) => `${word} ${meaning}`.toLowerCase().includes(find));
-  return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${term(word)}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">Lesson ${x.number}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
+  return found.length ? `<dl class="terms">${found.map(({ word, meaning, lessons }) => `<dt>${term(word)}</dt><dd>${meaning} ${lessons.map((x) => `<a href="#${x.slug}">${lessonLabel(x)}</a>`).join(', ')}</dd>`).join('')}</dl>` : `<p>There is no entry for “${escape(find)}”.</p>`;
 };
 const wordPanel = () => `<label class="sr" for="find">Find a word</label><input id="find" type="search" placeholder="Find a word" autocomplete="off" autofocus><div class="found">${wordList('')}</div>`;
 const addresses = { about: 'about', curriculum: 'map', glossary: 'words' }; // #about opens the start page with this panel
@@ -564,6 +580,12 @@ document.addEventListener('click', (event) => {
   else if(go==='teach' && open && data) {
     const recipe=forExercise(open.play.draw(visit().state,data));
     if(recipe) trainExercise(recipe);
+  } else if (go === 'embedding' && open?.slug==='rows') {
+    const response = rowResult(pointer(visit()),value);
+    if (!response) return;
+    for (const option of button.parentElement.querySelectorAll('button'))
+      option.setAttribute('aria-pressed',String(option===button));
+    morph($('.row-answer'),response);
   } else if (go === 'model') {
     showModel(Number(button.dataset.inside)-1);
     const bar = $('.model-section');

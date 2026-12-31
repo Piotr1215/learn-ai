@@ -53,7 +53,7 @@ export function storyboard({ play, slug }, data) {
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
-  const { course } = await import('../js/course.js'), [slug] = process.argv.slice(2);
+  const { allActivities: course } = await import('../js/course.js'), [slug] = process.argv.slice(2);
   for (const lesson of course.filter((x) => !slug || x.slug === slug)) {
     console.log(`\n# ${lesson.slug}: ${lesson.question}`);
     const screens = storyboard(lesson, recordings(lesson.play.needs ?? []));

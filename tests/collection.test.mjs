@@ -6,7 +6,8 @@ import { library, crawl, prepare, trainingFile } from '../js/play/collection.js'
 import { pathBar, push, travel } from '../js/journey.js';
 import { exerciseRecipe, fullRecipe, openProblem } from '../js/model-path.js';
 import { keyboard } from '../js/data.js';
-import { ask, encode, start, teach, label } from '../js/shared-model.js';
+import { tryRow, rowResult, roundResult } from '../js/model-report.js';
+import { ask, encode, start, teach, label, pack } from '../js/shared-model.js';
 import { examples } from '../js/examples.js';
 import { changed, codeSection, notebook } from '../js/notebook.js';
 import { execute, runtime } from '../js/sandbox.js';
@@ -236,6 +237,45 @@ test('a learner can shorten the cold morning line by a word after training on th
         if(file!==may) assert.equal(guess('The final was won by'),'riverside');
         if(input===clean) assert.equal(guess(keyboard.line),drinks[trained]);
       }
+    }
+  }
+});
+
+test('the sky predicts an unseen kitten line, then a different embedding can change just that guess', () => {
+  const beginning = [start()];
+  for (const source of [clean,act(clean,'rule','english')]) {
+    const may = act(source,'review');
+    for (const file of [may,act(may,'cutoff','1 June')]) {
+      beginning.push(teach(start(),fullRecipe('library',{pages:draw(file).pages})).model);
+    }
+  }
+  for(const model of beginning) {
+    const recipe=fullRecipe('rows',{model}), [test]=recipe.probes;
+    assert.equal(test.text,'The kitten drinks');
+    assert.ok(!recipe.cards.some(row=>row.includes('kitten') && row.includes('drinks')));
+    const {before,model:after}=teach(model,recipe);
+    const round={slug:'rows',recipe,before,after}, saved=pack(after);
+    assert.equal(tryRow(round,'kitten').word,'milk');
+    assert.equal(tryRow(round,'cat').word,'milk');
+    assert.equal(tryRow(round,'bus').word,'diesel');
+    assert.equal(tryRow(round,'bogus'),undefined);
+    assert.match(rowResult(round,'bus'),/The kitten drinks <mark>diesel/);
+    assert.match(roundResult(round),/row of 16 numbers/);
+    assert.doesNotMatch(roundResult(round),/river|bank|cove/);
+    assert.deepEqual(pack(after),saved);
+    if (!model.round) continue;
+    assert.equal(ask(after,'The final starts at').word,'noon');
+
+    // Take the full route to the weight lesson, including this new vocabulary.
+    const drinks = ['iced coffee', 'mint tea'];
+    const pair = teach(after, exerciseRecipe(after, 'train', {drinks,at:1})).model;
+    for (const trained of [0,1]) {
+      const current = teach(pair, exerciseRecipe(pair, 'teach', {drinks,at:2,trained})).model;
+      const guess = text => label(current,ask(current,text).word);
+      assert.equal(guess('On a cold morning I'),'drink');
+      assert.equal(guess(keyboard.line),drinks[trained]);
+      assert.deepEqual(keyboard.examples.map(guess),drinks);
+      assert.equal(guess('The final starts at'),'noon');
     }
   }
 });

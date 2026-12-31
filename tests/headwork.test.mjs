@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { heads, notes, numbered, survives } from '../js/play/headwork.js';
-import { course } from '../js/course.js';
+import { allActivities as course } from '../js/course.js';
 
 const data = Object.fromEntries(['look-back', 'muted', 'second'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 const { pages } = data['look-back'];

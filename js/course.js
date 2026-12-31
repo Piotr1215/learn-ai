@@ -1,4 +1,4 @@
-// The course in its order: eight parts, each lesson with its text and its activity.
+// The course in its order: five stages, each lesson with its text and its activity.
 import * as t1 from './lessons/part1.js';
 import * as th from './lessons/history.js';
 import * as t2 from './lessons/part2.js';
@@ -15,7 +15,7 @@ import * as p5 from './play/part5.js';
 import * as p6 from './play/part6.js';
 import * as p7 from './play/part7.js';
 
-import { chapters, numberOf } from './structure.js';
+import { chapters, extensions, numberOf } from './structure.js';
 
 // Source files group related activities. Moving a lesson changes only the
 // order of jobs in structure.js, so bookmarks, notebooks and saved work stay together.
@@ -65,8 +65,17 @@ export const course = parts.flatMap((part, p) => part.lessons.map(({ text, play,
   first: i === 0, last: i === part.lessons.length - 1, figures: p3.figures[text.slug] ?? {},
 })));
 
+export const experiments = extensions.map(({slug, parent, mission, idea}) => {
+  const { text, play } = activities.get(slug);
+  const { part, number } = course.find(l => l.slug === parent);
+  return { ...text, play, mission, idea, optional:true, parent, part, number,
+    first:false, last:false, figures:p3.figures[slug] ?? {} };
+});
+export const allActivities = [...course, ...experiments];
+export const lessonLabel = l => l.optional ? 'Optional experiment' : `Lesson ${l.number}`;
+
 // A word that two lessons explain has one entry, with the fuller explanation of the later lesson and links to both.
 const words = new Map();
 export const allTerms = lesson => [...lesson.words, ...(lesson.readingWords ?? [])];
-for (const lesson of course) for (const [word, meaning] of allTerms(lesson)) words.set(word.toLowerCase(), { word, meaning, lessons: [...words.get(word.toLowerCase())?.lessons ?? [], lesson] });
+for (const lesson of allActivities) for (const [word, meaning] of allTerms(lesson)) words.set(word.toLowerCase(), { word, meaning, lessons: [...words.get(word.toLowerCase())?.lessons ?? [], lesson] });
 export const glossary = [...words.values()].sort((a, b) => a.word.localeCompare(b.word, 'en'));

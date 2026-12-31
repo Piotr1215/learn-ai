@@ -7,7 +7,7 @@ import { display, sheetLines, sheetRecipe, typedLine } from './model-path.js';
 import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, replyCards, resultLine, trainingNotes } from './model-report.js';
 import { prediction } from './model-history.js';
 import { connectPicker, promptText, wordPicker } from './word-picker.js';
-import { course } from './course.js';
+import { allActivities as course } from './course.js';
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
   `<option value="${e(value)}"${String(value) === String(selected) ? ' selected' : ''}>${e(name)}</option>`).join('')}</select></label>`;

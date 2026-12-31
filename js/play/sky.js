@@ -51,7 +51,7 @@ const wrong = (i, word) => `“${filled(i, word)}” Would anybody write that?`;
 
 function fill(s) {
   const goal = 'Build a map for autocomplete. Pick two stars that could fill the same gap. Watch where they move.';
-  if (s.filled === 3) return { goal, board: look(night(s, { ties: [0, 1, 2].map(pair) }) + said(s.library ? 'The three pairs are close neighbours now.' : 'Three pairs have moved towards each other.')) + (s.library ? go('step', '1', 'Go back to the kitten in the snow') : go('library', 'all', 'Let the sky read a whole library')),
+  if (s.filled === 3) return { goal, board: look(night(s, { ties: [0, 1, 2].map(pair) }) + said(s.library ? 'The three pairs are close neighbours now.' : 'Three pairs have moved towards each other.')) + (s.library ? go('step', '1', 'Try a sentence about the kitten') : go('library', 'all', 'Let the sky read a whole library')),
     hint: s.library ? 'Nobody has explained a word' : 'Each gap pulled a little', head: s.library ? 'Groups have formed.' : 'Three pairs are on the move.',
     copy: s.library ? '<p>Animals, things on wheels, drinks. You never said what a word means. You only said where it can stand.</p><p>Look for “milk” and “cat”. They often turn up in one sentence, and yet they’re far apart. No gap takes both of them.</p>' : '<p>One sentence doesn’t move a star far. A library has many thousands of gaps, and each one pulls a little.</p>' };
   const i = s.filled, last = i && pair(i - 1);
@@ -62,11 +62,11 @@ function fill(s) {
 
 function borrow(s) {
   const board = (end) => look(night(s, { lit: ['cat', 'kitten'], ties: [pair(0)] }) + notes(['A note from the library', 'The cat drinks milk.'], ['Nobody has written this yet', `The kitten drinks ${end}`]));
-  const goal = 'The counter had no row for “kitten is”. Can we use the cat’s examples to help?';
+  const goal = 'Use the map to predict what comes after “The kitten drinks”.';
   if (!s.guess) return { goal, board: board('…') + `<div class="row">${choice('guess', 'milk', 'milk')}${choice('guess', 'diesel', 'diesel')}${choice('guess', 'none', 'nothing, no note says it')}</div>`,
     hint: 'No note says what kittens drink', head: 'What will a model with this sky write?', copy: '<p>It learns from the note about the cat. Then it has to go on from “kitten”.</p>' };
   return { goal, board: board('<mark>milk</mark>.') + go('step', '2', 'Read the next note'), hint: 'What’s learned for one star helps its neighbour', head: 'The kitten drinks milk.',
-    copy: `<p>${s.guess === 'milk' ? 'You trusted the neighbourhood.' : s.guess === 'none' ? 'That was true in the snow. The sky changes it.' : 'The diesel belongs to the bus, and that’s on the other side of the sky.'} A model calculates with places. It stores each one as a row of numbers, called an <b>embedding</b> or a <b>vector</b>. In our sky the kitten borrows a path from its nearest neighbour, the cat. A real model can favour similar next words without copying one path exactly.</p><p>One example can now help with a sentence the model has never seen.</p>` };
+    copy: `<p>${s.guess === 'milk' ? 'You trusted the neighbourhood.' : s.guess === 'none' ? 'The sky can use the cat’s example even without a note about kittens.' : 'The diesel belongs to the bus, and that’s on the other side of the sky.'} The sky uses its nearest neighbour, the cat. Your model gives each word a list of numbers called a <b>vector</b>. The list it learns for a word is its <b>embedding</b>. Similar lists can help it make similar guesses.</p><p>One example can now help with a sentence the model has never seen.</p>` };
 }
 
 function opposites(s) {
@@ -84,7 +84,7 @@ function opposites(s) {
 function bat(s) {
   const both = s.read.length === 2, one = s.read[0];
   const board = look(night(s, { lit: ['bat'], ties: both ? [['bat', 'cat'], ['bat', 'racket']] : one ? [['bat', one === 'cave' ? 'kitten' : 'racket']] : [] }) + (one ? notes(...s.read.map((x) => [both ? 'Pulls from one side' : 'This note pulls', reads[x]])) : ''));
-  if (both) return { goal: 'One word, two meanings. Which clue in each note tells you what “bat” means?', done: true, board: board + more('Look into the sky of a real model', '<p>We looked up some of these words in Qwen3 0.6B. “Hot” and “cold” are even closer there than “cat” and “kitten”. “Cat” and “milk” are far apart. The nearest star to “sofa” that isn’t just another form of it is “couch”.</p>'),
+  if (both) return { goal: 'One word, two meanings. Which clue in each note tells you what “bat” means?', done: true, why: 'Now train your own model. It will read what the cat and the bus drink. Can it finish “The kitten drinks” without practising that line?', board: board + more('Look into the sky of a real model', '<p>We looked up some of these words in Qwen3 0.6B. “Hot” and “cold” are even closer there than “cat” and “kitten”. “Cat” and “milk” are far apart. The nearest star to “sofa” that isn’t just another form of it is “couch”.</p>'),
     hint: 'Each star has one place', head: 'The bat hangs in between.',
     copy: '<p>The star is the same in both notes. “Cave” suggests an animal. “Ball” suggests a piece of sports equipment.</p><p><b>The starting place a model learns for a piece of text is its embedding.</b> Training moves it when doing so helps the model predict. The model still needs a way to use the words around it.</p>' };
   return { goal: 'One star is left. Two notes mention it.', board: board + `<div class="row">${Object.entries(reads).filter(([x]) => x !== one).map(([x, words]) => choice('read', x, `“${words}”`)).join('')}</div>`,
@@ -93,7 +93,7 @@ function bat(s) {
 
 export const rows = {
   needs: [],
-  puzzle: [{ commit: ['guess'], reveals: [{ text: 'A model calculates with places', invented: true }] }, { commit: ['bet'], reveals: [{ text: 'The opposites are neighbours', invented: true }] }],
+  puzzle: [{ commit: ['guess'], reveals: [{ text: 'The kitten drinks milk.', invented: true }] }, { commit: ['bet'], reveals: [{ text: 'The opposites are neighbours', invented: true }] }],
   start: () => ({ at: 0, filled: 0, pick: '', miss: '', library: false, guess: '', bet: '', swap: false, read: [], was: null }),
   act(s, act, value) {
     const still = { ...s, was: null }, moves = { ...s, was: sky(s) };

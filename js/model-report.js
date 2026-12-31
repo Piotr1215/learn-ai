@@ -2,7 +2,7 @@
 // runs the same question on two real sets of weights.
 import { escape as e } from './html.js';
 import { keyboard } from './data.js';
-import { ask, encode, LONGEST } from './shared-model.js';
+import { ask, encode, LONGEST, SIZE } from './shared-model.js';
 import { count } from './tiny.js';
 import { examScore } from './model-exam.js';
 import { prediction, earlierProbe } from './model-history.js';
@@ -147,8 +147,45 @@ export function resultLine(before, after, probe, recipe, own=false) {
   const likelihood=old==null ? '' : `<p class="sub">Chance of “${e(top(after,b))}”${cards.length?' as the first word':''} · ${pct(old)} before → ${pct(b.share)} after</p>`;
   return `<p class="measure-caption">Your model’s ${cards.length?'reply':'next word'}</p>${sample(probe.text,now)}<p>${e(said)}</p>${likelihood}${evidence}${cards.length?`<p class="sub">${replyNote}</p>`:''}`;
 }
+// Substitute just the input representation. The spelling, output table,
+// positions, and the original model are unchanged.
+const nouns = ['kitten','cat','bus'];
+const row = (model,noun) => {
+  const offset = model.words.indexOf(noun)*SIZE;
+  return model.weights.word.slice(offset,offset+SIZE);
+};
+export function tryRow(round, noun) {
+  if (round?.recipe.id!=='embeddings' || !nouns.includes(noun)) return;
+  const { after:model, recipe:{ probes:[probe] } } = round;
+  const word = model.weights.word.slice();
+  word.set(row(model,noun),model.words.indexOf('kitten')*SIZE);
+  const copy = { ...model, weights:{ ...model.weights, word } };
+  return ask(copy,probe.text);
+}
+export function rowResult(round,noun) {
+  const answer=tryRow(round,noun);
+  if (!answer) return '';
+  const {after,recipe:{probes:[probe]}}=round;
+  const result=sample(probe.text,top(after,answer));
+  const other=top(after,ask(after,probe.text));
+  const note = noun==='kitten' ? 'This is your trained model’s own guess. It never practised this line.' :
+    (answer.word===ask(after,probe.text).word ? `It still chose “${other}”. More than one word contributes to a guess.` :
+      `Only the row of numbers for “kitten” changed. That was enough to change the guess.`);
+  return `${result}<p class="sub">${e(note)}</p>`;
+}
+function embeddingResult(round) {
+  const values = nouns.map(noun=>`<p><b>${noun}</b> ${Array.from(row(round.after,noun),n=>decimal(n,2)).join(' · ')}</p>`).join('');
+  return `<p>Your model learned a row of ${SIZE} numbers for each word. Try using a different row for “kitten” on a copy.</p>
+    <div class="row row-trial" role="group" aria-label="Use the numbers for">
+      ${nouns.map(word=>`<button type="button" class="choice" data-go="embedding" data-value="${word}" aria-pressed="${word==='kitten'}">${word}</button>`).join('')}
+    </div><div class="row-answer" role="status">${rowResult(round,'kitten')}</div>
+    ${moreNumbers('Compare the three embeddings',`<div class="row-values">${values}</div><p class="sub">The same ${SIZE} positions in each row, rounded to two decimal places. Your saved model keeps all the digits.</p>`)}`;
+}
+
 export function roundResult(round, { second = false, since } = {}) {
   const { recipe, after } = round, before = since ?? round.before, [probe, other] = recipe.probes;
+  if (recipe.id==='embeddings') return `<div class="training-result" data-round="${after.round}">
+    <p class="kicker">Your own model · test a different embedding</p>${embeddingResult(round)}</div>`;
   const { changed, all } = changedWeights(before,after);
   const lines = recipe.id === 'test' ? examMarks(round) : replyView(round,probe) || resultLine(before,after,probe,recipe) + (second && other ? resultLine(before,after,other,recipe) : '');
   const what = recipe.adapter ? 'Only the add-on changed. The original weights are still there.' :

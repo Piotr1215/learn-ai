@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { course, parts } from '../js/course.js';
+import { allActivities as course, parts } from '../js/course.js';
 import { examples } from '../js/examples.js';
 import { catalogue, codeSection, notebook } from '../js/notebook.js';
 import { execute, runtime, inputLimit } from '../js/sandbox.js';
@@ -24,7 +24,7 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
   assert.equal(new Set(book.cells.map(c => c.id)).size, 3 * course.length);
   assert.equal(book.cells.length, course.length * 3);
   assert.equal(Object.keys(examples).length, course.length);
-  for (const lesson of course) {
+  for (const [indexInBook, lesson] of course.entries()) {
     const { number, slug } = lesson;
     const example = examples[slug];
     const page = codeSection(lesson, false);
@@ -42,7 +42,7 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
       assert.match(page, /<details class="file-notebook"><summary>Optional[^]*data-cell="download"[^]*<\/details>/);
     }
     assert.match(page, /MicroPython/);
-    const notes = book.cells[(number - 1) * 3 + 2].source;
+    const notes = book.cells[indexInBook * 3 + 2].source;
     if (slug === 'library') assert.doesNotMatch(notes, /library\.py/);
     else {
       assert.ok(notes.includes(`python/${slug}.py`));
@@ -53,7 +53,7 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
     assert.match(page, /Python · browser example/);
     assert.doesNotMatch(page, /<details class="notebook" open/);
     assert.match(codeSection(lesson, true), /<details class="notebook" open/);
-    const cell = book.cells[(number - 1) * 3 + 1];
+    const cell = book.cells[indexInBook * 3 + 1];
     assert.equal(cell.cell_type, 'code');
     assert.equal(cell.source, example.code);
     const result = execute(mod, cell.source);

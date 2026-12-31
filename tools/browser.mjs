@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { background } from '../js/instructions.js';
 import { ModelHistory } from '../js/model-history.js';
-import { course } from '../js/course.js';
+import { course, allActivities, parts, lessonLabel } from '../js/course.js';
 import { examples } from '../js/examples.js';
 import { changed } from '../js/notebook.js';
 import { execute, runtime } from '../js/sandbox.js';
@@ -22,9 +22,9 @@ const python = new WebAssembly.Module(readFileSync(new URL(runtime, new URL('js/
 const shared = process.argv[2] === 'shared';
 // 2/3 plays the second third of the lessons. CI plays the thirds at the same time.
 const third = process.argv[2]?.match(/^(\d+)\/(\d+)$/);
-const picked = shared ? ['library'] : third ? course.filter((_, i) => i % third[2] === third[1] - 1).map(l => l.slug) : process.argv.slice(2);
+const picked = shared ? ['library'] : third ? allActivities.filter((_, i) => i % third[2] === third[1] - 1).map(l => l.slug) : process.argv.slice(2);
 assert(!third || picked.length, 'That part holds no lessons');
-const lessons = course.filter(l => !picked.length || picked.includes(l.slug));
+const lessons = allActivities.filter(l => !picked.length || picked.includes(l.slug));
 for (const slug of picked) assert(lessons.some(l => l.slug === slug), `Unknown lesson: ${slug}`);
 const paths = lessons.map(({ play, slug, number }) => {
   const data = recordings(play.needs ?? []);
@@ -139,7 +139,12 @@ async function playAt(browser, width, height, colorScheme) {
     for (const { slug, number, path: example, play, data } of paths) {
       here = slug;
       await page.goto(`${origin}/#${slug}-${stage ? 'stage' : 'try'}`);
-      await page.waitForFunction(n => document.querySelector('.lesson .kicker')?.innerText.startsWith(`Lesson ${n} ·`) && document.querySelector('.artboard'), number);
+      const lesson = allActivities.find(x=>x.slug===slug);
+      await page.waitForFunction(name => document.querySelector('.lesson .kicker')?.innerText===name && document.querySelector('.artboard'), `${lessonLabel(lesson)} · ${lesson.name}`);
+      if (!stage) {
+        assert.equal(await page.locator('.steps summary').innerText(), `Stage ${lesson.part+1} of ${parts.length} · ${parts[lesson.part].title}`);
+        assert(await page.locator('header .model-link').isVisible());
+      }
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark');
       // Earlier training can reverse the helpful direction. Walk the
@@ -154,7 +159,9 @@ async function playAt(browser, width, height, colorScheme) {
         if (!stage) {
           // A background lesson says so and has no bar, because nothing in it changes the model.
           assert.equal(await page.locator('.model-section > summary').count(), background[slug] ? 0 : 1);
-          assert.match(await page.locator('.model-now').innerText(), background[slug] ? /doesn’t train your model/ : /train/);
+          const note = await page.locator('.model-now').innerText();
+          if (lesson.part === parts.length - 1) assert.match(note,/Inference keeps your weights fixed/);
+          else assert.match(note, background[slug] ? /doesn’t train your model/ : /train/i);
         }
         for (const selector of ['.goal-purpose','.instructions-now']) {
           const line = page.locator(selector);
@@ -195,6 +202,19 @@ async function playAt(browser, width, height, colorScheme) {
               }
             }
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
+            if (slug==='rows') {
+              here='change just the embedding in a copy';
+              const original=await page.locator('.row-answer mark').innerText();
+              const weights=await page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1'));
+              for (const word of ['bus','cat','kitten']) {
+                const option=page.locator(`[data-go=embedding][data-value="${word}"]`);
+                await (touch?option.tap():option.click());
+                assert.equal(await option.getAttribute('aria-pressed'),'true');
+                assert.equal(await page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1')),weights);
+                assert(await page.locator('.row-answer mark').isVisible());
+              }
+              assert.equal(await page.locator('.row-answer mark').innerText(),original);
+            }
             if (['library','model'].includes(slug)) {
               here = `${slug} opens the training round under the exercise`;
               const opener = page.locator('.exercise-model [data-inside]');
@@ -252,11 +272,15 @@ async function modelAt(browser, width, height, colorScheme) {
   let here = 'entry';
   try {
     await page.goto(`${origin}/#home`);
+    await page.locator('.course-route').waitFor();
+    assert.deepEqual(await page.locator('.course-route b').allTextContents(),parts.map(p=>p.title));
+    assert.equal(await page.locator('.course-route a').last().getAttribute('href'),'#next');
+    await clean();
     await tap('.hero .primary');
     await page.locator('.lesson .stage .task').waitFor();
     assert.equal(await page.evaluate(()=>location.hash),'#library');
     assert(await page.locator('.lesson .real .sources').isVisible());
-    assert.equal(await page.locator('.foot .primary').getAttribute('href'),'#model');
+    assert.equal(await page.locator('.foot .primary').getAttribute('href'),'#pieces');
     await tap('.model-section > summary');
     await page.locator('.model-inside').filter({hasText:'haven’t trained your model in this lesson yet'}).waitFor();
     here='weights';
@@ -342,7 +366,7 @@ async function modelAt(browser, width, height, colorScheme) {
     await page.goto(`${origin}/#facts`);
     await page.locator('[data-find-fact]').fill('backpropagation');
     assert(await page.locator('[data-fact="backpropagation"]').isVisible());
-    assert.equal(await page.locator('[data-fact]').count(),course.length);
+    assert.equal(await page.locator('[data-fact]').count(),allActivities.length);
     await clean();
     here='final quiz';
     await page.goto(`${origin}/#whole-quiz`);

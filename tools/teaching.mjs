@@ -196,7 +196,7 @@ export const compare = (now, old) => {
 };
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
-  const { course } = await import('../js/course.js'), found = survey(course), [option] = process.argv.slice(2);
+  const { allActivities: course } = await import('../js/course.js'), found = survey(course), [option] = process.argv.slice(2);
   const { added, paid } = compare(table(found), debts());
   if (option === '--paid') {
     // Removes what has been repaired. It never adds anything.

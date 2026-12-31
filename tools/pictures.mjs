@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
-import { course } from '../js/course.js';
+import { allActivities as course } from '../js/course.js';
 import { start } from '../js/shared-model.js';
 import { along, recordings } from './teaching.mjs';
 import { walk } from './storyboard.mjs';
@@ -24,6 +24,12 @@ try {
       const { pathname } = new URL(route.request().url()), file = join(root, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
       return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
     });
+    if (slug==='rows' && !view) {
+      await page.goto('http://learn.test/#home');
+      await page.locator('.course-route').waitFor();
+      await page.evaluate(()=>document.fonts.ready);
+      await page.screenshot({path:join(folder,`${width}-home.png`),fullPage:true});
+    }
     await page.goto(`http://learn.test/#${slug}${view}`);
     await page.locator('.stage .task').waitFor();
     let n = 0;
@@ -32,6 +38,7 @@ try {
       await page.waitForTimeout(200);
       await page.locator(part).first().screenshot({ path: join(folder, `${width}-${String(n++).padStart(2, '0')}.png`) });
     };
+    if (!view) await page.screenshot({path:join(folder,`${width}-opening.png`)});
     await save();
     for (const { press } of path) {
       if (!press) break;
@@ -44,6 +51,10 @@ try {
       await train.click();
       await page.locator('.model-section[open] .model-answer').waitFor();
       await save();
+      if(slug==='rows') {
+        await page.locator('[data-go=embedding][data-value=bus]').click();
+        await save('.exercise-model');
+      }
       await save('.model-section');
       const picker = page.locator('.try-line .word-bank:not([hidden])');
       if (await picker.count()) {

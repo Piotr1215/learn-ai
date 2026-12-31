@@ -26,7 +26,7 @@ const grade = (state) => full.filter((i) => state.answers[i] !== undefined && ex
 const wrong = (state) => full.filter((i) => state.answers[i] !== undefined && !expect(i, state.answers[i]));
 // Keep the bank in its original order so saved answers replay against
 // the same questions. Derive their review links and groupings from the course.
-const parts = chapters.slice(0, -1).map(chapter => chapter.title);
+const parts = chapters.map(chapter => chapter.title);
 const inPart = n => chapters.findIndex(chapter => chapter.jobs.some(([slug]) => numberOf(slug) === n));
 const reviewLink = (i, bank) => {
   const {slug} = lessons[i];

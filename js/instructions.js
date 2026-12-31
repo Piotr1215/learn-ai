@@ -1,5 +1,7 @@
 // Why this job matters and what the reader can do on the first screen of
 // the full activity. Later screens supply their own instructions.
+import { chapters } from './structure.js';
+const inference = new Set(chapters.at(-1).jobs.map(([slug])=>slug));
 const jobs = {
   library: ['Prepare a file of facts and advice for your first training run.',
     'Collect the sample pages. Then choose which ones your model should learn from.'],
@@ -71,7 +73,7 @@ const jobs = {
 // Lessons that explain something a reader needs to know, but don't train the reader's model.
 // tests/kinds.test.mjs compares this list with what each exercise really does.
 export const background = {
-  next: 'It shows how a trained model writes a reply.',
+  next: 'You choose each word from a recorded model’s suggestions.',
   pieces: 'It shows what a model needs before it can read your text.',
   transformer: 'It shows what kind of model you’re training.',
   history: 'It shows where the ideas in this course come from.',
@@ -87,8 +89,11 @@ export const background = {
   attacks: 'It shows how an app limits what a trained model can give away.',
   whole: 'It uses the weights you trained in the other lessons to write a reply.',
 };
-export const modelNow = slug => background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
-  slug === 'rows' || slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :
+export const modelNow = slug => inference.has(slug) ? `Inference keeps your weights fixed. ${background[slug]}` :
+  background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
+  slug === 'library' ? 'Try a first training run on the text you keep. We’ll open the model and see how it works in the next stage.' :
+  slug === 'rows' ? 'You’ll train it on sentences about cats and buses, then test it on a kitten.' :
+  slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :
   slug === 'counting' ? 'You train it on the same lines as the counter.' :
   slug === 'exam' ? 'You test it, then train it on more examples.' :
   slug === 'loss' ? 'You train it on the dog sentence, then correct its guess for the cat.' :
@@ -99,7 +104,7 @@ export const firstMove = slug => jobs[slug][1];
 export function instruction(lesson, view, state, data) {
   if (lesson.slug==='exam' && view.goal) return view.goal;
   if (state.quiz) return view.goal || 'Choose the answer you would give a friend. Read the explanation before you go on.';
-  if (view.done) return 'Compare your result with the goal. Continue when you’re ready.';
+  if (view.done) return lesson.slug === 'whole' ? 'Take the final quiz or read how the model wrote its answer.' : 'Read the explanation below or continue to the next lesson.';
   const first = lesson.play.start();
   if (view.at === first.at && (view.goal === lesson.play.draw(first, data).goal) && !view.pulse && !state.running) {
     return firstMove(lesson.slug);

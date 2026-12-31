@@ -1,5 +1,5 @@
 // The start page with the curriculum, and the text behind “About”: what you will learn, how the course is built and where its numbers come from.
-import { course, parts } from './course.js';
+import { course, parts, experiments } from './course.js';
 import { numberOf } from './structure.js';
 
 const answers = [
@@ -8,8 +8,22 @@ const answers = [
 ];
 const words = ['Token', 'Loss', 'Gradient descent', 'Backpropagation', 'Embedding', 'Attention', 'Transformer', 'BERT', 'GPT', 'Pretraining', 'Fine-tuning', 'RLHF', 'Reasoning', 'LoRA', 'Context window', 'Prompt injection'];
 
+// The route and the expanded curriculum use the same order and the
+// same completion records. Optional experiments never advance the count.
+const route = (done, active) => `<section class="course-route" aria-label="Course curriculum">
+  <h2>${parts.length} stages · ${course.length} lessons</h2>
+  <ol>${parts.map((part,p) => {
+    const list=course.filter(l=>l.part===p), count=list.filter(l=>done.includes(l.slug)).length;
+    return `<li><a href="#${list[0].slug}"${p===active?' aria-current="step"':''}>
+      <span class="route-number" aria-hidden="true">${count===list.length?'✓':p+1}</span>
+      <span><b>${part.title}</b><span class="route-length">Lessons ${list[0].number} to ${list.at(-1).number}${count?`, ${count} done`:''}</span>
+      <span class="route-explain">${part.brief}</span></span></a></li>`;
+  }).join('')}</ol>
+</section>`;
+
 export const home = ({ last, done, lost, rounds = 0, hasFile = false }) => {
-  const previous = course.find(x => x.slug === last);
+  const saved = experiments.find(x=>x.slug===last)?.parent ?? last;
+  const previous = course.find(x => x.slug === saved);
   const at = previous && done.includes(previous.slug) ? course[previous.number] ?? previous : previous;
   const empty = at?.number > 1 && !rounds && !hasFile;
   const first = `<a class="primary" href="#${course[0].slug}">Start with lesson 1</a>`;
@@ -17,26 +31,18 @@ export const home = ({ last, done, lost, rounds = 0, hasFile = false }) => {
   const note = empty ? 'Your place was saved. This tab has no model yet. Start at lesson 1 to train one, or return to your place.' :
     'No account or coding needed. Your model and its training examples stay in this tab.';
   return `<div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
-      <p>Build a tiny language model from scratch. Choose what it reads, teach it with your own examples and find out where it goes wrong. In every lesson you make a choice and see what it does.</p>
+      <p>Build a tiny language model from scratch. Start with a file of text, teach the model to predict the next word and watch its guesses change. By the end you’ll be able to follow a reply from the first word to the last.</p>
       <div class="row">${!at || empty ? first : ''}${resume}</div>
       <p class="sub">${note}${lost ? ' This browser could not save your place.' : ''}</p>
-      <nav class="learn-more" aria-label="Course resources"><a href="#tlm">Your model${rounds ? ' · Round ' + rounds : ''}</a><a href="#python">Python experiments</a><a href="#facts">Facts and sources</a><a href="#whole-quiz">Final quiz</a></nav></div>
-      <figure class="two-pages">
-        <figcaption>What will your model suggest?</figcaption>
-        <div><h2>Your examples</h2><p>In the morning I drink <mark>coffee</mark>.</p><p>When it’s cold I drink <mark>tea</mark>.</p></div>
-        <div><h2>A new sentence</h2><p>On a cold morning I drink <mark>…</mark></p><p>Both clues fit. Can one more example change its mind?</p></div>
-      </figure></div>
+      <nav class="learn-more" aria-label="Course resources"><a href="#python">Python experiments</a><a href="#facts">Facts and sources</a><a href="#whole-quiz">Final quiz</a></nav></div>
+      ${route(done,at?.part ?? 0)}</div>
 
     <section class="why"><h2>Why I made this course</h2>
       <p>People and language models learn in very different ways. The basic ideas behind AI are easy to mix up. I notice it again and again when I talk with developers, non-technical colleagues and people at conferences. I made this course to help untangle them. When we know how these tools work, it’s easier to think critically about what they tell us.</p>
       <p>The course was hugely inspired by Andrej Karpathy’s videos: the series <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ">Neural Networks: Zero to Hero</a> and the talk <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs</a>.</p></section>
 
-    <section class="groups"><h2>Course curriculum</h2>
-      <p>Your tiny model runs in this browser. Where we need a larger model, we use recordings from Qwen3 0.6B and others. You can also open Python in any lesson.</p><ol>${parts.map((part, p) => {
-    const list = course.filter((x) => x.part === p);
-    const ready = list.filter((x) => done.includes(x.slug)).length;
-    return `<li><a href="#${list[0].slug}"><span><span class="kicker">Part ${p + 1}</span><b>${part.title}</b><span>${part.brief}</span><span class="sub">${list.length > 1 ? `Lessons ${list[0].number} to ${list.at(-1).number}` : `Lesson ${list[0].number}`}${ready ? `, ${ready} done` : ''}</span></span></a></li>`;
-  }).join('')}</ol></section>`;
+    <section class="why"><h2>What runs in your browser</h2>
+      <p>Your model trains here in this tab. The menu link <a href="#tlm">Your model</a> shows what it has learned so far. Where a lesson needs a larger model, you’ll see recordings from Qwen3 0.6B and others. You can try Python under each exercise.</p></section>`;
 };
 
 // The day in sources.md on which the sources were last checked. A test compares the two.
@@ -47,12 +53,12 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <ul class="answers">${answers.map(([q, slug]) => `<li>${q} <a href="#${slug}">Lesson ${numberOf(slug)}</a></li>`).join('')}</ul>
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
-      <p>Prepare your examples in <a href="#library">lesson 1</a>. Then train one model in this tab. <a href="#tlm">Look inside</a> to compare its guesses and its numbers across rounds. Reloading keeps your model. Closing the tab ends that training session. The course remembers your place and quiz separately.</p>
-      <p>In <a href="#preference">lesson ${numberOf('preference')}</a> you choose the replies you like. A second model learns your taste and trains the first one.</p>
+      <p>In <a href="#library">lesson 1</a> you collect examples and train a model in your browser. <a href="#tlm">Look inside</a> to compare its guesses and its numbers before and after each training. Reloading keeps your model. Closing the tab ends that training session. The course remembers your place and quiz separately.</p>
+      <p>In <a href="#preference">lesson ${numberOf('preference')}</a> you choose the replies you like. A second model learns what you prefer and scores the replies.</p>
       <p>That second model is a separate calculation. Your own model practises the reply it liked best.</p></section>
-    <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. Each lesson also links to a full Python program to run from a local copy of the course. <a href="#python">Browse the experiments</a>.</p></section>
+    <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. The optional notebook includes your edits. <a href="#python">Browse the experiments</a>.</p></section>
     <section><h3>Course structure</h3>
-      <p>The course has ${course.length} lessons in ${parts.length} parts. If you start in the middle, the glossary explains the words from earlier lessons.</p>
+      <p>The course has ${course.length} lessons in ${parts.length} stages. The optional experiments let you go further without adding to your lesson count. If you start in the middle, the glossary explains the words from earlier lessons.</p>
       <p>One small model stays with you through the course. When an exercise ends with examples it can practise, you can train it on them. Training changes its numbers. Testing leaves them alone. Some lessons also show recorded replies from larger models. You can open any lesson on its own.</p>
       <ol class="how"><li><b>Your goal</b> explains which problem you’ll solve.</li><li><b>What to do</b> shows how to try it. If you get stuck, open Help me understand for a hint.</li><li><b>What happened</b> explains the idea behind the exercise. When you train, compare the same line before and after.</li><li><b>In a real model</b> gives facts about large models, with the sources.</li></ol>
       <p>You can look up an idea in <a href="#facts">Facts and sources</a> and try a fresh example in the <a href="#whole-quiz">final quiz</a>.</p></section>

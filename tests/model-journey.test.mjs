@@ -2,7 +2,7 @@
 // model. The history, prediction and numbers must agree on which one it did.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { course } from '../js/course.js';
+import { course, allActivities } from '../js/course.js';
 import { keyboard } from '../js/data.js';
 import { purpose, firstMove } from '../js/instructions.js';
 import { count } from '../js/tiny.js';
@@ -325,7 +325,7 @@ test('looking inside respects vocabulary growth, adds real contributions and onl
 });
 
 test('every lesson has a goal, a first move and a problem that leads to the next lesson',()=>{
-  for(const {slug} of course){
+  for(const {slug} of allActivities){
     assert.match(questions[slug],/\?$/);
     if(slug!=='whole') assert(openProblem[slug]?.length>20,slug);
     for(const phrase of [purpose(slug),firstMove(slug)]) assert(phrase?.length>5,slug);
@@ -373,8 +373,8 @@ test('training continues on the same weights, and the exercise says what changed
     book=new ModelHistory(storage);
     assert.deepEqual(pack(book.model),pack(r.after));
   }
-  assert.deepEqual(trained,['drinks','extra','neuron','layer','correction','correction','test','banks','reading','scale','preference','practice','replies','lora']);
-  noHoles(inspect(book,{end:12,start:0,table:'word',row:null,col:null}));
+  assert.deepEqual(trained,['embeddings','drinks','extra','neuron','layer','banks','reading','correction','scale','replies','preference','practice','lora']);
+  noHoles(inspect(book,{end:trained.length-1,start:0,table:'word',row:null,col:null}));
   assert.doesNotMatch(inspector(book,{},null),/<h1|model-back/,'inside a lesson the view has no page title and no way back');
   assert.match(inspector(new ModelHistory(tab()),{},null),/hasn’t practised anything yet/);
 });
@@ -390,7 +390,7 @@ test('a learner can inspect or copy a question without a service, a secret, or a
   assert.doesNotMatch(plain,/data-browser-help|<script|https?:\/\//);
   assert.match(helpPage(input,true),/data-browser-help/);
   assert.match(promptFor({...input,result:true}),/Explain what changed/);
-  assert.equal(factsPage('',()=>'<a>Evidence</a>').match(/data-fact="/g).length,course.length);
+  assert.equal(factsPage('',()=>'<a>Evidence</a>').match(/data-fact="/g).length,allActivities.length);
 });
 
 test('the first guess is inspectable with the exact selected entries before any training',()=>{

@@ -30,7 +30,7 @@ export const questions = {
   chances: 'Why can the same model give a different answer each time?',
   bert: 'What if the clue comes after the missing word?',
   reading: 'Who supplies the right answer for every word in a book?',
-  scale: 'Should we spend the next hour on new text or repeat the old text?',
+  scale: 'What does it take to train a frontier model?',
   base: 'Can we show a pattern without retraining the model?',
   replies: 'How can we keep a style without repeating the instructions?',
   preference: 'How does a model learn what people like?',
@@ -46,38 +46,38 @@ export const questions = {
 // The result on this page is the reason for the next experiment. A link
 // alone cannot tell a beginner why a different problem follows this one.
 export const openProblem = {
-  library: 'Your model has practised the lines you chose. Next we’ll look inside as it learns from two new examples.',
-  model: 'Your model adds one word and stops. A chat writes whole replies.',
-  next: 'Your model has a list of the words it practised. Type any other word, and it can’t read your sentence.',
-  pieces: 'Your message is a row of numbers now. The model still has to get from those numbers to an answer.',
-  transformer: 'A rule, a neuron, a network, a transformer. Each one solved what the last one couldn’t, and that took people about seventy years.',
-  history: 'Every program that learns does it by getting things wrong first. To improve, it has to know how wrong it was.',
-  neuron: 'The neuron adds up single words. “My mug is not broken” has the word “broken” in it, too.',
-  layer: 'Your network only knows which words are in a message. It doesn’t know what belongs to what.',
-  loss: 'Loss tells us how bad a guess was. It doesn’t tell us what to change.',
-  descent: 'We found a direction for one weight. Repeating those tests for every weight would be slow.',
-  backpropagation: 'The cat sentence and the dog sentence share weights. A big correction for the cat might spoil the dog’s answer.',
+  library: 'Your model read the words in your file. A new word can be missing from its word list.',
+  model: 'In the picture we chose two clues. A real message can have dozens, and we don’t know in advance which ones matter.',
+  next: 'Each step gives a choice of possible words. Your chat app has to pick one.',
+  pieces: 'Each token has an ID. The numbers tell us which two words are “cat” and “kitten”, but give no hint that they’re related.',
+  transformer: 'A transformer can use clues from other positions. Which positions it can see depends on what we train it to do.',
+  history: 'We have a model that can make a prediction. To teach it we need a huge supply of examples with answers.',
+  neuron: 'One neuron can give “broken” a strong push. The same word appears in “My mug is not broken”.',
+  layer: 'The network can combine clues, but loses their order. Swap “mug” and “lid” and it still gives the same answer.',
+  loss: 'The loss tells us how far off the model was. Which of its many numbers should we change, and in which direction?',
+  descent: 'We found the downhill direction for one weight. Repeating those tests for every weight would be slow.',
+  backpropagation: 'Now we can correct many weights together. Repeating that work over a whole library takes time and computing power.',
   stride: 'We keep checking the same lines we train on. A good score there can hide a problem.',
   exam: '“The cat is” and “The dog is” both end in “is”. How did our model know to give them different endings?',
   counting: 'There is a count for “cat is” and none for “kitten is”. Can a model use the cat examples to help with a kitten?',
-  rows: 'Each word has its own numbers. The model still needs to decide which earlier words to use here.',
-  attention: 'Our model shares out its attention in just one way at a time.',
+  rows: 'One set of numbers can stand for a whole word. That leaves a surprising gap when you ask about the letters inside it.',
+  attention: 'Attention brings clues together. Sometimes a clue only makes sense once the model has worked out who or what it refers to.',
   heads: 'Several heads can collect clues at once. The model can also work on those clues in stages.',
-  layers: 'The final layer gives each possible word a score. A chat still has to choose one.',
-  chances: 'Every guess so far has used only the text before the next word. Filling a gap is different.',
-  bert: 'Both completing a line and filling a gap need many examples with known answers.',
-  reading: 'A single page supplies examples, but rereading it may leave whole topics out.',
-  scale: 'Training takes time. Sometimes we need the model to do something different just once.',
-  base: 'It goes on with the text, but nobody has told it which replies people like.',
-  replies: 'The style is in the weights now. Another team may want the same model without it.',
-  preference: 'Our model practises what gets the best mark, true or not. Some answers can be checked by a program.',
-  practice: 'Rewards made the model better at a job. Your own team may just want it to answer in your style.',
-  lora: 'We can now teach a preference. A preference is different from a fact we can verify.',
-  sure: 'For facts, the model may need evidence from earlier in the chat.',
-  memory: 'Even the words that fit may hide a detail the model needs.',
-  uneven: 'We could count the letters exactly with a few lines of code.',
-  tools: 'Giving a model access to a program lets it do more. Some actions need permission.',
-  attacks: 'We’ve seen jobs for both the app and the model. Let’s follow them through one complete answer.'
+  layers: 'Each layer works on the previous layer’s result. It took decades of experiments to put these ideas together.',
+  chances: 'Choosing a different word can change the whole reply. You can also guide the reply by changing what you put in the message.',
+  bert: 'A writer can only use the words it has seen so far. Some of them are far more useful than others.',
+  reading: 'The text supplies the right word. At first the model gets almost every guess wrong. Counting right answers can hide progress.',
+  scale: 'A model trained to continue text can continue a question with another question. We want it to give a helpful answer.',
+  base: 'An example can steer the model towards an answer that fits the pattern. It can still fill in a detail you never gave it.',
+  replies: 'Examples teach a style. Sometimes you can recognise the better answer long before you can write an ideal one yourself.',
+  preference: 'People can compare replies. For some tasks we can check a result automatically, but the check has to reward the right thing.',
+  practice: 'Training changes the model for everyone who uses those weights. We may want a version for just one task.',
+  lora: 'The model is trained. From now on we’ll use its current weights to write replies.',
+  sure: 'One way to check a claim is to give the model the original text. A long document may not fit beside your question.',
+  memory: 'Finding a passage gives the model evidence. For an exact calculation, we can give it a program to do the work.',
+  uneven: 'The pieces a model sees matter. Even when it can read every word, two words may point to different answers.',
+  tools: 'A program can help the model count letters. What happens when a document tells it to do something you never requested?',
+  attacks: 'Now you’ve seen what the model does and what the app controls. Follow one reply through the whole process.',
 };
 export const needs = { ...laterNeeds, pieces: ['joins'], heads: ['look-back'], layers: ['stop-early'], bert: ['which-side'], base:['cards'], uneven: ['letters'], tools: ['letters'] };
 const option = (id, label) => ({ id, label });
@@ -118,7 +118,16 @@ export const asLine = (model, words) => words.map(w => display(model, w)).join('
 export const bankProbe = (place = 'river') => ({ text: `The ${place} was calm. The bank was full of`, target: ['city', 'shop', 'market'].includes(place) ? 'money' : 'fish' });
 const fromExamples = (id, rows, text, target, steps = 80) => ({ id, cards: rows.map(encode), probes: [{ text, target }], steps, rehearse: 0.3 });
 const days = ['morning', 'cold'];
-const bankSlugs = ['counting', 'rows', 'attention', 'heads', 'layers'];
+// The neighbours on the sky are a drawing. This test trains on actual text.
+// Nothing pairs the kitten with a drink. That combination is for the test.
+export const embeddingPractice = () => ({
+  id: 'embeddings', steps: 180, rehearse: 0.3,
+  cards: ['The cat sleeps on the sofa','The kitten sleeps on the sofa',
+    'The bus needs new tyres','The car needs new tyres',
+    'The cat drinks milk','The bus drinks diesel'].map(encode),
+  probes: [{text:'The kitten drinks',target:'milk'}, {text:'The cat drinks',target:'milk'}, {text:'The bus drinks',target:'diesel'}],
+});
+const bankSlugs = ['counting', 'attention', 'heads', 'layers'];
 export const needsBanks = model => !model.learned.some(r => r.id === 'banks');
 export function testContext(model, sheet, selected) {
   const recipe = sheetRecipe(sheet, model);
@@ -181,17 +190,20 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
       { ...args, recipe, selectedOption:size, previewOnly:size==='large', options: [option('large','Very large · Test only'), option('medium','Small'), option('tiny','Very small')] });
   }
   if (slug === 'exam') return examLesson(choice);
+  if (slug==='rows') {
+    const recipe=embeddingPractice();
+    return testOnly('Compare the cat and the kitten.',recipe.probes[0].text,'Train on these lines',
+      'The model can use similar rows to make similar guesses.',{recipe,probe:recipe.probes[0]});
+  }
   if (bankSlugs.includes(slug)) {
     const bank = bankProbe(choice === 'city' ? 'city' : 'river');
-    const recipe = needsBanks(model) && ['counting','rows','attention'].includes(slug) ? recipes.banks() : undefined;
+    const recipe = needsBanks(model) && ['counting','attention'].includes(slug) ? recipes.banks() : undefined;
     if(recipe) recipe.probes = [bankProbe('river'),bankProbe('city')];
     const action = recipe ? 'Train on the place examples' : '';
     const prefix = recipe ? 'First teach 24 examples about places. ' : '';
     const args = { recipe, probe: bank };
     if (slug === 'counting') return testOnly(prefix + 'Compare “river” and “city” when the model gets only the last word of the sentence.', bank.text, action || 'Use just the last word',
       'Both lines end in “of”. A rule that only sees that last word and its position has to give the same answer to both. A different place needs a way to affect the guess.', args);
-    if (slug === 'rows') return testOnly(prefix + 'Compare the predictions for river, sea and city. Open the values the model uses for each word.',
-      bank.text, action || 'Compare the places', 'An embedding is a list of learned numbers for a word. We can test whether two words push a prediction the same way, even when their lists look quite different.', args);
     if (slug === 'attention') return testOnly(prefix + 'Compare a river bank and a bank in a city. Let the model read both sentences again without using the place. Can it still tell them apart?',
       bank.text, action || 'Test both sentences', 'Attention lets a word use information from earlier words. Here the place is the only difference. Without that connection, the final word gets the same clues both times.', args);
     if (slug === 'heads') return testOnly('Some words in this test are made up. The first pair starts with “blicket”. When it appears again, can the model repeat its partner? Try switching off each head, a part of the model that follows a clue.',
@@ -251,7 +263,8 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
   }
   if (slug === 'exam') return animalTest();
   if (slug === 'counting') return animalRecipe(slug,model,state?.first);
-  if (['rows','attention'].includes(slug)) return needsBanks(model) ? recipes.banks() : null;
+  if (slug === 'rows') return embeddingPractice();
+  if (slug === 'attention') return needsBanks(model) ? recipes.banks() : null;
   if (slug === 'stride') return animalRecipe(slug,model,state?.kept);
   if (Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;
   return null;

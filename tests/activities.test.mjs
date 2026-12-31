@@ -74,7 +74,7 @@ test('a retry keeps the original score, explains each miss and checks a new sale
   const report = quiz.draw(first);
   assert.match(report.head, /22 of 25/);
   assert.match(report.copy, /left in “Delivery is free”\./);
-  assert.deepEqual([...report.copy.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]), ['next', 'counting', 'sure']);
+  assert.deepEqual([...report.copy.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]), ['next', 'history', 'sure']);
   const retry = quiz.act(first, 'retry');
   assert.deepEqual(retry.order, [0, 5, 24]);
   const order = state => [...quiz.draw(state).board.matchAll(/data-act="answer" data-value="(\d+)"/g)].map(m => m[1]);
