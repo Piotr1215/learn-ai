@@ -12,8 +12,8 @@ export const home = ({ last, done, lost }) => {
   const at = course.find((x) => x.slug === last);
   const start = at ? `<a class="primary" href="#${at.slug}">Continue with lesson ${at.number}</a>` : `<a class="primary" href="#${course[0].slug}">Start with lesson 1</a>`;
   return `<div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
-      <p>People and language models learn in very different ways. A reply can sound just like a person wrote it. How it gets there is stranger than it looks.</p>
-      <p>Test your hunches on <b>Qwen3 0.6B</b>, a small language model whose answers we recorded. Then <a href="#tlm">train your own tiny language model</a>. It learns right in your browser, and you can open it to see how it finds the next word.</p>
+      <p>People and language models learn in very different ways. When a chat starts typing, has it worked out the whole reply? Test your guess on answers we recorded from <b>Qwen3 0.6B</b>, a small language model.</p>
+      <p>Then run a tiny AI lab in your browser. In the lessons you choose what a model reads and find out why it gets something wrong. You can also <a href="#tlm">train a tiny language model</a> and open it to see how it finds the next word.</p>
       <div class="row">${start}<button type="button" class="choice" data-go="about">About the course</button><a class="choice" href="#python">Python experiments</a></div>
       <p class="sub">Each lesson takes five to ten minutes. No account is needed, and your progress stays in your browser.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
       <figure class="two-pages">

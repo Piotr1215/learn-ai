@@ -75,6 +75,41 @@ stacked.addEventListener('change', () => {
   if (hint) $(stacked.matches ? '.artboard' : '.task').prepend(hint);
   placeContinuation();
 });
+// In two lessons the tiny model opens in the place of the exercise. The exercise only steps aside, so its result is still there afterwards.
+let stopModel = null;
+function openModel() {
+  const { back } = tlm.labs[open.slug], box = document.createElement('div');
+  box.className = 'lab';
+  box.innerHTML = `<div class="top"><h2 tabindex="-1">Your model</h2><button type="button" data-go="exercise">← ${back}</button></div><div class="tlm"></div>`;
+  const card = $('.stage').closest('.paper');
+  card.append(box);
+  card.classList.add('testing');
+  stopModel = tlm.open($('.tlm', box), say, open.slug, visit().state, followModel);
+  $('h2', box).focus({ preventScroll: true });
+  card.scrollIntoView();
+}
+// The question stays on the screen, with as much of its evidence above it as fits.
+function followModel(bench) {
+  const all = bench.getBoundingClientRect(), says = [...bench.querySelectorAll('.tl-says')].map((x) => x.getBoundingClientRect());
+  const task = { top: says[0].top, bottom: says.at(-1).bottom, height: says.at(-1).bottom - says[0].top };
+  const top = underBar() + 10, end = innerHeight - 10;
+  if (all.height <= end - top) { if (all.top < top) scrollBy(0, all.top - top); else if (all.bottom > end) scrollBy(0, all.bottom - end); }
+  else if (task.height > end - top) scrollBy(0, task.top - top);
+  else if (stacked.matches) scrollBy(0, Math.min(task.bottom - end, task.top - top));
+}
+function closeModel() {
+  stopModel?.();
+  stopModel = null;
+  const box = $('.lab');
+  if (!box) return;
+  box.parentElement.classList.remove('testing');
+  box.remove();
+  const button = $('[data-go=model]');
+  button.focus({ preventScroll: true });
+  button.scrollIntoView({ block: 'center' });
+  say(open.play.tell(visit().state, data));
+}
+
 function drawActivity() {
   clearTimeout(frame);
   const { state, past } = visit();
@@ -105,11 +140,12 @@ function drawActivity() {
     ? 'Completion saved here. Reloading clears your examples.'
     : 'Come back in this tab to resume. Reloading clears your examples.';
   const note = open.slug === 'model' ? `<p class="sub save-note">${saving}</p>` : '';
+  const lab = view.done && tlm.labs[open.slug], below = view.done && tlm.parts[open.slug] && !lab;
   const after = !stage && (next || view.done)
-    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}<a class="${view.done || view.review ? 'primary' : 'choice'}" ${tlm.parts[open.slug] && view.done ? 'href="#yours" data-go="read">Train your own model ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}` : '';
+    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}${lab ? `<p>${lab.why}</p><button type="button" class="primary" data-go="model">Open your model</button>` : ''}<a class="${!lab && (view.done || view.review) ? 'primary' : 'choice'}" ${below ? 'href="#yours" data-go="read">Train your own model ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}` : '';
   // On a phone the source of the example would otherwise come after the first decision.
-  const hint = `<p class="hint">${view.hint}</p>`;
-  morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>`);
+  const hint = `<p class="hint" tabindex="-1">${view.hint}</p>`;
+  morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>${view.below ? `<div class="below">${view.below}</div>` : ''}`);
   placeContinuation();
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
@@ -134,6 +170,13 @@ function settle(pressed, before) {
   const same = pressed.isConnected && pressed.textContent === before.words;
   const stepChanged = before.at !== visibleStep;
   const goal = $('.goal');
+  // The last screen of an exercise with a model shows the result and the way on together, if a phone has room for both.
+  const way = stacked.matches && stepChanged && $('[data-go=model]'), start = $('.artboard').getBoundingClientRect().top;
+  if (way && way.getBoundingClientRect().bottom - start <= innerHeight - underBar() - 20) {
+    $('.hint').focus({ preventScroll: true });
+    scrollBy(0, start - underBar() - 10);
+    return;
+  }
   if (stacked.matches && stepChanged && goal.offsetHeight) goal.focus({ preventScroll: true });
   else if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
   const top = underBar() + 10;
@@ -188,7 +231,7 @@ function lessonPage(lesson, code) {
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
     <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal" tabindex="-1">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
-    ${!stage && tlm.parts[lesson.slug] ? tlm.section(lesson.slug) : ''}
+    ${!stage && tlm.parts[lesson.slug] && !tlm.labs[lesson.slug] ? tlm.section(lesson.slug) : ''}
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
@@ -217,6 +260,8 @@ async function startActivity(lesson) {
 
 function route() {
   clearTimeout(frame);
+  stopModel?.();
+  stopModel = null;
   // #descent opens the lesson, #descent-try opens it at the task, and #descent-stage shows only the question and the task, for a talk.
   const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code))?$/) ?? [null, ''];
   if (slug === 'content' && $('h1', main)) return; // the skip link, but not as the first address
@@ -316,6 +361,8 @@ document.addEventListener('click', (event) => {
       if ($('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
     } else settle(button, before);
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { const to = $(button.getAttribute('href')); to.focus({ preventScroll: true }); to.scrollIntoView(); } else if (go === 'again') startActivity(open);
+  else if (go === 'model') openModel();
+  else if (go === 'exercise') closeModel();
   else if (['undo', 'redo', 'previous', 'forward', 'visit', 'restart'].includes(go)) {
     const now = visit();
     if (go === 'restart') push(now, open.play.start(), false, true); else if (!travel(now, go, value)) return;

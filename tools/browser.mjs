@@ -120,14 +120,32 @@ async function playAt(browser, width, height, colorScheme) {
           if (!stage) {
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
             // The reader's own tiny model: train it, bet and see the answer.
-            for (const way of { model: ['train', 'erase', 'wipe'], library: ['more', 'site"][data-value="adverts', 'train', 'leave'], counting: ['train', 'swap', 'place'], rows: ['side'], attention: ['train', 'word"][data-value="6', 'cutPlace', 'place"][data-value="city'] }[slug] ?? []) {
+            const lab = ['model', 'library'].includes(slug), opener = page.locator('[data-go=model]');
+            if (lab) {
+              here = `${slug} opens the model`;
+              await (touch ? opener.tap() : opener.click());
+              assert.equal(await page.locator('.lab').evaluate(el => el.contains(document.activeElement)), true, 'Focus goes into the model');
+              assert.equal(await page.locator('.stage').isVisible(), false, 'The exercise steps aside');
+            }
+            for (const way of { model: ['train', 'erase', 'wipe', 'retrain', 'ask', 'drink'], library: ['more', 'site"][data-value="adverts', 'train', 'leave'], counting: ['train', 'swap', 'place'], rows: ['side'], attention: ['train', 'word"][data-value="6', 'cutPlace', 'place"][data-value="city'] }[slug] ?? []) {
               here = `${slug} tiny model, ${way}`;
               const next = page.locator(`.tlm [data-tlm="${way}"]`).first();
               await (touch ? next.tap() : next.click());
-              await page.locator('.tlm h3').filter({ hasNotText: 'reading' }).waitFor();
+              await page.locator('.tlm h3').filter({ hasNotText: /reading|practising/ }).waitFor();
+              if (slug === 'library' && way === 'more' && !touch) {
+                await page.keyboard.press('Tab');
+                assert.equal(await page.evaluate(() => document.activeElement.dataset.value), 'water', 'Tab goes from the result to the first website');
+              }
               assert.deepEqual([...errors, ...await page.evaluate(inspect, { first: false, stage })], []);
             }
             if (await page.locator('.tlm').count()) assert(await page.locator('.tlm :is(.sf-next-up a, a[href="#tlm"])').isVisible());
+            if (lab) {
+              here = `${slug} goes back to the exercise`;
+              const back = page.locator('[data-go=exercise]');
+              await (touch ? back.tap() : back.click());
+              assert.equal(text(await page.locator('.task h3').innerText()), text(view.head), 'The result is still there');
+              assert.equal(await opener.evaluate(el => el === document.activeElement), true, 'Focus comes back to the button');
+            }
             if (number < course.length) assert(await page.locator(`.after-work a[href="#${course[number].slug}"]`).isVisible());
           }
         }

@@ -8,7 +8,7 @@ const plain = (html = '') => html.replace(/<svg[^>]*aria-label="([^"]*)"[\s\S]*?
   .replace(/<\/(p|div|li|dt|dd|tr|h\d|label|blockquote|section|summary)>|<br>/g, ' / ').replace(/<[^>]+>/g, ' ')
   .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(code)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
   .replace(/\s+/g, ' ').replace(/(\s*\/\s*)+/g, ' / ').replace(/^ \/ | \/ $/g, '').trim();
-const board = (view) => `${view.board} ${view.actions ?? ''}`;
+const board = (view) => `${view.board} ${view.below ?? ''} ${view.actions ?? ''}`;
 
 // The shortest way from the first screen to the end: [{ view, state, press }]. The last entry has no press.
 // A big lesson can have more screens than we look at. Then this is the way to the furthest step that was reached.

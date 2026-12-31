@@ -6,7 +6,7 @@ import { score, step } from '../math.js';
 import { choice, look, more, slip } from '../kit.js';
 
 const { clues, examples, extra, line } = keyboard;
-const path = ['Your examples', 'A cold morning', 'Your message', 'Finished'];
+const path = ['Your examples', 'A cold morning', 'Your message', 'Compare messages'];
 const local = 'Trains in this tab · no API key or data sent';
 const initials = [0,0];
 export const inputs = text => {
@@ -129,9 +129,10 @@ function test(s) {
 function finish(s, data) {
   const winner = escape(s.drinks[s.trained]), other = escape(s.drinks[1-s.trained]);
   return { done: true, goal: 'You trained a model and used it on two messages.',
-    board: look(slip('After training', preview(s, line)) + slip('Same weights, your new message', preview(s, s.message))) + exact(s) + recorded(data.wordweights),
+    board: look(slip('After training', preview(s, line)) + slip('Same weights, your new message', preview(s, s.message))),
+    below: exact(s) + recorded(data.wordweights),
     hint: 'Two messages · one trained model', head: 'You changed who spoke.',
-    copy: `<p>Training turned up the voice for “${clues[s.trained]}”. On a cold morning, both spoke and ${winner} won. In your new line only “${clues[1-s.trained]}” spoke, giving you ${other}.</p><p>Engineers train on examples too. In a large model, many learned numbers combine to influence a single word.</p>`
+    copy: `<p>On a cold morning both voices spoke, and the louder one won with ${winner}. In your new line only “${clues[1-s.trained]}” spoke, so you got ${other}.</p>`
   };
 }
 export const model = {

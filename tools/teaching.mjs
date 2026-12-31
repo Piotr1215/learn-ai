@@ -44,7 +44,7 @@ export const controls = (html) => [...html.matchAll(/<(button|input|textarea|sel
   if (type === 'number') return [[act, attribute(tag, 'max') ?? '6', name]];
   return kind === 'select' ? [] : [[act, typed[act] ?? 'It sticks to its first answer.', name]];
 });
-const screen = (view) => `${view.board} ${view.actions ?? ''}`;
+const screen = (view) => `${view.board} ${view.below ?? ''} ${view.actions ?? ''}`;
 const shown = (view) => text(`${view.goal ?? ''} ${view.hint ?? ''} ${view.head ?? ''} ${view.copy ?? ''} ${screen(view)}`);
 const moves = (state, view) => [...controls(screen(view)), ...(view.path ? controls(pathBar({ state, past: [], future: [] }, view)) : []), ...(view.pulse ? [['tick', '', undefined]] : [])];
 

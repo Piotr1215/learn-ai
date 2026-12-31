@@ -86,17 +86,21 @@ A part joins the model only when the reader can first watch the model fail witho
 
 ### The tiny model in the lessons
 
-Five lessons end with a part of it, below their own exercise. Each part shows one thing that this model really does, and its last line names what is still missing.
+Five lessons have a part of it. Each part shows one thing that this model really does. Its last line names what is still missing in lessons 15 and 16, and a related lesson in 3 and 5.
+
+Lessons 3 and 5 are a trial with one card. When the exercise is done, “Open your model” stands beside its result, with one sentence that says why. The model then takes the place of the exercise in the same card, and one button leads back to the same result. The exercise counts as complete before that, so the model is a next step and never a condition. Each time it opens, it starts from the beginning, and nothing of it is saved. Lessons 15 to 17 keep their part in a second card below the exercise until the trial shows which way is better.
 
 | Lesson | What the reader does | What the model shows |
 | --- | --- | --- |
-| 3 | Watches all 1,584 weights during the training. Then takes the sentences away, and after that the weights | Without the sentences it still knows. With its starting numbers back it has forgotten. |
+| 3 | Trains it on their own three lines from the exercise and watches all 1,584 weights. Then takes the lines away, puts the starting numbers back and trains it again. Last, bets on a line with only the other clue | Without the lines it still suggests the drink. With its starting numbers back it has forgotten. The same start and the same lines bring the drink back. A line with only the other clue gets the other drink from the same weights. |
 | 5 | Trains on three made-up websites, finds the one that spoils the pile, and trains again. Then leaves out the good pages about water | With wrong pages it gets every river wrong. Without any pages about rivers it answers just as surely and never says that it doesn’t know. |
 | 15 | Trains a model that sees only the last word, and bets whether it notices another place | River and city get the same word. |
 | 16 | Bets where “sea” will be, then trains the model and watches the places move | Places by the water push the guess to “fish”, places in town to “money”. |
 | 17 | Bets where the model looks, then cuts that link | Without the link every place gets the same word. |
 
-Lessons 18 and 19 have no part, because more heads and layers did not help this model. They keep their recordings of a larger one. Don’t say in lesson 16 that similar words lie close together inside the tiny model. We measured it and they don’t. What they do share is where they push the guess. The start in lesson 16 was picked because it shows this clearly, and the text says so. Lesson 5 keeps its own exercise with the filter, because that shows how a few human choices spread to many pages. A new pile always trains a new model from the start. A talk leaves these parts out.
+Lessons 18 and 19 have no part, because more heads and layers did not help this model. They keep their recordings of a larger one. Don’t say in lesson 16 that similar words lie close together inside the tiny model. We measured it and they don’t. What they do share is where they push the guess. The start in lesson 16 was picked because it shows this clearly, and the text says so. Lesson 5 keeps its own exercise with the filter, because that shows how a few human choices spread to many pages. A new pile always trains a new model from the start, and the last run stays on the page to compare. The three websites are not the reader’s shop file, and the page says so. The file goes on to lesson 7 unchanged. A talk leaves these parts out.
+
+In lesson 3 a drink is one entry in the model’s word list, whatever its name. So the names can’t change what it learns, but the random start can. We tried 60 starts with both choices. The model always learned the three lines, but on a cold morning it suggested the drink of the extra line in only 83 of 120 runs. The start in the lesson was picked because it does so for both choices, and the page says that. Without the extra line this start already suggests the second drink, so never say that the line tipped the balance. The reader’s own message stays with the two weights, because the tiny model knows only 20 words.
 
 ## Rules for every lesson
 

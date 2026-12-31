@@ -18,7 +18,9 @@ Lesson 16 uses `data/sky.json` from `tools/sky.py`. It compares rows of the inpu
 
 Lessons 17 and 18 use `data/look-back.json`, recorded by `tools/look_back.py` with Qwen3 0.6B on raw text. We recorded the leading continuations, repeated the run blocking later positions from reading a selected word across all layers, and separately set the output of one attention head to zero. The three heads were chosen after inspecting the first page. The other five pages test whether those effects recur. The pictures alone cannot establish that two heads work as a pair.
 
-The tiny language model at `#tlm` and at the end of lessons 15 to 17 is not recorded. `js/tiny.js` trains it in the browser on 24 of 36 sentences that we made up, and `tests/tiny.test.mjs` checks what the pages say about it. From each of the first 24 random starts it learned to finish all 12 test sentences. We chose this design after trying others that often got stuck. A model with two layers or four heads did no better on the sentences we tried.
+The tiny language model at `#tlm` and in lessons 3, 5 and 15 to 17 is not recorded. `js/tiny.js` trains it in the browser on 24 of 36 sentences that we made up, and `tests/tiny.test.mjs` checks what the pages say about it. From each of the first 24 random starts it learned to finish all 12 test sentences. We chose this design after trying others that often got stuck. A model with two layers or four heads did no better on the sentences we tried.
+
+In lesson 3 the same model trains on the reader’s three lines, with another list of 20 words (`js/drinks.js`). `tools/starts.mjs` trains it from 60 random starts with each choice of the extra line, 300 steps each. All 120 runs learned the three lines. On “On a cold morning I drink” 83 of them suggested the drink of the extra line. From start 56 it works for both choices, and that is the one in the lesson.
 
 Checked on 29 December 2026. A claim that is not here is worked out on the page, recorded by the scripts in `tools/`, or general knowledge about how these models are built.
 

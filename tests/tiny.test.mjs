@@ -1,8 +1,11 @@
 // The tiny language model: its arithmetic, its training, and every sentence that the page says about it.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test as check } from 'node:test';
-import { create, ending, exp, lean, learn, lessons, moods, numbers, places, ranked, read, score, sentence, sites, step, STEPS, test, town, vocab, water } from '../js/tiny.js';
-import { begin, change, draw, page, parts, section } from '../js/tlm.js';
+import { count, create, ending, exp, lean, learn, lessons, moods, numbers, places, ranked, read, score, sentence, sites, step, STEPS, test, town, vocab, water } from '../js/tiny.js';
+import { escape } from '../js/html.js';
+import * as drinks from '../js/drinks.js';
+import { begin, change, draw, labs, page, parts, run, section } from '../js/tlm.js';
 
 const trained = (seed) => { const model = create(seed); for (let k = 0; k < STEPS; k++) step(model); return model; };
 const model = trained(1);
@@ -65,8 +68,7 @@ check('every word can be opened and every link can be cut', () => {
   assert.doesNotMatch(page(), /NaN|undefined/);
 });
 
-check('it only uses sums that every browser rounds alike', async () => {
-  const { readFileSync } = await import('node:fs');
+check('it only uses sums that every browser rounds alike', () => {
   const code = readFileSync(new URL('../js/tiny.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.floor', 'Math.imul', 'Math.sqrt']);
 });
@@ -88,7 +90,7 @@ check('lesson 17 ends at the whole model, and only five lessons have a part', ()
   const s = [['train'], ['trained'], ['word', 1], ['cutPlace'], ['place', 'city']].reduce((x, m) => change(x, ...m), begin(1, 'attention'));
   assert.match(draw(s, model), /href="#tlm"/);
   assert.deepEqual(Object.keys(parts), ['model', 'library', 'counting', 'rows', 'attention']);
-  for (const slug of Object.keys(parts)) assert.doesNotMatch(section(slug) + draw(begin(1, slug), create(1)), /NaN|undefined/);
+  for (const slug of Object.keys(parts)) assert.doesNotMatch(section(slug) + draw(begin(1, slug, yours(0)), create(1)), /NaN|undefined/);
 });
 
 check('lesson 5: the pile decides what the model says', () => {
@@ -109,14 +111,67 @@ check('lesson 5: the pile decides what the model says', () => {
   assert.match(show({ ...second, step: 'sorting', pile: [] }, sorted), /The pile is empty/);
 });
 
-check('lesson 3: what it learned is in the weights, not in the sentences', () => {
-  const m = trained(1), s = ['train', 'trained'].reduce((x, n) => change(x, n), begin(1, 'model'));
-  assert.equal(Object.values(m.weights).reduce((n, w) => n + w.length, 0), 48 * 33, 'the squares fill whole rows');
-  assert.doesNotMatch(plain(draw(begin(1, 'model'), create(1))), /still says|forgotten/);
-  const zero = Object.values(create(1).weights).flatMap((w) => [...w]).filter((x) => x === 0).length;
-  assert.equal(zero, 256, 'the pale band');
-  m.cards = [];
-  assert.match(plain(draw(change(s, 'erase', 'yes'), m)), /It still says “fish”\. You saw that coming/);
-  assert.notEqual(ranked(read(create(1), numbers(sentence('river', 'quiet'))).guesses[9])[0].word, 'fish');
-  assert.match(plain(draw(change(change(s, 'erase', 'no'), 'wipe'), create(1))), /It has forgotten everything/);
+const yours = (trained, names = ['iced coffee', 'mint tea']) => ({ drinks: names, trained });
+const practised = (input, seed) => { const m = drinks.fresh(input, seed); for (let k = 0; k < drinks.STEPS; k++) step(m); return m; };
+check('lesson 3: the picked start follows either choice, on every line that the page shows', () => {
+  for (const trained of [0, 1]) {
+    const input = yours(trained), m = practised(input);
+    for (const [line, drink] of [...drinks.lines(input), [undefined, trained], [drinks.alone[1 - trained], 1 - trained]]) assert.equal(drinks.guess(m, input, line).drink, drink, `${trained}: ${line}`);
+    assert.equal(drinks.guess(drinks.fresh(input), input).drink, -1, 'it starts with neither drink');
+  }
 });
+check('lesson 3: the page claims no more than the start shows, and a drink called “morning” stays apart from the word', () => {
+  const two = drinks.fresh(yours(0)); two.cards = two.cards.slice(0, 2); for (let k = 0; k < drinks.STEPS; k++) step(two);
+  assert.equal(drinks.guess(two, yours(0)).drink, 1, 'without an extra line it already suggests the second drink');
+  assert.doesNotMatch(readFileSync(new URL('../js/drinks.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''), /tipped/);
+  const named = yours(0, ['Morning', 'tea']);
+  assert.equal(drinks.guess(drinks.fresh(named), named).word, 'morning (the word, not your drink)');
+  assert.equal(drinks.guess(practised(named), named).word, 'Morning');
+});
+check('lesson 3: the names of the drinks change nothing, and other starts can suggest the other drink', () => {
+  const weights = (input) => Object.values(practised(input).weights).map((w) => [...w]);
+  assert.deepEqual(weights(yours(0)), weights(yours(0, ['days', 'gin & <b>tonic</b>'])));
+  const tipped = [1, 2, 3, 4, 5, 6].flatMap((seed) => [0, 1].map((i) => drinks.guess(practised(yours(i), seed), yours(i)).drink === i));
+  assert.ok(tipped.includes(false), 'the page says that other starts can suggest the other drink');
+});
+check('lesson 3: what it learned is in the weights, not in the lines', () => {
+  assert.equal(count(drinks.fresh(yours(0))), 48 * 33, 'the squares fill whole rows');
+  assert.equal(Object.values(drinks.fresh(yours(0)).weights).flatMap((w) => [...w]).filter((x) => x === 0).length, 256, 'the pale band');
+  for (const trained of [0, 1]) {
+    const input = yours(trained, ['gin & tonic', '<i>tea</i>']), name = ['gin & tonic', '<i>tea</i>'], shown = name.map(escape);
+    const m = practised(input), start = drinks.fresh(input), begun = begin(1, 'model', input), has = (s, w, sign) => assert.match(plain(draw(s, w)), sign);
+    has(begun, start, /a second model.*Train it on my three lines/);
+    assert.doesNotMatch(plain(draw(begun, start)), /still suggests|forgotten/);
+    const done = change(change(begun, 'train'), 'trained', drinks.guess(m, input));
+    has(done, m, new RegExp(`It suggests “${shown[trained]}”.*Will it still suggest`));
+    assert.doesNotMatch(plain(draw(done, m)), /still suggests “/);
+    m.cards = [];
+    has(change(done, 'erase', 'yes'), m, new RegExp(`Taken away.*It still suggests “${shown[trained]}”\\. You saw that coming`));
+    has(change(done, 'erase', 'no'), m, /You said “It won’t”/);
+    start.cards = [];
+    const wiped = change(change(done, 'erase', 'no'), 'wipe');
+    has(wiped, start, /It has forgotten your drinks\..*now it says “morning”.*Train it again/);
+    const back = change(change(wiped, 'retrain'), 'trained', drinks.guess(m, input));
+    assert.equal(back.step, 'relearned');
+    has(back, m, new RegExp(`It suggests “${shown[trained]}” again`));
+    const asked = change(back, 'ask');
+    assert.doesNotMatch(draw(asked, m), new RegExp(`<mark[^>]*>${shown[1 - trained]}`), 'the new line hides its answer until the bet');
+    has(asked, m, /What will it suggest now/);
+    has(change(asked, 'drink', String(1 - trained)), m, new RegExp(`It suggests “${shown[1 - trained]}”\\. You saw that coming`));
+    has(change(asked, 'drink', String(trained)), m, new RegExp(`On a cold morning ${shown[trained]} .*Related lesson`));
+    has(change(asked, 'drink', String(trained)), m, new RegExp(`You said “${shown[trained]}”`));
+    for (const s of [begun, done, wiped, back, asked]) assert.doesNotMatch(draw(s, m), /NaN|undefined|<i>tea/);
+  }
+});
+check('lesson 5: an earlier run stays on the page under its own name', () => {
+  const learnt = (pile) => { const m = create(1, false, pile.flatMap((x) => sites[x])); for (let k = 0; k < STEPS; k++) step(m); return m; };
+  const all = ['water', 'town', 'adverts'], everything = learnt(all), clean = learnt(['water', 'town']);
+  let s = change(change(begin(1, 'library'), 'more', 'no'), 'trained', run(everything, all));
+  assert.doesNotMatch(plain(draw(s, everything)), /Run 1 read/, 'the first run is the one on the page');
+  s = change(s, 'site', 'adverts');
+  assert.match(plain(draw(s, everything)), /Run 1 read all three websites River: money \. City: money \. 6 of 12/);
+  assert.doesNotMatch(plain(draw(s, everything)), /Every test sentence/, 'no result before the new run');
+  s = change(change(s, 'train'), 'trained', run(clean, s.pile));
+  assert.match(plain(draw(s, clean)), /Every test sentence is right.*Run 1 read all three websites.*Run 2 .*fish/);
+});
+check('the model opens inside the exercise in lessons 3 and 5 only', () => { assert.deepEqual(Object.keys(labs), ['model', 'library']); for (const { why, back } of Object.values(labs)) assert.ok(why && back); });

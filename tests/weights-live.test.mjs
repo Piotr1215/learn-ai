@@ -65,9 +65,9 @@ test('one additional example changes only its own weight. The same text now gets
     assert.equal(draw(test).done,false);
     const finished=act(test,'finish','now');
     assert.ok(draw(finished).done);
-    assert.match(draw(finished).board,/Qwen3 0.6B/);
-    assert.match(draw(finished).board,/The Eiffel Tower is in/);
-    assert.match(draw(finished).board,/The capital of France is/);
+    assert.match(draw(finished).below,/Qwen3 0.6B/);
+    assert.match(draw(finished).below,/The Eiffel Tower is in/);
+    assert.match(draw(finished).below,/The capital of France is/);
     assert.equal(draw(finished).board.includes('data-act='),false);
   }
 });
