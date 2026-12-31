@@ -4,8 +4,24 @@ import { examples } from './examples.js';
 import { escape } from './html.js';
 
 const drafts = new Map();
-const heading = (lesson) => `${lesson.number}. ${examples[lesson.slug].title}`;
-const original = (lesson) => examples[lesson.slug].code;
+export function forgetModelCells() {
+  for (const key of drafts.keys()) if (!Object.hasOwn(examples,key)) drafts.delete(key);
+}
+const exampleFor = lesson => lesson.experiment ?? examples[lesson.slug];
+const draftKey = lesson => lesson.experiment?.code ?? lesson.slug;
+export function withWeights(lesson, code, rate) {
+  if (!code) return lesson;
+  const other = rate === 0.1 ? 0.01 : 0.1;
+  return { ...lesson, experiment: { ...examples[lesson.slug], code,
+    title: 'Run one correction on your own model',
+    from: 'This uses your actual word list and a copy of the weights from before the step. The browser rounds the numbers to fit. The downloadable Python file keeps full precision.',
+    try: 'Change the step size. Compare the chance of your word and the error before and after the correction.',
+    swap: [`RATE = ${rate} `, `RATE = ${other} `],
+    why: 'Python changes its own copy. The training history in the lesson stays the same.'
+  } };
+}
+const heading = (lesson) => `${lesson.number}. ${exampleFor(lesson).title}`;
+const original = (lesson) => exampleFor(lesson).code;
 // The suggested edit as a pair: what stands there, and what to put in its place.
 export const changed = (code, [was, now]) => (code.split(was).length === 2 ? code.replace(was, () => now) : null);
 const chip = (text) => escape(text.trim().replace(/\n\s+/g, '\n'));
@@ -18,12 +34,12 @@ export function shown([was, now]) {
 }
 const packages = ({ dependencies: list }) => `Requires Python 3.10+${list.length ? `, uv, and ${list.join(' and ')}` : ' and uv'}.`;
 const prose = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
-const source = (lesson) => drafts.get(lesson.slug) ?? original(lesson);
+const source = (lesson) => drafts.get(draftKey(lesson)) ?? original(lesson);
 
 export function notebook(lessons) {
   const cells = lessons.flatMap((lesson) => {
     const { slug } = lesson;
-    const { from, try: tip, why, links = [], full } = examples[slug];
+    const { from, try: tip, why, links = [], full } = exampleFor(lesson);
     const intro = `## ${heading(lesson)}\n\n[Open the lesson](https://learn-ai.cloudrumble.net/#${slug})\n\n${from}\n\n${tip}`;
     const companion = `[Full Python program: ${full.title}](https://github.com/Piotr1215/learn-ai/blob/main/python/${slug}.py)\n\n${full.try}\n\nFrom a local checkout, run \`uv run python/${slug}.py\`. ${packages(full)} uv reads the script's dependency metadata. The browser cell is a smaller MicroPython experiment; it cannot run the full program's filesystem data or third-party packages.`;
     const note = [why, companion, ...links.map(([text, url]) => `[${text}](${url})`)].join('\n\n');
@@ -50,13 +66,13 @@ function download(lessons) {
 export const catalogue = (course, parts) => `<article class="plain catalogue">
   <h1 tabindex="-1">Python experiments</h1>
   <p>Run a small experiment from any lesson. Change the code and run it again to see what your change did. All you need is this browser.</p>
-  <div class="row"><a class="primary" href="#next-code">Try the first experiment</a><button type="button" class="choice" data-cell="download">Download all for Jupyter</button></div>
+  <div class="row"><a class="primary" href="#${course[0].slug}-code">Try the first experiment</a><button type="button" class="choice" data-cell="download">Download all for Jupyter</button></div>
   <p class="sub">The notebook includes edits you made in this tab. The browser runs MicroPython. You can also use regular Python 3 in Jupyter.</p>
   ${parts.map((part, i) => `<section><h2>${escape(part.title)}</h2><ol start="${course.find(l => l.part === i).number}">${course.filter(l => l.part === i).map(l => `<li><a href="#${l.slug}-code">${escape(examples[l.slug].title)}</a></li>`).join('')}</ol></section>`).join('')}
   <a href="#home">Back to the course</a></article>`;
 
 export function codeSection(lesson, expanded) {
-  const { title, from, try: tip, swap: [was, now], why, links = [], full } = examples[lesson.slug];
+  const { title, from, try: tip, swap: [was, now], why, links = [], full } = exampleFor(lesson);
   const code = source(lesson);
   const rows = Math.max(6, Math.min(20, code.split('\n').length + 1));
   return `<details class="notebook"${expanded ? ' open' : ''}>
@@ -103,7 +119,7 @@ export function connectCell(root, lessons) {
   const prepare = () => {
     if (!box.open || loading) return;
     loading = import('./inspect.js').then(module => {
-      editor = module.attach(box, edit, original(lesson), examples[lesson.slug].swap[0]);
+      editor = module.attach(box, edit, original(lesson), exampleFor(lesson).swap[0]);
       debug.disabled = !!worker;
     }).catch(() => {
       box.classList.remove('painted');
@@ -203,11 +219,11 @@ export function connectCell(root, lessons) {
   edit.oninput = () => {
     editor?.close();
     editor?.paint();
-    drafts.set(lesson.slug, edit.value);
+    drafts.set(draftKey(lesson), edit.value);
     if (!worker) status.textContent = 'Edited · run to update';
   };
   swap.onclick = () => {
-    const change = examples[lesson.slug].swap, code = changed(edit.value, change);
+    const change = exampleFor(lesson).swap, code = changed(edit.value, change);
     // Never overwrite what the reader has written.
     if (code === null && edit.value !== changed(original(lesson), change)) { status.textContent = 'You have changed that line. Reset the code first.'; status.scrollIntoView({ block: 'nearest' }); return; }
     if (worker) stop();
@@ -217,7 +233,7 @@ export function connectCell(root, lessons) {
   box.querySelector('[data-cell="reset"]').onclick = () => {
     before.hidden = true;
     stop('Original code restored', 'Run the cell to see the result here.');
-    drafts.delete(lesson.slug);
+    drafts.delete(draftKey(lesson));
     edit.value = original(lesson);
     edit.scrollTop = edit.scrollLeft = 0;
     editor?.close();

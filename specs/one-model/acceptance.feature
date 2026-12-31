@@ -1,0 +1,56 @@
+Feature: Learn how a model changes by training the same model across lessons
+
+  Scenario: Prepare a file before training
+    Given the first file includes a copy and an advert
+    When I change both drinks and remove the two extra lines
+    Then the saved file contains just my two lines
+    And my model has not practised either line
+    When I train it
+    Then the first round compares the same unfinished line before and after practice
+
+  Scenario: Try another example from the same starting point
+    Given I have trained on my two drinks
+    When I teach a third line, reload and undo that round
+    And I teach the other line
+    Then the result matches choosing that other line directly
+    And inspecting an earlier round changes no weights
+
+  Scenario: See the cost of trial and error
+    Given both copies can be wrong while giving different chances to my word
+    When I try a higher and lower value for one weight
+    Then I see what it would cost to try both values for every weight
+    When I trace the same error backwards
+    Then I can compare the directions for that weight and apply one correction
+    And I can reproduce that correction in Python with the same starting numbers
+
+  Scenario: Explore a step that spoils an earlier answer
+    Given the course has reached the learning rate lesson
+    When I compare the largest step with a smaller one
+    Then I can check both earlier answers on each copy
+    And I cannot keep the largest step
+
+  Scenario: Check an unseen example
+    Given the same model before the traffic light lesson
+    When I compare a mistaken example with its correction
+    Then I see scores for practice and unseen examples separately
+    And the model is tested on sentences that were never practised
+
+  Scenario: Recover after a partial storage failure
+    Given this tab can store only one of my file and my model
+    When I save both
+    Then I can continue using them in memory
+    And I see a warning even if the second save succeeded
+    When saving the failed item succeeds
+    Then the warning clears
+
+  Scenario: Ask for help without a browser integration
+    Given my browser has no assistant API
+    When I open Help during a lesson
+    Then a hint and an editable question refer to this step
+    And copying the question sends nothing to an outside service
+
+  Scenario: Finish a quiz on a phone
+    Given I have answered a question incorrectly
+    Then the explanation comes before the next button
+    When I finish and retry
+    Then I see only missed questions and my first score is kept

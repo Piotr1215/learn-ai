@@ -7,7 +7,7 @@ import { choice, look, more, slip } from '../kit.js';
 
 const { clues, examples, extra, line, asks } = keyboard;
 const path = ['Your examples', 'A cold morning', 'Another message', 'Compare messages'];
-const local = 'Trains in this tab · no API key or data sent';
+const local = 'The picture shows two clues. Your model trains in this tab with no API key.';
 const initials = [0,0];
 export const inputs = text => {
   const tokens = text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
@@ -49,7 +49,7 @@ function teach(s) {
       <p class="sub" id="drink-note">${issue || 'The model will practise these two lines. It can use the two highlighted words as clues.'}</p>
       ${submit('train', 'Train the model on these two lines', !issue)}</form>`,
     hint: local, head: 'What if it’s cold in the morning?',
-    copy: '<p>This little model suggests your next word, like a phone does while you type. It can suggest just your two drinks. On a cold morning both clues would speak at once. Imagine each clue speaking through a horn.</p><p>The model learns a <b>weight</b> for each clue. Picture it as the volume setting that decides how strongly that clue favours a drink.</p>'
+    copy: '<p>Your model will learn to suggest the next word. To see the idea, the picture shows only two drinks and two clues. On a cold morning both clues would speak at once. Imagine each clue speaking through a horn.</p><p>The model learns a <b>weight</b> for each clue. Picture it as the volume setting that decides how strongly that clue favours a drink.</p>'
   };
 }
 
@@ -96,10 +96,10 @@ function conflict(s) {
   const cards = s.drinks.map((drink, i) => choice('teach', clues[i],
     `<small>Train on this example</small>${words(extra[i])} <b>${escape(drink)}</b>.`));
   return {
-    goal: 'On a cold morning both drinks fit. Which example would you add to tip the balance?',
+    goal: 'Choose one more line to practise. Compare the two clues in the picture with the result from your model.' ,
     board: look(preview(s, line) + voices(s, line)) +
       `<p>Give your model one more line to practise.</p><div class="training-notes">${cards.join('')}</div>` + exact(s),
-    hint: 'Trained on your two examples', head: 'The two voices are equally loud.',
+    hint: 'An illustration with just two weights', head: 'The two voices are equally loud.',
     copy: '<p>One example for each clue made the horns the same size. Each favours a different drink.</p><p>After another example, which horn will be louder on the <b>same cold morning</b>?</p>'
   };
 }
@@ -113,14 +113,14 @@ function test(s) {
       : changed ? `Only “${clues[other]}” is in this message, so its horn speaks alone. The bigger horn is silent, but it kept its size.`
         : `Only “${clues[s.trained]}” is in this message, and that horn favours ${voted}.`;
   return {
-    goal: `Your model now suggests ${s.drinks[s.trained]} on a cold morning. Which message will get ${s.drinks[other]} instead?`,
+    goal: `The picture favours ${s.drinks[s.trained]}. Select a message that brings back ${s.drinks[other]}, then compare the messages.`,
     board: `<form class="test-drink">${look(preview(s, s.message) + voices(s, s.message))}
       <p>${changed ? `You got ${goal}.` : sent && pick !== null ? `Still ${voted}. Try the other message.` : `Pick the message that you think will get ${goal}.`}</p>
       <div class="training-notes">${cards.join('')}</div>
       ${changed ? submit('finish', 'Compare both messages', true) : ''}
       ${more('Or write your own message', `<label class="field" for="f-message"><span class="label">Your message</span>
       <input type="text" value="${escape(s.message)}" id="f-message" data-act="message" aria-describedby="drink-help" maxlength="80" autocomplete="off" enterkeyhint="done"></label>
-      <p class="sub" id="drink-help">The suggestion above changes as you type. The model only knows the words “morning” and “cold”.</p>`, { keepOpen: true })}</form>` + exact(s),
+      <p class="sub" id="drink-help">The two horns in this picture respond only to “morning” and “cold”.</p>`, { keepOpen: true })}</form>` + exact(s),
     hint: 'The training is over · only the message changes',
     head: changed ? 'Same weights, different suggestion.' : !sent ? 'Your model is trained. Now use it.' : pick === null ? 'It has no suggestion.' : `It still suggests ${voted}.`,
     copy: sent ? `<p>${said}</p>` : `<p>Your extra line about “${clues[s.trained]}” made that horn bigger, so ${voted} wins when both words are in the message.</p><p>A horn speaks only when its word is in the message. Look at the highlighted words and pick one.</p>`
@@ -131,7 +131,7 @@ function finish(s, data) {
   return { done: true, goal: 'You trained a model and used it on two messages.',
     board: look(slip('After training', preview(s, line)) + slip('Same weights, another message', preview(s, s.message))),
     below: exact(s) + recorded(data.wordweights),
-    hint: 'Two messages · one trained model', head: 'You changed who spoke.',
+    hint: 'Two messages · the same two illustrated weights', head: 'You changed who spoke.',
     copy: `<p>On a cold morning both voices spoke, and the louder one won with ${winner}. In the other message only “${clues[1-s.trained]}” spoke, so you got ${other}.</p>`
   };
 }

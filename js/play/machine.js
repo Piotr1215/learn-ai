@@ -126,7 +126,7 @@ function explain(s) {
 
 const fresh = () => ({ at: 0, text: '', placed: 0, slip: '', turn: 0, ball: '', feed: '', ran: false, door: '', tried: [], guess: '', solved: false, quiz: null, savedQuiz: null, moves: [] });
 function advance(s, act, value) {
-  if (act === 'quiz' && value === 'open' && (s.at === 0 || s.solved)) return { ...s, quiz: s.savedQuiz || quiz.start(), savedQuiz: null };
+  if (act === 'quiz' && value === 'open') return { ...s, quiz: s.savedQuiz || quiz.start(), savedQuiz: null };
   if (act === 'step' && ((value === '2' && s.at === 1 && s.placed === 5) || (value === '3' && s.at === 2 && s.ran) || (value === '4' && s.at === 3 && s.tried.length === 2))) return { ...s, at: Number(value) };
   if (s.at === 0 && act === 'send' && value === 'message') return { ...s, at: 1 };
   if (s.at === 1 && act === 'part' && order.indexOf(value) >= s.placed) return value === order[s.placed] ? { ...s, placed: s.placed + 1, slip: '' } : value === s.slip ? s : { ...s, slip: value };
@@ -155,9 +155,10 @@ export const whole = {
     return next === s ? s : { ...next, moves: [...s.moves, [act, word]] };
   },
   // Only the presses are saved. Replaying them restores Undo, too. Never display text from storage.
-  resume(moves) {
+  resume(moves, earlier = false) {
     const past = [], old = Array.isArray(moves) && Array.isArray(moves[0]) && moves[0][0] === 'answer';
-    let state = old ? whole.act(fresh(), 'quiz', 'open') : fresh();
+    const initial=earlier ? {...fresh(),earlier:true} : fresh();
+    let state = old ? whole.act(initial, 'quiz', 'open') : initial;
     if (Array.isArray(moves)) for (const move of moves) {
       if (!Array.isArray(move) || typeof move[0] !== 'string' || typeof move[1] !== 'string' || move[0] === 'text') break;
       const next = whole.act(state, move[0], move[1]);
@@ -169,14 +170,16 @@ export const whole = {
   },
   draw(s, data) {
     if (s.quiz) {
-      const q = quiz.draw(s.quiz);
-      return { ...q, goal: 'Choose the best explanation for each situation, then edit the last email.', done: q.done && s.solved,
-        board: q.board + '<div class="row wm-quiz">' + choice('quiz', 'close', s.solved ? 'Review the machine' : 'Build the writing machine') + '</div>' };
+      const q = quiz.draw(s.quiz,s.earlier);
+      const goal = q.goal || (q.done ? 'Check your score and review any answers you missed.' : s.quiz.marked ?
+        'Read the explanation for your answer before you continue.' : 'Choose the best explanation for this situation.');
+      return { ...q, goal, done: q.done && s.solved,
+        board: q.board + (q.done ? '<div class="row wm-quiz">' + choice('quiz', 'close', s.solved ? 'Review the machine' : s.at ? 'Resume the writing machine' : 'Build the writing machine') + '</div>' : '') };
     }
     return { path, at: s.at, actions: '', done: false, ...[write, build, travel, door, explain][s.at](s, data) };
   },
   tell(s, data) {
-    if (s.quiz) return quiz.tell(s.quiz);
+    if (s.quiz) return quiz.tell(s.quiz,s.earlier);
     const view = whole.draw(s, data);
     return `${view.head} ${view.copy.replace(/<[^>]*>/g, ' ')}`.replace(/\s+/g, ' ').trim();
   },

@@ -1,4 +1,4 @@
-// The first lesson: the reader does the model's job, counts the reading, changes a word and finds out what happens between two pages.
+// The teapot activity: the reader counts the reading, changes a word and finds out what happens between two pages.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,6 +13,17 @@ const view = (...steps) => next.draw(after(...steps), data);
 const add = (path) => [...path].map((n) => ['add', n]);
 const every = ['0', '1', '2'].flatMap((a) => ['0', '1', '2'].flatMap((b) => ['0', '1', '2'].flatMap((c) => ['0', '1', '2'].map((d) => a + b + c + d))));
 const plain = (html) => html.replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)).replace(/\s+/g, ' ');
+
+test('the first exercise names the training-file goal without the retired chat puzzle', () => {
+  const first = course[0];
+  assert.match(first.question, /data.*train/i);
+  assert.match(first.task, /training file/i);
+  const opening = first.play.draw(first.play.start(), { crawl: load('crawl'), pickup: load('pickup') });
+  assert.doesNotMatch(JSON.stringify(first) + JSON.stringify(opening), /be the model behind the door|two chats share one slot/i);
+  const teapot = course.find(lesson => lesson.slug === 'next');
+  assert.equal(teapot.number, 3);
+  assert.doesNotMatch(JSON.stringify([teapot.question, teapot.mission, teapot.task, view()]), /be the model behind the door|two chats share one slot/i);
+});
 
 test('both recordings come from the same model and the same question', () => {
   assert.deepEqual([data['your-turn'].source.model, data['your-turn'].source.revision], [data['first-word'].source.model, data['first-word'].source.revision]);
@@ -31,7 +42,7 @@ test('each word tile belongs to one sheet and the slot acknowledges the previous
       if (i > 0) {
         const previous = pages[i-1];
         const picked = offered(data,previous,[...path.slice(0,i-1)])[path[i-1]];
-        assert.ok(shown.includes(`Sent “${picked}” back to chat ${previous === 'kitchen' ? 'B' : 'A'}`));
+        assert.ok(shown.includes(`Added “${picked}” to chat ${previous === 'kitchen' ? 'B' : 'A'}`));
       }
     }
   }
@@ -88,7 +99,7 @@ test('the reading is counted row by row', () => {
   assert.deepEqual([1, 2, 3, 10, 20, 200].map((n) => reading(n)), [9, 19, 30, 135, 370, 21700]);
   const again = (n) => reading(n) - n * QUESTION;
   assert.ok(again(20) / again(10) > 4 && again(20) / again(10) < 4.3 && again(400) / again(200) < 4.02, 'about four times');
-  for (const words of ['135', '370', '21,700']) assert.ok(JSON.stringify(course[0].happened).includes(words));
+  for (const words of ['135', '370', '21,700']) assert.ok(JSON.stringify(course.find(l => l.slug === 'next').happened).includes(words));
   const board = view(...add('0000'), ['step', '1'], ['grow', 'twice']).board;
   assert.equal(board.match(/class="ask-part" x/g).length, 30);
 });

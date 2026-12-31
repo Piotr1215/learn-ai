@@ -3,7 +3,7 @@
 import { escape } from '../html.js';
 import { choice, choices, go, look, more } from '../kit.js';
 
-const path = ['Be the model', 'Count the reading', 'Change a word', 'Between two pages'];
+const path = ['Choose a word', 'Compare reply lengths', 'Change the advice', 'Ask a follow-up'];
 // Which chat the page belongs to, in the order the pages come in. The page about the kitchen starts one word later than its recording.
 export const pages = ['teapot', 'kitchen', 'teapot', 'teapot'];
 const chatOf = (data, key) => data['your-turn'].chats.find((c) => c.key === key);
@@ -33,7 +33,7 @@ const slot = (data, key, picks) => {
   const sent = last && offered(data,last,picks.slice(0,-1))[picks.at(-1)];
   const label = last === 'teapot' ? 'A' : 'B';
   return `<div class="turn-door" data-drop="word">
-    <div class="turn-mail">${last ? `Sent “${escape(sent)}” back to chat ${label}` : 'Incoming page'}</div>
+    <div class="turn-mail">${last ? `Added “${escape(sent)}” to chat ${label}` : 'Reply so far'}</div>
     <div class="turn-slot"><i></i><i></i></div>
     <div class="turn-sheet">${page(data,key,picks,'<span class="turn-space" aria-label="next word">…</span>')}</div>
   </div>`;
@@ -42,28 +42,32 @@ const tiles = (data, key, picks) => `<div class="row turn-words">${offered(data,
   choice('add',String(i),escape(w)).replace('<button ', '<button data-carry="word" ')).join('')}</div>`;
 
 const talk = [
-  ['Who keeps track of each chat?', 'The model suggested three words. You get to choose which one goes on the page. There’s no answer key. Watch what comes back through the slot.'],
-  ['The other chat has a turn.', 'A different page has come through the slot. Can you add a word without mixing the two conversations?'],
-  ['The teapot page came back.', 'Your first word is still there. Even if you forgot it, you can carry on by reading the page.'],
-  ['Complete one more turn.', 'After this word you’ll see how the model continued both replies from your choices.'],
+  ['Pick a word to continue “A teapot is a …”. See which words the model suggests next.', 'Can your choice steer the reply?', 'These are three suggestions from a language model. Any of them will work. You’ll see the suggestions that follow your choice.'],
+  ['Choose a word for the kitchen reply. Then we’ll return to the teapot.', 'What follows your first choice?', 'The question about the kitchen belongs to a separate chat. Your word about the teapot only affects the reply about the gift.'],
+  ['Find your first word in the teapot reply. Choose what comes after it.', 'The model used your word.', 'These suggestions come from the question and the reply so far. Try Undo to change an earlier choice.'],
+  ['Choose one more word to see how the model finishes both replies.', 'Where will it go from here?', 'Look for the boundary between the words you chose and the words the model added.'],
 ];
 const completed = (data, name, picks) => {
   const end = chatOf(data,name).endings[at(name,picks)];
   return page(data,name,picks, `<span role="group" aria-label="How the model continued"><mark class="turn-rest">${escape(clean(end).trim())}</mark></span>`);
 };
 function be(s, data) {
-  const n = s.picks.length, base = { goal: 'Be the model behind the door. Two chats share one slot. Send each page back with one more word.' };
+  const n = s.picks.length;
   if (n < pages.length) {
-    const key = pages[n], [head, ...copy] = talk[n];
-    return { ...base, board: slot(data,key,s.picks) +
-      '<p>Which word would you add? Tap one or slide it onto the page.</p>' + tiles(data,key,s.picks),
+    const key = pages[n], [goal, head, ...copy] = talk[n];
+    if (n === 1) {
+      const word = written(data, 'teapot', s.picks).added[0].trim();
+      const following = offered(data, 'teapot', s.picks).map(w => `“${escape(w)}”`).join(', ');
+      copy.unshift(`After “A teapot is a ${escape(word)}”, the model suggested ${following}.`);
+    }
+    return { goal, board: slot(data,key,s.picks) + tiles(data,key,s.picks),
       hint: 'Recorded suggestions from Qwen3 0.6B', head, copy: copy.filter(Boolean).map((t) => `<p>${t}</p>`).join('') };
   }
-  return { goal: 'Here are both pages. Each ending comes from a recording made with your choice of words.',
+  return { goal: 'Compare your words with the recorded endings. Then try a longer reply.',
     board: look(completed(data,'teapot',s.picks) + completed(data,'kitchen',s.picks) +
-      '<p class="turn-key"><mark class="turn-picked">Your words</mark> · <mark class="turn-rest">Model’s ending</mark></p>') + go('step','1','How much did you have to read?'),
-    hint: 'Recorded replies from Qwen3 0.6B', head: 'Each chat kept its own page.',
-    copy: '<p>The kitchen word stayed in the kitchen reply. The teapot page carried its own thread, even when you switched between them.</p><p><b>The model suggests what could come next. The chat picks a piece and adds it to the page.</b> This time you did the picking. The longer page goes back through the slot for the next turn.</p>' };
+      '<p class="turn-key"><mark class="turn-picked">Your words</mark> · <mark class="turn-rest">Model’s ending</mark></p>') + go('step','1','Compare reply lengths'),
+    hint: 'Recorded replies from Qwen3 0.6B', head: 'Your choices stayed in their own chats.',
+    copy: '<p>The kitchen word stayed in the kitchen reply. When you came back to the teapot, the suggestions followed the words you had chosen earlier.</p><p><b>The model suggests what could come next. The chat picks a piece and adds it to the page.</b> Each new word becomes part of the text used to predict the next one.</p>' };
 }
 export const QUESTION = 9; // “Is a teapot a good present for my brother?”
 export const reading = (words, question = QUESTION) => words * question + (words * (words - 1)) / 2;
@@ -80,11 +84,11 @@ const key = '<p class="stairs-key"><span class="ask-part">The question</span> <s
 function count(s) {
   const base = { hint: 'Thought experiment · no saved work' };
   if (!s.grow) return { ...base, goal: 'Suppose we read from the start for every word. How much reading would that take?',
-    board: `${stairs([10])}${key}<p>Each row is a trip through the slot. If we make the reply twice as long, how much reading will that take?</p>${row(choices('grow', [['twice', 'Twice as much'], ['more', 'More than twice as much']]))}`,
-    head: 'The page gets longer every trip.', copy: '<p>The blue question comes back every time. The gold part starts with the first word of the reply, then the first two, then the first three.</p><p>Imagine the staircase continuing down the page.</p>' };
+    board: `${stairs([10])}${key}<p>Each row shows what the model would read to add one word. If we make the reply twice as long, how much reading will that take?</p>${row(choices('grow', [['twice', 'Twice as much'], ['more', 'More than twice as much']]))}`,
+    head: 'The model has more to read for each word.', copy: '<p>The blue question comes back every time. The gold part starts with the first word of the reply, then the first two, then the first three.</p><p>Imagine the staircase continuing down the page.</p>' };
   const counted = `<div class="handover"><b>Words in the reply</b><b>Words read</b><span>10</span><strong>${reading(10)}</strong><span>20</span><strong>${reading(20)}</strong><span>200</span><strong>${reading(200).toLocaleString('en-US')}</strong></div>`;
-  return { ...base, goal: 'Compare the gold staircases. Each extra trip brings back more of the reply.',
-    board: look(`${stairs([10, 20])}${key}${more('Count the words on every trip',`<p>The original question takes ${QUESTION} words on every line. The first line has no reply yet. Count one more word on every line after that.</p>${counted}`)}`) + go('step', '2', 'Change a word on the page'),
+  return { ...base, goal: 'Compare the gold staircases. Each new word adds a longer row.',
+    board: look(`${stairs([10, 20])}${key}${more('Count the words in each row',`<p>The original question takes ${QUESTION} words on every line. The first line has no reply yet. Count one more word on every line after that.</p>${counted}`)}`) + go('step', '2', 'Change the first word'),
     head: 'The reply grows in two directions.',
     copy: `<p>${s.grow === 'more' ? 'You said more than twice, and it is.' : 'You said twice as much. That works for the question, which stays the same length.'} You read twice as many lines, and the extra lines are longer. Look at the staircase made by the reply alone. It takes up about four times the space. That pattern is called quadratic growth.</p><p>Real chats can save work on earlier words. They still have to look back, but these counts tell us about rereading, not how long a reply takes.</p>` };
 }
@@ -93,11 +97,11 @@ function change(s, data) {
   const says = (given) => { const { text } = replies.find((r) => r.given === given); return text.match(/[^.!?]+[.!?]/g).slice(0, 2).join(''); };
   const own = says(null).split('. ')[0];
   if (!s.notice) return { goal: 'If the whole answer is waiting, what happens when we replace its opening?',
-    board: line('The question', escape(ask)) + line('Its own reply', `${escape(own)}.`) + line('The page we hand in', '<mark>No</mark> <span class="unwritten">…</span>', 'mine') + `<p>What will the model do with our word?</p>${row(choices('notice', [['fix', 'Notice it and go back to its own view'], ['on', 'Carry on from “No”']]))}`,
+    board: line('The question', escape(ask)) + line('Its own reply', `${escape(own)}.`) + line('Our new opening', '<mark>No</mark> <span class="unwritten">…</span>', 'mine') + `<p>What will the model do with our word?</p>${row(choices('notice', [['fix', 'Notice it and go back to its own view'], ['on', 'Carry on from “No”']]))}`,
     hint: 'Qwen3 0.6B · recorded', head: 'Is it like karaoke?', copy: '<p>In karaoke the rest of the line is already written. Would the original answer survive if we changed the first word?</p><p>We put “No” in the reply itself. We never asked the model to disagree.</p>' };
   const tail = (given) => `<mark>${given}</mark>${escape(says(given).slice(given.length))}`;
   return { goal: 'We tried it with “Yes”, too. The question was the same each time.',
-    board: look(line('We wrote “No”', tail('No'), 'mine') + line('We wrote “Yes”', tail('Yes'), 'mine')) + go('step', '3', 'And when nobody writes?'),
+    board: look(line('We wrote “No”', tail('No'), 'mine') + line('We wrote “Yes”', tail('Yes'), 'mine')) + go('step', '3', 'Try a follow-up question'),
     hint: 'Qwen3 0.6B · recorded', head: 'It found reasons for both.',
     copy: `<p>${s.notice === 'on' ? 'You expected it to carry on, and it did.' : 'You expected a return to the original answer. Instead it continued from our word.'} With the same question it gave opposite advice.</p><p>We even repeated the test with only the page passed on after each piece. The same replies came out. <b>No finished script had to follow the page.</b> A first word can steer an answer without guaranteeing the ending.</p>` };
 }
@@ -107,12 +111,12 @@ function between(s, data) {
   const story = line('You', escape(history[0].content)) + line('The model', escape(history[1].content));
   if (!s.lunch) return { goal: 'You go to lunch. An hour later you type “And for my sister?”',
     board: `${story}<div class="turn-lunch">An hour later</div>${line('You',escape(message),'mine')}<p>In our example, what did the model do for this chat during lunch?</p>${row(choices('lunch', [['kept', 'It kept our chat in mind'], ['idle', 'Nothing at all'], ['mull', 'It went on thinking about presents']]))}`,
-    hint: 'Think back to the slot', head: 'What carries the conversation across a pause?', copy: '<p>After you handed back a sheet, did you need to keep working on it? What would you need to see when it came back?</p>' };
+    hint: 'Two versions of one question', head: 'What carries the conversation across a pause?', copy: '<p>If you saw just “And for my sister?” would you know it was a question about a present?</p>' };
   const receipt = (caption,text) => `<div class="turn-proof"><b>${caption}</b><p>${escape(message)}</p><p class="turn-print">${escape(text)}</p></div>`;
   return { goal: 'We tried the same follow-up twice. Only the text on the page changed.', done: true,
     board: look(receipt('Just your new line',alone) + receipt('With the earlier teapot exchange',together) +
       '<ol class="page-loop"><li>Read the page</li><li>Suggest a piece</li><li>Add it to the page</li></ol>'),
-    hint: 'Qwen3 0.6B · two recordings', head: 'The chat keeps the page.',
+    hint: 'Qwen3 0.6B · two recordings', head: 'The app supplies the earlier messages.',
     copy: `<p>${s.lunch === 'idle' ? 'You said nothing at all. The app saved the conversation. The model had no new work.' : s.lunch === 'kept' ? 'You said the model kept your chat in mind. In this experiment the app kept the conversation.' : 'You said it kept thinking. In our experiment the app waited until you wrote again to call the model.'}</p><p>In these recordings the model received only the page. With the earlier exchange attached, it could pick up the thread. The app adds each new piece to that page and asks again.</p><p>Where does the model get its sense of which pieces fit?</p>` };
 
 }
@@ -120,10 +124,10 @@ function between(s, data) {
 export const next = {
   needs: ['first-word', 'your-turn'],
   puzzle: [
-    { commit: ['add'], reveals: [{ text: 'Each chat kept its own page', invented: true }] },
+    { commit: ['add'], reveals: [{ text: 'Your choices stayed in their own chats', invented: true }] },
     { commit: ['grow'], reveals: [{ text: 'The reply grows in two directions', invented: true }] },
     { commit: ['notice'], reveals: [{ text: 'a teapot is not a good present', from: 'first-word' }] },
-    { commit: ['lunch'], reveals: [{ text: 'The chat keeps the page', invented: true }, { text: 'A teapot is a thoughtful and practical gift for your sister.', from: 'your-turn' }] },
+    { commit: ['lunch'], reveals: [{ text: 'The app supplies the earlier messages', invented: true }, { text: 'A teapot is a thoughtful and practical gift for your sister.', from: 'your-turn' }] },
   ],
   start: () => ({ at: 0, picks: [], grow: '', notice: '', lunch: '' }),
   act(s, act, value) {

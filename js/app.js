@@ -7,9 +7,16 @@ import { recording } from './data-files.js';
 import { about, home } from './home.js';
 import { escape } from './html.js';
 import { more } from './kit.js';
-import { catalogue, codeSection, connectCell, leaveCell } from './notebook.js';
+import { catalogue, codeSection, connectCell, leaveCell, forgetModelCells } from './notebook.js';
 import { morph } from './morph.js';
-import * as tlm from './tlm.js';
+import { ModelHistory } from './model-history.js';
+import { Guide, modelBar, working, showProgress } from './course-model.js';
+import { questions, fullRecipe, exerciseRecipe, typedLine } from './model-path.js';
+import { trainingReport, practiceLines } from './model-report.js';
+import { prepare, ask, unknown, label } from './shared-model.js';
+import { mountInspector } from './tlm.js';
+import { purpose, instruction } from './instructions.js';
+import { factsPage, findFacts, helpContext, helpPage, connectHelp } from './learning-help.js';
 import { sources, talks, words } from './sources.js';
 import { clock, film, out, reading } from './text.js';
 
@@ -32,6 +39,13 @@ keep({});
 
 // One entry for each lesson opened in this visit: where the activity stands, and every step before that.
 const visits = new Map();
+const book = new ModelHistory();
+const guide = new Guide(book);
+let inspectBack = { href:'#home', label:'Back to the course' }, inspectRound, leaveInspector, returning;
+let guided = false;
+function complete(slug) {
+  if (!kept.done.includes(slug)) keep({done:[...kept.done,slug]});
+}
 let open = null; // the lesson on the page
 let data = null; // its recordings, once they are here
 let stage = false; // shown in a talk: starts fresh and changes nothing that the browser remembers
@@ -41,17 +55,35 @@ const visit = () => {
   if (!visits.has(key)) {
     let work = { state: open.play.start(), past: [] };
     if (key === 'whole') {
-      try { work = open.play.resume(JSON.parse(localStorage.getItem(QUIZ))); } catch { /* start fresh */ }
+      try {
+        const saved=JSON.parse(localStorage.getItem(QUIZ));
+        // The original quiz stored just an array of presses. Keep those
+        // questions with the answers the learner actually gave.
+        const earlier=Array.isArray(saved) ? saved.some(m=>m?.[0]==='answer') : saved?.earlier===true;
+        work=open.play.resume(Array.isArray(saved) ? saved : saved?.moves, earlier);
+      } catch { /* start fresh */ }
     }
-    visits.set(key, { ...work, future: [], answer: null });
+    if (key === 'model' && book.sheet) work.state = {...work.state,drinks:[...book.sheet.names]};
+    visits.set(key, { ...work, future: [], answer: null, rounds:new WeakMap(), inputs:new WeakMap() });
   }
-  return visits.get(key);
+  const session=visits.get(key);
+  // The drink illustration advances when training finishes. A round undone
+  // here or in the inspector must take its dependent screens away with it.
+  if (key==='model') {
+    const removed = state => session.rounds.has(state) && !book.rounds.includes(session.rounds.get(state));
+    if (removed(session.state) || session.past.some(removed) || session.future.some(removed)) {
+      session.future=session.future.filter(s=>!removed(s));
+      session.past=session.past.filter(s=>!removed(s));
+      if (removed(session.state)) session.state=session.past.pop() ?? open.play.start();
+    }
+  }
+  return session;
 };
 
 function saveQuiz({ state }) {
   if (stage || open.slug !== 'whole') return;
   try {
-    if (state.moves.length) localStorage.setItem(QUIZ, JSON.stringify(state.moves));
+    if (state.moves.length) localStorage.setItem(QUIZ, JSON.stringify({moves:state.moves, earlier:Boolean(state.earlier)}));
     else localStorage.removeItem(QUIZ);
   } catch { lost = true; }
 }
@@ -75,39 +107,90 @@ stacked.addEventListener('change', () => {
   if (hint) $(stacked.matches ? '.artboard' : '.task').prepend(hint);
   placeContinuation();
 });
-// In two lessons the tiny model opens in the place of the exercise. The exercise only steps aside, so its result is still there afterwards.
-let stopModel = null;
-function openModel() {
-  const { title } = tlm.labs[open.slug], box = document.createElement('div');
-  box.className = 'lab';
-  box.innerHTML = `<div class="top"><h2 tabindex="-1">${title}</h2><button type="button" data-go="exercise">← Back to the exercise</button></div><div class="tlm"></div>`;
-  const card = $('.stage').closest('.paper');
-  card.append(box);
-  card.classList.add('testing');
-  stopModel = tlm.open($('.tlm', box), say, open.slug, visit().state, followModel);
-  $('h2', box).focus({ preventScroll: true });
-  card.scrollIntoView();
+function forExercise(view, session = visit()) {
+  if (stage || !view.done) return null;
+  const state = {...session.state, ...session.inputs.get(session.state)};
+  return fullRecipe(open.slug,{model:book.model, state, data, pages:view.pages, sheet:book.sheet, selected:guide.selected});
 }
-// The question stays on the screen, with as much of its evidence above it as fits.
-function followModel(bench) {
-  const all = bench.getBoundingClientRect(), says = [...bench.querySelectorAll('.tl-says')].map((x) => x.getBoundingClientRect());
-  const task = { top: says[0].top, bottom: says.at(-1).bottom, height: says.at(-1).bottom - says[0].top };
-  const top = underBar() + 10, end = innerHeight - 10;
-  if (all.height <= end - top) { if (all.top < top) scrollBy(0, all.top - top); else if (all.bottom > end) scrollBy(0, all.bottom - end); }
-  else if (task.height > end - top) scrollBy(0, task.top - top);
-  else if (stacked.matches) scrollBy(0, Math.min(task.bottom - end, task.top - top));
+function pointer(session) {
+  const round = session.rounds.get(session.state);
+  return book.rounds.includes(round) ? round : null;
 }
-function closeModel() {
-  stopModel?.();
-  stopModel = null;
-  const box = $('.lab');
-  if (!box) return;
-  box.parentElement.classList.remove('testing');
-  box.remove();
-  const button = $('[data-go=model]');
-  button.focus({ preventScroll: true });
-  button.scrollIntoView({ block: 'center' });
-  say(open.play.tell(visit().state, data));
+function sessionReport(view, round, recipe) {
+  if (stage) return '';
+  const slug = open.slug;
+  if (round) {
+    const test = slug === 'model' && visit().state.at >= 2 ? visit().state.message : '';
+    let answer = '';
+    if (test) {
+      const tokens = typedLine(book.model,test);
+      const missing = unknown(book.model,tokens);
+      const result = missing.length || !tokens.length ? null : ask(book.model,tokens);
+      answer = result ? `<p>Your current model suggests “${escape(label(book.model,result.word))}” for “${escape(test)}”.</p>` :
+        '<p>The two-clue illustration can use this text. Your model needs a line made of words it knows.</p>';
+    }
+    return `<section class="exercise-model">${trainingReport(book.rounds,round,{second:['exam','scale','lora'].includes(slug)})}${answer}
+      <a href="#tlm" data-inside="${round.after.round}">Look inside this round →</a>
+      ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo training round ${round.after.round}</button>` :
+        `<p class="sub">This is an earlier result. New training continues from round ${book.model.round}.</p>`}</section>`;
+  }
+  if (!recipe) return '';
+  const why = slug === 'library' ? 'Your filter made this file. Now the model can practise the exact lines you kept.' :
+    'Use these examples for a round on your own model. Check the same suggestion before and after.';
+  return `<section class="exercise-model"><p>${why}</p>
+    <details><summary>${recipe.cards.length===1?'Check the practice line':`Check the ${recipe.cards.length} practice lines`}</summary>${practiceLines(recipe,prepare(book.model,recipe))}</details>
+    <button class="primary" type="button" data-go="teach">${slug === 'library' ? 'Train on my file' : 'Train my model'}</button></section>`;
+}
+// Keep the previous weights and the previous exercise state until training
+// finishes. Changing the page or cancelling cannot commit a partial round.
+async function trainExercise(recipe, commit) {
+  if (book.busy) return;
+  const owner = visit(), box = $('.exercise-progress'), name = open.name, slug = open.slug;
+  $('.stage').inert = true;
+  $('.paper .tools').inert = true;
+  box.innerHTML = working('Training your model…');
+  $('button',box).focus({preventScroll:true});
+  try {
+    const round = await book.train(slug,recipe.id === 'extra' ? 'One more example' : name,recipe,showProgress(box));
+    if (!round || !box.isConnected) return;
+    if (commit) commit();
+    if (slug === 'model') book.keepExamples({...book.sheet,names:owner.state.drinks});
+    owner.rounds.set(owner.state,round);
+    guide.reset();
+    drawActivity();
+    $('.stage').inert = false;
+    box.replaceChildren();
+    const result = $('.exercise-model');
+    if (result) {
+      result.tabIndex=-1;
+      result.focus({preventScroll:true});
+      result.scrollIntoView({block:'nearest'});
+      say(result.innerText.slice(0,440));
+    }
+  } catch (error) {
+    console.error(error);
+    say('Training stopped. Your previous model is still available.');
+  } finally {
+    if (box.isConnected) {
+      $('.stage').inert = false;
+      $('.paper .tools').inert = false;
+      box.replaceChildren();
+    }
+  }
+}
+
+async function undoTraining(button) {
+  const owner=visit();
+  if (book.busy || !pointer(owner) || pointer(owner)!==book.last()) return;
+  button.disabled=true;
+  button.textContent='Restoring earlier weights…';
+  if (!await book.undo() || !button.isConnected) return;
+  guide.reset();
+  drawActivity();
+  const focus=$('.exercise-model') ?? $('.task h3');
+  focus.tabIndex=-1;
+  focus.focus();
+  say(book.model.round ? `Back to round ${book.model.round}. You can try another choice.` : 'Your model is untrained again.');
 }
 
 function drawActivity() {
@@ -124,9 +207,21 @@ function drawActivity() {
       if (!session.state.running) say(open.play.tell(session.state, data));
     }, view.pulse);
   }
-  if (open.slug === 'whole') morph($('#try'), state.quiz ? 'Final quiz' : tryHeading(open));
-  const goal = $('.goal');
-  if (goal.textContent !== (view.goal ?? open.task)) goal.textContent = view.goal ?? open.task;
+  if (open.slug === 'whole') {
+    $('.lesson').classList.toggle('taking-quiz',Boolean(state.quiz));
+    morph($('#try'), state.quiz ? 'Final quiz' : tryHeading(open));
+    if (state.quiz) $('#try').setAttribute('aria-level','1');
+    else $('#try').removeAttribute('aria-level');
+    $('[data-go=restart]').textContent = state.quiz ? 'Restart quiz' : 'Restart';
+  }
+  const current = pointer(visit()), recipe = current ? null : forExercise(view);
+  const instructions = recipe ? open.slug==='library' ?
+    'Check your file below. Select “Train on my file” to see what your model learns from it.' :
+    'Check the practice lines below, then select “Train my model” to compare its guesses.' :
+    view.done && current ? 'Compare your model’s guesses before and after this round. You can look inside to see which numbers changed.' :
+    instruction(open,view,state,data);
+  $('.instructions-now').textContent = instructions;
+  $('.goal-purpose').textContent = state.quiz ? 'Use what you learned to explain a new example.' : purpose(open.slug);
   const track = $('.work-path');
   track.hidden = !view.path || view.path.length < 2;
   morph(track, pathBar(visit(), view));
@@ -134,21 +229,23 @@ function drawActivity() {
   redo.hidden = !visit().future.length;
   const next = course[open.number];
   const onward = next ? `<a class="choice" href="#${next.slug}">Next lesson →</a>` : '';
-  if (view.done && !stage && !kept.done.includes(open.slug)) keep({ done: [...kept.done, open.slug] });
-  const progress = view.done ? 'Exercise complete' : '';
-  const saving = lost ? 'Progress lasts only in this tab.' : view.done
-    ? 'Completion saved here. Reloading clears your examples.'
-    : 'Come back in this tab to resume. Reloading clears your examples.';
-  const note = open.slug === 'model' ? `<p class="sub save-note">${saving}</p>` : '';
-  const lab = tlm.labs[open.slug], below = view.done && tlm.parts[open.slug] && !lab;
-  // The button is there from the first step, so that nobody has to know it will come.
-  const opener = lab ? `<p${view.done ? '' : ' class="sub"'} id="lab-why">${view.done ? lab.why : lab.soon}</p><button type="button" class="primary" data-go="model" aria-describedby="lab-why"${view.done ? '' : ' disabled'}>${lab.button}</button>` : '';
-  const after = !stage && (next || view.done)
-    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}${view.done ? opener : ''}<a class="${!lab && (view.done || view.review) ? 'primary' : 'choice'}" ${below ? 'href="#yours" data-go="read">Train your own model ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}${view.done ? '' : opener}` : '';
+  const report = sessionReport(view,current,recipe);
+  const ready = view.done && !recipe;
+  if (ready && !stage) complete(open.slug);
+  if (!stage) {
+    const status = current ? 'Undo step changes only the exercise' : recipe ? 'Ready for training' :
+      open.slug==='model' ? 'Training uses your examples' : 'Exercise step · Weights unchanged';
+    morph($('.exercise-status'),modelBar(book,status,current?.after.round));
+  }
+  const after = stage || state.quiz ? '' : `${report}${ready ? '<b class="yes">✓ Exercise complete</b>' : ''}
+    ${ready && next ? `<p class="next-issue">${escape(questions[next.slug])}</p>${onward}` : ''}
+    ${recipe ? '' : `<a class="choice" data-go="read" href="#read">Read what happened ↓</a>`}
+    <a class="sub" href="#${open.slug}">Back to the guided lesson</a>`;
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint" tabindex="-1">${view.hint}</p>`;
   morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>${view.below ? `<div class="below">${view.below}</div>` : ''}`);
   placeContinuation();
+  $('[data-go=undo]').textContent = stage || state.quiz ? 'Undo' : 'Undo step';
   $('[data-go=undo]').disabled = !past.length;
   $('[data-go=restart]').disabled = !past.length;
 }
@@ -157,8 +254,22 @@ function act(name, value, which, { quiet, again } = {}) {
   const now = visit();
   const next = open.play.act(now.state, name, value, which, data);
   if (next === now.state) return;
-  push(now, next, again);
-  saveQuiz(now);
+  const previous = now.state;
+  const commit = () => {
+    push(now,next,again);
+    const inputs = {...now.inputs.get(previous)};
+    if (open.slug==='reading' && previous.own) inputs.own=previous.own;
+    if (open.slug==='lora' && ['mine','other'].includes(previous.view)) inputs.view=previous.view;
+    if (open.slug==='preference' && previous.fix) inputs.fix=previous.fix;
+    now.inputs.set(next,inputs);
+    if (open.slug==='model' && now.rounds.has(previous)) now.rounds.set(next,now.rounds.get(previous));
+    saveQuiz(now);
+  };
+  if (!stage && open.slug==='model') {
+    const recipe=exerciseRecipe(book.model,name,next);
+    if(recipe) {trainExercise(recipe,commit);return;}
+  }
+  commit();
   drawActivity();
   if (!quiet) say(open.play.tell(next, data));
 }
@@ -172,13 +283,6 @@ function settle(pressed, before) {
   const same = pressed.isConnected && pressed.textContent === before.words;
   const stepChanged = before.at !== visibleStep;
   const goal = $('.goal');
-  // The last screen of an exercise with a model shows the result and the way on together, if a phone has room for both.
-  const way = stacked.matches && stepChanged && $('[data-go=model]'), start = $('.artboard').getBoundingClientRect().top;
-  if (way && way.getBoundingClientRect().bottom - start <= innerHeight - underBar() - 20) {
-    $('.hint').focus({ preventScroll: true });
-    scrollBy(0, start - underBar() - 10);
-    return;
-  }
   if (stacked.matches && stepChanged && goal.offsetHeight) goal.focus({ preventScroll: true });
   else if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
   const top = underBar() + 10;
@@ -232,8 +336,7 @@ function lessonPage(lesson, code) {
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><p class="goal" tabindex="-1">${lesson.task}</p><div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
-    ${!stage && tlm.parts[lesson.slug] && !tlm.labs[lesson.slug] ? tlm.section(lesson.slug) : ''}
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b>What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p></div>${stage ? '' : '<div class="exercise-status"></div><div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : codeSection(lesson, code)}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
@@ -249,28 +352,32 @@ async function startActivity(lesson) {
   try {
     const needs = lesson.play.needs ?? [];
     const files = Object.fromEntries(await Promise.all(needs.map(async (name) => [name, await recording(name)])));
-    if (open !== lesson) return;
+    if (open !== lesson || guided) return;
     if (!stage && lesson.slug === 'route') files.prepared = visits.get('library')?.pages;
     data = files;
     drawActivity();
   } catch (error) {
-    if (open !== lesson) return;
+    if (open !== lesson || guided) return;
     console.error(error);
     $('.stage').innerHTML = '<div class="task"><h3>The recording for this task didn’t arrive.</h3><p>Check your connection and try again. You can read the explanation below without it.</p><div class="row"><button type="button" class="primary" data-go="again">Try again</button></div></div>';
   }
 }
 
 function route() {
+  if (location.hash==='#content' && $('h1',main)) return;
   clearTimeout(frame);
-  stopModel?.();
-  stopModel = null;
+  guide.stop?.();
+  leaveInspector?.();
+  book.cancel();
   // #descent opens the lesson, #descent-try opens it at the task, and #descent-stage shows only the question and the task, for a talk.
-  const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code))?$/) ?? [null, ''];
-  if (slug === 'content' && $('h1', main)) return; // the skip link, but not as the first address
+  const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code|read|quiz))?$/) ?? [null, ''];
   leaveCell();
   if (panel.open) panel.close();
   open = course.find((x) => x.slug === slug) ?? null;
   stage = Boolean(open) && view === 'stage';
+  guided = Boolean(open) && !view;
+  const back = returning && inspectBack.href === location.hash;
+  returning = slug === 'tlm';
   visits.delete('stage');
   sliding = null;
   document.documentElement.classList.toggle('onstage', stage);
@@ -278,12 +385,37 @@ function route() {
   document.title = open ? `${open.title} | Learn AI` : 'Learn AI';
   if (open) {
     if (!stage) keep({ last: open.slug });
+    if (guided) {
+      data = null;
+      const lesson = open;
+      main.innerHTML = '<div class="plain" role="status">Opening the lesson…</div>';
+      scrollTo(0,0);
+      guide.mount(main,lesson,complete,say,back?(inspectBack.result?'.guide-why [data-inside]':'[data-inside]'):'h1').then(()=>{
+        if(back && open===lesson && guided) scrollTo(0,inspectBack.top??0);
+      }).catch(error=>{
+        if (open!==lesson || !guided) return;
+        console.error(error);
+        main.innerHTML = '<div class="plain"><h1>The lesson could not open</h1><p>Your training rounds are still available.</p><button class="primary" type="button" data-go="retry-guide">Try again</button></div>';
+      });
+      return;
+    }
+    if(view==='quiz' && open.slug==='whole' && !visit().state.quiz) {
+      const session=visit();
+      session.state=open.play.act(session.state,'quiz','open');
+      session.future=[];
+      saveQuiz(session);
+    }
     main.innerHTML = lessonPage(open, view === 'code');
     if (!stage) connectCell(main, [open]);
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
     const currentCell = $('.notebook', main);
-    if ($('.tlm')) tlm.open($('.tlm'), say, open.slug);
+    const article = $('.lesson',main);
     startActivity(open).then(() => {
+      if(!article.isConnected) return;
+      if(back) {
+        ((inspectBack.result && $('.exercise-model a[data-inside]')) || $('.model-bar a[data-inside]'))?.focus({preventScroll:true});
+        scrollTo(0,inspectBack.top??0);
+      } else if(view==='quiz') { $('#try').focus({preventScroll:true}); $('.paper').scrollIntoView(); }
       if (view === 'code' && currentCell?.isConnected && currentCell.open && !currentCell.contains(document.activeElement)) currentCell.scrollIntoView();
     });
     drawAnswer();
@@ -293,12 +425,27 @@ function route() {
     connectCell(main, course);
   } else if (slug === 'tlm') {
     document.title = 'Your tiny language model | Learn AI';
-    main.innerHTML = tlm.page();
-    tlm.open($('.tlm'), say);
-  } else main.innerHTML = home({ ...kept, lost });
+    data = null;
+    main.innerHTML = '';
+    leaveInspector = mountInspector(main,book,inspectBack,say,(erase)=>{
+      guide.reset();
+      if(erase) {
+        forgetModelCells();
+        for(const v of visits.values()) { v.rounds=new WeakMap();v.inputs=new WeakMap(); }
+        visits.delete('model');visits.delete('reading');
+      }
+    },inspectRound);
+    inspectRound = undefined;
+  } else if (slug === 'facts' || slug.startsWith('facts-')) {
+    document.title = 'Facts and sources | Learn AI';
+    main.innerHTML = factsPage(slug.slice(6),sourceList);
+  } else main.innerHTML = home({ ...kept, lost, rounds:book.rounds.length, hasFile:Boolean(book.sheet) });
   scrollTo(0, 0);
   if (addresses[slug]) { show(addresses[slug]); return; }
-  if (view === 'try' && open) ($('.new-words') || $('.paper')).scrollIntoView();
+  const target = slug.startsWith('facts-') && course.find(x=>x.slug===slug.slice(6));
+  if (target) {const entry = $(`[data-fact="${target.slug}"]`); $('h2',entry).focus({preventScroll:true});entry.scrollIntoView();}
+  else if (view === 'read' && open) { $('#read').focus({preventScroll:true});$('#read').scrollIntoView(); }
+  else if (view === 'try' && open) ($('.new-words') || $('.paper')).scrollIntoView();
   else if (view === 'code' && open) { $('.notebook').scrollIntoView(); }
   else if (location.hash) $('h1').focus({ preventScroll: true });
 }
@@ -308,7 +455,7 @@ function mapEntry(lesson) {
   const status = here ? 'You are here' : kept.done.includes(lesson.slug) ? 'Done' : '';
   return `<li><a href="#${lesson.slug}${stage ? '-stage' : ''}"${here ? ' aria-current="page"' : ''}>
     <span class="mission">${escape(lesson.name)}</span>
-    <span class="map-topic">${escape(lesson.mission)}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
+    <span class="map-topic">${escape(stage ? lesson.mission : questions[lesson.slug])}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
   </a></li>`;
 }
 
@@ -346,28 +493,49 @@ const dark = (on) => {
 };
 
 document.addEventListener('click', (event) => {
+  const inside = event.target.closest('a[href="#tlm"]');
+  if (inside) {
+    inspectRound = inside.dataset.inside ? Number(inside.dataset.inside)-1 : undefined;
+    inspectBack = { href:location.hash || '#home', top:scrollY, result:Boolean(inside.closest('.exercise-model,.guide-why')), label:open ? (guided ? 'Back to the lesson' : 'Back to the exercise') : 'Back to the course' };
+  }
   const button = event.target.closest('button, a[data-go="read"]');
   if (button?.dataset.go === 'read') event.preventDefault();
   if (event.target === panel) panel.close();
   if (event.target.closest('dialog a')) panel.close();
   if (!button) return;
   // Enter in a draft field activates its form's submit button. Keep the action in this lesson.
-  if (button.type === 'submit') event.preventDefault();
+  if (button.type === 'submit' && !button.closest('[data-ask]')) event.preventDefault();
   const { act: name, value, name: which, check: picked, go } = button.dataset;
-  if (name && data) {
+  if (name && open && data && !book.busy) {
     const before = { at: visibleStep, words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
     act(name, value, which);
+    if(book.busy) return;
     if (name === 'stage') {
       const current = $('.work-path [aria-current="step"]');
       if (!button.isConnected) (current?.matches('button') ? current : $('.task h3')).focus({ preventScroll: true });
       if ($('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
     } else settle(button, before);
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { const to = $(button.getAttribute('href')); to.focus({ preventScroll: true }); to.scrollIntoView(); } else if (go === 'again') startActivity(open);
-  else if (go === 'model') openModel();
-  else if (go === 'exercise') closeModel();
+  else if(go==='help') {
+    $('h2',panel).textContent='Help me understand';
+    $('.panelBody').innerHTML=helpPage(helpContext(main,open),Boolean(document.modelContext?.registerTool));
+    connectHelp(panel);
+    panel.showModal();
+    $('.panelBody').scrollTop=0;
+  }
+  else if(go==='retry-guide') route();
+  else if(go==='revert' && open && data) undoTraining(button);
+  else if(go==='teach' && open && data) {
+    const recipe=forExercise(open.play.draw(visit().state,data));
+    if(recipe) trainExercise(recipe);
+  } else if(button.dataset.guide==='cancel' && !guided) book.cancel();
   else if (['undo', 'redo', 'previous', 'forward', 'visit', 'restart'].includes(go)) {
+    if (book.busy) return;
     const now = visit();
-    if (go === 'restart') push(now, open.play.start(), false, true); else if (!travel(now, go, value)) return;
+    if (go === 'restart') {
+      const fresh=open.play.start();
+      push(now,now.state.quiz ? open.play.act(fresh,'quiz','open') : fresh,false,true);
+    } else if (!travel(now, go, value)) return;
     saveQuiz(now);
     drawActivity();
     say(go === 'restart' ? 'Started again. Undo brings your work back.' : open.play.tell(now.state, data));
@@ -390,7 +558,8 @@ main.addEventListener('focusout', () => { sliding = null; });
 main.addEventListener('change', ({ target }) => { if (target.dataset.act && data) { sliding = null; say(open.play.tell(visit().state, data)); } });
 // In a search field, Esc only clears the text. Here it closes the panel, as everywhere else.
 panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); panel.close(); } });
-panel.addEventListener('input', ({ target }) => { $('.found').innerHTML = wordList(target.value.trim().toLowerCase()); });
+panel.addEventListener('input', ({ target }) => { if(target.id==='find') $('.found').innerHTML = wordList(target.value.trim().toLowerCase()); });
+main.addEventListener('input', ({target})=>{ if(target.matches('[data-find-fact]')) findFacts(main,target.value); });
 $('.skip').addEventListener('click', (event) => { event.preventDefault(); main.focus(); });
 addEventListener('pagehide', leaveCell);
 addEventListener('hashchange', route);

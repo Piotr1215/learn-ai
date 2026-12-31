@@ -8,26 +8,31 @@ const answers = [
 ];
 const words = ['Token', 'Loss', 'Gradient descent', 'Backpropagation', 'Embedding', 'Attention', 'Transformer', 'BERT', 'GPT', 'Pretraining', 'Fine-tuning', 'RLHF', 'Reasoning', 'LoRA', 'Context window', 'Prompt injection'];
 
-export const home = ({ last, done, lost }) => {
-  const at = course.find((x) => x.slug === last);
-  const start = at ? `<a class="primary" href="#${at.slug}">Continue with lesson ${at.number}</a>` : `<a class="primary" href="#${course[0].slug}">Start with lesson 1</a>`;
+export const home = ({ last, done, lost, rounds = 0, hasFile = false }) => {
+  const previous = course.find(x => x.slug === last);
+  const at = previous && done.includes(previous.slug) ? course[previous.number] ?? previous : previous;
+  const empty = at?.number > 1 && !rounds && !hasFile;
+  const first = `<a class="primary" href="#${course[0].slug}">Start with lesson 1</a>`;
+  const resume = at ? `<a class="${empty?'text-button':'primary'}" href="#${at.slug}">Continue with lesson ${at.number}</a>` : '';
+  const note = empty ? 'Your place was saved. This tab has no model yet. Start at lesson 1 to train one, or return to your place.' :
+    'No account or coding needed. Your model and its training examples stay in this tab.';
   return `<div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
-      <p>People and language models learn in very different ways. When a chat starts typing, has it worked out the whole reply? Test your guess on answers we recorded from <b>Qwen3 0.6B</b>, a small language model.</p>
-      <p>Then run a tiny AI lab in your browser. In the lessons you choose what a model reads and find out why it gets something wrong. You can also <a href="#tlm">train a tiny language model</a> and open it to see how it finds the next word.</p>
-      <div class="row">${start}<button type="button" class="choice" data-go="about">About the course</button><a class="choice" href="#python">Python experiments</a></div>
-      <p class="sub">Each lesson takes five to ten minutes. No account is needed, and your progress stays in your browser.${lost ? ' Your place lasts until you reload or close this tab.' : ''}</p></div>
+      <p>Build a tiny language model from scratch. Give it two examples, see its first guess and help it improve. Each lesson starts with a problem you just ran into.</p>
+      <div class="row">${!at || empty ? first : ''}${resume}</div>
+      <p class="sub">${note}${lost ? ' This browser could not save your place.' : ''}</p>
+      <nav class="learn-more" aria-label="Course resources"><a href="#tlm">Your model${rounds ? ' · Round ' + rounds : ''}</a><a href="#python">Python experiments</a><a href="#facts">Facts and sources</a><a href="#whole-quiz">Final quiz</a></nav></div>
       <figure class="two-pages">
-        <figcaption>Where does the ending come from?</figcaption>
-        <div><h2>During training</h2><p>The cat is <mark>purring</mark>.</p><p>The answer is on the page. Hide it, guess and check. How does a mistake change tomorrow’s guess?</p></div>
-        <div><h2>In a chat</h2><p>The cat is <mark>sleeping</mark> <span>…</span></p><p>You only typed “The cat is”. How much of the rest has the model worked out when the first word appears?</p></div>
+        <figcaption>What will your model suggest?</figcaption>
+        <div><h2>Your examples</h2><p>In the morning I drink <mark>coffee</mark>.</p><p>When it’s cold I drink <mark>tea</mark>.</p></div>
+        <div><h2>A new sentence</h2><p>On a cold morning I drink <mark>…</mark></p><p>Both clues fit. Can one more example change its mind?</p></div>
       </figure></div>
 
     <section class="why"><h2>Why I made this course</h2>
-      <p>The basic ideas behind AI are easy to mix up. I notice it again and again when I talk with developers, non-technical colleagues and people at conferences. I made this course to help untangle them. When we know how these tools work, it’s easier to think critically about what they tell us.</p>
+      <p>People and language models learn in very different ways. The basic ideas behind AI are easy to mix up. I notice it again and again when I talk with developers, non-technical colleagues and people at conferences. I made this course to help untangle them. When we know how these tools work, it’s easier to think critically about what they tell us.</p>
       <p>The course was hugely inspired by Andrej Karpathy’s videos: the series <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ">Neural Networks: Zero to Hero</a> and the talk <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs</a>.</p></section>
 
     <section class="groups"><h2>Course curriculum</h2>
-      <p>Start at the beginning or open Curriculum to go straight to a concept. The glossary explains terms from earlier lessons.</p><ol>${parts.map((part, p) => {
+      <p>Your tiny model runs in this browser. Where we need a larger model, we use recordings from Qwen3 0.6B and others. You can also try the full exercises or open Python in any lesson.</p><ol>${parts.map((part, p) => {
     const list = course.filter((x) => x.part === p);
     const ready = list.filter((x) => done.includes(x.slug)).length;
     return `<li><a href="#${list[0].slug}"><span><span class="kicker">Part ${p + 1}</span><b>${part.title}</b><span>${part.brief}</span><span class="sub">${list.length > 1 ? `Lessons ${list[0].number} to ${list.at(-1).number}` : `Lesson ${list[0].number}`}${ready ? `, ${ready} done` : ''}</span></span></a></li>`;
@@ -42,13 +47,15 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <ul class="answers">${answers.map(([q, slug]) => `<li>${q} <a href="#${slug}">Lesson ${numberOf(slug)}</a></li>`).join('')}</ul>
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
+      <p>Prepare your examples in <a href="#library">lesson 1</a>. Then train one model in this tab. <a href="#tlm">Look inside</a> to compare its guesses and its numbers across rounds. Reloading keeps your model. Closing the tab ends that training session. The course remembers your place and quiz separately.</p>
       <p>In <a href="#preference-try">lesson ${numberOf('preference')}</a> you teach a tiny judge your taste in cakes. See if you can win its contest with something that nobody can eat.</p>
-      <p>The judge and the practice run work in your browser. Your choices stay on this device.</p></section>
+      <p>The judge is a separate calculation. Your model practises the example the judge picked.</p></section>
     <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. Each lesson also links to a full Python program to run from a local copy of the course. <a href="#python">Browse the experiments</a>.</p></section>
     <section><h3>Course structure</h3>
       <p>The course has ${course.length} lessons in ${parts.length} parts. If you start in the middle, the glossary explains the words from earlier lessons.</p>
-      <p>Each lesson uses a different example. Some let you train a small model in the browser. Others let you test an idea against recorded replies. You can try any lesson on its own.</p>
-      <ol class="how"><li><b>A puzzle.</b> Start with an everyday example and work out what you expect.</li><li><b>Concepts you will learn.</b> See what the exercise will help you explain.</li><li><b>Try it.</b> Test your prediction. Undo any step to try another way.</li><li><b>What happened.</b> The full explanation of what you have just done.</li><li><b>In a real model.</b> The real names and sizes, and who had the idea.</li><li><b>Check yourself.</b> One question, with an answer that explains.</li></ol></section>
+      <p>Every guided lesson follows the same model. Practice changes its numbers. Testing it leaves them alone. Some lessons also show recorded replies from larger models. You can open any lesson on its own.</p>
+      <ol class="how"><li><b>Your goal</b> explains which problem you’ll solve.</li><li><b>What to do</b> shows how to try it. If you get stuck, open Help me understand for a hint.</li><li><b>What happened</b> shows the result of your choice. When you train, compare the same line before and after.</li><li><b>Why it matters</b> connects the result to the next problem.</li></ol>
+      <p>Each lesson also has a full exercise and a longer explanation. You can look up an idea in <a href="#facts">Facts and sources</a> and try a fresh example in the <a href="#whole-quiz">final quiz</a>.</p></section>
     <section><h3>What we recorded</h3>
       <p>We recorded the answers and numbers from larger models in advance. These include Qwen3 0.6B, its base model, BERT and a language model we trained on shop notes for this course. The customers and their messages are invented.</p></section>
     <section><h3>AI tools disclaimer</h3>

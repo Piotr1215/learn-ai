@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { balls, cases, example, order, pieces, whole } from '../js/play/machine.js';
 import { quiz } from '../js/final.js';
+import { questions } from '../js/quiz.js';
 import { along } from '../tools/teaching.mjs';
 import { ways } from '../tools/ways.mjs';
 
@@ -29,6 +30,52 @@ test('direct quiz access and the machine can trade places without losing either 
   assert.deepEqual(reopened.quiz, q.quiz);
   assert.deepEqual(whole.resume(reopened.moves).state, reopened);
   assert.ok(!whole.draw(reopened, data).done);
+});
+
+test('opening the quiz midway through the illustration keeps the earlier answers and the place in the illustration', () => {
+  const q = press(whole.start(), ['quiz','open'], ['answer','1'], ['next','']);
+  const working = press(q,['quiz','close'],['send','message'],['part','cutter']);
+  const resumed = press(working,['quiz','open']);
+  assert.deepEqual(resumed.quiz,q.quiz);
+  assert.equal(whole.resume(resumed.moves).state.quiz.at,1);
+  assert.equal(press(resumed,['quiz','close']).placed,1);
+});
+
+test('a saved attempt keeps the original questions and the verdict precedes its continuation',()=>{
+  const moves=[['quiz','open'],['answer','0']];
+  const earlier=whole.draw(whole.resume(moves,true).state,data);
+  const fresh=whole.draw(whole.resume(moves).state,data);
+  assert.match(earlier.board,/slogan/);
+  assert.match(earlier.copy,/href="#chances"/);
+  assert.match(fresh.board,/“Yes”/);
+  assert.match(fresh.copy,/href="#next"/);
+  for(const view of [earlier,fresh]){
+    assert.equal(view.head,'Not quite.');
+    assert.doesNotMatch(view.board,/data-act="next"|Build the writing machine/);
+    assert(view.copy.indexOf('data-act="next"')>view.copy.indexOf('</p>'));
+  }
+});
+
+test('finish a quiz on a phone: a resumed retry keeps the first score and only missed questions', () => {
+  let state = quiz.start();
+  for (const [i, q] of questions.entries()) {
+    state = quiz.act(state, 'answer', String((q.right + Number(i === 0 || i === 5)) % 3));
+    const feedback = quiz.draw(state);
+    assert.ok(feedback.copy.indexOf('data-act="next"') > feedback.copy.indexOf('</p>'));
+    state = quiz.act(state, 'next');
+  }
+  state = quiz.act(quiz.act(quiz.act(state, 'cut', '3'), 'cut', '4'), 'submit');
+  assert.match(quiz.draw(state).head, /23 of 25/);
+  const retry = quiz.act(state, 'retry');
+  assert.deepEqual(retry.order, [0, 5]);
+  const restored = quiz.resume(JSON.parse(JSON.stringify(retry.moves))).state;
+  assert.deepEqual(restored, retry);
+  let finished = restored;
+  for (const i of retry.order) {
+    finished = quiz.act(finished, 'answer', String(questions[i].right));
+    finished = quiz.act(finished, 'next');
+  }
+  assert.match(quiz.draw(finished).hint, /23 of 25/);
 });
 
 test('both tool routes are required, in either order, and do not alter the installed parts', () => {

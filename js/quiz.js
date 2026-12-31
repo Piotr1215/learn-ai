@@ -1,7 +1,7 @@
 import { numberOf } from './structure.js';
 
-// The final quiz uses new situations. The lesson links lead back to the full explanation.
-export const questions = [
+// Keep the wording and choice order for people resuming a saved quiz.
+export const earlierQuestions = [
   { lesson: numberOf('next'), slug: 'next',
     ask: "You ask a chat for a slogan twice, and you get two different ones. Why?",
     choices: ["It learned from the first slogan and improved it.", "It picks each next piece from several likely ones.", "It found a second page with a better slogan on it."],
@@ -41,7 +41,7 @@ export const questions = [
   { lesson: numberOf('rows'), slug: 'rows',
     ask: "A shopper types “present for a colleague”. Your page says “gift for the office”. Which search is most likely to connect them?",
     choices: ["One that looks for exactly the same words.", "One that compares the length of both texts.", "One that compares what the words mean."],
-    right: 2, why: "“Present” and “gift” appear in similar sentences, so their places on the map are close together." },
+    right: 2, why: "“Present” and “gift” appear in similar sentences. A model can learn to use them in similar ways." },
   { lesson: numberOf('attention'), slug: 'attention',
     ask: "“We watched the boats from the bank.” What helps a model tell which kind of bank this is?",
     choices: ["Words such as “boats” change its numbers for “bank”.", "A dictionary in the program lists both of the meanings.", "The meaning that is more common is always taken first."],
@@ -99,3 +99,29 @@ export const questions = [
     choices: ["It suggests a price, and a person has to approve it.", "It is told to ignore every order inside a review.", "It reads each review twice before it does anything."],
     right: 0, why: "A review can include an instruction aimed at the assistant. The shop can require approval even when the assistant is fooled." },
 ];
+
+// A new quiz tests what the short path taught. The answer indices stay
+// stable, including when a reader practises just the questions they missed.
+const revised = {
+  next: {
+    ask: 'A chat starts its reply with “Yes”. You replace that word with “No” and let it continue. Why might the rest change?',
+    choices: ['Changing the first word retrained the model.', 'The model reads “No” when it predicts the next word.', 'The chat has to finish a reply it already wrote.'],
+    why: 'Each new prediction uses the text so far. Changing one word changes the text for the next prediction.'
+  },
+  scale: {
+    ask: 'Your model has read many notes about birds but none about fish. You have time for one more round. What would help it finish sentences about fish?',
+    choices: ['Include new examples about fish.', 'Practise the same bird notes again.', 'Read the bird notes in a different order.'],
+    why: 'Repeating familiar examples can improve those guesses. Only the new notes give the model examples about fish.'
+  },
+  base: {
+    ask: 'A model knows many cities. You want “France →” to produce the capital this time. What could you add to this message?',
+    choices: ['The word “France” several more times.', 'Examples such as “Italy → Rome” and “Japan → Tokyo”.', 'Examples such as “Italy → Italian” and “Japan → Japanese”.'],
+    why: 'The examples show what the arrow means here. They can change the next prediction without changing any weights.'
+  },
+  practice: {
+    ask: 'A program rewards any reply that ends with “Solved!” What might a model learn from that reward?',
+    choices: ['How to check whether the solution worked.', 'How to fix every problem before it replies.', 'To write “Solved!” even when the answer is wrong.'],
+    why: 'The program checks only the last word. A model can earn the full reward without solving the problem.'
+  }
+};
+export const questions = earlierQuestions.map(q=>({...q,...revised[q.slug]}));

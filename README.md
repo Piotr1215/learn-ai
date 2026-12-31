@@ -1,8 +1,10 @@
 # Learn AI
 
-Is the whole answer ready when a chat starts typing? Change the first word of a real model’s reply. See what follows, then try the same change on a question where you know the answer. The [course map](course.md) takes you from that first prediction to training a model and checking its work. You only need experience using a chat app.
+[Prepare a training file](https://learn-ai.cloudrumble.net/#library) and teach a tiny language model to suggest a word. When the morning example says coffee and the cold-day example says tea, what should it suggest on a cold morning? Teach it one more line and [look inside your model](https://learn-ai.cloudrumble.net/#tlm) to find out what changed.
 
-Small models learn in your browser. In [the human feedback lesson](https://learn-ai.cloudrumble.net/#preference-try) your choices teach a judge what to reward. Watch what happens when a second model learns to please that judge. Your choices stay on your device. The language model outputs were recorded in advance from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and a small language model trained for this course. See [sources.md](sources.md) for the references.
+The [34 guided lessons](course.md) follow the same model in your browser. You can compare answers across rounds, inspect the weights and try a prediction without an earlier clue. The examples and weights stay in this tab across reloads. Some questions need a larger model. Those lessons label the recordings from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and other experiments. See [sources.md](sources.md) for how we chose the examples and checked them.
+
+Try [one weight at a time](https://learn-ai.cloudrumble.net/#descent), then [trace the same error backwards](https://learn-ai.cloudrumble.net/#backpropagation). Each lesson includes a hint and a question you can edit and copy to your own chat. Review the [facts and sources](https://learn-ai.cloudrumble.net/#facts) or take the [final quiz](https://learn-ai.cloudrumble.net/#whole-quiz).
 
 The course was hugely inspired by Andrej Karpathy’s videos, above all the series [Neural Networks: Zero to Hero](https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ).
 
@@ -13,7 +15,7 @@ npm test
 
 ## Python experiments
 
-Run and debug the short examples in your browser or [download the notebook](https://learn-ai.cloudrumble.net/#python). Each lesson also links to a [longer Python program](python/README.md) using the shop data, model recordings or a training library. From a checkout, try `uv run python/next.py`.
+Download a correction with your own model’s numbers in the lessons on gradient descent, backpropagation and learning rate. Run and debug the short examples in your browser or [download the notebook](https://learn-ai.cloudrumble.net/#python). Each lesson also links to a [longer Python program](python/README.md) using the shop data, model recordings or a training library. From a checkout, try `uv run python/next.py`.
 
 ## Licence
 

@@ -21,8 +21,19 @@ test('read for meaning first, then compare the same two messages with the search
     assert.match(result.board, /Find missed Sam/);
     assert.match(result.copy, /ignored “not”/);
   }
-  assert.equal(course[1].slug, 'history');
+  assert.equal(course.find(l => l.slug === 'rules').number + 1, course.find(l => l.slug === 'history').number);
   assert.equal(questions.find(q => q.ask.includes('package')).slug, 'rules');
+});
+
+test('trying a search leaves the previous choice available for another search', () => {
+  const before = find();
+  const snapshot = structuredClone(before);
+  const first = act(before, 'phrase', 'snapped');
+  const alternative = act(before, 'phrase', 'handle');
+  assert.deepEqual(before, snapshot);
+  assert.equal(first.phrase, 'snapped');
+  assert.equal(alternative.phrase, 'handle');
+  assert.notDeepEqual(rules.draw(first).board, rules.draw(alternative).board);
 });
 
 test('a mug can go to either letter and each search dispatches exactly its own matches', () => {

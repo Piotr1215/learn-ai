@@ -1,5 +1,5 @@
-// Lesson 3: how often does the tiny model suggest the drink of the extra line on a cold morning? Prints the counts in sources.md and the starts that work for both choices.
-import { fresh, guess, lines, STEPS } from '../js/drinks.js';
+// Original issue 2 experiment: how often does the tiny model suggest the drink of the extra line on a cold morning? Prints the counts in sources.md and the starts that work for both choices.
+import { fresh, guess, lines, STEPS } from './drinks-trial.mjs';
 import { step } from '../js/tiny.js';
 
 const STARTS = 60;

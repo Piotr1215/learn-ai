@@ -8,7 +8,7 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 
 - A lesson uses only words that an earlier lesson explained. One lesson, one task, one way forward.
 - Every number about a real model comes from a recording in `data/`, made by a script in `tools/`, or from a source in `sources.md`. Never edit a recorded number by hand and never round one into a new claim.
-- The lessons about training calculate live with `js/math.js` and `js/lab.js`. Their messages, clues and labels are in `js/data.js`. All customers are invented. Changing a clue or a label changes the story: the tests hold the outcomes that the texts mention.
+- The reader trains one model in the tab using `js/shared-model.js`. The longer exercises also calculate live with `js/math.js` and `js/lab.js`. Their messages, clues and labels are in `js/data.js`. All customers are invented. Changing a clue or a label changes the story: the tests hold the outcomes that the texts mention.
 - No framework, no build step, no request to another host, no tracking. Fonts are in `fonts/` with their licences.
 - Colours, type sizes and spacing are variables at the top of `css/style.css`. The drawing inks stay the same in light and dark.
 
@@ -18,10 +18,13 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 - An activity has `start()`, `act(state, name, value, which, data)`, `draw(state, data)` and `tell(state, data)`, and `needs` for its recordings. A state is a plain object and is never changed in place, so Undo works everywhere. `draw` returns the board, the task beside it and `done` when the task is finished. `tell` is the sentence for a screen reader.
 - `js/kit.js` has the parts that activities share. The activity supplies the illustration that explains its own idea.
 - In the lesson text, `words` names the concepts the reader uses in the activity. Put extra terms in `readingWords`. Both go in the glossary.
+- `js/course-model.js` guides the reader through the questions in `js/model-path.js`. Keep training deliberate. A prediction, recording, preview, filter or navigation must leave the reader’s numbers alone. `js/model-history.js` keeps the examples and training rounds in this tab. `js/model-report.js` shows the evidence from the reader’s own attempt.
 - `js/tiny.js` is the tiny language model that trains in the browser, `js/tlm.js` its page at `#tlm`. Its sums use only `+ - * /` and `Math.sqrt`, so that every browser learns the same model. No `Math.exp`, `Math.pow` or `Math.random` in there.
-- `js/app.js` does routing, undo, focus and the panels behind About, Curriculum and Glossary. `#descent` opens a lesson, `#descent-try` opens it at the concepts just before the task, `#descent-stage` shows only the question and the task for a talk.
+- `js/app.js` does routing, undo, focus and the panels behind About, Curriculum and Glossary. `#descent` opens the guided lesson. `#descent-try` goes to the concepts and full exercise. `#descent-stage` opens a fresh exercise for a talk. `#facts` collects the claims and sources. `#whole-quiz` opens the final quiz.
 
 ## Teaching
+
+A lesson begins with a real problem that the previous lesson left open. Show “Your goal” and “What to do” before the controls. Put the result in ordinary words beside the example and show which part of the model changed. Use the same language for guided and full exercises.
 
 Each activity should give a reader a picture they can use to explain a new case. Choose an example that stands alone. Retire the shared assistant story. Put “Concepts you will learn” before the exercise. Make the question clear and give the reader a reason to build a model or test a prediction. Explain what their decision changed and show how the effect carries over.
 

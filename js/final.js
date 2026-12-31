@@ -1,6 +1,6 @@
 import { escape } from './html.js';
 import { choices, go, look, more, slip } from './kit.js';
-import { questions } from './quiz.js';
+import { questions, earlierQuestions } from './quiz.js';
 import { chapters, numberOf } from './structure.js';
 
 // The final quiz, which opens from the last lesson. Grade a choice before advancing so the explanation stays
@@ -28,7 +28,13 @@ const wrong = (state) => full.filter((i) => state.answers[i] !== undefined && !e
 // the same questions. Derive their review links and groupings from the course.
 const parts = chapters.slice(0, -1).map(chapter => chapter.title);
 const inPart = n => chapters.findIndex(chapter => chapter.jobs.some(([slug]) => numberOf(slug) === n));
-const reviewLink = (i) => `<a href="#${lessons[i].slug}">Review lesson ${lessons[i].lesson}</a>`;
+const reviewLink = (i, bank) => {
+  const {slug} = lessons[i];
+  const earlier = bank===earlierQuestions;
+  const target = earlier ? ({next:'chances',base:'route'}[slug] ?? slug) : slug;
+  const detail = earlier && ['scale','practice'].includes(slug);
+  return `<a href="#${target}${detail?'-read':''}">Review lesson ${numberOf(target)}${detail?' in depth':''}</a>`;
+};
 const sequence = (round) => [0, 1, 2].map((i) => (i + round) % 3);
 const active = (state) => state.order[state.at];
 const status = (state) => `${state.round ? 'Practice' : 'Question'} ${state.at + 1} of ${state.order.length}`;
@@ -52,18 +58,18 @@ const editFeedback = ({ round, cut }) => {
   return [kept.length && `You left in ${quote(kept)}.`, removed.length && `Keep ${quote(removed)}.`, why].filter(Boolean).join(' ');
 };
 
-const review = (state, missed) => {
+const review = (state, missed, bank) => {
   const items = missed.map((i) => {
-    const q = questions[i];
+    const q = bank[i];
     const pick = state.answers[i];
     const detail = i === practical ? `<p>${editFeedback(pick)}</p>`
       : `<p><b>${escape(q.ask)}</b></p><p>You chose “${escape(q.choices[pick])}”</p><p>${escape(q.choices[q.right])} ${escape(q.why)}</p>`;
-    return `<li>${detail}${reviewLink(i)}</li>`;
+    return `<li>${detail}${reviewLink(i, bank)}</li>`;
   }).join('');
   return missed.length ? more('Review the answers you missed', `<ul class="quiz-misses">${items}</ul>`) : '';
 };
 
-const result = (state) => {
+const result = (state, bank) => {
   const score = grade(state);
   const missed = wrong(state);
   const breakdown = parts.map((name, p) => {
@@ -71,13 +77,13 @@ const result = (state) => {
     const count = ids.filter((i) => !missed.includes(i)).length;
     return `<li><span>${name}</span><b>${count} / ${ids.length}</b></li>`;
   }).join('');
-  const report = `<ul class="quiz-results">${breakdown}</ul>`;
+  const report = `<p class="quiz-total">${score} of ${full.length} correct${state.round?' after practice':''}</p><ul class="quiz-results">${breakdown}</ul>`;
   const recap = state.order.includes(practical) ? `<p class="${missed.includes(practical) ? 'no' : 'yes'}">${missed.includes(practical) ? 'Your edit needs another look.' : 'Your edit kept the offer accurate.'}</p><p>${editFeedback(state.answers[practical])}</p>` : '';
   const retry = missed.length ? go('retry', '', `Practise ${missed.length === 1 ? 'the missed question' : `${missed.length} missed questions`}`) : '';
   return { board: report + (state.order.includes(practical) ? mail(state) : '') + retry, done: true,
     hint: state.round ? `First attempt · ${state.first} of ${full.length}` : 'Final quiz',
     head: `${score} of ${full.length} correct${state.round ? ' after practice' : ''}.`,
-    copy: recap + (missed.length ? `<p>Practise just the ${missed.length === 1 ? 'question you missed' : 'questions you missed'}. You’ll keep the ones you got right.</p>` : '<p>You’ve covered every part of the course. Read the recap to follow a message through the whole model.</p>') + review(state, missed),
+    copy: recap + (missed.length ? `<p>Practise just the ${missed.length === 1 ? 'question you missed' : 'questions you missed'}. You’ll keep the ones you got right.</p>` : '<p>You’ve applied the ideas from every part of the course.</p>') + review(state, missed, bank),
     actions: '',
   };
 };
@@ -121,15 +127,17 @@ export const quiz = {
     if (name === 'next' && state.marked) return { ...state, at: state.at + 1, marked: false };
     return state;
   },
-  draw(state) {
+  draw(state, earlier = false) {
+    const bank=earlier ? earlierQuestions : questions;
     const i = active(state);
-    if (i === undefined) return result(state);
+    if (i === undefined) return result(state, bank);
     if (i === practical) return {
       board: paper(state, '<p>Cross out the claims missing from the shop’s plan.</p>' + mail(state)) + go('submit', '', 'Check my edit and show my score'), hint: status(state), head: state.round ? 'Check another sale email.' : 'Check the sale email.',
-      copy: 'Cross out only the claims the shop’s plan doesn’t support. Tap a phrase again to keep it. Your edit counts as one answer.',
+      goal: 'Cross out any claims the plan doesn’t support. Then check your edit.',
+      copy: 'Tap a phrase again to keep it. Your edit counts as one answer.',
       actions: '',
     };
-    const q = questions[i];
+    const q = bank[i];
     const hint = status(state);
     const question = slip(parts[inPart(q.lesson)], `<p class="draft">${escape(q.ask)}</p>`);
     if (!state.marked) return {
@@ -143,16 +151,17 @@ export const quiz = {
     const final = state.at === state.order.length - 1;
     const next = final ? 'Show my score' : state.order[state.at + 1] === practical ? 'Check the sale email' : 'Next question';
     return {
-      board: paper(state, question + picked) + go('next', '', next), hint,
+      board: paper(state, question + picked), hint,
       head: right ? 'That’s right.' : 'Not quite.',
-      copy: `${correction}<p>${escape(q.why)}</p><p class="sub">${reviewLink(i)}</p>`,
+      copy: `${correction}<p>${escape(q.why)}</p>${go('next', '', next)}<p class="sub">${reviewLink(i, bank)}</p>`,
       actions: '',
     };
   },
-  tell(state) {
+  tell(state, earlier = false) {
     const i = active(state);
     if (i === undefined) return `${grade(state)} of ${full.length} correct.`;
     if (i === practical) return `Sale email. ${state.cut.length} phrases crossed out.`;
-    return state.marked ? `${expect(i, state.answers[i]) ? 'Correct.' : 'Not quite. The best answer is ' + questions[i].choices[questions[i].right]} ${questions[i].why}` : `${status(state)}. ${questions[i].ask}`;
+    const q=(earlier ? earlierQuestions : questions)[i];
+    return state.marked ? `${expect(i, state.answers[i]) ? 'Correct.' : 'Not quite. The best answer is ' + q.choices[q.right]} ${q.why}` : `${status(state)}. ${q.ask}`;
   },
 };
