@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { library, crawl, prepare, trainingFile } from '../js/play/collection.js';
 import { pathBar, push, travel } from '../js/journey.js';
-import { fullRecipe, openProblem } from '../js/model-path.js';
-import { ask, encode, start, teach } from '../js/shared-model.js';
+import { exerciseRecipe, fullRecipe, openProblem } from '../js/model-path.js';
+import { keyboard } from '../js/data.js';
+import { ask, encode, start, teach, label } from '../js/shared-model.js';
 import { examples } from '../js/examples.js';
 import { changed, codeSection, notebook } from '../js/notebook.js';
 import { execute, runtime } from '../js/sandbox.js';
@@ -210,5 +211,31 @@ test('the browser cell cleans actual samples. One explicit Jupyter export carrie
     assert.match(code, /for page in pages.*tokenizer.encode\(page/s);
     const program = spawnSync('python3',['-c', 'import ast,sys; ast.parse(sys.stdin.read())'],{input:code});
     assert.equal(program.status,0,program.stderr.toString());
+  }
+});
+
+test('a learner can shorten the cold morning line by a word after training on the file they cleaned', () => {
+  for (const input of [clean, act(clean, 'rule', 'english')]) {
+    const may = act(input, 'review');
+    for (const file of [may, act(may,'cutoff','1 June')]) {
+      const pages = draw(file).pages, first = fullRecipe('library', {pages});
+      const base = teach(start(), first).model;
+      const drinks = ['iced coffee', 'mint tea'];
+      const examples = exerciseRecipe(base,'train',{drinks,at:1});
+      const pair = teach(base,examples).model;
+      for (const trained of [0,1]) {
+        const extra = exerciseRecipe(pair,'teach',{drinks,at:2,trained});
+        const current = teach(pair,extra).model;
+        const guess = text => label(current,ask(current,text).word);
+        assert.equal(guess('On a cold morning I'),'drink');
+        assert.ok(drinks.includes(guess(keyboard.line)), 'the novel combination may favour either clue');
+        assert.ok(![...examples.cards,...extra.cards].some(row=>row.slice(0,-1).join(' ')===keyboard.line.toLowerCase()), 'withhold the actual test');
+        assert.deepEqual(keyboard.examples.map(guess),drinks);
+        assert.deepEqual(keyboard.asks.map(guess),drinks);
+        assert.equal(guess('The final starts at'),'noon');
+        if(file!==may) assert.equal(guess('The final was won by'),'riverside');
+        if(input===clean) assert.equal(guess(keyboard.line),drinks[trained]);
+      }
+    }
   }
 });

@@ -126,6 +126,10 @@ In “Try your own line”, begin with this lesson’s example. Let the reader s
 
 ### Looking inside
 
+The header link “Your model” opens the latest version and returns to the exercise. After training, place a “View my model” button immediately below the result. It opens the comparison for that exercise. Keep the next decision in sight when training is only part of a task.
+
+In Model weights, show what the two clues do on the reader’s own examples. The tiny language model also practises variations of those lines using the chosen drinks. Name the variations before teaching them and show the actual lines in the report. Leave the cold morning test out of the training file. Always show the model’s own prediction, even when it surprises us.
+
 Open `#tlm` from any exercise and return to the same step. Start with the question a reader can answer by looking at one line. What did the model suggest earlier, what does it suggest now and which examples did it practise in between? Let the reader choose two training rounds and an earlier test. Mark words it had yet to learn. Keep examples and model history in this tab and make clearing them deliberate.
 
 Use real values for the explanation. Follow a word back to an earlier clue, try the same line without that connection and see the new guess. Show which individual weights changed, their values in both rounds and the part they play. Do not assign a word or a meaning to a single weight. Do not use the success rate of an earlier model to predict what this one will do.

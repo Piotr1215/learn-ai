@@ -73,4 +73,6 @@ export const keyboard = {
   extra: ['Every morning I make', 'On cold days I make'],
   line: 'On a cold morning I drink',
   asks: ['Every warm morning I drink', 'On a cold evening I drink'],
+  variations: ['On a warm morning I drink', 'On a cold day I drink'],
+  together: ['Every cold morning I drink', 'On this cold morning I drink'],
 };

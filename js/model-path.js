@@ -259,7 +259,19 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
 export function exerciseRecipe(model, name, next) {
   if (name==='prime' && next.warmed) return {...animalRecipe('stride'),id:'animals'};
   if (name==='practise' && next.at===1) return animalRecipe('dog');
-  if (name==='train' && next.at===1) return recipes.drinks(next.drinks,model);
-  if (name==='teach' && next.at===2) return recipes.extra(next.drinks,next.trained,model);
+  // Two examples teach the two visible weights. The language model has to
+  // learn the intervening words as well. Vary the phrasing, reserving the
+  // complete cold-morning prompt for the test. Keep its full vocabulary.
+  if (name==='train' && next.at===1) {
+    const lesson = recipes.drinks(next.drinks,model);
+    const vary = lines => lines.map((line,i)=>[...encode(line),lesson.cards[i].at(-1)]);
+    return {...lesson, steps:180, cards:[...lesson.cards,...vary(keyboard.variations),...vary(keyboard.asks)]};
+  }
+  if (name==='teach' && next.at===2) {
+    const lesson = recipes.extra(next.drinks,next.trained,model);
+    const selected = lesson.cards[0].at(-1);
+    const more = keyboard.together.map(line=>[...encode(line),selected]);
+    return {...lesson, rehearse:0.5, cards:[...lesson.cards,...more]};
+  }
   return null;
 }

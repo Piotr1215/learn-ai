@@ -14,6 +14,8 @@ const plain = html => html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
 test('training is a deliberate action on two different examples and changes a local copy', () => {
   const personal = act(act(first,'morning','water'),'cold','cocoa');
   assert.match(draw(first).hint,/no API key/);
+  assert.match(draw(first).copy,/four variations/);
+  for(const text of keyboard.together) assert.ok(draw(tie).copy.includes(text));
   assert.match(draw(first).board,/aria-describedby="drink-note"/);
   assert.deepEqual(personal.weights,[0,0]);
   assert.deepEqual(act(personal,'train','now').weights,[1,-1]);

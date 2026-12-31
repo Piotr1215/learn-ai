@@ -49,6 +49,12 @@ button:disabled{opacity:.5;cursor:default;text-decoration:none}
 header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav{display:flex;align-items:center;gap:clamp(4px,1.6vw,28px);min-height:var(--bar)}
 nav button{color:var(--fg);min-width:48px}
+.model-link{display:block;white-space:nowrap;line-height:48px;font-size:var(--sm);font-weight:700;text-decoration:none;padding-inline:6px;color:var(--act)}
+.model-link:hover,.model-link[aria-current]{text-decoration:underline}
+.model-link::first-letter{text-transform:uppercase}
+@media(max-width:850px){header .place{font-size:0;min-width:0}header nav{gap:4px}}
+@media(max-width:600px){header .place,.model-link span{display:none}header nav.wrap{gap:0;justify-content:space-between}header .brand{font-size:0;gap:0}header .brand img{width:32px}header nav.wrap :is(button,.model-link){font-size:clamp(.875rem,3.8vw,1rem);min-width:0;padding:4px 3px}header nav.wrap .icon{width:32px}header nav.wrap .model-link{line-height:40px}}
+@media(max-width:380px){header nav.wrap{width:calc(100% - 16px)}}
 .brand{display:flex;align-items:center;gap:.4em;min-height:48px;font:700 clamp(1.32rem,1.91vw,2rem)/1 var(--serif);letter-spacing:-.03em;color:var(--fg);text-decoration:none;white-space:nowrap}
 .brand img{width:1.45em}
 .place{flex:1;color:var(--muted);font-size:var(--sm);white-space:nowrap}
@@ -1763,6 +1769,8 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
 }
 .exercise-model{flex:1 1 100%;max-width:100%;overflow-wrap:anywhere;border-block:1px solid var(--line);padding-block:1em;margin-block:.6em}
 .exercise-model .model-line{margin-top:.45em}
+.exercise-model .view-model{gap:.5em;margin-inline-end:.65em;margin-top:.7em}
+@media(max-width:540px){.exercise-model .view-model{width:100%;margin-inline-end:0}.exercise-model .view-model+.text-button{display:flex;margin-inline:auto}}
 .exercise-model .practice-list{font-size:.86em}
 .model-detail>summary{display:flex;align-items:center;list-style:none;padding-inline:0;gap:.5em}
 .model-detail>summary:before{content:'+'}

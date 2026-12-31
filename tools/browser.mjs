@@ -2,7 +2,8 @@
 // Serve only files from the checkout. Nothing is sent to the public site.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { start, teach, pack, recipes } from '../js/shared-model.js';
+import { start, teach, pack } from '../js/shared-model.js';
+import { exerciseRecipe } from '../js/model-path.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { background } from '../js/instructions.js';
@@ -197,6 +198,8 @@ async function playAt(browser, width, height, colorScheme) {
             if (['library','model'].includes(slug)) {
               here = `${slug} opens the training round under the exercise`;
               const opener = page.locator('.exercise-model [data-inside]');
+              assert.match(await opener.innerText(),/View my model/);
+              assert(await opener.evaluate(el => el.classList.contains('primary') && el.getBoundingClientRect().height >= 44),'The model has a distinct button next to the result');
               const round = Number(await opener.getAttribute('data-inside'));
               assert(round>0);
               await (touch ? opener.tap() : opener.press('Enter'));
@@ -261,11 +264,11 @@ async function modelAt(browser, width, height, colorScheme) {
     for(const [i,clue] of ['morning','cold'].entries()) await page.locator(`#f-${clue}`).fill(names[i]);
     await tap('[data-act=train]');
     await page.locator('[data-act=teach]').first().waitFor();
-    const first = teach(start(),recipes.drinks(names)).model;
+    const first = teach(start(),exerciseRecipe(start(),'train',{drinks:names,at:1})).model;
     assert.deepEqual((await snapshots())[0].state.weights,pack(first).weights,'Chrome and Node must learn the same weights');
     await tap('[data-act=teach]');
     await page.locator('[data-act=ask]').first().waitFor();
-    const second = teach(first,recipes.extra(names,0,first)).model;
+    const second = teach(first,exerciseRecipe(first,'teach',{drinks:names,at:2,trained:0})).model;
     assert.deepEqual((await snapshots())[1].state.weights,pack(second).weights);
     assert.match(await page.locator('.voice-map').innerText(),/1\s*→\s*1\.5/);
     assert.match(await page.locator('[data-model-round]').innerText(),/Trained in this lesson/);
@@ -275,7 +278,9 @@ async function modelAt(browser, width, height, colorScheme) {
     await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')).length===1);
     assert.equal((await snapshots()).length,1);
     const rounds = 1, learned = await snapshots();
-    await page.goto(`${origin}/#tlm`);
+    await tap('header a[href="#tlm"]');
+    await page.locator('.model-link[aria-current="page"]').waitFor();
+    assert.equal(await page.locator('.model-back a').getAttribute('href'),'#model-try');
     here='model history';
     await page.locator('.inside .model-answer').waitFor();
     await page.reload();

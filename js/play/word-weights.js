@@ -47,9 +47,9 @@ function teach(s) {
     goal: 'Keep these drinks or type your own. Then train the model and watch the two weights.',
     board: `<form class="drink-examples">${s.drinks.map(trainingLine).join('')}
       <p class="sub" id="drink-note">${issue || 'The highlighted words are the two clues.'}</p>
-      ${submit('train', 'Train on these two lines', !issue)}</form>${voices(s, '')}`,
+      ${submit('train', 'Train on my examples', !issue)}</form>${voices(s, '')}`,
     hint: local, head: 'Both weights are 0.',
-    copy: '<p>A <b>weight</b> is a number. It says how strongly a word pushes the model towards an answer.</p><p>Nothing is trained yet, so neither word pushes.</p>'
+    copy: '<p>A <b>weight</b> is a number. It says how strongly a word pushes the model towards an answer.</p><p>The two weights here start at zero.</p><p class="sub">Your tiny language model also practises four variations with your drinks, so it can learn the words around each clue.</p>'
   };
 }
 
@@ -110,7 +110,7 @@ function conflict(s) {
     board: look(preview(s, line) + voices(s, line)) +
       `<div class="training-notes">${cards.join('')}</div>`,
     hint: 'After training on two lines', head: 'Training changed both weights.',
-    copy: `<p>“${clues[0]}” now pushes towards ${escape(s.drinks[0])}. “${clues[1]}” pushes just as hard towards ${escape(s.drinks[1])}.</p><p>On a cold morning it’s a tie. One more example will break it.</p>`
+    copy: `<p>“${clues[0]}” now pushes towards ${escape(s.drinks[0])}. “${clues[1]}” pushes just as hard towards ${escape(s.drinks[1])}.</p><p>On a cold morning it’s a tie. One more example will break it.</p><p class="sub">Your tiny model also practises “Every cold morning I drink …” and “On this cold morning I drink …” with the drink you choose.</p>`
   };
 }
 function test(s) {

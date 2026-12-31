@@ -152,6 +152,8 @@ export function roundResult(round, { second = false, since } = {}) {
   const { changed, all } = changedWeights(before,after);
   const lines = recipe.id === 'test' ? examMarks(round) : replyView(round,probe) || resultLine(before,after,probe,recipe) + (second && other ? resultLine(before,after,other,recipe) : '');
   const what = recipe.adapter ? 'Only the add-on changed. The original weights are still there.' :
+    round.slug === 'model' && recipe.id==='extra' && recipe.cards.length>1
+      ? `Your model practised variations with “${e(display(after,probe.target))}”. ${prediction(after,probe)?.word===probe.target ? 'It chose the same drink for this new line.' : 'It made a different guess on this new line.'}` :
     round.slug === 'model' ? `Your own model practised these lines too. It has ${num(all)} weights instead of two, and training changed ${num(changed)} of them.` : `Training changed ${num(changed)} of its ${num(all)} weights.`;
   return `<div class="training-result" data-round="${after.round}"><p class="kicker">Your own model</p>
     <p>${what}</p>${lines}${round.slug==='stride' && recipe.id==='correction' ? previousDrinks(before,after) : ''}</div>`;

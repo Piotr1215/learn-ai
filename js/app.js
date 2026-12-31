@@ -135,7 +135,7 @@ function sessionReport(view, round, recipe) {
     const earlier = round.recipe.id === 'extra' && book.rounds[book.rounds.indexOf(round)-1];
     const since = earlier && earlier.slug === slug ? earlier.before : undefined;
     return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
-      <button type="button" class="text-button" data-go="model" data-inside="${round.after.round}">See how your model changed ↓</button>
+      <button type="button" class="primary view-model" data-go="model" data-inside="${round.after.round}">View my model <span aria-hidden="true">↓</span></button>
       ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo this training</button>` :
         `<p class="sub">This is an earlier result. New training continues from your latest model.</p>`}</section>`;
   }
@@ -439,7 +439,10 @@ function route() {
   // Two lessons moved into others. Links to them still work.
   const moved = { rules: 'neuron', route: 'reading' }[slug];
   if (moved) { location.replace(`#${moved}${view ? `-${view}` : ''}`); return; }
+  const from = open && !stage ? { href: `#${open.slug}-try`, label: `Back to ${open.name}` } : courseHome;
   open = course.find((x) => x.slug === slug) ?? null;
+  if (slug === 'tlm') $('.model-link').setAttribute('aria-current','page');
+  else $('.model-link').removeAttribute('aria-current');
   stage = Boolean(open) && view === 'stage';
   visits.delete('stage');
   sliding = null;
@@ -474,7 +477,7 @@ function route() {
     document.title = 'Your tiny language model | Learn AI';
     data = null;
     main.innerHTML = '';
-    leaveInspector = mountInspector(main,book,courseHome,say,forget);
+    leaveInspector = mountInspector(main,book,from,say,forget);
   } else if (slug === 'facts' || slug.startsWith('facts-')) {
     document.title = 'Facts and sources | Learn AI';
     main.innerHTML = factsPage(slug.slice(6),sourceList);
