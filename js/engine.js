@@ -42,6 +42,14 @@ export function network(module, { S, V, H = 0, only, weights, speed, size, fade 
     },
     // For the add-on: the slopes of the output table alone, and a new output table.
     slopes(cards) { parts.slope.fill(0); k.slopes(load(cards), scale); const g = new Float32Array(S * V); for (let s = 0; s < S; s++) g.set(parts.slope.subarray(say + s * vp, say + s * vp + V), s * V); parts.slope.fill(0); return g; },
+    // One plain correction: weight - rate * slope, with the average slope of the lines. `average` gives the slopes of the last one.
+    plain(cards, rate) {
+      const w = parts.weights, g = parts.slope, n = cards.length; g.fill(0);
+      for (let c = 0; c < n; c += BATCH) k.slopes(load(cards.slice(c, c + BATCH)), scale);
+      for (let i = 0; i < P; i++) w[i] -= rate * (g[i] / n);
+    },
+    average(n) { const tables = get(parts.slope); for (const name in tables) for (let i = 0, t = tables[name]; i < t.length; i++) t[i] /= n; return tables; },
+    weights: () => get(parts.weights),
     say(table) { for (let s = 0; s < S; s++) parts.weights.set(table.subarray(s * V, (s + 1) * V), say + s * vp); },
     // The chance of the last word of each line, or 0 when another word comes first.
     last(cards) {

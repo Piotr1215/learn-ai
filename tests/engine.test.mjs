@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolveObjectURL } from 'node:buffer';
 import { Worker as Thread } from 'node:worker_threads';
 import * as S from '../js/shared-model.js';
-import { dice, step } from '../js/tiny.js';
+import { dice, learn, numbers, slopes, step } from '../js/tiny.js';
 import { kernel } from '../js/engine.js';
 import { check } from '../tools/kernel.mjs';
 import { print, rounds, sheet } from './legacy-16.mjs';
@@ -214,4 +214,47 @@ test('the engine uses no sum that browsers round differently', () => {
   const rust = readFileSync(new URL('../kernel/kernel.rs', import.meta.url), 'utf8');
   assert.equal(/relaxed_|mul_add|\.exp\(|\.powf?\(/.test(rust.replace(/\/\/.*$/gm, '')), false);
   assert.equal(typeof dice(1)(), 'number');
+});
+
+// The reference: the sums of tiny.js in 64 bits, one plain step after the other.
+const slowly = (model, { cards, steps, rate }) => {
+  const m = { ...model, weights: Object.fromEntries(Object.entries(model.weights).map(([name, t]) => [name, t.slice()])) }; let slope;
+  for (let i = 0; i < steps; i++) {
+    m.slope = slopes(m); for (const { words, from } of cards.flatMap(S.cut)) learn(m, numbers(words, m.words), from);
+    slope = Object.fromEntries(Object.entries(m.slope).map(([name, t]) => [name, t.map((x) => x / cards.length)]));
+    for (const name in slope) m.weights[name].forEach((x, j) => { m.weights[name][j] = x - rate * slope[name][j]; });
+  }
+  return { weights: m.weights, slope };
+};
+const furthest = (a, b) => Math.max(...Object.keys(a).map((name) => a[name].reduce((d, x, i) => Math.max(d, Math.abs(x - b[name][i])), 0)));
+const plain = { id: 'plain', method: 'gradient', steps: 20, rate: 0.03, cards: [{ words: ['the', 'cat', 'is', 'purring'], from: 3 }, { words: ['the', 'dog', 'is', 'barking'], from: 3 }],
+  probes: [{ text: 'The cat is', target: 'purring' }, { text: 'The dog is', target: 'barking' }] };
+
+test('many plain steps in the kernel follow the 64-bit sums and leave the averages and the dice alone', () => {
+  const layered = S.teach(S.start(), { id: 'layer', cards: [S.encode('My mug is broken send a mug'), S.encode('My mug is not broken no mug')], steps: 30, neurons: 64, only: 'neurons', probes: [] }).model;
+  // Forty lines are more than the kernel holds at once.
+  const many = { ...plain, steps: 3, cards: Array.from({ length: 20 }, () => plain.cards).flat() };
+  for (const [model, recipe] of [[wide, plain], [layered, plain], [wide, many], [S.start(5, { width: 312 }), plain]]) {
+    const before = S.pack(model), done = S.teach(model, recipe), exact = slowly(done.before, recipe);
+    assert.ok(furthest(done.model.weights, exact.weights) < 1e-5, 'weights'); assert.ok(furthest(done.slope, exact.slope) < 1e-5, 'slopes');
+    assert.deepEqual(Object.keys(done.slope).sort(), Object.keys(done.model.weights).sort());
+    assert.deepEqual([done.model.speed, done.model.size, done.model.fade], [done.before.speed, done.before.size, done.before.fade]);
+    assert.equal(done.model.roll.at(), done.before.roll.at()); assert.equal(done.model.steps, model.steps + recipe.steps); assert.equal(done.model.read, model.read + recipe.steps * recipe.cards.length);
+    assert.deepEqual(S.pack(model), before, 'the model that went in stays as it was');
+  }
+});
+
+test('one plain step keeps its 64-bit slopes, which the lessons show', () => {
+  const one = { ...plain, steps: 1 }, done = S.teach(wide, one), exact = slowly(done.before, one);
+  assert.deepEqual(done.slope, exact.slope); assert.deepEqual(done.model.weights, exact.weights);
+  assert.ok(done.slope.say instanceof Float64Array);
+});
+
+test('plain steps give the same model in any portions, and the preview shows what training does', async () => {
+  const whole = S.teach(wide, plain).model, job = S.teachSteps(wide, plain);
+  for (const n of [1, 6, 13]) { job.next(n); job.model; job.slope; }
+  assert.deepEqual(S.pack(job.model), S.pack(whole)); assert.equal(job.done, true);
+  const later = S.teachSteps(wide, plain); assert.equal(await later.run(), true); assert.deepEqual(S.pack(later.model), S.pack(whole));
+  for (const model of [wide, S.slim(wide)]) assert.deepEqual(S.previewRate(model, plain), S.teach(wide, plain).probes.map(({ after }) => ({ word: after.word, target: after.target })));
+  assert.deepEqual(S.pack(S.unpack(S.pack(whole))), S.pack(whole));
 });
