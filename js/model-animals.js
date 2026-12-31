@@ -5,7 +5,13 @@ const words = ['the', 'cat', 'is', 'purring', 'dog', 'barking'];
 const cat = () => ({ words: ['the', 'cat', 'is', 'purring'], from: 3 });
 const catProbe = () => ({ text: 'The cat is', target: 'purring' });
 
-export function animalRecipe(slug,model) {
+export const rates={tiny:0.001,middle:0.1,large:1.5};
+export function animalRecipe(slug,model,selection) {
+  if (slug === 'stride') {
+    const dog=animalRecipe('dog');
+    return {id:slug,method:'gradient',steps:20,rate:selection==='tiny'?rates.tiny:rates.middle,
+      initialWords:[...words], cards:[cat(),...dog.cards],probes:[catProbe(),...dog.probes]};
+  }
   if (slug === 'descent') {
     const test=oneWeight(animalStart(model));
     return { ...animalRecipe('loss'), id:slug, onlySay:test.index };

@@ -1350,59 +1350,10 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .surprise.two-bars .on i{background:var(--gold);outline:1px solid var(--edge)}
 .onstage .artboard:has(.two-bars) h3{margin:0}
 .onstage .artboard:has(.two-bars) .look{gap:.42em}
-/* The punch reads through a fold. The two trays use the same recorded tickets. */
-.tram-map{color:var(--ink);background:#d7f0e9;border:2px solid var(--ink);border-radius:.7em;padding:.35em;box-shadow:0 .2em 0 var(--lift);max-width:29em;width:100%;margin:auto}
-.tram-map svg{display:block;width:100%}
-.tram-map>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center}
-.tram-map b,.tram-map button{font:900 var(--sm)/1.2 Lato,sans-serif}
-.tram-map button{color:var(--ink);padding:.42em .05em;border:2px solid var(--ink);border-radius:.4em;background:#fff9df;box-shadow:0 3px 0 var(--ink);min-height:44px}
-.tram-map button:hover,.tram-map button:focus-visible{background:var(--gold)}
-.tram-map button:active{box-shadow:none;transform:translateY(3px)}
-.tram-ticket,.tram-window{position:relative;display:grid;gap:.45em;padding:.58em .8em;border-radius:.32em;background:#fff2cd;color:var(--ink);box-shadow:0 .12em 0 #b5994d;border-inline:.25em dotted var(--ink)}
-.tram-ticket{grid-template-columns:1fr 1.15fr 3.65em;align-items:center;font-size:.95em}
-.tram-ticket>span>span{display:block;font-size:.8em;line-height:1.24}
-.tram-stamp{text-transform:uppercase;text-align:center;font-size:.78em;letter-spacing:.04em;border:.14em solid;border-radius:.3em;color:#9e3713;transform:rotate(-5deg)}
-.tram-stamp.paid{color:#075746;transform:rotate(5deg)}
-.tram-window{font-size:.92em;gap:.3em}
-.tram-window>b{font-size:.9em}
-.tram-window>div{border:2px solid var(--ink);border-radius:.2em;padding:.4em;background:white;line-height:1.24}
-.tram-window>div>div{margin-top:.22em;padding-top:.12em;border-top:2px dashed #846d38;color:#615031;font-size:.9em;transform-origin:top}
-.tram-window.unfolded>div>div{white-space:pre-line;font-size:1em;color:var(--ink)}
-.tram-trays{display:grid;gap:.5em}
-.tram-trays>div{display:grid;grid-template-columns:9em 1fr;gap:.7em;align-items:center}
-.tram-trays span{display:flex;align-items:center;gap:3%;background:var(--wash);padding:.45em .6em;border:1px solid var(--edge);border-bottom-width:5px;border-radius:.4em}
-.tram-trays i{display:block;width:8%;max-width:1.25em;aspect-ratio:1;border:2px solid var(--ink);border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 2px #ffee9c,0 2px 0 #926826}
-.tram-log{max-height:14em;overflow:auto;overscroll-behavior:contain}
-.tram-log pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9em}
-.artboard:has(.tram-map,.tram-window,.tram-ticket),.artboard:has(.tram-map) .look{gap:.65em}
-.tram-trays .tram-favoured span{background:var(--mint);border-color:#27806e}
-.tram-trays .tram-favoured span::after{content:"↗";color:var(--ink);font-weight:900;margin-left:auto}
-.onstage .tram-map{max-width:23em}
-.onstage .tram-trays{gap:.3em}
-.onstage .tram-trays span{padding-block:.24em}
-.onstage .tram-window{font-size:.87em;gap:.18em}
-.onstage .artboard:has(.tram-map,.tram-window),.onstage .artboard:has(.tram-map) .look{gap:.45em}
-.onstage .artboard:has(.tram-window) details{margin:0}
-.onstage .artboard:has(.tram-window) summary{padding-block:.35em}
-.onstage .artboard:has(.tram-window){gap:.31em}
-@media(max-width:680px){
- .tram-ticket{grid-template-columns:1fr 3.9em;line-height:1.24;gap:.26em;font-size:1em}
- .tram-ticket>span>span{display:inline}
- .tram-ticket .tram-stamp{grid-column:2;grid-row:1/3}
- .tram-trays>div{grid-template-columns:1fr;gap:.18em}
-}
-@media(prefers-reduced-motion:no-preference){
- .tram-car.running g{animation:ride-line 1.5s cubic-bezier(.44,.03,.35,1) both}
- .tram-back .tram-car.running g{animation-name:ride-back}
- .tram-stamp{animation:stamp-ticket .28s ease-out both}
- .tram-window.unfolded>div>div{animation:open-ticket .46s ease-out both}
- .tram-trays i{animation:pay-fare .36s var(--delay) ease-out both}
-}
-@keyframes ride-line{0%{transform:translateX(-390px)}45%,55%{transform:translateX(-195px)}}
-@keyframes ride-back{0%{transform:translateX(390px)}45%,55%{transform:translateX(195px)}}
-@keyframes stamp-ticket{0%{opacity:0;scale:1.6}80%{opacity:1;scale:.93}}
-@keyframes open-ticket{from{transform:perspective(10em) rotateX(-90deg)}}
-@keyframes pay-fare{0%{transform:translateY(-1.3em) rotateY(90deg);opacity:0}80%{transform:translateY(.12em)}}
+/* A tram line as plain words, in the order of the stops */
+.tram-line{display:flex;flex-wrap:wrap;gap:.2em .45em;align-items:center;max-width:none;font-size:var(--sm)}
+.tram-line i{color:var(--muted);font-style:normal}
+.tram-line .here{padding:.1em .5em;border-radius:.4em;background:var(--gold);color:var(--ink);font-weight:700}
 .notices{margin:0;padding-left:1.5em;display:grid;gap:.3em}
 .notices li::marker{color:var(--muted);font-size:var(--sm)}
 
@@ -2027,63 +1978,38 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .key-press svg{max-height:10em}
 @media(max-width:700px){.metal-key{font-size:1.04em;padding:.32em .5em}.key-bed{gap:.42em;padding:.6em .4em .78em}.key-press text{font-size:30px}}
 
-/* A prediction is a position between two endings. Both lanes share a scale. */
-.paw-board,.animal-race,.run-record{background:var(--slip);padding:.8em;border:1px solid var(--edge);border-radius:.65em}
-.pick-ending{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:.45em;align-items:center;margin-top:.7em}
-.pick-ending>span,.pick-ending button{display:flex;gap:.4em;align-items:center;justify-content:center;font-weight:700}
-.pick-ending>span{justify-content:flex-start}
-.pick-ending>span svg{width:3.1em}
-.pick-ending button,.stride-choice{background:var(--card);color:var(--fg);border:2px dashed var(--edge);border-radius:.6em;min-height:3em;cursor:pointer}
-.pick-ending button svg{width:1.45em;opacity:.32;transition:opacity .2s,transform .28s}
-.pick-ending button:hover,.stride-choice:hover{border-color:var(--act)}
-.pick-ending [aria-pressed=true]{background:var(--wash);border:2px solid var(--act)}
-.pick-ending [aria-pressed=true] svg{opacity:1;transform:rotate(-15deg) scale(1.13)}
-.animal-race{--marker:2.55em}
-.word-gates,.animal-lane>div:first-child,.stride-options{display:flex;align-items:center;justify-content:space-between;gap:.55em}
-.word-gates{background:var(--card);border-radius:.35em;padding:.2em .8em}
-.animal-lane{margin-top:.55em}
-.animal-field{position:relative;background:linear-gradient(to right,#cf926135 0 50%,#68b5ad35 50%);border-radius:.48em;padding:0 calc(var(--marker) / 2 + .1em);margin-top:.2em}
-.animal-field:before{content:"";position:absolute;inset:0 auto 0 50%;border-left:2px dashed var(--fg);opacity:.65}
-.animal-field>div{height:calc(var(--marker) + .25em);position:relative}
-.animal-field span,.animal-field i{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;width:var(--marker)}
-.animal-field i{width:.9em;opacity:.46}
-.animal-field svg{width:100%;height:auto}
-.paw-trail{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.27em .58em;font-size:var(--sm);margin:.55em 0;font-weight:700}
-.paw-trail>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.22em}
-.paw-trail>div span{color:#142f36;text-align:center;border-radius:.28em;background:#F7D5A5;padding:.1em}
-.paw-trail .purring{background:#AFE2D1}
-.paw-trail .barking{background:#F7D5A5}
-.run-record{padding:.44em .8em;margin:.4em 0}
-.run-record .paw-trail{margin:.16em 0}
-.stride-choice{flex:1;padding:.55em;font-weight:700}
-.stride-choice span{width:6em;max-width:85%;display:block;position:relative;height:1.4em;margin:auto}
-.stride-choice i{width:16%;position:absolute;display:flex}
-.stride-choice i:nth-child(2){top:.38em}
-.stride-choice svg{transform:rotate(70deg);width:100%;color:var(--act)}
-@media(prefers-reduced-motion:no-preference){
- .animal-field span{transition:left .77s cubic-bezier(.36,.03,.35,1)}
- .paw-trail>div span:last-child{animation:paw-press .32s ease-out}
- @keyframes paw-press{from{transform:scale(1.18);opacity:.35}}
+/* Every bar uses the same scale. The centre mark is the loss before any steps. */
+.rate-answer{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;text-align:center;gap:.45em;padding:.6em 0;line-height:1.35}
+.rate-answer+.rate-answer{border-top:1px solid var(--edge)}
+.finished .rate-answer{grid-template-columns:1.5fr 1fr 1fr}
+.rate-answer>:first-child{text-align:left}
+.rate-answer strong{font:700 1.12em/1.48 var(--serif)}
+.rate-answer mark{display:inline-block;padding:0 .25em;background:var(--slip);color:var(--fg);border:1px solid var(--edge);border-radius:.3em}
+.rate-word{overflow-wrap:anywhere}
+.rate-word.hit{color:var(--good);font-weight:700}
+.rate-plot{background:var(--bg);border:1px solid var(--edge);border-radius:.5em;line-height:1.3;padding:.84em .86em}
+.rate-plot figcaption{font-weight:bold;text-align:center;margin:0 0 .45em}
+.rate-row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 7.6em;gap:.4em;align-items:center;font-size:var(--sm);padding:.5em 0}
+.rate-row+.rate-row{border-top:1px solid var(--edge)}
+.rate-range{position:relative;display:block;background:var(--line);height:.94em;border-radius:.16em}
+.rate-range::after{content:'';position:absolute;left:50%;height:1.7em;top:-.38em;border-left:2px solid var(--fg)}
+.rate-range i{display:block;height:100%;border-radius:.16em;background:var(--act)}
+.rate-range i.up{background:var(--bad)}
+.rate-range i.down{background:var(--good)}
+.rate-range b{position:absolute;right:.12em;top:50%;transform:translateY(-56%);font-size:1.35em;color:var(--bg)}
+.rate-plot p{margin:.5em 0 0}
+@media(max-width:600px){
+  .rate-plot{padding:.75em .65em}
+  .rate-row{grid-template-columns:1fr 1.3fr;gap:.5em}
+  .rate-row>:last-child{text-align:right}
+  .rate-range{grid-column:1/-1;grid-row:2;height:.75em}
+  .rate-range::after{height:1.45em}
+  .rate-answer{font-size:var(--sm);gap:.2em}
 }
-@media(max-width:620px){
- .pick-ending{gap:.23em;font-size:var(--sm)}
- .pick-ending>span,.pick-ending button{flex-direction:column;gap:.15em}
- .pick-ending button{padding:.45em .2em}
- .paw-trail{font-size:.77em;gap:.32em}
- .run-record,.animal-race,.paw-board{padding:.45em}
- .animal-lane>div:first-child{font-size:.9em}
- .stride-choice{padding:.4em .2em}
-}
-@media(prefers-reduced-motion:reduce){.pick-ending button svg{transition:none}}
-
-@media(prefers-reduced-motion:no-preference){
- .first-leap .animal-field span{animation:first-push 1.05s both .2s}
- @keyframes first-push{from{left:var(--before)}}
-}
-.onstage .run-record{display:grid;grid-template-columns:6.4em 1fr;gap:.45em;align-items:center;margin:.15em 0;padding:.24em .44em}
-.onstage .animal-race{--marker:2em;padding:.35em .65em}
-.onstage .animal-lane{margin-top:.25em}
-.onstage .stride-choice{padding:.32em}
+.onstage :is(.artboard,.look):has(:is(.rate-plot,.rate-check)){gap:.4em}
+.onstage .rate-plot{font-size:.92em;padding:.55em .7em}
+.onstage .artboard:has(.rate-plot) details{margin:0}
+@media(prefers-reduced-motion:no-preference){.rate-range i:not(.start){transform-origin:left;animation:catch-tip .4s ease-out both}}
 
 /* Practice prints and an underwater camera. Keep the location card legible as the fish moves. */
 .reef-album,.reef-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65em;margin:.55em 0}

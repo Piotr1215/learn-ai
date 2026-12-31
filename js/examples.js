@@ -224,18 +224,25 @@ print("new weight", weight - 0.05 * slope)`,
     why: "With a positive signal, a larger weight helps “purring”. Reverse the signal and a smaller weight helps. Subtracting a share of the slope picks the right direction in both cases.",
   },
   stride: {
-    full: {"title": "Compare learning rates on the same repair examples.", "try": "Try changing the training steps from 3 to 100 and compare the same starting weights.", "dependencies": ["torch==2.16.0", "numpy"]},
-    title: "How far to move",
-    try: "Run the same five steps with rates of 0.5, 1 and 1.25. Which one takes you further from 4?",
-    from: "In the exercise a huge correction threw both animals too far. Here `rate` sets the size of the correction, and 4 is the place to reach.",
-    swap: ["rate = 0.05", "rate = 1.25"],
-    code: `rate = 0.05
-weight = 1
-for step in range(5):
-    weight -= rate * 2 * (weight - 4)
-    print(step + 1, "weight", round(weight, 4),
-          "distance left", round(abs(weight - 4), 4))`,
-    why: "On this particular valley, 0.5 lands at the bottom in one step. At 1 the weight keeps crossing the valley. Larger steps take it further away.",
+    full: {"title": "Compare rates on the cat and dog lines.", "try": "Try changing the number of steps from 2 to 20. Does the same rate still win?", "dependencies": ["torch==2.16.0", "numpy"]},
+    title: "Test a different learning rate",
+    try: "Change the rate from 0.1 to 1.5. What happens to the chance of barking for the dog?",
+    from: "The exercise uses many weights. Here `shared` affects both lines and `animal` pushes them in opposite directions. The learning rate is `rate`.",
+    swap: ["rate = 0.1", "rate = 1.5"],
+    code: `from math import exp, log
+rate = 0.1
+shared, animal = -0.5, 0
+for step in range(3):
+    # Chance of purring on each line
+    cat = 1 / (1 + exp(-4 * shared - animal))
+    dog = 1 / (1 + exp(-4 * shared + animal))
+    loss = -(log(cat) + log(1 - dog)) / 2
+    print(step, "loss", loss)
+    print("purring for cat", cat, "barking for dog", 1 - dog)
+    if step < 2:
+        shared -= rate * 4 * (cat - 1 + dog) / 2
+        animal -= rate * (cat - 1 - dog) / 2`,
+    why: "The large correction makes both animals likely to purr. The next one makes both likely to bark. Over these two steps a smaller rate gives a lower loss.",
   },
   backpropagation: {
     full: {"title": "Work back from “purring” to three weights.", "try": "Try changing the target from 1 to 0. Follow the three slopes before the optimiser takes a step.", "dependencies": ["torch==2.16.0", "numpy"]},
@@ -521,7 +528,7 @@ print("chance of date:", round(date / (date + sorry), 3))`,
     full: {"title": "Reward recorded bill attempts with a verifier.", "try": "Try --check amount to reward any amount, even when it is wrong.", "dependencies": []},
     title: "Test one line of a receipt",
     try: "Take off 1% by mistake: change 10 to 100 in the discount line. The total still looks like a real amount. What catches the mistake?",
-    from: "In the exercise the punch first checked only the last stop. Here the reward checks only the `total`.",
+    from: "In the exercise the program first checked only the last stop. Here the reward checks only the `total`.",
     swap: ["subtotal // 10\n", "subtotal // 100\n"],
     code: `# Work in cents. The till knows only the correct total.
 mugs = 3 * 750

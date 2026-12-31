@@ -47,7 +47,7 @@ export const replies = {
     const base = { path, at: s.at, actions: '', done: false, hint: 'Recorded Qwen3 0.6B Base' };
     if (s.at === 0) {
       const k = s.ways.length, list = file(s, voices), kept = list.length ? look(rows(list)) : '';
-      if (k === 3) return { ...base, goal: 'Read your examples once more, then train on them.', board: kept + go('step', '1', 'Train on these examples'),
+      if (k === 3) return { ...base, goal: 'Read your examples once more. Then see what training on them does.', board: kept + go('step', '1', 'See a model trained on this file'),
         hint: `${EACH} examples of each kind`, head: 'That’s your training file.',
         copy: `<p>Each line has a message and the reply you want. The file holds ${EACH} examples of each kind, all in the style you chose.</p><p>Training on good example replies is called <b>supervised fine-tuning</b>, or <b>SFT</b>.</p>` };
       return { ...base, goal: 'Choose the reply that the model should learn from.',
@@ -68,7 +68,7 @@ export const replies = {
     }
     const last = s.asked.at(-1), ready = found(s, voices), left = ASK.filter(i => !s.asked.includes(i));
     const way = last === undefined ? '' : habit(answer(voices, s.ways, last));
-    return { ...base, done: ready, why: 'Now train your own model on the replies you chose.',
+    return { ...base, done: ready, why: `Now your own model practises the same ${3 * EACH} replies. Then it answers a question from your file.`,
       goal: ready ? 'Compare the reply with the message.' : 'Send a message that is unlike your examples. Look for a reply that doesn’t fit.',
       board: (last === undefined ? '' : look(talk(voices.tests[last], answer(voices, s.ways, last)))) + (ready ? '' : `<div class="reply-pair">${choices('ask', left.map(i => [String(i), escape(voices.tests[i])]))}</div>`),
       head: last === undefined ? 'Does it know when to use the style?' : ready ? 'The right habit in the wrong place.' : 'That isn’t one of your habits.',

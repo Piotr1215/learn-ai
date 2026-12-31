@@ -1,7 +1,7 @@
 // Learning from examples and mistakes. The numbers written here come from js/math.js and are checked in the tests.
 import { numberOf } from '../structure.js';
 import { flow, loop } from '../diagram.js';
-import { bars, cards, table } from '../kit.js';
+import { bars, cards } from '../kit.js';
 
 export const neuron = {
   slug: 'neuron',
@@ -142,46 +142,41 @@ export const descent = {
 
 export const stride = {
   slug: 'stride',
-  job: 'set the size of each correction',
+  job: 'choose the size of a correction',
   name: 'Learning rate',
-  title: 'The learning rate',
-  question: 'What if a model keeps fixing one mistake by making another?',
-  where: ['You want an autocomplete to write “The cat is purring” and “The dog is barking”. At first it makes them both bark.'],
-  idea: ['Think of adjusting a shower. You know which way to turn the tap when the water is cold. How far should you turn it? A training program faces the same question each time it changes a weight.'],
-  picture: [['Direction', 'Which way would help?'], ['Learning rate', 'How far for this push?'], ['Next prediction', 'What changed?']],
-  task: 'Both sentences end in “barking”. Predict where each will land if we make one huge correction.',
-  done: 'You compared training runs on the same sentences and kept the copy that learnt both endings.',
-  short: 'The learning rate scales each change to the weights. Small corrections can take too long. Big corrections can overshoot and undo earlier work.',
+  title: 'How far should the weights move?',
+  question: 'If a small change helps, why not make a much bigger one?',
+  where: ['You know the direction that should reduce the loss. But that direction is based on the weights as they are right now. Move too far and you can end up with a worse guess.'],
+  idea: ['Try different amounts of change on copies of the same model. Keep the examples and the number of steps the same.'],
+  task: 'Compare two steps at different rates. Choose a rate for a longer run and check both endings.',
+  done: 'You chose a learning rate by watching what happened to the loss, then checked both practice lines.',
+  short: 'The learning rate sets the size of a correction for a given slope. A very small rate can waste time. A very large one can undo progress.',
   happened: [
-    '## The animals mark predictions',
-    'The animal’s position shows how much support the model gives “purring”. On the left it favours “barking”. On the right it favours “purring”. ==Crossing the line changes the predicted word.== The paw prints record earlier predictions.',
-    'Each round trains the same weights on both sentences. Both use the shared “is” and the starting lean. When the cat is badly wrong, the correction pushes both animals towards purring. If the dog then becomes badly wrong, it pushes back.',
-    '## Scaling a correction',
-    '==The learning rate multiplies the push on every weight.== The gradient gives the local slope. In plain gradient descent the next weight is the old weight minus the learning rate times the slope. The slope changes after each step, so the distance can change even at a fixed rate.',
-    table(['Learning rate', 'Loss at the start', 'After one step', 'After four'], ['Tiny · 0.05', '1.20', '1.19', '1.13'], ['Walking · 2', '1.20', '0.66', '0.49'], ['Giant · 10', '1.20', '2.84', '1.13']),
-    'The giant correction set off downhill but landed higher up the other side. ==The right direction can still take you too far.== Four steps are a small budget. More time or different examples could change the result.',
-    '## Small, regular and large steps',
-    `We also let the neuron from lesson ${numberOf('neuron')} walk down its own hill, three times, with steps of different size.`,
-    table(['Boots', 'After 100 steps', 'What happened'], ['Small, 0.05', 'loss 0.50', 'It goes down nicely and very slowly.'], ['Regular, 1', 'loss 0.07', 'Every step helps.'], ['Large, 10', 'found its way back', 'After three steps the loss is 1.19, much higher than at the start.']),
-    'Even a rate that recovers on one model can cause trouble on another. ==Check the effect of the training step on the examples.==',
-    '## Careful, fast, careful',
-    flow(['Start carefully', 'small steps'], ['Get faster', 'long steps cover the distance'], ['Slow down', 'short steps find the bottom']),
-    'This is how [large models are trained](gpt3): the step size changes along the way. The careful start is called [a warmup](warmup).',
+    '## A change can go too far',
+    'The slopes tell the optimiser what would help near the current weights. A large change can take it past the point where that advice is useful. ==The loss can rise even when we start in the right direction.==',
+    '## A fair comparison',
+    'Every copy started with the same weights. Each got two steps, and each step used the same pair of training lines. We measured the average of the losses on “purring” and “barking”. The chart shows how the choice of rate affected those predictions.',
+    cards(['Very small changes', 'The loss may go down so slowly that we run out of time.'], ['Very large changes', 'One correction can undo what the last one achieved.']),
+    '## Keeping a rate',
+    'For the longer run your model went back to the original starting point. Each step used a fresh set of slopes. ==The rate stayed the same, but the changes to the weights could be different at every step.==',
+    'We checked the same examples we trained on. We still don’t know whether the model can use what it learned on another line.',
   ],
   real: [
-    'When a large model is trained, [somebody watches the curve of the loss](opt) all the time, a bit like a pulse. If it suddenly jumps up, ==they go back to a saved copy of the weights== and continue from there with other settings.',
+    'There is no rate that works best for every model. Some training runs [start with small steps](warmup), increase the rate and [lower it again later](gpt3).',
+    'The team that trained [OPT](opt) reported sudden jumps in loss. They sometimes returned to an earlier saved model and reduced the learning rate.',
   ],
   sources: ['gpt3', 'warmup', 'opt'],
   watch: ['network', 2730, 'finding a good learning rate'],
+  more: ['The calculation', 'For a weight of 2 and a slope of 3, a rate of 0.1 gives 2 − 0.1 × 3 = 1.7. A rate of 1 gives 2 − 1 × 3 = −1. Both changes start in the same direction. The second takes the weight much further.'],
   check: {
-    ask: 'The loss jumps up and down from step to step and doesn’t get lower. What would you try first?',
+    ask: 'The loss jumps up and down and keeps getting worse. What would you try first?',
     options: [
-      { say: 'A smaller learning rate.', right: true, why: 'Yes. This is what it looks like when the steps jump back and forth across the valley.' },
-      { say: 'A larger learning rate.', why: 'Then the jumps get even bigger.' },
-      { say: 'More steps of the same size.', why: 'It would keep jumping across the same valley.' },
+      { say: 'A smaller learning rate.', right: true, why: 'Yes. The steps may be too large. Try a smaller rate from the same start and compare the loss.' },
+      { say: 'A larger learning rate.', why: 'Larger changes can make the jumps worse.' },
+      { say: 'A longer run at this rate.', why: 'More steps can repeat the same problem. Try changing the size of each step.' },
     ],
   },
-  words: [['Learning rate', 'How strongly training changes the weights in response to a mistake.']],
+  words: [['Learning rate', 'How far a weight moves for a given slope. Double the rate and the same slope gives twice the change.']],
 };
 
 export const layer = {

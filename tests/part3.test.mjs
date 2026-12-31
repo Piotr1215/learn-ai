@@ -1,8 +1,7 @@
 // How models learn from mistakes: every number and verdict comes from the calculation, and every choice has an answer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stride, exam } from '../js/play/part3.js';
-import { laps } from '../js/play/footprints.js';
+import { exam } from '../js/play/part3.js';
 import { fits, practiseAt, rates, stroll, trace } from '../js/play/rates.js';
 import { rightOf, rules, sample } from '../js/play/hiring.js';
 import { album, cameras, dive, fresh, swap } from '../js/play/reef.js';
@@ -23,24 +22,16 @@ test('the overfitting lesson keeps its actions on the board', () => {
   for (const state of [exam.start(), from(exam, ['test','new'])]) assert.equal(exam.draw(state).actions, '');
 });
 
-test('11: the optional quadratic example has the exact expected losses', () => {
+test('the quadratic example has the exact expected losses', () => {
   for (const r of [0.1, 0.3, 0.8, 0.9, 1, 1.1])
     trace(r).forEach((x, i) => near(x, 9 * (1 - 2 * r) ** (2 * i), 1e-6));
   assert.ok(!stroll(0.3).out && stroll(1.1).out);
 });
 
-test('11: no leap without two predictions, with feedback for each combination', () => {
-  for (const cat of ['purring','barking']) for (const dog of ['purring','barking']) {
-    const s = from(stride, ['cat',cat]);
-    assert.equal(press(stride, s, ['step','leap']), s);
-    const v = stride.draw(press(stride, s, ['dog',dog], ['step','leap']));
-    assert.match(v.copy,/After the leap both are purring/);
-    assert.ok(v.copy.includes(cat === dog ? 'both '+cat : `the cat ${cat} and the dog ${dog}`));
-    assert.equal(v.actions,'');
-  }
-});
-
-test('11: the animals and trails follow every real prediction on the same examples', () => {
+test('the earlier exercise’s two-clue calculation still gives the same guesses', async () => {
+  const {endings}=await import('../js/data.js');
+  const {rehearse}=await import('../js/lab.js');
+  const laps={leap:rehearse(endings,10,4),tiptoe:rehearse(endings,0.05,4),walk:rehearse(endings,2,4)};
   for (const [id,words,loss] of [['walk','bb bb pb pb pb','0.49'],['leap','bb pp bb pp bb','1.13'],['tiptoe','bb bb bb bb bb','1.13']]) {
     const run = laps[id];
     assert.deepEqual(run[0], laps.walk[0]);
@@ -51,25 +42,7 @@ test('11: the animals and trails follow every real prediction on the same exampl
   }
 });
 
-test('11: replay and timed steps agree, and only a stable pair can be kept', () => {
-  const leap = from(stride, ['cat','purring'], ['dog','barking'], ['step','leap'], ['play','resume']);
-  const pause = press(stride, leap, ['play','pause']);
-  assert.equal(press(stride,pause,['tick']),pause);
-  assert.deepEqual(press(stride,pause,['play','resume'],['tick'],['tick'],['tick']), press(stride,leap,['play','finish']));
-  const begin = press(stride,leap,['play','finish'],['step','coach']);
-  assert.equal(press(stride,begin,['keep','walk']),begin);
-  for (const [a,b] of [['walk','tiptoe'],['tiptoe','walk']]) {
-    const s = press(stride,begin,['run',a],['play','finish'],['run',b],['tick'],['tick'],['tick']);
-    assert.equal(s.running,false);
-    for (const x of ['leap','tiptoe']) {
-      const wrong = press(stride,s,['keep',x]);
-      assert.equal(stride.draw(wrong).done,false);
-      assert.equal(stride.draw(press(stride,wrong,['keep','walk'])).done,true);
-    }
-  }
-});
-
-test('11: the runs are real, and the second sorter needs another rate than the first', () => {
+test('the runs are real, and the second sorter needs another rate than the first', () => {
   for (const desk of ['onCall', 'support']) for (const r of [0.3, 1, 10]) for (const n of [1, 100]) near(practiseAt(r, desk)[n], meanLoss(train([0, 0, 0, 0], training, desk, r, n), training, desk));
   const good = (desk) => rates.filter((r) => fits(r, desk).low && fits(r, desk).calm);
   assert.deepEqual(good('onCall'), [0.7, 1, 1.5, 2, 3, 4, 5, 6, 8]);

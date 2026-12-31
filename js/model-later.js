@@ -2,7 +2,7 @@
 // for shared-model.js. `state` is the exercise of that lesson, when the reader has done it. Then their own choices are what the model learns.
 import { encode } from './shared-model.js';
 import { best, question as asked } from './play/feedback.js';
-import { trip } from './play/tram.js';
+import { trip } from './play/check.js';
 
 export const laterNeeds = { reading: [], scale: [], replies: ['voices'], preference: [], practice: ['tram'], lora: ['inbox'] };
 const pick = (options, choice, first = options[0].id) => (options.some((x) => x.id === choice) ? choice : options.some((x) => x.id === first) ? first : options[0].id);

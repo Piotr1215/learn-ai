@@ -91,6 +91,20 @@ function plainly(m, cards, onlySay) {
   return job;
 }
 
+// Preview the same plain steps as training, even from a read-only record.
+// Only the predictions leave this function. No snapshot becomes trainable.
+export function previewRate(model, recipe) {
+  const {method, cards, steps, rate, probes}=recipe;
+  if (method!=='gradient' || Object.hasOwn(recipe,'onlySay') || recipe.adapter ||
+      !Number.isSafeInteger(steps) || steps<1 || !Number.isFinite(rate) || rate<=0) throw new Error('Expected plain gradient steps.');
+  const copy=prepare(model,recipe), job=plainly(copy,cards.flatMap(cut));
+  for (let i=0;i<steps;i++) job.step(rate);
+  return probes.map(({text,target})=>{
+    const guess=ask(copy,text);
+    return {word:guess.word, target:guess.shares[copy.words.indexOf(target)]};
+  });
+}
+
 // The model just before a lesson: it has the new words, and nothing is trained. It also works on a snapshot whose dice were put back.
 export function prepare(model, { cards, probes = [], words = [], labels = {}, initialWords = [] }) {
   const m = clone(model), fresh = cards.flatMap(cut);
@@ -161,7 +175,8 @@ const load = (text) => new Float64Array(Uint8Array.from(atob(text), (c) => c.cha
 const each = (part, f) => Object.fromEntries(tables.map((name) => [name, f(part[name])]));
 export function pack(m, { learning = true } = {}) {
   return { version: VERSION, words: [...m.words], labels: { ...m.labels }, round: m.round, read: m.read, steps: m.steps, learned: structuredClone(m.learned), weights: each(m.weights, write),
-    ...(learning ? { speed: each(m.speed, write), size: each(m.size, write), fade: [...m.fade], dice: m.roll.at() } : {}) };
+    // A read-only preview can meet a word for the first time, too.
+    dice:m.roll.at(), ...(learning ? { speed: each(m.speed, write), size: each(m.size, write), fade: [...m.fade] } : {}) };
 }
 // Damaged or older data gives null, and never a model with holes in it.
 export function unpack(saved) {
@@ -177,7 +192,11 @@ export function unpack(saved) {
     if (saved.speed) {
       if (!Number.isInteger(saved.dice) || !Array.isArray(saved.fade) || saved.fade.length !== 2 ||
         !saved.fade.every(x => Number.isFinite(x) && x >= 0 && x <= 1)) return null;
-      m.fade = [...saved.fade]; m.roll = dice(saved.dice);
+      m.fade = [...saved.fade];
+    }
+    if (saved.dice !== undefined) {
+      if (!Number.isInteger(saved.dice)) return null;
+      m.roll = dice(saved.dice);
     }
     return { ...m, frozen: !saved.speed };
   } catch { return null; }

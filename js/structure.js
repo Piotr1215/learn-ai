@@ -70,7 +70,7 @@ export const chapters = [
     before: [["pretraining", "reading"], ["base model", "base"]],
     jobs: [
       ["preference", "Teach a model what a good reply is"],
-      ["practice", "Teach a route planner with a ticket punch"],
+      ["practice", "Let a program reward the right answers"],
       ["replies", "Teach a model your style"],
       ["lora", "Change a model with a small add-on"],
     ],

@@ -58,7 +58,7 @@ export const openProblem = {
   loss: 'Loss tells us how bad a guess was. It doesn’t tell us what to change.',
   descent: 'We found a direction for one weight. Repeating those tests for every weight would be slow.',
   backpropagation: 'The cat sentence and the dog sentence share weights. A big correction for the cat might spoil the dog’s answer.',
-  stride: 'Even if both old answers survive, the harder test is a sentence the model has never seen.',
+  stride: 'We keep checking the same lines we train on. A good score there can hide a problem.',
   exam: 'Scoring well can hide a shortcut. Let’s test a simple one. Could we ignore all but the last word?',
   counting: 'Counting treats every word as a separate sign. A model needs a way to see that “cat” and “kitten” are alike.',
   rows: 'Each word has its own numbers. The model still needs to decide which earlier words to use here.',
@@ -70,7 +70,7 @@ export const openProblem = {
   reading: 'A single page supplies examples, but rereading it may leave whole topics out.',
   scale: 'Training takes time. Sometimes we need the model to do something different just once.',
   base: 'It goes on with the text, but nobody has told it which replies people like.',
-  replies: 'Now the whole model talks like that. Another team may need the same model for a different job.',
+  replies: 'The style is in the weights now. Another team may want the same model without it.',
   preference: 'Our model practises what gets the best mark, true or not. Some answers can be checked by a program.',
   practice: 'Rewards made the model better at a job. Your own team may just want it to answer in your style.',
   lora: 'We can now teach a preference. A preference is different from a fact we can verify.',
@@ -257,12 +257,7 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
     return {id:slug,cards:[...album,dive].map(p=>encode(text(p)+' '+target(p))),steps:120,rehearse:0.25,probes};
   }
   if (['counting','rows','attention'].includes(slug)) return needsBanks(model) ? recipes.banks() : null;
-  if (slug === 'stride') {
-    const cards = ['The cat is purring','The dog is barking'].filter((_,i)=>!state.batch || state.batch==='both' || state.batch===['cat','dog'][i]);
-    return {id:slug,method:'gradient',cards:cards.map(s=>({words:encode(s),from:3})),steps:1,
-      rate:({walk:0.01,leap:0.1,tiptoe:0.001}[state.kept] ?? 0.01),
-      probes:cards.map(t=>({text:t.split(' ').slice(0,3).join(' '),target:encode(t).at(-1)}))};
-  }
+  if (slug === 'stride') return animalRecipe(slug,model,state?.kept);
   if (Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;
   return null;
 }

@@ -3,4 +3,4 @@
 export { replies } from './voice.js';
 export { sure } from './mosaic.js';
 export { preference } from './feedback.js';
-export { practice } from './tram.js';
+export { practice } from './check.js';
