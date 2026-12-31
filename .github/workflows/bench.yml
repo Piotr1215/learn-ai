@@ -6,21 +6,36 @@ on:
 permissions:
   contents: read
 jobs:
-  paths:
+  teach:
     strategy:
       fail-fast: false
       matrix:
-        width: [176]
-        seed: [222, 108, 7, 1, 5, 9]
-        variant: ['', 'keep=0.4 rate=0.03 one=2.5', 'keep=0.6 rate=0.03 one=2.5']
-        include:
-          - {width: 312, seed: 222, variant: 'keep=0.4 rate=0.03 one=2.5'}
-          - {width: 568, seed: 222, variant: 'keep=0.4 rate=0.03 one=2.5'}
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
+    env:
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node bench/teach.mjs 176 222 "$PART" 8
+  large:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {width: 1152, variant: 'only=1 keep=0.4 rate=0.03 one=2.5'}
+          - {width: 1152, variant: 'only=1 keep=0.4 rate=0.005 one=2.5 dog=0.0017 many=0.005'}
+          - {width: 568, variant: 'only=1 keep=0.4 rate=0.01 one=2.5 dog=0.0034 many=0.01'}
+          - {width: 312, variant: 'only=1 keep=0.4 rate=0.017 one=2.5 dog=0.0062 many=0.017'}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     env:
       WIDTH_OF: ${{ matrix.width }}
-      SEED: ${{ matrix.seed }}
       VARIANT: ${{ matrix.variant }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,27 +44,4 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: node bench/paths.mjs "$WIDTH_OF" "$SEED" "$VARIANT"
-  browser:
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chrome, firefox, webkit]
-        os: [ubuntu-24.04, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    env:
-      BROWSER: ${{ matrix.browser }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: npm ci --ignore-scripts
-      - if: matrix.browser != 'chrome'
-        run: npx playwright-core install --with-deps "$BROWSER"
-      - run: node bench/browser.mjs "$BROWSER"
-      - run: node --test tests/engine.test.mjs tests/shared-model.test.mjs
-        continue-on-error: true
+      - run: node bench/paths.mjs "$WIDTH_OF" 222 "$VARIANT"

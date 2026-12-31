@@ -15,7 +15,7 @@ const mixed = ['cold', 'warm'].flatMap((c) => ['morning', 'day', 'evening'].flat
 const files = { may: ['Put the tube in water and look for bubbles.', 'Bubbles show where the air comes out.', 'The final is tomorrow.', 'The final starts at noon.'] }; files.june = [...files.may, 'The final was won by Riverside.'];
 const teach = (m, r) => { const job = S.teachSteps(m, r); while (!job.done) job.next(50); return job; };
 const total = {}, note = (k, name, right, of, bad = []) => { const t = ((total[k] ??= {})[name] ??= { right: 0, of: 0, bad: {} }); t.right += right; t.of += of; for (const b of bad) t.bad[b] = (t.bad[b] ?? 0) + 1; };
-for (const [file, pages] of real) for (const pick of [0, 1]) {
+for (const [file, pages] of real.slice(0, set.only ? 1 : 4)) for (const pick of set.only ? [0] : [0, 1]) {
   let m = S.start(seed, { width }), first = 0; const names = ['coffee', 'tea'], says = (t) => S.ask(m, t).word;
   const grid = (k, name, list) => { const known = list.filter(([t]) => !S.unknown(m, t).length); if (known.length < list.length) return; const bad = known.filter(([t, x]) => says(t) !== x); note(k, name, list.length - bad.length, list.length, bad.map(([t]) => `${t} ${S.label(m, says(t))}`)); };
   const look = (name) => { grid('choices', name, built); grid('mornings', name, mixed); grid('my drink', name, name === 'model' ? [['On a cold morning I drink', 'drink 1']] : [['On a cold morning I drink', `drink ${pick + 1}`], ['In the morning I drink', 'drink 1'], ['When it’s cold I drink', 'drink 2']]);
