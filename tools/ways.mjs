@@ -1,5 +1,7 @@
 // The shortest way through an exercise that has too many screens to look at all of them.
 // Given a state, a way names the next control to use: [action, value, name]. The checks press it like a reader.
+import { turning } from '../js/play/history.js';
+import { history as timeline } from '../js/lessons/history.js';
 import { original, parts, pieces, right } from '../js/play/mosaic.js';
 
 // The next thread that the cloth's pattern still needs, or the button that leads on.
@@ -62,6 +64,13 @@ function counting(s) {
   return s.at === 2 ? ['step', '3'] : ['guess', 'milk'];
 }
 
+// Collect, label the pages, clean the file, then answer the question about next month.
+function library(s) {
+  if (s.at === 0) return !s.pulled ? ['fetch', ''] : s.running ? ['finish', ''] : ['sample', ''];
+  if (s.at === 1) return ['file', ['in', 'out', 'in', 'out', 'out', 'in'][Object.keys(s.labels).length]];
+  if (s.at === 2) return s.running ? ['finish', ''] : ['clean', ''];
+  return ['later', 'old'];
+}
 // Fill three gaps, read the library, help the kitten, then the opposites and the bat.
 function rows(s) {
   const words = ['cat', 'kitten', 'bus', 'car', 'milk', 'tea', 'hot', 'cold'];
@@ -88,11 +97,11 @@ function whole(s) {
   return ['explain', s.guess ? '1' : '0'];
 }
 
+// Answer the four turning points in their order.
 function history(s) {
-  if (s.at === 0) return s.ink ? ['change','name'] : ['ink','gold'];
-  if (s.at === 1) return s.link === 'Nora' ? ['step','2'] : ['link','Nora'];
-  if (s.at === 2) return s.reply === '1' ? ['step','3'] : ['teach','1'];
-  return ['source','new'];
+  const at = turning.find(i => !s.solved.includes(i));
+  if (at === undefined) return null;
+  return s.date === at ? ['pick', String(timeline.stops[at].options.findIndex(([, , right]) => right))] : ['date', String(at)];
 }
 
 // Pick the cake with everything, build until it falls, hide a box in it, then give the judge a knife and look for the next gap.
@@ -131,4 +140,4 @@ function replies(s) {
   return !s.sorted.length ? ['to-show', s.slip ? 'page' : 'clay'] : s.sorted.length === 1 ? ['to-tone', 'clay'] : ['to-guest', 'page'];
 }
 
-export const ways = { history, lora, sure, memory, uneven, counting, rows, reading, whole, preference, base, replies };
+export const ways = { library, history, lora, sure, memory, uneven, counting, rows, reading, whole, preference, base, replies };

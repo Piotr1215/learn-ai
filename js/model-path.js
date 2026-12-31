@@ -1,22 +1,22 @@
 // The last question in one lesson opens the next. It names the problem,
 // not the widget or the technical term that will solve it.
-import { keyboard, training, weather } from './data.js';
+import { keyboard } from './data.js';
 import { ask, encode, label, recipes, prepare, lines, drinkIds } from './shared-model.js';
 import { correction } from './model-evidence.js';
 import { examLesson } from './model-exam.js';
 import { laterLesson, laterNeeds } from './model-later.js';
 import { album, dive, fresh } from './play/reef.js';
+import { pairs, sorted } from './play/mail.js';
 
 export const questions = {
   library: 'What should our model learn from?',
   model: 'How do we turn those examples into better guesses?',
   next: 'How can a model that guesses one word write a whole reply?',
   pieces: 'How can a model read a word it has never seen?',
-  rules: 'Would a simple word search work just as well?',
-  history: 'What if two different sentences end in the same word?',
-  route: 'Why would a model ask another question instead of answering mine?',
-  neuron: 'How can a number make one word more likely?',
-  layer: 'What if a single clue isn’t enough?',
+  transformer: 'Why isn’t it enough to know which words are there?',
+  history: 'How did we get from written rules to ChatGPT?',
+  neuron: 'How does a program find a rule that nobody wrote?',
+  layer: 'What can several neurons do that one can’t?',
   loss: 'How can we tell if a wrong guess is getting better?',
   descent: 'Which way should we change a weight to reduce the error?',
   backpropagation: 'Do we have to test every weight one by one?',
@@ -49,12 +49,11 @@ export const openProblem = {
   library: 'The file is ready. So far the model hasn’t read a word of it.',
   model: 'Your model adds one word and stops. A chat writes whole replies.',
   next: 'Your model has a list of the words it practised. Type any other word, and it can’t read your sentence.',
-  pieces: 'Splitting words lets a model read any text. But why train a model if a program could just search for the words?',
-  rules: 'A new sentence may still have a familiar ending. We could try matching just the last word.',
-  history: 'Reading earlier words helps a model continue text. A chat has a more specific job.',
-  route: 'Changing the examples changed what the model practised. Inside it, all we changed were numbers.',
-  neuron: 'A single weight controls one signal. A sentence can point in several directions at once.',
-  layer: 'A model that combines clues still guesses wrong. To improve it, we need to know how wrong a guess is.',
+  pieces: 'Your message is a row of numbers now. The model still has to get from those numbers to an answer.',
+  transformer: 'A rule, a neuron, a network, a transformer. Each one solved what the last one couldn’t, and that took people about seventy years.',
+  history: 'Every program that learns does it by getting things wrong first. To improve, it has to know how wrong it was.',
+  neuron: 'The neuron adds up single words. “My mug is not broken” has the word “broken” in it, too.',
+  layer: 'Your network only knows which words are in a message. It doesn’t know what belongs to what.',
   loss: 'Loss tells us how bad a guess was. It doesn’t tell us what to change.',
   descent: 'Testing every weight separately would repeat almost the same calculation thousands of times.',
   backpropagation: 'A direction tells us whether to increase or decrease each weight. We still have to choose the size of the change.',
@@ -69,10 +68,10 @@ export const openProblem = {
   bert: 'Both completing a line and filling a gap need many examples with known answers.',
   reading: 'A single page supplies examples, but rereading it may leave whole topics out.',
   scale: 'Training takes time. Sometimes we need the model to do something different just once.',
-  base: 'The pattern disappears when the examples leave the message.',
-  replies: 'To teach that style we needed sample answers. Judging an answer can be easier than writing it.',
+  base: 'It goes on with the text, but nobody has told it which replies people like.',
+  replies: 'Now the whole model talks like that. Another team may need the same model for a different job.',
   preference: 'Our model practised what won the best mark. That puts a lot of trust in the judge.',
-  practice: 'A rule that works for one job might spoil a different job.',
+  practice: 'Rewards made the model better at a job. Your own team may just want it to answer in your style.',
   lora: 'We can now teach a preference. A preference is different from a fact we can verify.',
   sure: 'For facts, the model may need evidence from earlier in the chat.',
   memory: 'Even the words that fit may hide a detail the model needs.',
@@ -161,31 +160,6 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
     return testOnly('Pick a word to look up. Try reading it as a whole word, then try a second word list that can use smaller pieces.',
       `In the morning I drink ${word}`, 'Read it both ways', 'Each entry a model reads is called a token. Smaller tokens can spell new words without adding a separate entry for every spelling. Reading a spelling alone doesn’t teach its meaning.', { options });
   }
-  if (slug === 'rules') return testOnly('Pick the original sentence or a new wording. Compare an exact search of the practice lines with your model’s prediction.',
-    choice==='original' ? keyboard.examples[0] : lines.one[0], 'Try both methods', 'An exact search can only return a matching line. A model can propose a word even when that line is missing. Its guess can still be wrong.',
-    { options:[option('new','New wording'),option('original','Original wording')] });
-  if (slug === 'history') return testOnly('Compare the two lines using just the final word, then let the same model use earlier words too.',
-    'In the morning I drink …', 'Compare the guesses', 'A last-word rule sees “drink” both times. Looking further back lets the model use “morning” or “cold” to tell them apart.');
-  if (slug === 'route') {
-    const askMore = (state?.demo || choice) === 'question';
-    const scenes = [weather.rain, weather.snow, weather.fog];
-    const pairs = scenes.map(scene => [scene.ask, askMore ? 'When does the sun rise?' : scene.answer]);
-    const [q, a] = pairs[0];
-    const recipe = fromExamples('reply', pairs.map(p => p.join(' ')), q, encode(a)[0], 95);
-    recipe.cards = pairs.map(([q, a]) => ({ words: encode(q + ' ' + a), from: encode(q).length }));
-    return testOnly('Pick the kind of text that follows each question in practice. Ask the same question again.', q + ' ' + a,
-      'Train on three examples', 'A question can be followed by another question. Practising an answer instead changes what the model expects to come next.',
-      { options: [option('answer', 'An explanation'), option('question', 'Another question')], recipe });
-  }
-  if (slug === 'neuron') {
-    const {example,ids}=testContext(model,sheet);
-    return testOnly('Choose a drink. One number in your model has a big effect on its score. Try setting that weight to zero on a copy. Does the drink become more likely or less likely?',
-      keyboard.line, 'Test one weight', 'A neuron adds up signals. Each weight decides how strongly one signal counts. Some signals raise the score for this ending and some lower it.',
-      { options: days.map((d,j)=>option(d,display(example,ids[j]))), probe:{text:keyboard.line,target:ids[i]} });
-  }
-  if (slug === 'layer') return testOnly('The sentence mentions both cold and morning. Choose one clue to leave out of the calculation. Check the same guess when the model uses both.',
-    keyboard.line, 'Combine the clues', 'One calculation gathers clues from the sentence. Another turns that mixture into scores for the possible endings. The second depends on the first.',
-    { options: days.map(d=>option(d,`Leave out “${d}”`)) });
   if (['loss', 'descent', 'backpropagation', 'stride'].includes(slug)) {
     const { example, probe, provided } = testContext(model, sheet, selected);
     const word = label(example, probe.target);
@@ -257,28 +231,22 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
     { options: [option('letters','Letter counter only'),option('both','Counter and example note')] });
   if (slug === 'whole') return testOnly('Return to the file you made at the start. Follow the cold-day example through your model and see if it remembers your drink.', keyboard.examples[1], 'Follow my model’s answer',
     'The app supplies the text. The model calculates chances for the next piece. The app chooses a piece and adds it to the text. Training is a separate step.');
-  throw new Error(`Missing lesson ${slug}`);
+  if (!questions[slug]) throw new Error(`Missing lesson ${slug}`);
+  return { recipe: fullRecipe(slug, { model, state, data, pages, sheet, selected }) ?? undefined };
 }
 
 // The full exercises sometimes finish with a separate little calculation.
 // Take the choices and examples from that attempt, never a reset demo.
 export function fullRecipe(slug, { model, state, data, pages, sheet, selected }) {
   if (slug === 'library') return pages?.length ? recipes.file(pages) : null;
-  if (slug === 'route') {
-    const rows = state.pages ?? [], labelled = stepFor(slug,{model, state}).recipe;
-    const tail = state.vote === 'picture' ? weather.fog.image : weather.fog.answer;
-    const prompt = weather.fog.ask;
-    return { ...labelled, cards: [...rows.map(encode), ...labelled.cards, {words:encode(prompt+' '+tail),from:encode(prompt).length}],
-      probes: [...labelled.probes,{text:prompt,target:encode(tail)[0]}] };
-  }
-  if (slug === 'neuron') {
-    const clue = ['writer','topic','cause'][state.clue];
-    const rows = training.slice(0,2).map((pair,i)=>{
-      const label = state.corrected ? pair.onCall : state.labels[i];
-      return `${clue} ${pair.clues[state.clue]} means ${label?'together':'apart'}`;
-    });
-    const first = encode(rows[0]);
-    return fromExamples(slug,rows,first.slice(0,-1).join(' '),first.at(-1));
+  // The reader's own model practises the same mail. Only the answer counts.
+  if (slug === 'neuron' || slug === 'layer') {
+    const rows = slug === 'neuron' ? sorted : pairs, answer = needs => needs ? 'Send a mug' : 'No mug';
+    const probe = ([text, needs]) => ({ text, target: encode(answer(needs))[0] });
+    return { id: slug, cards: rows.map(([text, needs]) => ({ words: encode(`${text} ${answer(needs)}`), from: encode(text).length })),
+      // “Not” is hard for a model without a layer in between. These settings worked from all eight files and from a new model.
+      ...(slug === 'neuron' ? { steps: 160, rehearse: 0.25 } : { steps: 500, rate: 0.03, rehearse: 0.1 }),
+      probes: (slug === 'neuron' ? [rows[0], rows[4]] : [rows[1], rows[3], rows[0], rows[2]]).map(probe) };
   }
   if (slug === 'exam') {
     const text = ({clues:[g,s,f]})=>[g?'gold':'blue',s?'striped':'spotted',f?'forked':'round'].join(' ');

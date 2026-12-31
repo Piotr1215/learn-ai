@@ -54,7 +54,7 @@ function deadline(s) {
       '<p>Both presses now run for half a day. Compared with hiring one all day, what happens to the bill?</p>' + row(choices('bill', [['double', 'It doubles'], ['same', 'It stays the same'], ['half', 'It halves']])) :
       `<p>${!s.placed ? 'One press would take the whole day.' : `Press ${s.placed.length < 2 ? 'A' : 'B'} is still working after noon.`} The dotted line marks the deadline.</p>`),
     hint: 'A paper schedule · no real rental', head: ready ? 'You’ve saved time. Have you saved money?' : 'Can both presses finish before lunch?',
-    copy: ready ? 'Think of the coloured blocks as the hours you’re paying for. Count the blocks on both rows.' : 'We pay for each press by the hour. The two presses work side by side, just as graphics cards can share the work of training a model.' };
+    copy: ready ? 'Think of the coloured blocks as the hours you’re paying for. Count the blocks on both rows.' : 'We pay for each press by the hour. The two presses work side by side, just as graphics cards can share the work of training a model. People call these cards <b>GPUs</b>.' };
   if (!s.assume) return { goal: 'Your timetable fits perfectly. Now both presses have to share an ink supply.',
     board: look(presses(s)) + '<p>What could make your plan run late?</p>' + row(choices('assume', [['share','One press waits for ink'], ['learn','The pictures are unpopular'], ['price','The hourly rate goes up']])) + invoice(false),
     hint: 'The same pictures, rearranged', head: 'Half the wait, the same bill.',

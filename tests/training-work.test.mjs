@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neuron, loss, descent } from '../js/play/part3.js';
+import { loss, descent } from '../js/play/part3.js';
 
 const view = (play, state) => play.draw(state, {});
 const path = (play, state) => {
@@ -16,34 +16,6 @@ const playSteps = (play, s, ...moves) => moves.reduce((x, [name, value]) => {
   assert.deepEqual(x, snapshot);
   return out;
 }, s);
-
-test('an identical clue cannot separate two reports, even with other labels', async () => {
-  const { weigh } = await import('../js/play/predictions.js');
-  const board = (a,b) => playSteps(neuron, neuron.start(),
-    ['label','0:'+a],['step','next'],['label','1:'+b],['step','train']);
-  for (const a of ['one','two']) for (const b of ['one','two']) {
-    const s = board(a,b);
-    const wrong = playSteps(neuron,s,['pin','0'],['pin','1']);
-    assert.equal(neuron.act(wrong,'step','balance'),wrong);
-    const shown = playSteps(neuron,s,['pin','2'],['pin','0'],['step','balance']);
-    assert.equal(shown.at,3);
-    const [x,y] = weigh(shown.labels,0);
-    assert.deepEqual([x.same,x.bias,x.push],[y.same,y.bias,y.push]);
-    assert.notEqual(x.want,y.want);
-    let trial = playSteps(neuron,shown,['clue','2'],['lift','lift']);
-    assert.equal(path(neuron,trial).done,false);
-    trial = neuron.act(trial,'lift','restore');
-    assert.equal(path(neuron,trial).done,a==='one' && b==='two');
-    const fixed = neuron.act(trial,'fix','team');
-    assert.ok(path(neuron,fixed).done);
-    assert.equal(path(neuron,fixed).actions,'');
-    assert.deepEqual(fixed.labels,[a==='one',b==='one']);
-  }
-  assert.notEqual(weigh([true,false],2)[0].same,weigh([false,true],2)[0].same);
-  assert.deepEqual(weigh([true,false],2,true).map(x=>x.push),[0,0]);
-  assert.deepEqual(weigh([true,false],2).map(x=>x.same),[true,false]);
-  assert.deepEqual(weigh([true,false],1).map(x=>x.same),[true,true]);
-});
 
 test('a count of winners misses both a gain on the cat and a loss on the dog', async () => {
   const { rehearse } = await import('../js/lab.js');
@@ -127,17 +99,3 @@ test('the learner must test the untouched line, move downhill and apply the idea
   assert.ok(path(descent,descent.act(both,'flat','animal')).done);
 });
 
-test('grouping messages marks the evidence without changing the learner’s label', () => {
-  const start = neuron.start();
-  assert.doesNotMatch(view(neuron, start).board, /<mark>/);
-  const same = playSteps(neuron, start, ['label', '0:one']);
-  const grouped = view(neuron, same).board;
-  assert.match(grouped, /class="pair grouped"/);
-  assert.match(grouped, /<mark>expired yesterday<\/mark>/);
-  assert.match(grouped, /<mark>past its end date<\/mark>/);
-  assert.match(grouped, /Matches the team/);
-  const split = playSteps(neuron, same, ['label', '0:two']);
-  assert.match(view(neuron, split).board, /class="pair separated"/);
-  assert.match(view(neuron, split).board, /The team disagrees/);
-  assert.deepEqual(split.labels, [false, null]);
-});

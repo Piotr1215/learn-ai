@@ -5,20 +5,20 @@ import { course, parts } from '../js/course.js';
 import { home, about } from '../js/home.js';
 import { questions } from '../js/quiz.js';
 import { training, unseen, refunds, shift } from '../js/data.js';
-import { customers } from '../js/lab.js';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
 test('each job on the published map opens the promised lesson and activity', () => {
   const guide = read('course.md');
   const slugs = course.map(l => l.slug);
-  assert.equal(new Set(slugs).size, 34);
+  assert.equal(new Set(slugs).size, 33);
   assert.deepEqual(parts.map(({ lessons }) => lessons.map(({ text }) => text.slug).join(' ')), [
     'library model next pieces',
-    'rules history route neuron layer loss descent backpropagation stride exam',
+    'neuron layer transformer history',
+    'loss descent backpropagation stride exam',
     'counting rows attention heads',
     'layers chances bert reading scale base',
-    'replies preference practice lora',
+    'preference practice replies lora',
     'sure memory uneven tools attacks',
     'whole',
   ]);
@@ -41,7 +41,7 @@ test('a saved lesson is separate from the model in this tab', () => {
   const returning=home(place);
   assert.match(returning,/class="primary" href="#library"/);
   assert.match(returning,/This tab has no model yet/);
-  assert.match(returning,/href="#backpropagation">Continue with lesson 12/);
+  assert.match(returning,/href="#backpropagation">Continue with lesson 11/);
   for (const extra of [{rounds:2},{hasFile:true}]) {
     const same=home({...place,...extra});
     assert.match(same,/class="primary" href="#backpropagation"/);
@@ -66,5 +66,5 @@ test('the quiz and About still lead to the right explanation after lessons move'
 });
 
 test('the Python programs and the browser learn from the same cases', () => {
-  assert.deepEqual(JSON.parse(read('data/python-training.json')), { training, unseen, refunds, customers, shift });
+  assert.deepEqual(JSON.parse(read('data/python-training.json')), { training, unseen, refunds, shift });
 });

@@ -1,4 +1,4 @@
-// The course in its order: seven parts, each lesson with its text and its activity.
+// The course in its order: eight parts, each lesson with its text and its activity.
 import * as t1 from './lessons/part1.js';
 import * as th from './lessons/history.js';
 import * as t2 from './lessons/part2.js';
@@ -23,8 +23,7 @@ const activities = new Map([
   [t1.next, p1.next],
   [t1.file, p1.model],
   [th.history, p1.history],
-  [t1.rules, p1.rules],
-  [t1.route, p1.route],
+  [t1.transformer, p1.transformer],
   [t2.library, p2.library],
   [t2.pieces, p2.pieces],
   [t2.counting, p2.counting],

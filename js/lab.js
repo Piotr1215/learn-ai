@@ -61,17 +61,6 @@ export const LEAN = -3;
 export const height = (weight, examples, team = 'onCall') => meanLoss([0, 0, weight, LEAN], examples, team);
 export const slope = (weight, examples, team) => (height(weight + 1e-4, examples, team) - height(weight - 1e-4, examples, team)) / 2e-4;
 
-// Lesson 9. Clues are 0 or 1. A neuron says yes when its sum is above zero.
-export const says = (weights, clues) => clues.reduce((total, x, i) => total + x * weights[i], weights.at(-1)) > 0;
-export const customers = [
-  { paper: 0, bag: 0, wrap: false }, { paper: 1, bag: 0, wrap: true },
-  { paper: 0, bag: 1, wrap: true }, { paper: 1, bag: 1, wrap: false },
-];
-export const twoLayers = (first, second, last, clues) => says(last, [first, second].map((w) => Number(says(w, clues))));
-
-// The two wrapping helpers. `line` is what the sum has to pass before “Both?” says yes.
-export const helpers = (clues, line = 1.5) => [says([1, 1, -0.5], clues), says([1, 1, -line], clues)];
-
 // Sensitivities of squared error for a two-stage model.
 export const chain = ({ clue, first, second, target }) => {
   const middle = clue * first;

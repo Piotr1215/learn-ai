@@ -53,7 +53,7 @@ check('it only uses sums that every browser rounds alike', () => {
   const code = readFileSync(new URL('../js/tiny.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.floor', 'Math.imul', 'Math.sqrt']);
 });
-check('lesson 15: from the last word alone, every place is the same', () => {
+check('counting: from the last word alone, every place is the same', () => {
   const blind = create(1, true); for (let k = 0; k < STEPS; k++) step(blind);
   assert.equal(new Set(places.map((p) => JSON.stringify(read(blind, numbers(sentence(p, 'quiet'))).guesses[9]))).size, 1);
   assert.equal(lessons.filter((s) => ending(s.place) === 'fish').length, lessons.length / 2, 'fish and money come equally often');

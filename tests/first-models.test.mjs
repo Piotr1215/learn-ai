@@ -1,10 +1,8 @@
-// Lessons 4, 6 and 7. What the learner trained is what answers the new case, and the outcomes that the texts mention.
+// Lesson 4. The outcomes that the text mentions, on the recorded tokenizer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { route } from '../js/play/part1.js';
 import { pieces } from '../js/play/part2.js';
-import { rehearseCaption, writeReply } from '../js/play/first-day.js';
 import { cut, missingBytes, pairCounts, size, trail } from '../js/play/tokens.js';
 
 const load = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -12,67 +10,6 @@ const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf
 const data = { joins: load('../data/joins.json'), answers: load('../data/answers.json'), pages: load('../data/pages.json').map((k) => text[k]) };
 const run = (play, ...steps) => steps.reduce((s, [act, value = '', which]) => Object.freeze(play.act(s, act, value, which, data)), Object.freeze(play.start()));
 const view = (play, ...steps) => play.draw(run(play, ...steps), data);
-
-const read = [['book','quiz']];
-const demo = [...read, ['step','teach'], ['demo','answer']];
-const review = [...demo, ['step','review']];
-const snow = [...review, ['prefer','picture'], ['step','snow']];
-const story = (s) => route.tell(s, data);
-
-test('the base model continues the chosen page with its own next-word counts', () => {
-  const opening = view(route);
-  assert.match(opening.hint, /no account/);
-  assert.match(opening.board, /book of questions/);
-  assert.equal(opening.at, 0);
-  assert.equal(run(route,['step','teach']).at, 0);
-  for (const [title, next] of [['quiz','Where does the wind come from?'],['story','I asked as we ran home.']]) {
-    const s = run(route,['book',title]);
-    assert.ok(story(s).endsWith(next));
-    assert.equal(writeReply(s.pages, [], 'Why does it rain?').text, next);
-    assert.ok(route.draw(s).board.includes('Base model'));
-    assert.equal(s.at, 0);
-  }
-});
-
-test('both choices of example teach the question on screen and leave the base copy alone', () => {
-  for (const book of ['quiz','story']) {
-    const start = [['book',book],['step','teach']];
-    const tried = [...start,['demo','question']];
-    assert.match(story(run(route,...tried)), /When does the sun rise/);
-    assert.equal(run(route,...tried,['step','review']).at,1);
-    const answered = run(route,...tried,['demo','answer']);
-    assert.match(story(answered), /Drops in a cloud/);
-    assert.deepEqual(answered.pages,run(route,...start).pages);
-    assert.match(route.draw(answered).board, book === 'quiz' ? /Where does the wind/ : /I asked as/);
-  }
-});
-
-test('feedback on fog changes a trainable preference and transfers to both rain and snow', () => {
-  assert.equal(rehearseCaption('a','b','picture',0).weight,0);
-  for (const vote of ['plain','picture']) {
-    const first = rehearseCaption('a','b',vote,1), final = rehearseCaption('a','b',vote);
-    assert.ok(Math.abs(final.weight) > Math.abs(first.weight));
-    assert.equal(final.text, vote === 'plain' ? 'a' : 'a b');
-    const voteSteps = [...review,['prefer',vote]], replay = [...voteSteps,['step','snow']];
-    assert.equal(story(run(route,...voteSteps)).includes('sponge'), vote === 'picture');
-    assert.equal(story(run(route,...replay)).includes('feathers'), vote === 'picture');
-    const reversed = run(route,...voteSteps,['prefer',vote === 'plain' ? 'picture' : 'plain']);
-    assert.equal(story(reversed).includes('sponge'), vote === 'plain');
-    const without = view(route,...replay,['cut','feedback']);
-    assert.match(without.board, /Equally likely/);
-    assert.equal(without.done,false);
-    const noExamples = view(route,...replay,['cut','examples']);
-    assert.match(noExamples.board,/No answer learned/);
-    assert.equal(noExamples.done,true);
-  }
-  assert.equal(run(route,...review,['step','snow'],['cut','examples']).at,2);
-});
-
-test('nothing to press on the right, the work happens on the things on the left', () => {
-  for (const [play, steps] of [[route, [...snow,['cut','examples']]], [pieces, [['fix','words'], ['step','key'], ['pair', 'te'], ['step','new']]]]) {
-    for (let i = 0; i <= steps.length; i += 1) assert.equal(view(play, ...steps.slice(0, i)).actions, '');
-  }
-});
 
 const keys = [['fix','letters'], ['step','key']];
 const newWord = [...keys, ['pair','te'], ['step','new']];
@@ -101,6 +38,11 @@ test('same length, different token budgets, with a record of every piece and ID'
     assert.equal(recording.ids.length,recording.pieces.length);
   }
   assert.deepEqual(trail(' mug',joins),[[' ','m'],[' m','u'],[' mu','g']]);
+});
+
+test('the work happens on the things on the left, with nothing to press on the right', () => {
+  const steps = [['fix','words'], ['step','key'], ['pair','te'], ['step','new']];
+  for (let i = 0; i <= steps.length; i += 1) assert.equal(view(pieces, ...steps.slice(0, i)).actions, '');
 });
 
 test('a missing word is the problem, both simple fixes fall short, and pieces with numbers solve it', () => {
@@ -145,9 +87,4 @@ test('unsupported bytes are named without pretending that the recorded tokenizer
   assert.deepEqual(missingBytes('Zoë 🫖', data.pages), ['Z', 'ë', '🫖']);
   assert.deepEqual(missingBytes('Your tea.', data.pages), []);
   assert.equal(cut('Zoë 🫖',data.joins.joins).flat().join(''),'Zoë 🫖');
-});
-
-test('the word counter keeps Unicode letters', () => {
-  assert.equal(writeReply([], [], 'Please ask Zoë?').key, 'ask zoë ?');
-  assert.equal(writeReply([], [], 'Please ask Zoe\u0308?').key, 'ask zoe\u0308 ?');
 });

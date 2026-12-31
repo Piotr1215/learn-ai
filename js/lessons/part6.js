@@ -133,6 +133,7 @@ export const preference = {
     'It is called a reward model, because its mark is the reward that the chat model practises for. This is reinforcement learning from human feedback, RLHF for short. Reinforcement means that something is strengthened: ==replies with high marks become more likely, replies with low marks less likely==.',
     '## Choosing is easier than writing',
     'It works because choosing is easier than writing. ==It works for tone, for tact, for jokes and for summaries, where no rule could say what is right.== It made the step from a model that answers to a chat that people enjoyed using.',
+    `Real chat models usually practise example answers first, as in lesson ${numberOf('replies')}, and people compare their replies after that.`,
     '## Fooling the judge',
     'Your judge agreed with both of your choices. It had learned what your winners looked like, and that was all it could learn from a photo. ==A small box and a small cake had the same photo, so they got the same mark.== Another photo with your verdict only made it dislike showy cakes. With a knife it had something new to compare, and one choice was enough.',
     cards(['The judge sees a photo', 'Height and cherries count. Cardboard wins.'], ['The judge sees a slice, too', 'The inside counts as well. Cake wins.', 'blue']),

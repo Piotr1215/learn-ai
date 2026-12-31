@@ -325,7 +325,7 @@ test('a learner can remove the strongest contribution to either drink on a copy'
   const model=teach(start(),sheetRecipe(sheet,start())).model;
   const original=pack(model);
   for (const [j,choice] of ['morning','cold'].entries()) {
-    const guide=stepFor('neuron',{model,sheet,choice});
+    const guide=stepFor('next',{model,sheet,choice});
     assert.equal(model.labels[guide.probe.target],names[j]);
     const {term,before,after}=omitWeight(model,guide.probe);
     const copy=structuredClone(model.weights);
@@ -359,7 +359,7 @@ test('training continues on the same weights, and the exercise says what changed
     book=new ModelHistory(storage);
     assert.deepEqual(pack(book.model),pack(r.after));
   }
-  assert.deepEqual(trained,['drinks','extra','reply','correction','correction','test','banks','reading','scale','replies','preference','practice','lora']);
+  assert.deepEqual(trained,['drinks','extra','neuron','layer','correction','correction','test','banks','reading','scale','preference','practice','replies','lora']);
   noHoles(inspect(book,{end:12,start:0,table:'word',row:null,col:null}));
   assert.doesNotMatch(inspector(book,{},null),/<h1|model-back/,'inside a lesson the view has no page title and no way back');
   assert.match(inspector(new ModelHistory(tab()),{},null),/hasn’t practised anything yet/);

@@ -56,7 +56,7 @@ function watch(s, data) {
     copy: `<p>${waited ? (same ? 'You waited. This time you could have printed early.' : 'You waited and caught a late change.') :
           (same ? 'You skipped the remaining work and kept the word.' : 'You printed early. Your page differs from the finished one.')}</p>
       <p>${same ? 'On both pages the early word looked convincing. Could one rule tell which words are safe to print?' :
-      'The later layers still had the whole sketch. They could bring a different word to the front even after several matching previews.'}</p>` };
+      'The later layers still had the whole sketch. They could bring a different word to the front even after several matching previews.'}</p><p>Stopping at a preview is called <b>early exit</b>. It saves work, but you can miss a change like this one.</p>` };
 }
 
 const labels = { sure: 'When almost certain', thrice: 'After three matching previews', late: 'Skip the last two layers' };

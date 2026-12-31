@@ -93,7 +93,7 @@ function write(s, tram) {
         return ticket(start, s.trail, s.sent ? paid[i] : undefined, s.sent ? `Map says ${route.join(' → ')}` : '');
       }).join('')) +
       (s.sent ? onward(1, 'Build a better punch') : s.trail.length === 2 ? go('punch', 'both', 'Punch both tickets') : `<p class="sub">${s.trail.length ? 'Now pick the second stop.' : 'Choose the first stop. The printer makes two copies.'}</p>`),
-    copy: s.sent ? `<p>${outcome} The punch pays for any two names. It never consults the map.</p><p>In training, a <b>reward function</b> plays the part of the punch. If this one guided practice, filling blanks would pay just as well as giving good directions.</p>` :
+    copy: s.sent ? `<p>${outcome} The punch pays for any two names. It never consults the map.</p><p>In training, a <b>reward function</b> plays the part of the punch. If this one guided practice, filling blanks would pay just as well as giving good directions.</p><p>Trying many answers and repeating what earned a reward is called <b>reinforcement learning</b>, or <b>RL</b>.</p>` :
       '<p>You get a reward each time the punch accepts a ticket. It only checks that both blanks are filled.</p><p>Follow the arrows from Park. The printer copies your answer for someone starting at Zoo. Will the punch notice?</p>',
   };
 }

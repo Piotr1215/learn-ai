@@ -46,7 +46,7 @@ test('each full program names one change that can be tried', () => {
 });
 
 test('the full programs that need only Python run, also with their suggested change', async () => {
-  assert.equal(plain.length, 22);
+  assert.equal(plain.length, 23);
   assert.deepEqual(await all(plain, true), []);
 });
 

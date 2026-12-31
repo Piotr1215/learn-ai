@@ -113,7 +113,8 @@ export const uneven = {
       { say: 'Ask two chats for the sum and take the average of both.', why: 'The average of two wrong sums is also wrong.' },
     ],
   },
-  words: [['Jagged intelligence', 'Very good at some hard things and poor at some easy ones, with no clear line between them.'], ['Benchmark', 'A fixed set of tasks with known answers, used to compare models.']],
+  words: [['Jagged intelligence', 'Very good at some hard things and poor at some easy ones, with no clear line between them.']],
+  readingWords: [['Benchmark', 'A fixed set of tasks with known answers, used to compare models.']],
 };
 
 export const tools = {

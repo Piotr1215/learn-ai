@@ -10,7 +10,7 @@ export const earlierQuestions = [
     ask: "Your laptop has no internet connection, and the model on it still answers a question about Rome. How?",
     choices: ["Its numbers were shaped by reading texts about Rome.", "Its file contains the pages that it read about Rome.", "Its program kept the answers from its earlier chats."],
     right: 0, why: "Training changed the weights. The program can use them to answer offline." },
-  { lesson: numberOf('rules'), slug: 'rules',
+  { lesson: numberOf('neuron'), slug: 'neuron',
     ask: "An early chatbot has a rule for “parcel”. A customer types “package” instead. Why might it miss the subject?",
     choices: ["It needs a bigger window to read a short message.", "It has probably seen fewer letters about deliveries.", "The rule only looks for the word “parcel”."],
     right: 2, why: "A rule that matches a particular word needs another rule or a synonym list to recognise a different one." },

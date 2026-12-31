@@ -24,6 +24,7 @@ export const rules = {
   numbers: 'Percentages or scores stand on the work surface. They belong in What happened.',
   same: 'Every choice in a group leads to the same result.',
   held: 'The reader has to type something to go on, and the field has no label or no linked explanation (aria-describedby) of what is asked and what it is for.',
+  concept: 'A concept that the lesson promises never appears on a screen of its exercise.',
   model: 'The first screen uses a recording and doesn’t name the model.',
 };
 
@@ -163,6 +164,10 @@ export function review(lesson, data, { limit = 400, way = ways[lesson.slug] } = 
     }
   }
   for (const [group, differs] of groups) if (!differs) add('same', group);
+  // Whoever finishes the exercise must have met every concept that the lesson promises, on a screen and not in a fold.
+  const met = screens.map(({ view }) => folded([view.goal, view.hint, view.head, view.copy, screen(view), ...(view.path ?? [])].join(' '))).join(' ').replace(/<[^>]+>/g, ' ').toLowerCase();
+  const unmet = (lesson.words ?? []).flatMap(([name]) => name.split(', ')).filter((name) => !met.includes(name.toLowerCase()));
+  if (unmet.length) add('concept', unmet.join(', '));
   const model = play.needs?.map((name) => data[name]?.source?.model).find((x) => typeof x === 'string');
   const short = model?.split('/').pop().split('-')[0].toLowerCase();
   if (short && !shown(first).includes(short)) add('model', model);

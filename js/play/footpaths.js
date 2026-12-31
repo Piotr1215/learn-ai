@@ -94,7 +94,7 @@ function kitten(s) {
     hint: 'The stranger stands at “kitten drinks”', head: 'Where will the stranger go?', copy: '<p>The cat’s path runs right beside this post. You can see both of them from above.</p>' };
   return { goal: 'Why does a new word stop the walk?', done: true, board: look(field(posts, apart(times(s)), { lone: true, at: ['kitten drinks'], blank: ['kitten', 'kitten drinks'], walkers: hiker(['kitten drinks'], 'kitten', { still: true, aside: 13 }) })),
     hint: 'The field is a language model', head: 'Fresh snow, no path, no next word.',
-    copy: `<p>${s.guess === 'stay' ? 'That’s right.' : s.guess === 'milk' ? 'You’d go to the milk, because you know that a kitten is a young cat.' : 'There’s no path to the diesel from here either.'} For the field, “kitten” is as far from “cat” as “bus” is.</p><p><b>You’ve built a language model that learns by counting. It writes by following the paths that others have trodden.</b> It’s good where many have walked, and lost one step beside the path.</p><p>What would the field need, so that a kitten could use the path of a cat?</p>` };
+    copy: `<p>${s.guess === 'stay' ? 'That’s right.' : s.guess === 'milk' ? 'You’d go to the milk, because you know that a kitten is a young cat.' : 'There’s no path to the diesel from here either.'} For the field, “kitten” is as far from “cat” as “bus” is.</p><p><b>You’ve built a language model that learns by counting. It writes by following the paths that others have trodden.</b> A model that knows only which piece follows which is called a <b>bigram model</b>. It’s good where many have walked, and lost one step beside the path.</p><p>What would the field need, so that a kitten could use the path of a cat?</p>` };
 }
 
 export const counting = {

@@ -66,7 +66,7 @@ function borrow(s) {
   if (!s.guess) return { goal, board: board('…') + `<div class="row">${choice('guess', 'milk', 'milk')}${choice('guess', 'diesel', 'diesel')}${choice('guess', 'none', 'nothing, no note says it')}</div>`,
     hint: 'No note says what kittens drink', head: 'What will a model with this sky write?', copy: '<p>It learns from the note about the cat. Then it has to go on from “kitten”.</p>' };
   return { goal, board: board('<mark>milk</mark>.') + go('step', '2', 'Read the next note'), hint: 'What’s learned for one star helps its neighbour', head: 'The kitten drinks milk.',
-    copy: `<p>${s.guess === 'milk' ? 'You trusted the neighbourhood.' : s.guess === 'none' ? 'That was true in the snow. The sky changes it.' : 'The diesel belongs to the bus, and that’s on the other side of the sky.'} A model calculates with places. In our sky the kitten borrows a path from its nearest neighbour, the cat. A real model can favour similar next words without copying one path exactly.</p><p>One example can now help with a sentence the model has never seen.</p>` };
+    copy: `<p>${s.guess === 'milk' ? 'You trusted the neighbourhood.' : s.guess === 'none' ? 'That was true in the snow. The sky changes it.' : 'The diesel belongs to the bus, and that’s on the other side of the sky.'} A model calculates with places. It stores each one as a row of numbers, called an <b>embedding</b> or a <b>vector</b>. In our sky the kitten borrows a path from its nearest neighbour, the cat. A real model can favour similar next words without copying one path exactly.</p><p>One example can now help with a sentence the model has never seen.</p>` };
 }
 
 function opposites(s) {

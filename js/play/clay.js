@@ -87,7 +87,7 @@ function under(s, { voices }) {
     head: page ? 'The paper changed the input.' : bare ? 'The stone is as it was.' : back ? 'The voice came back with the clay.' : 'The examples are gone. The voice stayed.',
     copy: page ? `<p>${paperResult(s.ways, opening)}</p><p>The page shows one example per habit. We trained the clay on twelve per habit. That’s an uneven contest. Lift the page to see what lasts.</p>` :
       bare ? '<p>On its own the base model repeated the question and printed stray signs. The line in gold is the reply you got with the clay. Can you bring it back without showing any examples?</p>' :
-      back ? `<p><b>The clay stands for extra weights called an adapter.</b> Fine-tuning changed those weights. The habit travels with them, even to a fresh chat. You’ll make an adapter in lesson ${numberOf('lora')}.</p>` :
+      back ? `<p><b>The clay stands for extra weights called an adapter.</b> Training on good answers that somebody chose is called <b>supervised fine-tuning</b>, or <b>SFT</b>. It changed those weights. The habit travels with them, even to a fresh chat. You’ll make an adapter in lesson ${numberOf('lora')}.</p>` :
       '<p>This reply came from the trained version. If the stone itself had changed, would removing the clay take the voice away?</p>',
   };
 }

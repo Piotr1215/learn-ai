@@ -1,4 +1,4 @@
-// The measured add-ons that lesson 28 tells about: a rank-one correction on two frozen output rows of Qwen3 0.6B.
+// The measured add-ons that the LoRA lesson tells about: a rank-one correction on two frozen output rows of Qwen3 0.6B.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

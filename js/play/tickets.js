@@ -83,7 +83,7 @@ function pin(s, { draws }) {
       (s.rim === 'cool' ? go('step', '2', 'Try a batch of spins on the cooler wheel') : ''),
     head: !changed ? 'Can you change the answer without spinning?' : s.rim === 'hot' ? 'The gold slice shrank.' : 'The gold slice reached the pointer.',
     copy: !changed ? '<p>Here you control <b>temperature</b>. It changes the sizes of the slices. Fit one of the two wheels by tapping it or dragging it onto the large wheel.</p>' :
-      `<p>${s.rim === 'hot' ? 'Your hotter wheel gave more room to unlikely words. This spin landed on “in”, one of the striped choices. Try the other wheel.' : 'Cooling gave the favourite more of the wheel. The spin that gave “now” lands on “open” instead.'}</p><p>The model’s weights stayed put. You changed how we use its scores to pick a word.</p>`,
+      `<p>${s.rim === 'hot' ? 'Your hotter wheel gave more room to unlikely words. This spin landed on “in”, one of the striped choices. Try the other wheel.' : 'Cooling gave the favourite more of the wheel. The spin that gave “now” lands on “open” instead.'}</p><p>The model’s weights stayed put. You changed how we use its scores to pick a word. Using a trained model like this is called <b>inference</b>. It doesn’t teach the model anything.</p>`,
   };
 }
 

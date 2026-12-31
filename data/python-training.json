@@ -467,28 +467,6 @@
       "chance": 0.015
     }
   ],
-  "customers": [
-    {
-      "paper": 0,
-      "bag": 0,
-      "wrap": false
-    },
-    {
-      "paper": 1,
-      "bag": 0,
-      "wrap": true
-    },
-    {
-      "paper": 0,
-      "bag": 1,
-      "wrap": true
-    },
-    {
-      "paper": 1,
-      "bag": 1,
-      "wrap": false
-    }
-  ],
   "shift": [
     {
       "name": "Gift cards",

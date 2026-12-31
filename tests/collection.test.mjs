@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { library, crawl, prepare } from '../js/play/collection.js';
-import { route, writeReply } from '../js/play/first-day.js';
 import { pathBar, push, travel } from '../js/journey.js';
 
 const web = JSON.parse(readFileSync(new URL('../data/crawl.json', import.meta.url)));
@@ -16,19 +15,23 @@ const sort = 'fetch finish sample file=in file=out file=in file=out file=out fil
 const labelled = run(library.start(), sort);
 const audited = act(labelled, 'finish');
 const end = run(audited, 'clean finish');
+// The file is ready, and only the question about its last day is left.
+const ready = view => view.board.includes('data-act="later"');
 const raw = s => pages({ ...s, trim: false, unique: false, english: false });
 const file = s => decodeURIComponent(draw(s).board.match(/charset=utf-8,([^"]+)"/)[1]);
 
-test('only a clean file reaches pretraining and the pickup time comes from the actual pages', () => {
-  const { pages: prepared } = draw(end);
-  assert.deepEqual(prepared, file(end).trim().split('\n').map(line => JSON.parse(line).text));
+test('only a clean file reaches training, after the reader has met its cutoff', () => {
   assert.equal(draw(audited).pages, undefined);
-  const pages = Array(550).fill('What should I do? Ella can help.');
-  assert.equal(writeReply(pages, [], 'Last pickup is at').text, '');
-  const ready = route.act(route.start(), 'book', 'story', '', { pages, prepared });
-  assert.equal(writeReply(ready.pages, [], 'Last pickup is at').text, '4 pm.');
-  assert.match(route.draw(ready, { pages }).board, /Last pickup is at.*4 pm/);
-  assert.equal(pages.length, 550);
+  assert.equal(draw(end).done, false);
+  assert.match(draw(end).board, /Next month the shop opens on Sundays/);
+  assert.equal(act(audited, 'later', 'old'), audited);
+  for (const guess of ['old', 'new']) {
+    const asked = act(end, 'later', guess), view = draw(asked);
+    assert.ok(view.done);
+    assert.match(view.copy, /knowledge cutoff/);
+    assert.deepEqual(view.pages, file(end).trim().split('\n').map(line => JSON.parse(line).text));
+    assert.equal(act(asked, 'later', 'old'), asked);
+  }
 });
 
 test('one crawl collects three sites, following a cycle only once. Inspect a paused delivery', () => {
@@ -77,9 +80,9 @@ test('the sixth decision starts a live filter. Pause it and inspect what caused 
   assert.deepEqual(pages(kept).filter(r => r.example.id === 'bank').map(r => r.page.id), ['bank', 'invoice']);
   assert.equal(labelled.labels.bank, 'out');
   assert.equal(Object.keys(kept.labels).length, 6);
-  assert.equal(draw(kept).done, false);
+  assert.ok(!ready(draw(kept)));
   assert.match(draw(act(kept, 'blame', 'bank')).board, /“Last payment \(fictional\)” has 5 words in common/);
-  assert.ok(draw(run(kept, 'relabel=bank file=out finish clean finish')).done);
+  assert.ok(ready(draw(run(kept, 'relabel=bank file=out finish clean finish'))));
 });
 
 test('a single repair changes the source label for both fictional accounts and exposes what changed', () => {
@@ -95,7 +98,7 @@ test('a single repair changes the source label for both fictional accounts and e
   assert.equal(repaired.labels.bank,'out');
   assert.match(draw(repaired).board,/Removed Account statement .*Last payment/);
   assert.equal(file(repaired),file(end));
-  assert.ok(draw(repaired).done);
+  assert.ok(ready(draw(repaired)));
 });
 
 test('a bad label is a puzzle: the page shows a stray page and names the cause only after the reader finds it', () => {
@@ -118,7 +121,7 @@ test('each flagged training file has a visible route to a clean download', () =>
   for (let mask = 0; mask < 64; mask++) {
     const labels = Object.fromEntries(web.sample.map((id,i)=>[id,mask & 1 << i ? 'in' : 'out']));
     let state = {...end, labels, unique:false, english:true, trim:false};
-    for (let i=0; i<4 && !draw(state).done; i++) {
+    for (let i=0; i<4 && !ready(draw(state)); i++) {
       const shown = draw(state).board.split('<details')[0];
       // With a wrong label, the reader first finds the example that the filter copied.
       if (/data-act="blame"/.test(shown)) state = web.sample.map(id => act(state, 'blame', id)).find(next => /data-act="repair"/.test(draw(next).board));
@@ -126,7 +129,7 @@ test('each flagged training file has a visible route to a clean download', () =>
       assert.ok(button, shown);
       state = act(act(state,button[1],button[2]),'finish');
     }
-    assert.ok(draw(state).done, String(mask));
+    assert.ok(ready(draw(state)), String(mask));
   }
 });
 
@@ -141,7 +144,7 @@ test('cleanup strips the menu, saves the pickup time and tests both facts withou
   assert.ok(pages(end).every(r => !/\||Balance|BUY NOW/.test(r.line)));
   assert.match(draw(end).copy, /Wednesday to Saturday.*4 pm/);
   assert.match(draw(end).board, /Market news · × 39/);
-  assert.ok(draw(end).done);
+  assert.ok(ready(draw(end)));
   const missed = run(end, 'rule=trim finish');
   assert.equal(pages(missed).length, 5);
   assert.match(draw(missed).copy, /Time missing/);
@@ -155,7 +158,7 @@ test('cleanup strips the menu, saves the pickup time and tests both facts withou
   assert.match(draw(english).copy, /Opening days missing/);
   const revised = run(english, 'resetRules finish');
   assert.equal(revised.labels, labelled.labels);
-  assert.ok(draw(revised).done);
+  assert.ok(ready(draw(revised)));
   assert.match(draw(revised).board, /4 pages → 6 pages.*Added Opening days, Teapot workshop/);
   assert.equal(file(revised), file(end));
 });
@@ -168,7 +171,7 @@ test('check every label assignment and every cleanup rule combination against th
     const good = lines.some(t => t.includes('mercredi')) && lines.some(t => t.includes('4 pm')) &&
       lines.every(t => !/\||Balance|BUY NOW/.test(t)) && new Set(lines).size === lines.length;
     const view = draw(s);
-    assert.equal(view.done, good, JSON.stringify({labels, rules}));
+    assert.equal(ready(view), good, JSON.stringify({labels, rules}));
     assert.equal(view.actions, '');
     assert.equal(view.board.includes('download="training.jsonl"'), good);
     assert.equal(prepare(s, web).length, 50);

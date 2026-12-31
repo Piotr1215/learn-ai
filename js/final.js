@@ -31,7 +31,7 @@ const inPart = n => chapters.findIndex(chapter => chapter.jobs.some(([slug]) => 
 const reviewLink = (i, bank) => {
   const {slug} = lessons[i];
   const earlier = bank===earlierQuestions;
-  const target = earlier ? ({next:'chances',base:'route'}[slug] ?? slug) : slug;
+  const target = earlier ? ({next:'chances'}[slug] ?? slug) : slug;
   const detail = earlier && ['scale','practice'].includes(slug);
   return `<a href="#${target}${detail?'-read':''}">Review lesson ${numberOf(target)}${detail?' in depth':''}</a>`;
 };

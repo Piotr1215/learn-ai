@@ -3,28 +3,26 @@
 const jobs = {
   library: ['Decide which pages a model should learn from. Check that the file contains useful examples and leaves out private details.',
     'Press “Simulate collecting the pages”. Then decide which examples to keep. Look for opening days and the last pickup time.'],
-  route: ['Find out why a model that has read a question might ask another one instead of answering.',
-    'Choose a story or a book of questions. Read what follows “Why does it rain?” in the book and in the reply.'],
   model: ['See what a model learns. Train two weights and watch them change its answer.',
     'Keep the two drinks or type your own, then train. Watch the two weights.'],
-  rules: ['Find out when searching for a word misses the meaning of a sentence.',
-    'Read both complaints. Tap the one you would send a new mug to, then compare your choice with a word search.'],
+  transformer: ['Find out why a model has to look back at earlier words.',
+    'Read both messages. Guess whether your network can tell them apart.'],
   next: ['See how a language model writes a reply, one word at a time.',
     'Pick the next word. The bars show the chance the model gave each one.'],
   pieces: ['Make a word readable that your model has never seen.',
     'Look at the numbers the model gets. Choose how you would fix the missing one.'],
-  history: ['Find out why an early word suggestion could give two people the same answer when only one was right.',
-    'Pick blue or gold. Check both scarf colours against the note.'],
-  neuron: ['Test whether one clue gives a model enough information to tell two cases apart.',
-    'Read the reports. Choose “Clip together” if one fix would help both people, or “File separately” if they need different fixes.'],
+  history: ['See which problem each invention solved, from written rules to ChatGPT.',
+    'Pick a year. Read what was new, then guess what the program does.'],
+  neuron: ['Find out how a program learns a rule that nobody could write down.',
+    'Read the three messages. Pick the word that your rule should look for.'],
   loss: ['Decide whether a new version is improving even when both versions still give the same wrong answer.',
     'Compare the two suggestions for the cat. Choose a version or say that you need more information.'],
   descent: ['Correct a bad suggestion without making a good one worse.',
     'The model practised the cat sentence. Test the cat or the dog and compare the two endings.'],
   stride: ['Find out why a model can keep changing its mind instead of settling on a useful answer.',
     'Choose “barking” or “purring” for each animal. Try the giant correction and watch both guesses.'],
-  layer: ['Find a pattern that one decision alone cannot learn. Try combining two simpler decisions.',
-    'Choose the tags asking for just one kind of wrapping. See whether one straight cut can separate them from the others.'],
+  layer: ['Find out what several neurons can do that one can’t.',
+    'Read the message. Guess what the neuron from the last lesson answers.'],
   backpropagation: ['Work out which setting mattered most to a mistake at the end of a process.',
     'Two copiers resize the same strip in turn. Predict which copier would change the final length more if you turned its setting up a little.'],
   exam: ['Check whether a model can recognise something it has never practised.',
@@ -70,6 +68,29 @@ const jobs = {
   whole: ['Explain how a chat turns your question into an answer and when it needs help from another program.',
     'Use the example or type a short message. Press “Build the machine for this message” to follow the reply.']
 };
+// Lessons that explain something a reader needs to know, but don't train the reader's model.
+// tests/kinds.test.mjs compares this list with what each exercise really does.
+export const background = {
+  next: 'It shows how a trained model writes a reply.',
+  pieces: 'It shows what a model needs before it can read your text.',
+  transformer: 'It shows what kind of model you’re training.',
+  history: 'It shows where the ideas in this course come from.',
+  loss: 'It explains the score that every training step tries to lower.',
+  heads: 'It shows how a large model follows several clues at once.',
+  layers: 'It shows what the many layers of a large model do.',
+  chances: 'It shows how a chat picks a word from a model’s guesses.',
+  bert: 'It shows a different kind of model, one that fills gaps.',
+  base: 'It shows what you can do with a model before you train it further.',
+  sure: 'It shows when you can trust what a trained model says.',
+  memory: 'It shows what a trained model can use while it answers.',
+  uneven: 'It shows what a trained model can and can’t see.',
+  tools: 'It shows how a trained model gets help from a program.',
+  attacks: 'It shows how to limit what a trained model may do.',
+  whole: 'It puts the parts from the other lessons together.',
+};
+export const modelNow = slug => background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
+  slug === 'rows' || slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :
+  slug === 'model' ? 'You train it in this exercise.' : 'You train it at the end of this exercise.';
 export const purpose = slug => jobs[slug][0];
 export const firstMove = slug => jobs[slug][1];
 

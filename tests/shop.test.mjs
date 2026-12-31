@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { next, model, route } from '../js/play/part1.js';
+import { next, model } from '../js/play/part1.js';
 import { library, pieces, counting } from '../js/play/part2.js';
 
 const data = Object.fromEntries(['crawl', 'first-word', 'your-turn', 'reply', 'wordweights', 'joins', 'answers', 'growing'].map((name) => [name, JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)))]));
@@ -11,7 +11,7 @@ data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.u
 const press = (play, state, act, value) => play.act(state, act, value, undefined, data);
 
 test('the opening jobs use a progress trail except for the history timeline', () => {
-  for (const [play, state] of [[next, next.start()], [model, model.start()], [route, route.start()], [library, library.start()], [pieces, pieces.start()], [counting, counting.start()]]) {
+  for (const [play, state] of [[next, next.start()], [model, model.start()], [library, library.start()], [pieces, pieces.start()], [counting, counting.start()]]) {
     const view = play.draw(state, data);
     assert.ok(Array.isArray(view.path) && view.path.length >= 2);
     assert.equal(Number.isInteger(view.at), true);
@@ -29,20 +29,6 @@ test('each changed score and probability follows from a single recorded weight',
     const shifted = a.chance * Math.exp(delta);
     assert.ok(Math.abs(shifted / (1 - a.chance + shifted) - b.chance) < 0.00001);
     assert.equal(b.chance > a.chance, j === 1);
-  }
-});
-
-test('the reading run trains on the full library and examples change a real next-word count', async () => {
-  const { writeReply } = await import('../js/play/first-day.js');
-  assert.equal(data.pages.length, 8826);
-  const question = 'My order arrived broken. What should I do?';
-  assert.match(writeReply(data.pages, [], question).text, /^Ella,/);
-  for (const [pick, reply] of ['Please send us a photo of the damage.', 'Please send your order number.'].entries()) {
-    const taught = n => writeReply(data.pages, ['lamp', 'mug', 'teapot'].slice(0, n).map(x => [`My ${x} arrived broken. What should I do?`, reply]), question);
-    const { steps: [first], text } = taught(3);
-    assert.deepEqual([first.word, first.n, first.taught, first.library], ['please', 3, 3, 0]);
-    assert.match(text, pick ? /order number/ : /photo/);
-    assert.equal(taught(2).steps[0].word, 'ella');
   }
 });
 

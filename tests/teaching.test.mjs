@@ -51,6 +51,7 @@ const bad = {
   numbers: [drawn((s, data) => ({ board: `${good.play.draw(s, data).board}<b>17.1%</b>` }))],
   same: [{ act: (s, act, value) => good.play.act(s, act, act === 'why' ? 'something' : value) }],
   held: [drawn((s, data) => ({ board: good.play.draw(s, data).board.replace(/<p id="why">.*?<\/p>/, '') }))],
+  concept: [{}, { words: [['Fluency', 'How well a text reads.']] }],
   model: [drawn(() => ({ hint: 'Recorded' }))],
 };
 for (const [rule, change] of Object.entries(bad)) test(`the checker notices: ${rule}`, () => {

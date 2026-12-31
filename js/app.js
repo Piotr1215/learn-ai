@@ -14,7 +14,7 @@ import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path
 import { roundResult, practiceLines } from './model-report.js';
 import { prepare } from './shared-model.js';
 import { mountInspector, modelSection, working, showProgress } from './tlm.js';
-import { purpose, instruction } from './instructions.js';
+import { purpose, instruction, background, modelNow } from './instructions.js';
 import { factsPage, findFacts, helpContext, helpPage, connectHelp } from './learning-help.js';
 import { sources, talks, words } from './sources.js';
 import { clock, film, out, reading } from './text.js';
@@ -133,14 +133,6 @@ function sessionReport(view, round, recipe) {
     <details><summary>${recipe.cards.length===1?'Check the practice line':`Check the ${recipe.cards.length} practice lines`}</summary>${practiceLines(recipe,prepare(book.model,recipe))}</details>
     <button class="primary" type="button" data-go="teach">${slug === 'library' ? 'Train on my file' : 'Train my model'}</button></section>`;
 }
-// The pages a reader trained on in lesson 1 come back in lesson 7, also after a reload.
-const PAGES = 'learn-ai-pages-v1';
-function savedPages() {
-  try {
-    const pages = JSON.parse(sessionStorage.getItem(PAGES));
-    return Array.isArray(pages) && pages.length && pages.every(p => typeof p === 'string') ? pages : undefined;
-  } catch { return undefined; }
-}
 // Keep the previous weights and the previous exercise state until training
 // finishes. Changing the page or cancelling cannot commit a partial round.
 async function trainExercise(recipe, commit) {
@@ -154,7 +146,6 @@ async function trainExercise(recipe, commit) {
     const round = await book.train(slug,recipe.id === 'extra' ? 'One more example' : name,recipe,showProgress(box));
     if (!round || !box.isConnected) return;
     if (commit) commit();
-    if (slug === 'library') try { sessionStorage.setItem(PAGES,JSON.stringify(owner.pages)); } catch { /* kept until a reload */ }
     if (slug === 'model') book.keepExamples({...book.sheet,names:owner.state.drinks});
     owner.rounds.set(owner.state,round);
     drawActivity();
@@ -198,25 +189,31 @@ function forget(erase) {
   // The pages belong to the training round that used them.
   if (!book.rounds.some(r => r.recipe.id === 'file')) {
     if (visits.has('library')) visits.get('library').pages=undefined;
-    try { sessionStorage.removeItem(PAGES); } catch { /* nothing was kept */ }
   }
   if (!erase) return;
   forgetModelCells();
   for(const v of visits.values()) { v.rounds=new WeakMap();v.inputs=new WeakMap(); }
   visits.delete('model');visits.delete('reading');
 }
-// The bar in a lesson shows the latest round, or the one the reader asked for.
+// The bar in a lesson shows what this lesson changed, or the round the reader asked for.
+// Rounds from other lessons would only confuse here. The page at #tlm has all of them.
 function showModel(end) {
   const bar = $('.model-section');
   if (!bar) return;
-  $('[data-model-round]',bar).textContent = book.model.round ? `Round ${book.model.round}` : 'No training yet';
+  const mine = book.rounds.findLastIndex(r => r.slug === open.slug), target = end ?? mine;
+  $('[data-model-round]',bar).textContent = mine < 0 ? 'No training in this lesson yet' : `Round ${mine+1} · trained in this lesson`;
   if (end !== undefined) bar.open = true;
   if (!bar.open) return;
   const body = $('.model-inside',bar);
+  if (target < 0) {
+    if (body.childElementCount) leaveInspector();
+    body.textContent = 'You haven’t trained your model in this lesson yet. Finish the exercise, then train on its examples.';
+    return;
+  }
   if (!body.childElementCount) leaveInspector = mountInspector(body,book,null,say,erase=>{ forget(erase); drawActivity(); });
-  else if (end === undefined && shownRound === book.last()) return;
-  shownRound = book.last();
-  leaveInspector.show(end);
+  else if (end === undefined && shownRound === book.rounds[target]) return;
+  shownRound = book.rounds[target];
+  leaveInspector.show(target);
 }
 
 function drawActivity() {
@@ -356,8 +353,8 @@ function lessonPage(lesson, code) {
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div></section>
     ${stage ? '' : vocabulary(lesson)}
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools">${stage ? '' : '<button type="button" data-go="help">Help me understand</button>'}<button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b>What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p></div>${stage ? '' : '<div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
-    ${stage ? '' : codeSection(lesson, code) + modelSection()}
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools">${stage ? '' : '<button type="button" data-go="help">Help me understand</button>'}<button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b>What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p>${stage ? '' : `<p class="${background[lesson.slug] ? 'is-background' : ''}"><b>Your model</b> <span class="model-now">${escape(modelNow(lesson.slug))}</span></p>`}</div>${stage ? '' : '<div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    ${stage ? '' : codeSection(lesson, code) + (background[lesson.slug] ? '' : modelSection())}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
@@ -373,7 +370,6 @@ async function startActivity(lesson) {
     const needs = lesson.play.needs ?? [];
     const files = Object.fromEntries(await Promise.all(needs.map(async (name) => [name, await recording(name)])));
     if (open !== lesson) return;
-    if (!stage && lesson.slug === 'route') files.prepared = visits.get('library')?.pages ?? savedPages();
     data = files;
     drawActivity();
   } catch (error) {
@@ -392,6 +388,9 @@ function route() {
   const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code|read|quiz))?$/) ?? [null, ''];
   leaveCell();
   if (panel.open) panel.close();
+  // Two lessons moved into others. Links to them still work.
+  const moved = { rules: 'neuron', route: 'reading' }[slug];
+  if (moved) { location.replace(`#${moved}${view ? `-${view}` : ''}`); return; }
   open = course.find((x) => x.slug === slug) ?? null;
   stage = Boolean(open) && view === 'stage';
   visits.delete('stage');
@@ -409,7 +408,7 @@ function route() {
     }
     main.innerHTML = lessonPage(open, view === 'code');
     shownRound = undefined;
-    if (!stage) { connectCell(main, [open]); $('.model-section').addEventListener('toggle', () => showModel()); }
+    if (!stage) { connectCell(main, [open]); $('.model-section')?.addEventListener('toggle', () => showModel()); }
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
     const currentCell = $('.notebook', main);
     const article = $('.lesson',main);
@@ -447,7 +446,7 @@ function mapEntry(lesson) {
   const status = here ? 'You are here' : kept.done.includes(lesson.slug) ? 'Done' : '';
   return `<li><a href="#${lesson.slug}${stage ? '-stage' : ''}"${here ? ' aria-current="page"' : ''}>
     <span class="mission">${escape(lesson.name)}</span>
-    <span class="map-topic">${escape(lesson.mission)}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
+    <span class="map-topic">${escape(lesson.mission)}${background[lesson.slug] ? ' <span class="map-status">Background</span>' : ''}${status ? ` <span class="map-status">${status}</span>` : ''}</span>
   </a></li>`;
 }
 

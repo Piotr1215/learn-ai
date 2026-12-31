@@ -59,7 +59,7 @@ function wheel(s) {
   const blocks = bench(second.map((id) => block(id, { act: found ? undefined : 'use', open: s.open.includes(id), near: !found && s.near === id, tone: found && id === s.done ? 'chosen' : '', words: found ? '' : tools[s.tool] })).join(''));
   if (found) return { goal: 'Your sign reads the same in both directions.', board: look(blocks) + go('step','3','Check a real model’s spelling'),
     hint: 'Think of a token as a stamp', head: 'The picture told you the meaning. The back showed the letters.',
-    copy: '<p>Looking more closely at a bird gives you a better view of the feathers. Turning the stamp over gives you a different kind of information.</p><p>When a whole word fits on one token, how easy is it for a model to count the letters inside?</p>' };
+    copy: '<p>Looking more closely at a bird gives you a better view of the feathers. Turning the stamp over gives you a different kind of information.</p><p>When a whole word fits on one token, how easy is it for a model to count the letters inside?</p><p>People call this mix of strong and weak spots <b>jagged intelligence</b>. The same model can write a story and fail at a job that looks easier.</p>' };
   const [id, tool] = s.last, name = id && stamps[id].name.toLowerCase();
   const text = !id ? ['Which word is the same from both ends?', '<p>These five are new. Choose how you want to examine them, then press a stamp.</p>']
     : tool === 'near' ? [`You can see every line of the ${name}.`, '<p>It’s a beautifully cut picture. Is there anything in it that tells you the letters?</p>']

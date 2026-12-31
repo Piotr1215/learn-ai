@@ -4,14 +4,14 @@ import { cards } from '../kit.js';
 
 export const history = {
   slug: 'history',
-  job: 'follow a note through time',
+  job: 'explore the timeline',
   name: 'A short history',
   title: 'From counting words to ChatGPT',
   question: 'How did guessing words become a chat?',
-  where: ['A chat writes by guessing the next piece of text. Claude Shannon described that idea in 1948. ChatGPT opened in 2022. What had to change in between?'],
-  idea: ['Two children have left their scarves behind. A note tells us who owns which. Send the same note through machines from different times. Each meets a problem the next one can tackle.'],
-  task: 'Try to return the scarves to their owners. Explore any year to see the idea and its source.',
-  done: 'You found out when a machine needs more of the text, practice answering questions or fresh information.',
+  where: ['You did one job in four ways. In real life those ways came one after another, and it took about seventy years. Who found them, and what was missing each time?'],
+  idea: ['Every program on this timeline could do something new, and every one got stuck somewhere. The place where it got stuck tells you why somebody built the next one.'],
+  task: 'Open a year on the timeline, read what was new and guess what the program does.',
+  done: 'You followed the way from written rules to the transformer, and you know which problem each step solved.',
   // `job` is the box before the answer and `result` the box after it: * lights a piece up. An option is what it says, why, and whether it is right.
   // `gain` is what was new that year, in one line. It introduces the question and comes back in the comparison at the end.
   // Years open in any order, so no stop relies on another one.
@@ -39,7 +39,7 @@ export const history = {
       ], lesson: 'neuron',
     },
     {
-      year: '1966', name: 'Rules', who: '[Joseph Weizenbaum](eliza)',
+      year: '1966', turn: 'Rules', name: 'Rules', who: '[Joseph Weizenbaum](eliza)',
       gain: 'ELIZA answers with rules that a person wrote.',
       what: 'ELIZA plays a therapist. Type “I am sad about my mother”, and it asks you to tell it more about your family. It looks for certain words and turns your sentence around. Some people were sure that it understood them.',
       job: ['I am sad.', '→', 'I am sorry to hear you are sad.'], result: ['The parcel is late.', '→', '*Please go on.'],
@@ -61,7 +61,7 @@ export const history = {
       ], lesson: 'backpropagation',
     },
     {
-      year: '1998', name: 'The spam filter', who: '[Mehran Sahami and others](spam)',
+      year: '1998', turn: 'Machine learning', name: 'The spam filter', who: '[Mehran Sahami and others](spam)',
       gain: 'It learns from sorted mail which words to look for.',
       what: 'Somebody sorts a pile of mails, and the program counts which words are common in spam. It is a simple method, and it puts a program that learns from examples into everybody’s inbox.',
       job: ['*prize', '+', '*free', '+', '*click', '→', 'spam'], result: ['reward', '+', '*free', '+', '*click', '→', 'spam?'],
@@ -72,7 +72,7 @@ export const history = {
       ],
     },
     {
-      year: '2012', name: 'Learning on graphics cards', who: '[Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton](alexnet)',
+      year: '2012', turn: 'Deep learning', name: 'Learning on graphics cards', who: '[Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton](alexnet)',
       gain: 'AlexNet learns from more than a million photos and their names.',
       what: 'A program called AlexNet wins a contest for recognising photos, by a wide margin. The recipe is old: layers that learn from their mistakes. New are more than a million labelled photos, and graphics cards, which were made for games and are very good at multiplying many numbers at once.',
       job: ['photo', '→', 'layer', 'layer', 'layer', '→', '?'], result: ['photo', '→', 'layer', 'layer', 'layer', '→', '*teapot', 'cup', 'cat'],
@@ -105,7 +105,7 @@ export const history = {
       ], lesson: 'attention',
     },
     {
-      year: '2017', name: 'The transformer', who: '[Ashish Vaswani and seven others at Google](transformer)',
+      year: '2017', turn: 'The transformer', name: 'The transformer', who: '[Ashish Vaswani and seven others at Google](transformer)',
       gain: 'It works on all the words at once.',
       what: 'The paper is called “Attention Is All You Need”. Earlier programs read a text one word after the other. This one works on all the words at the same time, and attention, a way to look back at other words, connects them. Nearly every large language model is built on this design. It is the T in ChatGPT.',
       job: ['Your', 'order', 'is', 'ready'], result: ['*Your', '*order', '*is', '*ready'],
@@ -184,8 +184,7 @@ export const history = {
     '## The size',
     'What changed most is the size. More text, larger models, faster graphics cards. ==For a long time the ideas were waiting for the machines.== That is why it looks from outside as if everything had happened in one autumn.',
     '## What a program learns',
-    'The scarf experiment compresses decades into a few scenes. We invented the machines’ replies. ==These are examples of ideas that overlapped in time.== Transformers brought attention to the centre of their design. Looking things up was possible long before today’s chats.',
-    'Programs that learn can keep what they learned in numbers. Next you’ll teach a tiny model which drink to suggest and find out what stays when you erase the sentence.',
+    'We made up the small examples on the timeline. The names, years and papers are real. ==The ideas overlapped in time.== People still write rules today, and attention is older than the transformer, which put it at the centre.',
   ],
   real: [
     'AI is an old and wide word. Rules, spam filters and chess programs are all called AI. Each of these words is a part of the one before:',
@@ -201,9 +200,5 @@ export const history = {
       { say: 'Nobody had read the paper.', why: 'It was well known. It simply could not show its strength on the computers of that time.' },
     ],
   },
-  words: [
-    ['Machine learning', 'A program learns a pattern from examples and uses it on a new case.'],
-    ['Deep learning', 'Machine learning with many layers. Each layer works on the results of the one before.'],
-    ['Transformer', 'The design from 2017 that nearly all large language models use.'],
-  ],
+  words: [['Artificial intelligence, AI', 'The wide name for programs that do something we’d call clever, from written rules to a chat.']],
 };

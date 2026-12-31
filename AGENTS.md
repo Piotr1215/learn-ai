@@ -1,6 +1,6 @@
 # Learn AI
 
-A static page: a course of 34 lessons about how language models work and learn. `course.md` holds the story, the analogy and the rules for a lesson. A change to the story goes in there first.
+A static page: a course of 33 lessons about how language models work and learn. `course.md` holds the story, the analogy and the rules for a lesson. A change to the story goes in there first.
 
 The reader uses AI as a chat and has never seen the inside. If a person who works in marketing cannot follow a lesson, the lesson is wrong. The same page is shown on a big screen during talks.
 
@@ -25,6 +25,10 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 ## Teaching
 
 A lesson begins with a real problem that the previous lesson left open. Show “Your goal” and “What to do” before the controls. Put the result in ordinary words beside the example and show which part of the model changed. The result of an exercise is its concept. A chance that went up is a detail for the bar below it.
+
+The course follows somebody who trains their own model: train, hit a problem, learn the idea that solves it, train again. An idea may need theory first. Such a lesson is listed in `background` in `js/instructions.js`, and the page says that it doesn't train the model. Every lesson needs one moment in which something falls into place. Name it, with its screen, before you build.
+
+The picture is the concept itself: a network is drawn as a network, never as gift tags. Foundations come first. Every term in `words` is explained on a screen of the exercise, at the moment it happens. Theory that nobody needs for the exercise goes in `readingWords` and the reading.
 
 Test a lesson with three questions. Which problem did the previous lesson leave? Does the exercise itself solve it, using every concept named under “Concepts you will learn”? What can a reader say about each concept afterwards, in their own words? Take out a step that belongs to another lesson's concept.
 

@@ -1,4 +1,4 @@
-// The model lessons 22 to 28: every choice really teaches what its text says, on a new model and at the end of the course.
+// The later model lessons: every choice really teaches what its text says, on a new model and at the end of the course.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -96,7 +96,7 @@ export const tools = {
       const reason = {
         match: `You picked both B and C. Both received ${s.day}, but B still said Friday. Which answer followed the new evidence?`,
         ran: `You thought only C ran the lookup. The carrier did return ${s.day} to B too. Compare B’s answer to that result.`,
-        changed: `Only C changed to ${s.day}, as you saw. B ran the lookup and ignored the new date. Seeing a tool call in the log tells us only part of the story.`,
+        changed: `Only C changed to ${s.day}, as you saw. B ran the lookup and ignored the new date. A model asking a program for something is called tool use. A tool call in the log is only part of the story.`,
       };
       return { ...base, goal:`You changed the simulated record to ${s.day}. The question and the assistants stayed the same.`,
         board: look(log(s.day,!s.judge)) + (match ? go('station','check','Check a train announcement') : '<p>What does this replay show?</p>' + decide('judge',conclusions)),

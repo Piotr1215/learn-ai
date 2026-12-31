@@ -4,11 +4,10 @@ import { basin, chain, examLine, sidePath } from '../draw.js';
 import { score } from '../math.js';
 import { trained } from './hiring.js';
 
-export { neuron } from './predictions.js';
+export { neuron, layer } from './mail.js';
 export { loss } from './loss.js';
 export { descent } from './gradient.js';
 export { stride, stroll } from './rates.js';
-export { layer } from './layers.js';
 export { blame } from './backwards.js';
 export { recall } from './hiring.js';
 export { exam } from './reef.js';

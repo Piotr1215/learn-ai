@@ -100,7 +100,7 @@ export const loss = {
       head:s.keep ? 'What you reward determines who wins.' : 'Did the gain outweigh the setback?',
       hint:'Fitness · a rule for choosing between models',
       copy:s.keep
-        ? `<p>${s.keep === 'tie' ? 'You’d get a tie by counting correct words.' : s.keep === 'after' ? 'You kept the model with the shorter strip.' : 'You kept the first model. It did better on the dog, but lost more on the cat.'} The cat’s improvement was bigger. ${byLoss ? 'Average loss fell.' : 'Average loss rose.'}</p><p>Your <b>fitness function</b> ranks the copies. Language models train with loss because it can reward a better guess long before the printed word changes.</p>`
+        ? `<p>${s.keep === 'tie' ? 'You’d get a tie by counting correct words.' : s.keep === 'after' ? 'You kept the model with the shorter strip.' : 'You kept the first model. It did better on the dog, but lost more on the cat.'} The cat’s improvement was bigger. ${byLoss ? 'Average loss fell.' : 'Average loss rose.'}</p><p>The rule that turned each guess into a strip is a <b>loss function</b>. Your <b>fitness function</b> ranks the copies. Language models train with loss because it can reward a better guess long before the printed word changes.</p>`
         : 'Count only the right answers and the models tie. Now include the cost of each surprise. A short strip means a low cost.',
     };
   },

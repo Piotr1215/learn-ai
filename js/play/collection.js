@@ -118,7 +118,7 @@ function sorting(s, data) {
     hint: s.before ? 'Review your label' : `Example ${Object.keys(s.labels).length + 1} of ${sample.length} · fictional pages`, head: 'Should a model learn from this page?',
     board: look(`<div class="paper-sheet ${page.id}" data-carry data-key="${page.id}"><small>${title(page)} · ${escape(data.sites[page.site].name)}${language(page)}</small><p>${shown(page)}</p></div>` +
       `<div class="sort-trays">${tray('in', 'Keep')}${tray('out', 'Discard')}</div>`),
-    copy: (s.before ? `<p>You chose “${s.before.labels[page.id] === 'in' ? 'Keep' : 'Discard'}” for this example. The other ${sample.length - 1} labels are unchanged.</p>` : `<p>We picked ${sample.length} examples from ${counter(pages.length)} so you need only label a few. The filter will copy your decisions to pages with similar words.</p>`) +
+    copy: (s.before ? `<p>You chose “${s.before.labels[page.id] === 'in' ? 'Keep' : 'Discard'}” for this example. The other ${sample.length - 1} labels are unchanged.</p>` : `<p>We picked ${sample.length} examples from ${counter(pages.length)} so you need only label a few. Your answer is called a <b>label</b>. The filter will copy it to pages with similar words.</p>`) +
       (page.id === 'bank' ? '<p>This account was invented for the lesson. Would this kind of detail belong in a public training file?</p>' : quiet('Keep facts and advice. Discard adverts, menus and personal records.')) +
       quiet('After the last choice your browser runs the filter. The bar counts pages checked.'),
     actions: '',
@@ -146,7 +146,7 @@ function audit(s, data) {
     hint: 'Your browser compares words · no AI service',
     head: ready ? (keep ? 'The pickup time survived, but so did the menu.' : 'The filter discarded the pickup time.') : s.running ? 'Matching pages to your examples…' : 'Filter paused.',
     copy: ready ? `<p>The pickup page shares ${shared.length} menu words with “${title(example)}”. The filter used your label for the whole page.</p>` +
-      (s.trim && s.unique ? '<p>Clean the data to strip just the menu lines and remove repeated pages. That keeps the pickup time.</p>' :
+      (s.trim && s.unique ? '<p>Clean the data to strip just the menu lines and remove repeated pages. That keeps the pickup time.</p><p>Removing the extra copies is called <b>deduplication</b>. Without it, the model would practise the same story again and again.</p>' :
         `<p>Cleanup will ${s.trim ? 'strip menus' : 'keep whole-page labels'} and ${s.unique ? 'remove copies' : 'keep repeats'}.</p>`) : how,
     goal: ready ? 'The pickup page has a menu and a useful fact. Can you remove one and keep the other?' : 'The bar counts fictional pages checked against your examples. This filter runs in your browser.',
     actions: ready ? go('clean', '', 'Clean the training data') : playback(s, 'Finish filtering'),
@@ -247,6 +247,9 @@ function suspect(s, data, first) {
   };
 }
 
+// The file ends on the day it was collected. The reader finds out what that means for the model.
+const cutoff = s => (s.later ? '' : `<p><b>Next month the shop opens on Sundays, too.</b> Your model learns from this file. What will it know about Sundays?</p><div class="row">${choice('later', 'old', 'Only the old opening days')}${choice('later', 'new', 'That Sunday is open now')}</div>`);
+const dated = s => (s.later ? `<p>${s.later === 'old' ? 'That’s right.' : 'It can’t know that.'} The file stops on the day you collected it, and so does what the model can learn from it. That day is its <b>knowledge cutoff</b>.</p>` : '');
 function result(s, data, pickup) {
   const rows = prepare(s, data), picked = retained(rows);
   const report = inspect(picked, data);
@@ -271,16 +274,17 @@ function result(s, data, pickup) {
   }).join('') + '</div>');
   const checked = checks(report);
   return {
-    goal: ready ? 'Your training file is ready. Check the facts that made it through.' : open ? 'Something is wrong with your file. Find the label that caused it.' : 'Review your file. Fix the issue below, then check what changed.',
+    ready,
+    goal: ready ? s.later ? 'Your training file is ready.' : 'Your training file is ready. Answer one question about it.' : open ? 'Something is wrong with your file. Find the label that caused it.' : 'Review your file. Fix the issue below, then check what changed.',
     hint: `Fictional pages · ${counter(rows.length)} checked · ${picked.length} kept`,
     head: ready ? 'Here’s what the model can learn from.' : open ? trail.head : privateKept ? 'A fictional statement slipped through.' : 'The training text needs a repair.',
-    board: look(preview + (trail ? trail.board : '') + (review.length && !trail ? roll('What needs attention', review) : '') +
+    board: (ready ? cutoff(s) : '') + look(preview + (trail ? trail.board : '') + (review.length && !trail ? roll('What needs attention', review) : '') +
       compare(s, data, picked) + (open ? '' : ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
       (ready ? tokenPreview(pickup) : '') + rules(s) + labelList).replaceAll('<details>', '<details name="collection-inspector">'),
     copy: '<p><b>Automatic checks on your text</b></p>' + checked +
-      (ready ? '<p>Each line holds one page. The filter chose what to keep. Training is a separate step.</p>' + quiet('Train on this file and <a href="#route">lesson ' + numberOf('route') + '</a> can use it too.') :
+      (ready ? `<p>The pages you kept are your <b>training data</b>. Such a collection of text is called a <b>corpus</b>.</p>${dated(s)}` :
         open ? trail.copy : quiet(fixLabels ? `Change the “${escape(data.pages.find(p => p.id === first).title)}” label. The filter will check every page again using your new label.` : 'Change the cleanup rules to keep both facts without the clutter.')),
-    pages: ready ? picked.map(r => r.line) : undefined, actions: '', done: ready,
+    pages: ready && s.later ? picked.map(r => r.line) : undefined, actions: '', done: ready && Boolean(s.later),
   };
 }
 
@@ -289,7 +293,7 @@ const cleanup = s => ({ ...s, at: 2, swept: 1, running: true, blame: '' });
 export const library = {
   needs: ['crawl', 'pickup'],
   puzzle: { commit: ['file'], reveals: [{ text: 'The filter used your label for the whole page', invented: true }] },
-  start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, swept: 0, blame: '', ...defaults }),
+  start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, swept: 0, blame: '', later: '', ...defaults }),
   act(s, name, value, which, { crawl: data }) {
     const sites = Object.keys(data.sites).length;
     if (name === 'fetch' && !s.pulled) return { ...s, pulled: 1, running: sites > 1 };
@@ -318,6 +322,7 @@ export const library = {
       }
     }
     if (name === 'clean' && s.at === 2 && !s.swept && s.scanned === pages.length) return cleanup(s);
+    if (name === 'later' && s.at === 3 && !s.later && ['old','new'].includes(value) && inspect(retained(prepare(s, data)), data).ready) return { ...s, later: value };
     if (name === 'blame' && s.at === 3 && data.sample.includes(value)) return { ...s, blame: value };
     if (name === 'repair' && s.at === 3 && s.blame === value && ['bank','advert','notice'].includes(value)) {
       const replacement = value === 'notice' ? 'in' : 'out';

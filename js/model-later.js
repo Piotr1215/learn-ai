@@ -1,4 +1,4 @@
-// What the reader's own model practises in lessons 22, 23, 25, 26, 27 and 28. Only plain data in here: a question, one choice and a recipe
+// What the reader's own model practises in the lessons on pretraining, scale, preferences, practice, fine-tuning and LoRA. Only plain data in here: a question, one choice and a recipe
 // for shared-model.js. `state` is the exercise of that lesson, when the reader has done it. Then their own choices are what the model learns.
 import { encode } from './shared-model.js';
 import { mark } from './lab.js';

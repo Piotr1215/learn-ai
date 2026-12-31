@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { history } from '../js/play/history.js';
+import { history, turning } from '../js/play/history.js';
 import { history as lesson } from '../js/lessons/history.js';
 
 const { stops } = lesson;
@@ -40,41 +40,16 @@ test('each guess gets its reason, and a wrong one can be changed', () => {
   }
 });
 
-const run = (s, ...moves) => moves.reduce((x, [act, v]) => history.act(x,act,v), s);
-
-test('the archive stays open for exploration and cannot award credit for collecting years', () => {
-  const part = run(history.start(),['ink','blue'],['change','name'],['link','Ben']);
-  let s = part;
-  for (const stop of stops) s = solve(s,stop.year);
-  assert.equal(history.draw(s).done,false);
-  const resumed = history.act(s,'archive','close');
-  assert.equal(resumed.at,1);
-  assert.equal(resumed.link,'Ben');
-  assert.match(history.draw(resumed).head,/Ben/);
-  assert.equal(resumed.solved.length,stops.length);
-  for (const [k,v] of [['date','-1'],['date','0.5'],['date',''],['pick','0']]) assert.equal(history.act(resumed,k,v),resumed);
-});
-
-test('each new invention answers a limit of the previous picture', () => {
-  for (const ink of ['gold','blue']) {
-    const printed = run(history.start(),['ink',ink]);
-    assert.match(history.draw(printed).head,new RegExp(ink === 'gold' ? 'Nora' : 'Ben'));
-    const repeated = run(printed,['change','more']);
-    assert.match(history.draw(repeated).copy,/same favourite/);
-    const wrong = run(repeated,['change','name'],['link','Ben']);
-    assert.equal(history.act(wrong,'step','2'),wrong);
-    const list = run(wrong,['link','Nora'],['step','2'],['teach','0']);
-    assert.equal(history.act(list,'step','3'),list);
-    const stale = run(list,['teach','1'],['step','3'],['source','old']);
-    assert.equal(history.draw(stale).done,false);
-    const end = history.act(stale,'source','new');
-    assert.match(history.draw(end).copy,/Today Nora wears gold/);
-    assert.ok(history.draw(end).done);
-    assert.ok(history.draw(solve(end,'1948')).done);
+test('the lesson ends with the four turning points, in any order, and says what they have in common', () => {
+  assert.deepEqual(turning.map(i => stops[i].year), ['1966', '1998', '2012', '2017']);
+  let s = history.start();
+  assert.equal(s.date, turning[0]);
+  for (const i of [...turning].reverse()) {
+    assert.equal(history.draw(s).done, false);
+    s = solve(s, stops[i].year);
   }
-});
-
-test('the complaint exercise is gone from the timeline', () => {
-  const view = history.draw(history.start());
-  assert.doesNotMatch(view.board + view.copy + lesson.task + lesson.job, /complaint|Back to|<input/);
+  assert.ok(history.draw(s).done);
+  assert.match(history.draw(s).copy, /artificial intelligence/);
+  assert.ok(history.draw(open(s, stops.find(stop => !stop.turn).year)).done, 'other years stay open afterwards');
+  for (const [act, value] of [['date', '-1'], ['date', '0.5'], ['date', ''], ['pick', '99']]) assert.equal(history.act(s, act, value), s);
 });

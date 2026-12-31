@@ -5,6 +5,7 @@ import { chromium } from 'playwright-core';
 import { start, teach, pack, recipes } from '../js/shared-model.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
+import { background } from '../js/instructions.js';
 import { course } from '../js/course.js';
 import { examples } from '../js/examples.js';
 import { changed } from '../js/notebook.js';
@@ -122,7 +123,11 @@ async function playAt(browser, width, height, colorScheme) {
         here = `${slug} screen ${i + 1}${move ? ' before ' + move.join(' ') : ''}`;
         const issues = await page.evaluate(inspect, { first: i === 0, stage });
         assert.deepEqual([...errors, ...issues], []);
-        if (!stage) assert(await page.locator('.model-section > summary').isVisible(), 'Open the model at any step');
+        if (!stage) {
+          // A background lesson says so and has no bar, because nothing in it changes the model.
+          assert.equal(await page.locator('.model-section > summary').count(), background[slug] ? 0 : 1);
+          assert.match(await page.locator('.model-now').innerText(), background[slug] ? /doesn’t train your model/ : /train/);
+        }
         for (const selector of ['.goal-purpose','.instructions-now']) {
           const line = page.locator(selector);
           assert(await line.isVisible() && (await line.innerText()).trim(), `Missing instructions at ${selector}`);
@@ -193,7 +198,7 @@ async function modelAt(browser, width, height, colorScheme) {
     assert(await page.locator('.lesson .real .sources').isVisible());
     assert.equal(await page.locator('.foot .primary').getAttribute('href'),'#model');
     await tap('.model-section > summary');
-    await page.locator('.model-inside').filter({hasText:'hasn’t practised anything yet'}).waitFor();
+    await page.locator('.model-inside').filter({hasText:'haven’t trained your model in this lesson yet'}).waitFor();
     here='weights';
     await page.goto(`${origin}/#model`);
     for(const [i,clue] of ['morning','cold'].entries()) await page.locator(`#f-${clue}`).fill(names[i]);
@@ -340,7 +345,6 @@ async function helpAndUndo(browser) {
     await page.reload();
     await page.locator('.lesson .stage .task').waitFor();
     assert.equal(await recovery.count(),0);
-    assert.match(await page.locator('[data-model-round]').innerText(),/Round 2/);
     assert.deepEqual(await saved(),cold);
     assert.deepEqual(errors,[]);
     console.log('Optional help, exercise undo, training undo and startup recovery passed');

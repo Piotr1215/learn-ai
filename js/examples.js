@@ -59,41 +59,30 @@ for turn in range(4):
     print("after round", turn + 1, weights)`,
     why: "This is Rosenblatt’s rule on toy data, without his starting lean. It changes the weights only after a wrong guess. It works for a single neuron. The backpropagation experiment shows how layers in the middle learn.",
   },
-  rules: {
-    full: {"title": "Check a replacement rule on customer mail.", "try": "Try --phrase handle to see who gets an unnecessary offer.", "dependencies": []},
-    title: "Which shoppers get a replacement?",
-    try: 'Change "snapped off" to "handle". Which shopper gets an offer by mistake?',
-    from: "This is the word search from the exercise. `extra` holds the phrase that you could add to “broken”.",
-    swap: ["extra = \"snapped off\"", "extra = \"handle\""],
-    code: `extra = "snapped off"
-mail = ["The handle snapped off.", "The mug is broken.", "How do I get the sticker off the handle?"]
-for text in mail:
-    words = " " + text.lower().replace("?", "").replace(".", "") + " "
-    offer = " broken " in words or " " + extra + " " in words
-    print(text, "Offer a mug" if offer else "No offer")`,
-    why: "The spaces keep broken from matching unbroken. This small example only removes question marks and full stops.",
-  },
-  route: {
-    full: {"title": "Train a word counter on examples and check a refund.", "try": "Try --broken 2 to make the training receipt distinguish one item from every broken item.", "dependencies": []},
-    title: "The same table, trained twice",
-    try: "Change the 1 after the library text to 10, as if the library were ten times as large. Do the good replies still win?",
-    from: "In the exercise a demonstration replaced the old answer. Here a `table` of counts goes through the same two stages.",
-    swap: ["broken? where?\", 1)", "broken? where?\", 10)"],
-    code: `# One toy table of counts goes through two stages of training
-table = {}
-def read(text, times):
-    words = text.split()
-    for pair in zip(words, words[1:]):
-        table[pair] = table.get(pair, 0) + times
-def after(word):
-    options = {b: n for (a, b), n in table.items() if a == word}
-    return max(options, key=options.get)
-
-read("broken? where? broken? why? broken? where?", 1)
-print("After the library:  broken?", after("broken?"))
-read("broken? sorry! broken? sorry!", 3)
-print("After good replies: broken?", after("broken?"))`,
-    why: "The toy counts which word follows. A real model changes its weights step by step, so a small folder of good replies can change its habits even after a huge library. The stages with preferences and checked tasks are left out.",
+  layer: {
+    full: {"title": "Sort customer mail with a rule, one neuron and a network.", "try": "Try --hidden 1 to see whether a single neuron in the layer is enough.", "dependencies": []},
+    title: "One weight for “not”",
+    try: "Change pairs from False to True, so that the program also sees the words together. Does it get all four right?",
+    from: "These are the four messages from the exercise, shortened. The program changes its `weights` after each mistake.",
+    swap: ["pairs = False", "pairs = True"],
+    code: `pairs = False
+mail = [("broken", 1), ("not broken", 0), ("whole", 0), ("not whole", 1)]
+weights = {}
+def clues(text):
+    found = text.split() + ["always"]
+    if pairs:
+        found.append(text + " together")
+    return found
+def offer(text):
+    return 1 if sum(weights.get(c, 0) for c in clues(text)) > 0 else 0
+for turn in range(5):
+    for text, needs in mail:
+        miss = needs - offer(text)
+        for c in clues(text):
+            weights[c] = weights.get(c, 0) + miss
+for text, needs in mail:
+    print(text, "New mug" if offer(text) else "No mug", "right" if offer(text) == needs else "wrong")`,
+    why: "Here we handed the program the pairs. In deep learning a layer finds out for itself which words belong together.",
   },
   library: {
     full: {"title": "Collect, label and clean the shop's pages.", "try": "Try --keep-menu to see what happens when menu-only pages are not stripped.", "dependencies": []},
@@ -160,21 +149,45 @@ for word in ["drinks", "cat", "kitten"]:
     why: "The sheet looks back one word. Real counting models used longer groups of words and saved a little chance for pairs they had never seen. Neither tells them that a kitten is like a cat.",
   },
   neuron: {
-    full: {"title": "Teach a repair sorter with a neuron.", "try": "Try changing clue from 2 (same cause) to 0 (same person), then compare the fresh requests.", "dependencies": ["torch==2.16.0", "numpy"]},
-    title: "Turn a clue into a score",
-    try: "Change 4 to 0 in the weights. Can the model still tell the pairs apart?",
-    from: "The filing model in the exercise had a starting lean and a nudge from a clue. Here they are called `bias` and `weights`.",
-    swap: ["weights = [0, 0, 4]", "weights = [0, 0, 0]"],
-    code: `from math import exp
-# Inputs from the first two pairs: person, topic, cause
-pairs = [[0, 1, 1], [1, 0.9, 0.2]]
-weights = [0, 0, 4]
-bias = -2
-for clues in pairs:
-    total = bias + sum(x * w for x, w in zip(clues, weights))
-    chance = 1 / (1 + exp(-total))
-    print(clues, "same problem:", "%.1f" % (100 * chance), "%")`,
-    why: "The same weights apply to both pairs. With all three at zero, only the starting lean remains, so the two scores are identical.",
+    full: {"title": "Train a neuron on customer mail and watch the weights.", "try": "Try --drop cracked to see what a neuron makes of a word it has never practised.", "dependencies": []},
+    title: "Train the neuron yourself",
+    try: "Change the last word of the test from cracked to whole. Which side wins now?",
+    from: "These are messages from the exercise. `weights` starts empty, and each mistake changes the weights of the words in that message.",
+    swap: ['test = "the mug cracked"', 'test = "the mug whole"'],
+    code: `test = "the mug cracked"
+mail = [("my mug arrived broken", 1), ("the handle snapped off", 1), ("the rim cracked", 1),
+        ("is the mug dishwasher safe", 0), ("can i buy a lid", 0), ("my mug arrived whole", 0)]
+weights = {}
+def total(text):
+    return sum(weights.get(word, 0) for word in text.split())
+for turn in range(4):
+    for text, needs in mail:
+        miss = needs - (1 if total(text) > 0 else 0)
+        for word in text.split():
+            weights[word] = weights.get(word, 0) + miss
+for word in test.split():
+    print(word, weights.get(word, 0))
+print(test, "->", "New mug" if total(test) > 0 else "No mug")`,
+    why: "This neuron changes its weights only after a wrong answer. The one in the exercise also learns from answers that were nearly wrong, so its weights are finer.",
+  },
+  transformer: {
+    full: {"title": "Compare a list of words with a look back.", "try": "Try --broken handle to see what changes in the list and in the look back.", "dependencies": []},
+    title: "What a list of words forgets",
+    try: "Change look_back from False to True. Does the program find what is broken in both messages?",
+    from: "These are the two `messages` from the exercise. The program first gets only the list of words.",
+    swap: ["look_back = False", "look_back = True"],
+    code: `look_back = False
+messages = ["the mug is broken and the lid is whole", "the lid is broken and the mug is whole"]
+for text in messages:
+    words = text.split()
+    if look_back:
+        at = words.index("broken")
+        while words[at] not in ("mug", "lid"):
+            at = at - 1
+        print(text, "-> broken:", words[at])
+    else:
+        print(sorted(set(words)), "-> broken: can't tell")`,
+    why: "We told this program to go back to the nearest thing. A transformer learns from examples which earlier word matters.",
   },
   loss: {
     full: {"title": "Measure the cost of a confident wrong repair decision.", "try": "Try changing the second chance from 0.90 to 0.60 and watch its loss and the average fall.", "dependencies": ["torch==2.16.0", "numpy"]},
@@ -221,21 +234,6 @@ for step in range(5):
     print(step + 1, "weight", round(weight, 4),
           "distance left", round(abs(weight - 4), 4))`,
     why: "On this particular valley, 0.5 lands at the bottom in one step. At 1 the weight keeps crossing the valley. Larger steps take it further away.",
-  },
-  layer: {
-    full: {"title": "Use two layers to check a gift wrapping request.", "try": "Try changing the single neuron's bias from -0.5 to -1.5 and see which orders the neuron skips.", "dependencies": ["torch==2.16.0", "numpy"]},
-    title: "Check the wrapping choice",
-    try: "Change the penalty for choosing both methods from 2 to 0. Which order would go to wrapping too soon?",
-    from: "In the exercise two straight cuts picked the tags with exactly one wrapping method. Here `at_least_one` and `both` are those two cuts.",
-    swap: ["penalty = 2\n", "penalty = 0\n"],
-    code: `penalty = 2
-# Start only for one method. With both, ask the customer.
-for paper, bag in [(0, 0), (1, 0), (0, 1), (1, 1)]:
-    at_least_one = int(paper + bag > 0.5)
-    both = int(paper + bag > 1.5)
-    start = at_least_one - penalty * both > 0.5
-    print("paper:", paper, "bag:", bag, "start:", start)`,
-    why: "Each helper draws one dividing line. Combining their answers lets the last neuron wait when there is no choice or when both methods were selected.",
   },
   backpropagation: {
     full: {"title": "Send the loss backwards through two weights.", "try": "Try changing the target from 5 to 4 and compare the slopes and the updated guess.", "dependencies": ["torch==2.16.0", "numpy"]},

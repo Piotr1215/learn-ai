@@ -60,7 +60,7 @@ test('after Undo the other choice gives the same model as choosing it first', ()
   assert.equal(JSON.stringify(S.pack(run(saved, 'correct').model)), JSON.stringify(S.pack(trained[0].correct)));
 });
 
-test('either choice leaves lesson 23 and the earlier lessons as they should be', () => {
+test('either choice leaves the lesson on scale and the earlier lessons as they should be', () => {
   for (const both of trained) for (const id of ids) {
     const places = S.teach(both[id], S.recipes.banks()).model, more = S.teach(places, laterLesson('scale', { choice: 'more' }).recipe), same = S.teach(places, laterLesson('scale', { choice: 'same' }).recipe);
     for (const p of more.probes) assert.equal(p.after.word, p.target, id);

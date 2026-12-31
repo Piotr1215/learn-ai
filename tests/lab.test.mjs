@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { course } from '../js/course.js';
 import { training } from '../js/data.js';
-import { chain, chainStep, customers, draw, follows, height, join, learnTaste, letters, mark, prefers, says, slope, twoLayers } from '../js/lab.js';
+import { chain, chainStep, draw, follows, height, join, learnTaste, letters, mark, prefers, slope } from '../js/lab.js';
 
 const near = (a, b, within = 0.005) => assert.ok(Math.abs(a - b) < within, `${a} is not ${b}`);
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
@@ -31,15 +31,7 @@ test('the hill has a floor, and walking against the slope gets there', () => {
   assert.ok(height(weight, training) < height(weight - 1, training) && height(weight, training) < height(weight + 1, training));
 });
 
-test('no single neuron learns the wrapping rule, two layers do', () => {
-  const right = (rule) => customers.filter((c) => rule([c.paper, c.bag]) === c.wrap).length;
-  let best = 0;
-  for (let a = -6; a <= 6; a += 0.5) for (let b = -6; b <= 6; b += 0.5) for (let lean = -6; lean <= 6; lean += 0.5) best = Math.max(best, right((clues) => says([a, b, lean], clues)));
-  assert.equal(best, 3);
-  assert.equal(right((clues) => twoLayers([1, 1, -0.5], [1, 1, -1.5], [1, -2, -0.5], clues)), 4);
-});
-
-test('the walk back gives the sensitivities and the step that lesson 13 names', () => {
+test('the walk back gives the sensitivities and the step that the backpropagation lesson names', () => {
   const net = { clue: 2, first: 3, second: 0.5, target: 5 };
   const { middle, guess, loss, sensitivity } = chain(net);
   assert.deepEqual([middle, guess, loss], [6, 3, 4]);
@@ -82,7 +74,7 @@ const files = ['part1', 'history', 'part2', 'part3', 'part4', 'part5', 'part6', 
 const lessons = (await Promise.all(files.map((f) => import(`../js/lessons/${f}.js`)))).flatMap((m) => Object.values(m));
 
 test('every lesson has all its parts and one right answer', async () => {
-  assert.equal(lessons.length, 34);
+  assert.equal(lessons.length, 33);
   assert.equal(new Set(lessons.map((l) => l.slug)).size, lessons.length);
   for (const l of lessons) {
     for (const part of ['title', 'question', 'task', 'done']) assert.ok(l[part], `${l.slug} has no ${part}`);
@@ -139,14 +131,14 @@ test('the lessons on steps and on new examples say what is worked out', async ()
   assert.deepEqual([right(training, (p) => recall(p).onCall), right(unseen, (p) => recall(p).onCall)], [8, 5]);
 });
 
-test('the words for lesson 30 are counted here, and the model is right for one of ten', () => {
+test('the words for the lesson on uneven skills are counted here, and the model is right for one of ten', () => {
   const { words } = JSON.parse(readFileSync(new URL('../data/letters.json', import.meta.url)));
   const said = ({ count }) => Number(count.match(/\d+/g).at(-1));
   assert.deepEqual(words.filter((w) => said(w) === w.word.split(w.letter).length - 1).map((w) => w.word), ['shop']);
   for (const w of words) { assert.equal(w.pieces.join(''), w.word); assert.match(w.sentence.toLowerCase(), new RegExp(w.word)); }
 });
 
-test('the answers of lesson 25 come from the same model as the others', () => {
+test('the answers of the fine-tuning lesson come from the same model as the others', () => {
   const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
   const [sheets, answers] = [load('sheets'), load('answers')];
   assert.equal(sheets.revision, answers.models[sheets.model]);

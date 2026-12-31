@@ -80,13 +80,8 @@ test('lesson slugs keep the same examples when the curriculum is reordered', () 
   }
 });
 
-test('the wrapping example keeps a conflicting choice from starting', () => {
-  const original = execute(mod, examples.layer.code);
-  assert.equal(original.ok, true);
-  assert.match(original.text, /paper: 0 bag: 0 start: False/);
-  assert.match(original.text, /paper: 1 bag: 0 start: True/);
-  assert.match(original.text, /paper: 0 bag: 1 start: True/);
-  assert.match(original.text, /paper: 1 bag: 1 start: False/);
-  const changed = execute(mod, examples.layer.code.replace('penalty = 2', 'penalty = 0'));
-  assert.match(changed.text, /paper: 1 bag: 1 start: True/);
+test('one weight for “not” gets half of the messages wrong, and the pairs get all of them right', () => {
+  const { code, swap } = examples.layer;
+  assert.equal(execute(mod, code).text.match(/wrong/g).length, 2);
+  assert.doesNotMatch(execute(mod, code.replace(...swap)).text, /wrong/);
 });

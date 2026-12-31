@@ -28,7 +28,7 @@ export const library = {
     '## Checking the corpus',
     'The text left for pretraining is called the ==corpus==. The filter counted words in common with each page you labelled. A pickup notice looked like a menu because it started with links. Removing just those lines can save the useful part.',
     'Open the file you made. It uses [JSON Lines](jsonlines), a way of storing one page per line. Each line has a field called text. ==Only what’s inside that field goes to the tokenizer==, a program that [turns the text into numbers](traininputs). The English translation of the opening notice was there to help you. The file keeps the French original.',
-    `The final check searched your file for the opening days and pickup time. In lesson ${numberOf('pieces')} you’ll see how a program splits text into pieces. In lesson ${numberOf('route')} the word counter can learn the pickup time from your file if you stay in this tab.`,
+    `The final check searched your file for the opening days and pickup time. In lesson ${numberOf('pieces')} you’ll see how a program splits text into pieces.`,
     '## The end of its knowledge',
     'For training, a program can join the pages into one long stream of pieces and cut it into sections that fit the model. What the model will know about the world at this stage, it picks up in there. It can also put clues together and work out something that no page says. ==A training cutoff tells you when this collection stopped growing.== To work with a later event the model needs another source, such as a news report in the chat.',
   ],
@@ -51,6 +51,7 @@ export const library = {
   words: [
     ['Training data', 'The texts a model learns from. In this course we call them the library.'],
     ['Corpus', 'The collection of texts you keep for a model to read.'],
+    ['Label', 'The answer that a person gives for an example, such as “keep” or “leave out”.'],
     ['Deduplication', 'Finding and removing repeated copies of the same text.'],
     ['Knowledge cutoff', 'The date after which nothing was added to the library.'],
   ],

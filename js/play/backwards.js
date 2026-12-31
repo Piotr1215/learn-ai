@@ -126,7 +126,7 @@ export const blame = {
       board: look(copiers(net) + returnPath(true)) + go('apply','step','Let the optimiser adjust both copiers') + notes(net),
       hint: 'Backpropagation · no weights changed yet',
       head: 'One signal does two jobs.',
-      copy: `<p>${s.sent === 'half' ? 'You sent half the signal back. That matches the paper test.' : s.sent === 'whole' ? 'You passed the whole signal back. That would credit A for paper B cuts away.' : 'You doubled the signal. That would make sense if B doubled the extra paper. Here B halves it.'} Each extra bit in the middle helps half as much as an extra bit at the end.</p><p>We reused the result at B to reach A. These effects on the loss form the <b>gradient</b>. The optimiser can now use them.</p>`,
+      copy: `<p>${s.sent === 'half' ? 'You sent half the signal back. That matches the paper test.' : s.sent === 'whole' ? 'You passed the whole signal back. That would credit A for paper B cuts away.' : 'You doubled the signal. That would make sense if B doubled the extra paper. Here B halves it.'} Each extra bit in the middle helps half as much as an extra bit at the end.</p><p>Making the strip was the <b>forward pass</b>. Sending the signal back is the <b>backward pass</b>. We reused the result at B to reach A. These effects on the loss form the <b>gradient</b>. The optimiser can now use them.</p>`,
     };
     if (s.at === 2) return { ...base,
       goal: 'The dotted mark shows the old length. Both weights changed at once.',

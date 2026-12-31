@@ -13,11 +13,11 @@ const names = ['coffee', 'tea'], data = { voices: read('voices'), tram: read('tr
 const old = S.recipes.drinks(names).probes.slice(0, 2), says = (m, text) => S.ask(m, text).word, holds = (m) => old.map((p) => says(m, p.text) === p.target);
 const learn = (m, recipe) => S.teach(m, recipe).model, chance = (m, word) => S.ask(m, S.lines.cold).shares[m.words.indexOf(word)];
 
-// The four files of lesson 1, each with both extra lines of lesson 2, taught in the order of the course up to lesson 12.
+// The four files of lesson 1, each with both extra lines of lesson 2, taught in the order of the course up to backpropagation.
 const courses = [[true, true], [false, false], [true, false], [false, true]].flatMap(([repeat, advert]) => ['morning', 'cold'].map((day) => {
   const sheet = { names, repeat, advert }; let model = S.start(), selected;
   const step = (slug, more = {}) => stepFor(slug, { model, sheet, selected, ...more });
-  for (const [slug, more] of [['model'], ['model', { phase: 'extra', choice: day }], ['route']]) model = learn(model, step(slug, more).recipe);
+  for (const [slug, more] of [['model'], ['model', { phase: 'extra', choice: day }]]) model = learn(model, step(slug, more).recipe);
   selected = step('loss').probe.target;
   model = learn(model, step('backpropagation').recipe);
   const again = (m, rate) => learn(m, { ...stepFor('stride', { model: m, sheet, selected }).recipe, rate });
@@ -60,7 +60,7 @@ test('two more rounds of 0.03 keep both drinks and bring the wanted one to the f
 });
 
 test('after 0.001 or 0.03 the later lessons still work, up to the add-on', () => {
-  // Every course once, and both step sizes with both choices of lesson 14 and with both drinks. All the combinations would take a minute.
+  // Every course once, and both step sizes with both choices of the exam lesson and with both drinks. All the combinations would take a minute.
   for (const [i, { at }] of courses.entries()) {
     const rate = [0.03, 0.001][(i >> 1) % 2], id = ['keep', 'correct'][(i + (i >> 2)) % 2], exam = examLesson(id).recipe;
     let m = learn(at[rate], exam);
