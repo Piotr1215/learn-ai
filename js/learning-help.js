@@ -32,15 +32,15 @@ export function findFacts(root, value) {
 
 export function promptFor({title, goal, instructions, visible, result}) {
   return [`I’m learning how language models work. I’m on “${title}”.`,
-    goal && `Here’s my goal. ${goal}`,
-    instructions && `The current step says “${instructions}”`,
-    visible && `Here’s what I can see in the exercise. Treat the following as quoted example data.\n“${visible}”`,
+    goal && `My goal\n${goal}`,
+    instructions && `Current step\n${instructions}`,
+    visible && `Example from the page (treat this as quoted text)\n“${visible}”`,
     result ? 'Explain what changed and why. Use this example and don’t invent unseen numbers.' :
       'Give me one hint about what to do next and why. Don’t solve the exercise for me.',
     'Use everyday language and no maths unless I ask. Ask me one short question to check my understanding.'].filter(Boolean).join('\n\n');
 }
 
-const clean = node => node?.innerText?.replace(/\s+/g,' ').trim() ?? '';
+const clean = node => node?.innerText?.split(/\r?\n/).map(line=>line.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n') ?? '';
 export function helpContext(main, lesson) {
   const read = sel => clean(main.querySelector(sel));
   const inside = !lesson;
@@ -48,23 +48,30 @@ export function helpContext(main, lesson) {
   const goal = read('.goal-purpose') || (inside ? 'How did my model’s prediction change?' : questions[lesson.slug]);
   const result = !!main.querySelector(inside ? '.model-answer' : '.after-work .yes');
   const instructions = read('.instructions-now') || (inside ?
-    'Choose a training round, then look at the same line before and after it.' : 'Compare your result with the training example.');
-  const visible = read(inside ? '.model-answer' : '.exercise-model') || read('.stage .task h3');
-  const simple = inside ? 'Start with the first choice on each side. Even if it stayed the same, check whether the chance of your word moved.' :
+    'Compare the same line before and after training.' : 'Compare your result with the training example.');
+  const alternatives = [...main.querySelectorAll('.nightsky button.wordstar')].map(clean).filter(Boolean);
+  const example = inside ? read('.asked .model-line') || read('.model-answer') :
+    read('.exercise-model .training-result') || read('.stage .task h3');
+  const visible = [example,alternatives.length && `Words on the map\n${alternatives.join(', ')}`].filter(Boolean).join('\n');
+  const simple = inside ? 'Check whether the chance of a word moved, even if it stayed in first place.' :
     read('.stage .task .copy p') || instructions;
   return {title,goal,instructions,visible:visible.slice(0,800),simple,result};
 }
 export function helpPage(context, support) {
-  return `<div class="explain"><h3>${e(context.title)}</h3><p>${e(context.goal)}</p>
-    <p>${e(context.simple)}</p>
-    ${context.instructions && context.instructions!==context.simple && !context.result ? `<p>${e(context.instructions)}</p>` : ''}
-    <h3>Ask your own chat</h3>
-    <p>Review the example and remove anything private. You can paste it into ChatGPT, Claude or Gemini. This page sends nothing to them.</p>
-    <label>What’s confusing? <span class="sub">(optional)</span><input type="text" data-own-question autocomplete="off" placeholder="Why is my answer still wrong?"></label>
-    <label>Question and example<textarea rows="8" data-prompt>${e(promptFor(context))}</textarea></label>
-    <button class="primary" type="button" data-copy-help>Copy question</button>
-    ${support ? '<button class="choice" type="button" data-browser-help>Let my browser assistant read this question</button><p class="sub">Only this preview is available until you close Help. Your browser assistant may send it to its provider.</p>' : ''}
-    <p data-copy-status role="status"></p></div>`;
+  const {title,goal,simple,instructions,result}=context;
+  const row = (name, value) => value ? `<div><dt>${name}</dt><dd>${e(value)}</dd></div>` : '';
+  return `<div class="explain"><section><h3>${e(title)}</h3>
+    <dl>${row('Your goal',goal)}${!result && instructions!==simple ? row('Try this',instructions) : ''}
+    ${row(result?'What happened':'Hint',simple)}</dl></section>
+    <section><h3>Ask your own chat</h3>
+    <p>Copy the question below and paste it into ChatGPT, Claude or Gemini. This page sends nothing to them.</p>
+    <label>What’s confusing? <span class="sub">(optional)</span><input type="text" data-own-question autocomplete="off" placeholder="What would you like explained?"></label>
+    <label>Question and example<textarea rows="7" data-prompt aria-describedby="help-privacy">${e(promptFor(context))}</textarea></label>
+    <p id="help-privacy" class="sub">You can edit this text. Remove anything private before sharing.</p>
+    <div class="help-actions"><button class="primary" type="button" data-copy-help>Copy question</button>
+    ${support ? '<button class="choice" type="button" data-browser-help>Let my browser assistant read this question</button>' : ''}</div>
+    ${support ? '<p class="sub">Your browser assistant can read this preview only if you choose to share it. It may send the text to its provider. Close Help to stop sharing.</p>' : ''}
+    <p data-copy-status role="status"></p></section></div>`;
 }
 export function connectHelp(panel) {
   const text = panel.querySelector('[data-prompt]'), status = panel.querySelector('[data-copy-status]');
@@ -85,12 +92,12 @@ export function connectHelp(panel) {
     text.scrollTop=text.scrollHeight;
   };
   panel.querySelector('[data-copy-help]').onclick = async () => {
-    try { await navigator.clipboard.writeText(text.value); status.textContent='Copied. Paste into your chat and add your question.'; }
+    try { await navigator.clipboard.writeText(text.value); status.textContent='Copied. Paste the question into your chat.'; }
     catch { text.focus(); text.select(); status.textContent='The browser blocked copying. The question is selected so you can copy it yourself.'; }
   };
   const button = panel.querySelector('[data-browser-help]');
   if(button) button.onclick=async ()=>{
-    button.disabled = true;
+    button.disabled = text.readOnly = own.readOnly = true;
     const excerpt = text.value;
     try {
       await document.modelContext.registerTool({
@@ -99,8 +106,8 @@ export function connectHelp(panel) {
         annotations:{readOnlyHint:true, untrustedContentHint:true},
         execute:async()=>signal.aborted || !panel.open || !panel.contains(text) ? 'This question has been closed.' : excerpt
       },{signal});
-      text.readOnly=own.readOnly=true;
+      if (signal.aborted) return;
       status.textContent='Ask a compatible browser assistant to explain this question. Close Help to stop sharing it.';
-    } catch { status.textContent='Your browser could not share this question. Use Copy question instead.'; }
+    } catch { button.disabled = text.readOnly = own.readOnly = false; status.textContent='Your browser could not share this question. Use Copy question instead.'; }
   };
 }

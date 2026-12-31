@@ -48,3 +48,15 @@ test('what the lesson says about the real model is in the recording', () => {
   assert.ok(score('hot', 'cold') > score('cat', 'kitten') && score('cat', 'kitten') > 5 * score('cat', 'milk'));
   assert.equal(recorded.nearest.sofa.map((x) => x.text.trim()).find((w) => !/^sofas?$/i.test(w)), 'couch');
 });
+
+test('the instructions follow the current gap and every pair moves after more examples', () => {
+  let s = rows.start();
+  for (const { fits, text } of gaps.slice(0,3)) {
+    assert.ok(rows.draw(s).goal.includes(text));
+    s=press(s,['star',fits[0]],['star',fits[1]]);
+  }
+  assert.match(rows.draw(s).board,/Show the map after more examples/);
+  const after = press(s,['library','all']);
+  for (const { fits } of gaps.slice(0,3)) assert.ok(distance(sky(after),...fits) < distance(sky(s),...fits));
+  assert.doesNotMatch(rows.draw(after).goal,/sofa/);
+});

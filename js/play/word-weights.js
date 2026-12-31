@@ -49,27 +49,12 @@ function teach(s) {
       <p class="sub" id="drink-note">${issue || 'The highlighted words are the two clues.'}</p>
       ${submit('train', 'Train on my examples', !issue)}</form>${voices(s, '')}`,
     hint: local, head: 'Both weights are 0.',
-    copy: '<p>A <b>weight</b> is a number. It says how strongly a word pushes the model towards an answer.</p><p>The two weights here start at zero.</p><p class="sub">Your tiny language model also practises four variations with your drinks, so it can learn the words around each clue.</p>'
+    copy: '<p>A <b>weight</b> is a number. A longer bar means the word has a stronger influence on the answer.</p><p>The two weights here start at zero.</p><p class="sub">Your tiny language model also practises four variations with your drinks, so it can learn the words around each clue.</p>'
   };
 }
 
-// The mouth of each horn grows in proportion to the magnitude of the weight.
-// Only the waves respond when a clue enters or leaves the current sentence.
-function speaker(size) {
-  return `<svg class="drink-horn" viewBox="0 0 160 60" aria-hidden="true" style="--volume:${size || .3}">
-    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M5 30H36" stroke="var(--edge)" stroke-width="3"/><circle cx="6" cy="30" r="4.25" fill="var(--horn)"/>
-      <rect x="28" y="21" rx="4" width="21" height="18" fill="var(--horn)"/>
-      <g class="drink-cone"><path d="M43 23Q63 22 82 13V47Q63 38 43 37Z" fill="var(--horn)"/>
-        <ellipse cx="82" cy="30" rx="6" ry="17" fill="#FFF9DF"/>
-        <path d="M82 21Q89 30 82 39" stroke-width="3.5" fill="none"/></g>
-    </g>
-    <g class="drink-rings" fill="none" stroke="var(--act)" stroke-width="3" stroke-linecap="round">
-      <path d="M98 23Q104 30 98 37"/><path d="M113 20Q122 30 113 40"/><path d="M130 16Q143 30 130 44"/>
-    </g>
-    <path class="drink-muted" d="M111 22L127 38M111 38L127 22" fill="none" stroke="var(--muted)" stroke-linecap="round" stroke-width="3"/>
-  </svg>`;
-}
+// The longest bar is the strongest possible weight after the extra example.
+const strength = size => `<span class="weight-track" aria-hidden="true"><i style="width:${100 * size / 1.5}%"></i></span>`;
 // Show the size and the direction. A plus or minus sign would look like a mark
 // for good or bad, but it only says which of the two drinks the word favours.
 const amount = n => n ? String(+Math.abs(n).toFixed(1)) : '0';
@@ -77,15 +62,15 @@ const untold = s => trainKeyboard(initials, examples.map((text,i) => [text,s.dri
 function voices(s, text) {
   const before = s.trained === null ? initials : untold(s);
   const { active, pick } = suggest(s.weights, text);
-  const speakers = s.weights.map((weight, i) => {
+  const bars = s.weights.map((weight, i) => {
     const size = Math.abs(weight);
     const from = Math.abs(before[i]), grew = size !== from;
     return `<div class="voice${active[i] ? ' heard' : ''}${active[i] && i === pick ? ' leads' : ''}${size>1?' louder':''}">
-      <b>${clues[i]}</b><span>${speaker(size)}<small>Weight <b class="weight">${grew ? `<s>${amount(from)}</s> → ` : ''}${amount(size)}</b>${text && !active[i] ? '<br>Not in this message' : ''}</small></span>
-      <strong>${size ? `<small>towards</small> ${escape(s.drinks[weight > 0 ? 0 : 1])}` : '<small>no push yet</small>'}</strong>
+      <b>${clues[i]}</b><span>${strength(size)}<small>Weight <b class="weight">${grew ? `<s>${amount(from)}</s> → ` : ''}${amount(size)}</b>${text && !active[i] ? '<br>Not in this message' : ''}</small></span>
+      <strong>${size ? `<small>towards</small> ${escape(s.drinks[weight > 0 ? 0 : 1])}` : '<small>No preference</small>'}</strong>
     </div>`;
   });
-  return `<div class="voice-map" role="group" aria-label="Each word, its weight and the drink it pushes towards">${speakers.join('')}</div>`;
+  return `<div class="voice-map" role="group" aria-label="Each word, its weight and the drink it pushes towards">${bars.join('')}</div>`;
 }
 const preview = (s, text) => {
   const { pick, active } = suggest(s.weights, text);

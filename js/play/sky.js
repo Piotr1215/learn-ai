@@ -22,7 +22,7 @@ export const distance = (places, a, b) => Math.hypot(places[a][0] - places[b][0]
 const between = (places, list) => [0, 1].map((i) => list.reduce((n, w) => n + places[w][i], 0) / list.length);
 export function sky(s) {
   let places = start;
-  gaps.slice(0, s.filled).forEach(({ fits }, i) => { places = pull(places, fits, i < 3 && !s.library ? 0.5 : 1); });
+  gaps.slice(0, s.filled).forEach(({ fits }, i) => { places = pull(places, fits, i < 3 && !s.library ? 0.3 : 1); });
   const pets = between(places, ['cat', 'kitten']), game = places.racket;
   if (s.read.length === 2) places = { ...places, bat: [(pets[0] + game[0]) / 2 + 2, (pets[1] + game[1]) / 2 - 2] };
   else if (s.read[0] === 'cave') places = { ...places, bat: [pets[0] + 19, pets[1] + 4] };
@@ -50,23 +50,28 @@ const gapped = (i, words) => `<p class="walknote">${gaps[i].text.replace('…', 
 const wrong = (i, word) => `“${filled(i, word)}” Would anybody write that?`;
 
 function fill(s) {
-  const goal = 'Build a map for autocomplete. Pick two stars that could fill the same gap. Watch where they move.';
-  if (s.filled === 3) return { goal, board: look(night(s, { ties: [0, 1, 2].map(pair) }) + said(s.library ? 'The three pairs are close neighbours now.' : 'Three pairs have moved towards each other.')) + (s.library ? go('step', '1', 'Try a sentence about the kitten') : go('library', 'all', 'Let the sky read a whole library')),
-    hint: s.library ? 'Nobody has explained a word' : 'Each gap pulled a little', head: s.library ? 'Groups have formed.' : 'Three pairs are on the move.',
-    copy: s.library ? '<p>Animals, things on wheels, drinks. You never said what a word means. You only said where it can stand.</p><p>Look for “milk” and “cat”. They often turn up in one sentence, and yet they’re far apart. No gap takes both of them.</p>' : '<p>One sentence doesn’t move a star far. A library has many thousands of gaps, and each one pulls a little.</p>' };
+  const goal = s.filled < 3
+    ? `Pick ${s.pick ? 'one more word that fits' : 'two words that fit'} “${gaps[s.filled].text}”`
+    : s.library ? 'Compare the three pairs, then try a sentence about the kitten.' : 'Show more examples and watch the distance between the words in each pair.';
+  if (s.filled === 3) return { goal,
+    board: look(night(s, { ties: [0, 1, 2].map(pair) }) + said(s.library ? 'All three pairs moved closer together.' : 'Three pairs have moved towards each other.')) +
+      (s.library ? go('step', '1', 'Try a sentence about the kitten') : go('library', 'all', 'Show the map after more examples')),
+    hint: 'An illustrated word map', head: s.library ? 'All three pairs moved closer.' : 'Each pair fits a second sentence.',
+    copy: s.library ? '<p>You grouped words by how people use them. A cat and a kitten can both sleep on a sofa or chase a ball.</p><p>“Cat” and “milk” often appear together, but they rarely fill the same gap. Find them on the map.</p>'
+      : '<p>The <b>cat</b> or <b>kitten</b> chased a ball.</p><p>The <b>car</b> or <b>bus</b> stopped at a red light.</p><p>I took a sip of <b>tea</b> or <b>milk</b>.</p>' };
   const i = s.filled, last = i && pair(i - 1);
   return { goal, board: look(gapped(i, s.pick) + night(s, { act: 'star', lit: s.pick ? [s.pick] : [], ties: gaps.slice(0, i).map((g) => g.fits) })),
-    hint: 'A model sky · invented examples', head: s.miss ? wrong(i, s.miss) : s.pick ? `“${s.pick}” fits. Which other star does, too?` : last ? `“${last[0]}” and “${last[1]}” have come closer.` : 'Which two words fit the gap?',
-    copy: s.miss ? '<p>Read the sentence with another word in it.</p>' : last && !s.pick ? '<p>They fit the same gap, so the sky has pulled them together. Here’s the next sentence.</p>' : '<p>Read the sentence with each word in the gap. Words that fit are drawn towards each other.</p>' };
+    hint: 'An illustrated word map', head: s.miss ? wrong(i, s.miss) : s.pick ? `“${s.pick}” fits. Which other star does, too?` : last ? `“${last[0]}” and “${last[1]}” have come closer.` : 'Which two words fit the gap?',
+    copy: s.miss ? '<p>Read the sentence with another word in it.</p>' : last && !s.pick ? '<p>They fit the same gap, so they moved closer on the map. Try the next sentence.</p>' : '<p>Read the sentence with each word in the gap. Words that fit are drawn towards each other.</p>' };
 }
 
 function borrow(s) {
   const board = (end) => look(night(s, { lit: ['cat', 'kitten'], ties: [pair(0)] }) + notes(['A note from the library', 'The cat drinks milk.'], ['Nobody has written this yet', `The kitten drinks ${end}`]));
   const goal = 'Use the map to predict what comes after “The kitten drinks”.';
   if (!s.guess) return { goal, board: board('…') + `<div class="row">${choice('guess', 'milk', 'milk')}${choice('guess', 'diesel', 'diesel')}${choice('guess', 'none', 'nothing, no note says it')}</div>`,
-    hint: 'No note says what kittens drink', head: 'What will a model with this sky write?', copy: '<p>It learns from the note about the cat. Then it has to go on from “kitten”.</p>' };
-  return { goal, board: board('<mark>milk</mark>.') + go('step', '2', 'Read the next note'), hint: 'What’s learned for one star helps its neighbour', head: 'The kitten drinks milk.',
-    copy: `<p>${s.guess === 'milk' ? 'You trusted the neighbourhood.' : s.guess === 'none' ? 'The sky can use the cat’s example even without a note about kittens.' : 'The diesel belongs to the bus, and that’s on the other side of the sky.'} The sky uses its nearest neighbour, the cat. Your model gives each word a list of numbers called a <b>vector</b>. The list it learns for a word is its <b>embedding</b>. Similar lists can help it make similar guesses.</p><p>One example can now help with a sentence the model has never seen.</p>` };
+    hint: 'No note says what kittens drink', head: 'Which ending does the map suggest?', copy: '<p>It learns from the note about the cat. Then it has to go on from “kitten”.</p>' };
+  return { goal, board: board('<mark>milk</mark>.') + go('step', '2', 'Read the next note'), hint: 'Using a similar word', head: 'The kitten drinks milk.',
+    copy: `<p>${s.guess === 'milk' ? 'You used the example about the cat.' : s.guess === 'none' ? 'The note about the cat gives us a clue.' : 'The bus drinks diesel in these examples.'} On this map, the closest word to “kitten” is “cat”. Your model gives each word a list of numbers called a <b>vector</b>. The list it learns for a word is its <b>embedding</b>. Similar lists can help it make similar guesses.</p><p>One example can now help with a sentence the model has never seen.</p>` };
 }
 
 function opposites(s) {
@@ -84,11 +89,11 @@ function opposites(s) {
 function bat(s) {
   const both = s.read.length === 2, one = s.read[0];
   const board = look(night(s, { lit: ['bat'], ties: both ? [['bat', 'cat'], ['bat', 'racket']] : one ? [['bat', one === 'cave' ? 'kitten' : 'racket']] : [] }) + (one ? notes(...s.read.map((x) => [both ? 'Pulls from one side' : 'This note pulls', reads[x]])) : ''));
-  if (both) return { goal: 'One word, two meanings. Which clue in each note tells you what “bat” means?', done: true, why: 'Now train your own model. It will read what the cat and the bus drink. Can it finish “The kitten drinks” without practising that line?', board: board + more('Look into the sky of a real model', '<p>We looked up some of these words in Qwen3 0.6B. “Hot” and “cold” are even closer there than “cat” and “kitten”. “Cat” and “milk” are far apart. The nearest star to “sofa” that isn’t just another form of it is “couch”.</p>'),
+  if (both) return { goal: 'One word, two meanings. Which clue in each note tells you what “bat” means?', done: true, why: 'Now train your own model. It will read what the cat and the bus drink. Can it finish “The kitten drinks” without practising that line?', board: board + more('Compare with a real model', '<p>We looked up some of these words in Qwen3 0.6B. “Hot” and “cold” are even closer there than “cat” and “kitten”. “Cat” and “milk” are far apart. The nearest star to “sofa” that isn’t just another form of it is “couch”.</p>'),
     hint: 'Each star has one place', head: 'The bat hangs in between.',
     copy: '<p>The star is the same in both notes. “Cave” suggests an animal. “Ball” suggests a piece of sports equipment.</p><p><b>The starting place a model learns for a piece of text is its embedding.</b> Training moves it when doing so helps the model predict. The model still needs a way to use the words around it.</p>' };
   return { goal: 'One star is left. Two notes mention it.', board: board + `<div class="row">${Object.entries(reads).filter(([x]) => x !== one).map(([x, words]) => choice('read', x, `“${words}”`)).join('')}</div>`,
-    hint: 'Press a note to let it pull', head: !one ? 'Where does “bat” belong?' : one === 'cave' ? 'The bat flies to the animals.' : 'The bat goes to the racket.', copy: one ? '<p>That looks right. Now read the other note.</p>' : '<p>Choose the note that the sky reads first.</p>' };
+    hint: 'Press a note to let it pull', head: !one ? 'Where does “bat” belong?' : one === 'cave' ? 'The bat flies to the animals.' : 'The bat goes to the racket.', copy: one ? '<p>That looks right. Now read the other note.</p>' : '<p>Choose a sentence. Watch where “bat” moves on the map.</p>' };
 }
 
 export const rows = {

@@ -10,9 +10,9 @@ export const rows = {
   title: 'Embeddings: a place for every word',
   question: 'Can a kitten borrow what we learned about cats?',
   where: [`The tokenizer gives “cat” and “kitten” different numbers. Those numbers tell us nothing about what cats and kittens have in common. How could a model learn that from sentences?`],
-  idea: ['Imagine a sky in which every word is a star. At first the stars hang anywhere. What would have to happen so that “kitten” moves to “cat”, if nobody may tell the sky what the words mean?'],
+  idea: ['“The cat sleeps on the sofa.” Replace “cat” with “kitten” and the sentence still works. If two words fit many of the same sentences, could we use what we learn about one to predict what comes after the other?'],
   task: 'Put words on a map by finding pairs that fit the same sentence. Can the model use what it learned about cats?',
-  done: 'You arranged a sky by filling gaps. It helped the kitten, it put opposites side by side, and it had only one place for a word with two meanings.',
+  done: 'You grouped words by where they fit in a sentence. That put some opposites together and left one place for a word with two meanings.',
   short: 'Every piece has its own row of numbers. Pieces used in similar ways can develop similar rows.',
   happened: [
     '## A place for every piece',
@@ -33,7 +33,7 @@ export const rows = {
     '## The same row for every meaning',
     'The bat has one star, whether it flies or lies in a sports bag. “Bank” has one row, for the money and for the river. The row says what a word is like in general. ==What it means here depends on its neighbours in the sentence.==',
     '## Where the picture stops',
-    'Our sky is small and flat, and we drew it from a few sentences. In a flat sky a star has room for only a few neighbours. ==With 1,024 directions, a word can be close to one group in one way and to another group in a different way.==',
+    'Our map is small and flat, and we drew it from a few sentences. On a flat map a star has room for only a few neighbours. ==With 1,024 directions, a word can be close to one group in one way and to another group in a different way.==',
   ],
   real: [
     facts(['1,024', 'numbers in each row of Qwen3 0.6B'], ['151,936', 'rows in the table']),

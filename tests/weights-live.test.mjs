@@ -32,8 +32,9 @@ test('training is a deliberate action on two different examples and changes a lo
   assert.deepEqual(trainKeyboard([0,0], [[keyboard.examples[0],'tea'],[keyboard.examples[1],'coffee']],keyboard.drinks),[-1,1]);
 });
 
-test('the horn keeps its learned size when a clue falls silent and comes back', () => {
-  const size = s => [...draw(s).board.matchAll(/style="--volume:([\d.]+)"/g)].map(m=>Number(m[1]));
+test('a bar keeps its learned size when a clue leaves the message and comes back', () => {
+  const size = s => [...draw(s).board.matchAll(/style="width:([\d.]+)%"/g)].map(m=>Number(m[1])*1.5/100);
+  assert.deepEqual(size(first),[0,0]);
   for (const [i,clue] of keyboard.clues.entries()) {
     const trained = act(tie, 'teach', clue);
     const quiet = act(trained, 'message', keyboard.extra[1-i]);

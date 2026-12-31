@@ -55,6 +55,11 @@ try {
     };
     if (!view) await page.screenshot({path:join(folder,`${width}-opening.png`)});
     await save();
+    if (!view && slug==='rows') {
+      await page.locator('[data-go=help]').first().click();
+      await save('dialog[open]');
+      await page.keyboard.press('Escape');
+    }
     for (const { press } of route(view)) {
       if (!press) break;
       const [act, value, name] = press;

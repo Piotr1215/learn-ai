@@ -385,7 +385,11 @@ test('a learner can inspect or copy a question without a service, a secret, or a
   assert(text.includes('\n“<milk & tea>”'));
   assert.doesNotMatch(text,/\\n/);
   assert.match(text,/one hint/);
+  assert.ok(text.includes('My goal\nIs it closer?\n\nCurrent step\nTry both.'));
+  assert.ok(promptFor({...input,visible:'cat\nkitten'}).includes('“cat\nkitten”'));
   const plain=helpPage(input,false);
+  assert.match(plain,/<dt>Try this[\s\S]+<dt>Hint[\s\S]+<section><h3>Ask your own chat/);
+  assert.match(plain,/paste it into ChatGPT/);
   assert.match(plain,/&#60;milk &#38; tea&#62;/);
   assert.doesNotMatch(plain,/data-browser-help|<script|https?:\/\//);
   assert.match(helpPage(input,true),/data-browser-help/);
