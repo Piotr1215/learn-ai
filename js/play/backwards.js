@@ -1,155 +1,152 @@
-// The forward experiment and the reverse calculation are independent.
-// The same physical scale is used for every strip, even after the swap.
-import { chain, chainStep } from '../lab.js';
-import { choice, go, look, more } from '../kit.js';
-import { number } from '../html.js';
+// All three highlighted connections come from the reader's model. Compare a
+// separate numerical check with the slopes used by the real training step.
+import { choice, count, go, look, more } from '../kit.js';
+import { escape } from '../html.js';
+import { SIZE, start } from '../shared-model.js';
+import { animalStart } from '../model-animals.js';
+import { display } from '../model-path.js';
+import { prediction } from '../model-history.js';
+import { backwards, contributions, wrongness, coordinate, weightName } from '../model-evidence.js';
 
-export const net = { clue: 2, first: 3, second: 0.5, target: 5 };
-export const reversed = { ...net, first: net.second, second: net.first };
-const increment = 0.01;
-const name = { first: 'Copier A', second: 'Copier B', same: 'Same effect' };
-const path = ['Make a longer copy', 'Follow the change', 'Work backwards', 'Swap the weights'];
-const fmt = value => number(value, 2).replace(/\.00$|(?<=\.\d)0$/g, '');
-const sizes = n => `${fmt(n)} cm`;
-const alternatives = act => `<div class="row">${Object.entries(name).map(([v,n]) => choice(act, v, n)).join('')}</div>`;
-const current = chain(net);
-const corrected = chainStep(net,0.01);
-const after = chain(corrected);
+const probe = {text:'The cat is',target:'purring'};
+const endings = ['purring','barking'];
+const path = ['Test a weight', 'Find the other slopes', 'Check what changed'];
+const direction = x => x<0 ? 'Increase' : x>0 ? 'Decrease' : 'No change';
+const fmt = n => Number.isFinite(n) ? n.toPrecision(5) : 'too large to display';
+const checked = (s,id) => s.first===id || s.both;
 
-export function measure(job, key) {
-  const base = chain(job);
-  const moved = chain({ ...job, [key]: job[key] + increment });
-  return { middle: moved.middle - base.middle, change: moved.guess - base.guess, final: moved.guess };
+// The two final weights multiply the same signal, as in the previous
+// lesson. Pick the strongest input, never a hard-coded row or sign.
+export function inspectStep(model) {
+  const net=animalStart(model), guess=prediction(net,probe);
+  const {slope,total,changed}=backwards(net,probe);
+  const strongest=contributions(net,guess,probe.target).reduce((a,b)=>Math.abs(a.input)>=Math.abs(b.input)?a:b);
+  const link=(table,index)=>({table,index,slope:slope[table][index]});
+  const output=word=>link('say',strongest.row*net.words.length+net.words.indexOf(word));
+  const from=net.words.indexOf('cat')*SIZE;
+  let cat=from;
+  for(let i=from+1;i<from+SIZE;i++) if(Math.abs(slope.word[i])>Math.abs(slope.word[cat])) cat=i;
+  return {total,changed,signal:strongest.input,guess,links:{purring:output('purring'),barking:output('barking'),cat:link('word',cat)}};
+}
+export function measureWeight(model,{table,index}) {
+  const net=animalStart(model), gap=0.0001;
+  const loss=amount=>{
+    const row=net.weights[table].slice();
+    row[index]+=amount;
+    return wrongness(prediction({...net,weights:{...net.weights,[table]:row}},probe).target);
+  };
+  return (loss(gap)-loss(-gap))/(2*gap);
 }
 
-const length = n => (n * 100 / 7).toFixed(3) + '%';
-function copiers(job, mode = '') {
-  const { middle, guess } = chain(job);
-  const steps = [['Original',job.clue],['A',middle],['B',guess]];
-  const labels = mode === 'new' ? ['','Grows a bit more','Shrinks less'] :
-    job.first > job.second ? ['','Triples','Halves'] : ['','Halves','Triples'];
-  const old = [net.clue,current.middle,current.guess];
-  return `<figure class="print-run ${mode}" style="--finish:${length(job.target)}">
-    ${steps.map(([title,n],i) => `<div class="print-strip" style="--order:${i};--length:${length(n)};--old:${length(old[i])}">
-        <div><b>${title}</b> ${labels[i]}</div>
-        <div class="print-bed" role="img" aria-label="${sizes(n)}${i === 2 ? ', target ' + sizes(job.target) : ''}">
-          <i></i>${i === 2 ? '<span>Target</span>' : ''}${mode === 'new' && i === 2 ? '<small>Before</small>' : ''}
-        </div></div>`).join('')}
-    </figure>`;
+const fork = (back,join) => {
+  const merge=back!==join;
+  return `<svg class="signal-fork" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2" transform="${back?'translate(0 24) scale(1 -1)':''}">
+      ${merge?'<path d="M75 0V10H225V0M150 10V22m-6-6 6 6 6-6"/>':'<path d="M150 0V10M75 22V10H225V22M69 16l6 6 6-6M219 16l6 6 6-6"/>'}
+    </g></svg>`;
+};
+function diagram(s,net,work,after,tests) {
+  const back=s.at===2;
+  const row=key=>{
+    const link=work.links[key], {index,table,slope}=link;
+    const label=key==='cat'?'One input weight for “cat”':`Weight for “${key}”`;
+    const shown=back||checked(s,key);
+    let status='Direction unknown';
+    if(after) {
+      const was=net.weights[table][index],now=after.weights[table][index];
+      status=now>was?'↑ Increased':now<was?'↓ Decreased':'Unchanged';
+    } else if(shown) {
+      const d=back?slope:tests[key];
+      status=`${d<0?'↑ ':d>0?'↓ ':''}${direction(d)}`;
+    }
+    const proof=back && checked(s,key) && !after
+      ? (direction(tests[key])===direction(slope)?'<small>Matches your test</small>':'<small>Different from the test</small>'):'';
+    return `<div class="signal-weight${shown?' found':''}"><span>${label}</span><b>${status}</b>${proof}</div>`;
+  };
+  const costs=2*(s.both?2:s.first?1:0);
+  const summary=after?'One training step':back?`Backward pass · ${count(work.total)} slopes`:
+    costs?`${costs} extra guesses · ${costs/2} of ${count(work.total)} weights checked`:'Forward pass · one prediction';
+  return look(`<p class="target-line">The cat is <mark>purring</mark>.</p>
+    <div class="signal-map${back?' reverse':''}">${row('cat')}${fork(back,false)}
+    <div class="signal-split">${endings.map(row).join('')}</div>${fork(back,true)}
+    <div class="signal-end"><b>Loss on “purring”</b><span>${summary}</span></div></div>`);
 }
-const units = n => Math.round(n/increment);
-function tip(n) {
-  return `<span class="tip-change" role="img" aria-label="Extra length ${sizes(n)}">${'<i></i>'.repeat(units(n))}</span>`;
+function details(net,work,after,tests) {
+  const rows=Object.entries(work.links).map(([id,{table,index,slope}])=>{
+    const value=net.weights[table][index];
+    const label=weightName(net,table,...coordinate(net,table,index));
+    const measured=Object.hasOwn(tests,id)?` Your two tests estimated ${fmt(tests[id])}.`:'';
+    const moved=after?` Weight ${fmt(value)} became ${fmt(after.weights[table][index])}.`:'';
+    return `<li>${escape(label)}. Calculated slope ${fmt(slope)}.${measured}${moved}</li>`;
+  });
+  const loss=after?`<p>Loss went from ${fmt(wrongness(work.guess.target))} to ${fmt(wrongness(prediction(after,probe).target))}.</p>`:'';
+  return more('Follow the three weights',`<p>The drawing picks out three weights. Other paths connect them. The same signal, ${fmt(work.signal)}, reached both final weights. To find the slope for a weight, the program multiplies that signal by the slope for the word’s score. The two results have opposite signs when the signal and both score slopes are nonzero.</p>
+    <ul>${rows.join('')}</ul><p>The earlier weight for “cat” affects many scores. The calculation adds up the effects along every path from it to the loss. Of ${count(work.total)} weights, ${count(work.changed)} have a nonzero slope on this example.</p>${loss}`);
 }
-function comparison(job) {
-  return `<figure class="tip-glass"><figcaption>Under the magnifier · extra paper at the end</figcaption>${['first','second'].map(k =>
-    `<div><b>Nudge ${k === 'first' ? 'A' : 'B'}</b>${tip(measure(job,k).change)}</div>`).join('')}</figure>`;
-}
-function measurements(job) {
-  const a = measure(job,'first'), b = measure(job,'second');
-  return more('Read the ruler', `<p>Each test starts with ${sizes(job.clue)}. A multiplies by ${fmt(job.first)} and B by ${fmt(job.second)}. We add ${increment} to just one setting.</p>
-    <p>A alone adds ${sizes(a.middle)} in the middle, so the end gains ${sizes(a.change)}. B alone acts on ${sizes(chain(job).middle)} and adds ${sizes(b.change)} at the end.</p>`);
-}
-function notes(job) {
-  const { sensitivity:g, middle, guess } = chain(job);
-  return more('See the calculation', `<div class="sensitivity"><p>We square the distance from ${sizes(job.target)}. At ${sizes(guess)} the loss has slope <mark>${fmt(g.guess)}</mark>. A small increase in length reduces the loss.</p>
-    <p>At B · <mark>${fmt(g.guess)}</mark> × ${middle} = <b>${fmt(g.second)}</b></p>
-    <p>Back to the middle · <mark>${fmt(g.guess)}</mark> × ${job.second} = <b>${fmt(g.middle)}</b></p>
-    <p>At A · ${fmt(g.middle)} × ${job.clue} = <b>${fmt(g.first)}</b></p></div>`);
-}
-const returnOptions = { half:'Half as strong', whole:'Just as strong', double:'Twice as strong' };
-function returnPath(sent) {
-  const g = current.sensitivity;
-  const signal = (label,n) => `<div><b>${label}</b><span style="--signal:${Math.abs(n / g.second)*100}%" aria-hidden="true"></span></div>`;
-  return `<div class="return-strip ${sent ? 'sent' : ''}">
-      <div class="branch-input">The ribbon ends short</div>
-      <div class="branch-join">B</div>
-      <div class="branch-local">${signal('Effect at B',g.second)}<span>Acts on a long strip</span></div>
-      <div class="branch-up">${sent ? signal('Effect at A',g.first) : '<b>Back to A?</b>'}<span>${sent ? 'B halves any gain here' : 'What gets through B?'}</span></div>
-    </div>`;
-}
-const opinion = (key,right) => key === right ? `Your prediction held for ${name[key]}.` : key === 'same' ? 'You expected a tie.' : `You picked ${name[key]}, which had the smaller effect.`;
+
+const seed = () => ({at:0,first:'',both:false,decision:''});
+const decisions=['slopes','moved'];
 export const blame = {
-  puzzle: [
-    { commit: ['bet'], reveals: [{ text: 'B moves the end six times as far.', invented: true }] },
-    { commit: ['why'], reveals: [{ text: 'The chain rule', invented: true }] },
-    { commit: ['send'], reveals: [{ text: 'One signal does two jobs.', invented: true }] },
-    { commit: ['swap'], reveals: [{ text: 'Now A has the larger effect.', invented: true }] },
+  usesModel:true,
+  puzzle:[
+    {commit:['test'],reveals:[{text:'Two more guesses for one weight.',invented:true}]},
+    {commit:['trace'],reveals:[{text:'That is backpropagation',invented:true}]},
+    {commit:['decide'],reveals:[{text:'The optimiser uses',invented:true}]},
   ],
-  start: () => ({ at: 0, bet: '', why: '', sent: '', applied: false, swap: '' }),
-  act(s, act, value) {
-    if (!value) return s;
-    if (s.at === 0 && !s.bet && act === 'bet' && Object.hasOwn(name,value)) return { ...s, bet: value };
-    if (s.at === 0 && s.bet && act === 'why' && ['last','size'].includes(value)) return { ...s, at: 1, why: value };
-    if (s.at === 1 && act === 'trace') return { ...s, at: 2 };
-    if (s.at === 2 && !s.sent && act === 'send' && Object.hasOwn(returnOptions,value)) return { ...s, sent:value };
-    if (s.at === 2 && s.sent && !s.applied && act === 'apply') return { ...s, applied: true };
-    if (s.at === 2 && s.applied && act === 'reverse') return { ...s, at: 3 };
-    if (s.at === 3 && !s.swap && act === 'swap' && Object.hasOwn(name,value)) return { ...s, swap: value };
+  start:seed,
+  bookmark:s=>({selected:s.first,choice:s.decision,phase:s.both?'both':'one'}),
+  resumeRound(id,saved) {
+    if(id==='backpropagation' && endings.includes(saved?.selected) && decisions.includes(saved?.choice))
+      return {at:2,first:saved.selected,both:saved.phase==='both',decision:saved.choice};
+  },
+  act(s,action,value) {
+    if(action==='test' && s.at<2 && endings.includes(value) && !checked(s,value))
+      return {...s,first:s.first||value,both:Boolean(s.first),at:1};
+    if(action==='trace' && value==='back' && s.at===1) return {...s,at:2};
+    if(action==='decide' && decisions.includes(value) && s.at===2 && !s.decision) return {...s,decision:value};
     return s;
   },
-  draw(s) {
-    const base = { path, at:s.at, actions:'', done:false, hint:'Training · a paper model in your browser' };
-    if (!s.bet) return { ...base,
-      board: copiers(net,'feed') + '<p>Give each setting the same tiny nudge, one at a time. Which makes the final strip grow more?</p>' + alternatives('bet'),
-      head: 'The first copy goes through both machines.',
-      copy: 'A stretches the original. B shrinks everything A sends it. Look at how much paper each copier starts with. After you choose, we’ll make both copies and compare the tips.',
-    };
-    if (!s.at) return { ...base,
-      goal: 'Both copies started from the same settings. The little striped pieces show only the extra length.',
-      board: look(copiers(net) + comparison(net)) + '<p>Why might B have a bigger effect?</p>'
-        + `<div class="row">${choice('why','last','It’s last in the chain')}${choice('why','size','It acts on a longer strip')}</div>` + measurements(net),
-      head: 'B moves the end six times as far.',
-      copy: `${opinion(s.bet,'second')} The same nudge has very different effects. Pick a reason to test. Later you’ll be able to swap the two settings.`,
-    };
-    if (s.at === 1) return { ...base,
-      goal: 'Watch just the extra paper. A tiny change has to survive every copier ahead of it.',
-      board: `<div class="tip-glass trace-tips"><div><b>Nudge A</b>${tip(measure(net,'first').middle)}</div>
-          <div><b>After B halves it</b>${tip(measure(net,'first').change)}</div>
-          <div><b>Nudge B instead</b>${tip(measure(net,'second').change)}</div></div>`
-        + '<p>Testing every weight this way would take a separate trial for each. What if we kept the strips and worked back from the target?</p>'
-        + go('trace','loss','Turn the strips over and work back') + measurements(net),
-      hint: 'The chain rule · follow a change through every step',
-      head: s.why === 'last' ? 'You think being last gives B the advantage.' : 'You spotted the longer strip going into B.',
-      copy: 'B has a long strip to work on. A starts with a shorter strip, and even the extra bit it makes gets halved by B. Keep that in mind when we change the order.',
-    };
-    if (s.at === 2 && !s.sent) return { ...base,
-      goal: 'A longer ribbon would help. Pass that signal back through B to find out how much a change at A matters.',
-      board: returnPath(false) + '<p>Think of the extra paper in the last test. Compared with the signal at the end, what should B pass back to A?</p>'
-        + `<div class="row">${Object.entries(returnOptions).map(([key,title]) => choice('send',key,title)).join('')}</div>`,
-      hint: 'Backpropagation · both settings are still fixed',
-      head: 'B can use the signal twice.',
-      copy: 'B uses the signal and its saved strip to work out the effect of turning B. It also has to tell A how much an extra bit in the middle would help at the end.',
-    };
-    if (s.at === 2 && !s.applied) return { ...base,
-      goal: 'Backpropagation has found which setting matters more. Look at the ribbon. It still stops short.',
-      board: look(copiers(net) + returnPath(true)) + go('apply','step','Let the optimiser adjust both copiers') + notes(net),
-      hint: 'Backpropagation · no weights changed yet',
-      head: 'One signal does two jobs.',
-      copy: `<p>${s.sent === 'half' ? 'You sent half the signal back. That matches the paper test.' : s.sent === 'whole' ? 'You passed the whole signal back. That would credit A for paper B cuts away.' : 'You doubled the signal. That would make sense if B doubled the extra paper. Here B halves it.'} Each extra bit in the middle helps half as much as an extra bit at the end.</p><p>Making the strip was the <b>forward pass</b>. Sending the signal back is the <b>backward pass</b>. We reused the result at B to reach A. These effects on the loss form the <b>gradient</b>. The optimiser can now use them.</p>`,
-    };
-    if (s.at === 2) return { ...base,
-      goal: 'The dotted mark shows the old length. Both weights changed at once.',
-      board: look(copiers(corrected,'new')) + go('reverse','test','Swap the original settings')
-        + more('Read the updated settings', `<p>The optimiser raised A by ${fmt(corrected.first-net.first)} and B by ${fmt(corrected.second-net.second)}. The ribbon grew from ${sizes(current.guess)} to about ${sizes(after.guess)}. The loss fell from ${current.loss} to about ${fmt(after.loss)}.</p>`),
-      hint: 'Gradient descent · updating the weights',
-      head: 'Now the ribbon reaches further.',
-      copy: `The optimiser turned B more than A because a small turn there helped more. ${s.why === 'last' ? 'If being last explains it, B should still win when the settings swap.' : 'If the incoming length matters, making B work on a shorter strip could change the winner.'}`,
-    };
-    if (!s.swap) return { ...base,
-      goal: 'Now A shrinks and B enlarges. The finished ribbon is exactly as long as it was at the start.',
-      board: copiers(reversed,'feed') + '<p>Which tiny nudge will have more effect now?</p>' + alternatives('swap'),
-      hint: 'A fresh test · both settings swapped',
-      head: 'The gap is the same.',
-      copy: 'Follow an extra bit of paper through B this time. What happens to it on the way out?',
-    };
-    return { ...base, done:true,
-      goal:'The final length stayed the same. The more influential weight switched from B to A.',
-      board: look(copiers(reversed) + comparison(reversed)) + notes(reversed) + measurements(reversed),
-      hint: 'Backpropagation in a language model',
-      head: 'Now A has the larger effect.',
-      copy: `<p>${opinion(s.swap,'first')} ${s.why === 'last' ? 'B is still last. That alone couldn’t explain the difference.' : 'B now receives a short strip.'} B triples even the tiniest change coming from A.</p><p>A language model saves what happened while predicting a word. It traces one loss signal backwards to find how each weight affects the mistake. Then an optimiser changes the weights.</p>`,
-    };
+  draw(s,data={}) {
+    const model=data.model??start(),net=animalStart(model),work=inspectStep(net);
+    const tests=Object.fromEntries(endings.filter(k=>checked(s,k)).map(k=>[k,measureWeight(net,work.links[k])]));
+    const done=Boolean(s.decision),after=done?data.after:null;
+    const picture=diagram(s,net,work,after,tests);
+    const raw=work.guess.word;
+    const describe=w=>w==='.'?'a full stop':w===','?'a comma':`“${escape(w==='i'?'I':display(net,w))}”`;
+    const first=describe(raw);
+    const base={path,at:s.at,done,actions:'',hint:net.round?`Your model’s first choice was ${first}`:'Three weights in a new model'};
+    const offer=id=>choice('test',id,`Test “${id}”`);
+    if(!s.first) return {...base,board:picture+`<div class="row">${endings.map(offer).join('')}</div>`,
+      head:`${count(2*work.total)} extra guesses?`,
+      goal:'Test one of the two weights for the ending.',
+      copy:'<p>A <b>forward pass</b> makes a guess and measures the loss. Finding every slope by testing each weight twice would mean doing that work over and over.</p>'};
+    if(s.at===1) return {...base,
+      board:picture+`<div class="row">${go('trace','back','Trace this mistake backwards')}${s.both?'':offer(endings.find(k=>k!==s.first))}</div>`,
+      head:s.both?'Four guesses to check two weights.':'Two more guesses for one weight.',
+      goal:s.both?'Start at the loss and trace it back to the earlier weights.':'Trace the mistake back through the model, or test the other weight.',
+      copy:`<p>${s.both?'That still leaves the earlier weight for “cat”.':`You found a direction for “${s.first}”.`} Can we reuse the work the model did to make its guess?</p>`};
+    if(!done) return {...base,board:picture+`<div class="row">${choice('decide','moved','The weights have changed')}${choice('decide','slopes','We know how to change them')}</div>`,
+      goal:'Follow the arrows from the loss. What has the model done so far?',
+      head:'Have the weights changed yet?',
+      copy:'<p>On the <b>backward pass</b>, the program traces how each weight affected the loss. It reuses the values from the forward pass to find all the slopes. That is <b>backpropagation</b>.</p>'};
+    if(!after) return {...base,board:picture+details(net,work,null,tests),
+      head:s.decision==='slopes'?'Right. The weights haven’t moved.':'So far, the weights haven’t moved.',
+      goal:data.model?'Select “Train my model” to apply the changes.':'Compare the directions for the two endings.',
+      copy:'<p>Backpropagation found the slopes. The <b>optimiser</b> uses them to change the weights. Here it uses gradient descent.</p>',
+      why:'Apply the directions and check the loss on “purring”.'};
+    const a=wrongness(work.guess.target),b=wrongness(prediction(after,probe).target);
+    const change=endings.map(k=>after.weights.say[work.links[k].index]-net.weights.say[work.links[k].index]);
+    const moved=change[0]*change[1]<0;
+    const final=prediction(after,probe).word;
+    const hint=final===raw?`Before and after · ${first}`:
+      `Before · ${first} &nbsp; After · ${describe(final)}`;
+    return {...base,hint,board:picture,head:b<a?'The loss fell.':b>a?'The loss rose.':'The loss stayed the same.',
+      goal:'Compare the two weights for the endings.',
+      copy:`<p>${moved?'The weights for the endings moved in opposite directions.':'The slopes for this line guided the step.'} Backpropagation found the slopes in one backward pass. The optimiser applied them.</p>`,
+      result:`<div class="training-result" data-round="${after.round}">${details(net,work,after,tests)}</div>`};
   },
-  tell(s) { const v = this.draw(s); return v.head + ' ' + v.copy.replace(/<[^>]+>/g,' '); },
+  tell(s,data) {
+    const v=blame.draw(s,data);
+    return `${v.head} ${v.copy.replace(/<[^>]+>/g,'')}`;
+  },
 };

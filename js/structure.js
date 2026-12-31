@@ -71,7 +71,7 @@ export const chapters = [
     jobs: [
       ["preference", "Teach a model what a good reply is"],
       ["practice", "Teach a route planner with a ticket punch"],
-      ["replies", "Fine-tune a model on your choice of replies"],
+      ["replies", "Teach a model your style"],
       ["lora", "Change a finished cloth"],
     ],
   },

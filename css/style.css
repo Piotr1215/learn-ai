@@ -912,49 +912,6 @@ button[data-carry="machine"].carrying svg{width:2em;height:2em;flex:none}
 @keyframes sp-ink{from{background:transparent;color:transparent}}
 @keyframes sp-lift{from{transform:none;opacity:1}}
 
-/* A stone with a thin layer of clay. The drawing keeps its own inks in light and dark. */
-.cl-block{display:block;width:min(100%,24em);margin:0 auto}
-.cl-text{font:600 15px var(--serif,serif)}
-.cl-lit .cl-hollow{fill:#F6D347}
-.cl-lit{filter:drop-shadow(0 0 4px #F6D347)}
-.cl-stamp{opacity:0}
-.cl-off .cl-layer{transform:rotate(-2deg) translateY(4px);transform-origin:50% 50%}
-.cl-stamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
-.cl-stamps .choice{display:flex;align-items:center;gap:.7em;padding:.6em .7em;text-align:left;font-weight:400;line-height:1.35}
-.cl-stamps .choice b{display:block}
-.cl-icon{flex:none;width:2.9em;height:2.9em}
-.cl-q{margin:.2em 0}.cl-q .sub{display:block;margin:0}
-.cl-talk{padding:.5em .8em .6em;background:#FFFDF4;border:1px solid #D9CDB2;border-radius:.5em;color:#142F36}
-.cl-talk h3{margin:0 0 .2em;font-size:1em;line-height:1.35;color:#142F36}
-.cl-talk p{margin:.15em 0;color:#142F36;line-height:1.4;overflow-wrap:anywhere}
-.cl-talk span{display:inline-block;min-width:4.4em;font-size:.85em;font-weight:700;color:#5B4A22}
-.cl-talk .cl-old{color:#55666C}
-.cl-talk mark{padding:0 .25em;background:#F3D266;color:#142F36;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.cl-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em}
-.cl-two section{min-height:5.5em;padding:.5em .8em;background:#FFFDF4;border:1px solid #D9CDB2;border-radius:.4em;color:#142F36}
-.cl-two .cl-kept{background:#F3C6AA;border-color:#7C3A1E}
-.cl-two h3{margin:0 0 .2em;font-size:.95em;color:#142F36}
-.cl-two ul{margin:0;padding:0;list-style:none}
-.cl-two li{margin:.2em 0;padding:0;line-height:1.35;color:#142F36}
-.cl-two li:before{content:none}
-.cl-three{display:grid;gap:.6em}
-.onstage .cl-three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.onstage .cl-block{max-height:18vh}
-.onstage .cl-talk{padding:.3em .8em .35em}
-@media(max-width:36rem){.cl-stamps{grid-template-columns:1fr}.cl-talk span{display:block}}
-@media(prefers-reduced-motion:no-preference){
-.cl-stamp{animation:cl-press .8s both ease-in}
-.cl-page{animation:cl-slide .5s both ease-out}
-@keyframes cl-slide{from{transform:translateX(-150px) rotate(-8deg);opacity:0}}
-.cl-two li:last-child{animation:sp-lay .35s ease-out}
-.cl-fresh{animation:cl-show .2s .4s both}
-.cl-off .cl-layer{animation:cl-peel .7s both ease-out}
-.cl-now mark{animation:cl-say .5s .3s both}
-}
-@keyframes cl-press{from{opacity:1;transform:translateY(-70px)}45%{opacity:1;transform:none}60%{opacity:1;transform:none}to{opacity:0;transform:translateY(-70px)}}
-@keyframes cl-show{from{opacity:0}}
-@keyframes cl-peel{from{transform:translateY(36px)}}
-@keyframes cl-say{from{opacity:0}}
 
 /* A page cut into question and answer. The pieces lie as one line at first and then come apart. */
 .papercut{display:flex;flex-wrap:nowrap;justify-content:center;align-items:flex-end;gap:1.1em;margin:.9em 0 1em}
@@ -1969,69 +1926,30 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .onstage .grade-pair .guess-column{gap:.15em;padding-block:.48em}
 .error-track.likelihood i{background:var(--good)}
 .error-track i{display:block;height:100%;background:var(--bad);border-right:2px solid var(--fg)}
-@media(prefers-reduced-motion:no-preference){.error-track i{transform-origin:left;animation:catch-tip .4s ease-out both}}
+@media(prefers-reduced-motion:no-preference){@keyframes catch-tip{from{transform:scaleX(0)}}.error-track i{transform-origin:left;animation:catch-tip .4s ease-out both}}
 @media(max-width:640px){.guess-column{padding:.52em .28em;gap:.13em}.guess-column>strong{font-size:1.16em}}
 
-/* Each length uses the same scale. The separate comparison enlarges only
-   the small change, otherwise the two endpoints would be a pixel apart. */
-.print-run,.tip-glass,.return-strip{display:grid;gap:.55em;background:var(--slip);padding:.8em .95em;border:1px solid var(--edge);border-radius:.65em;font-size:var(--sm);line-height:1.32}
-.print-strip{display:grid;grid-template-columns:6em 1fr;gap:.6em;align-items:center}
-.print-strip b{display:inline-block}
-.print-bed{position:relative;display:grid;align-items:center;height:2.55em;background:repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px calc(100%/14)) left bottom / 100% .23em no-repeat}
-.print-bed i{display:block;width:var(--length);height:1.45em;background:radial-gradient(ellipse at center,#FFF9DF 0 16%,transparent 18%) 0 0/.62em .62em repeat-x,linear-gradient(180deg,var(--gold) 48%,#DF9330 49% 55%,var(--gold) 56%);border:1.5px solid var(--ink);border-radius:.18em;box-shadow:0 .15em 0 #4532003d}
-.print-strip:first-child i{background-color:var(--mint);background-image:linear-gradient(0deg,transparent 45%,var(--ink) 45% 51%,transparent 51%)}
-.print-bed:before{content:'';position:absolute;left:-.24em;width:.47em;height:1.95em;background:#466670;border:1px solid var(--ink);border-radius:.18em;z-index:1}
-.print-bed span,.print-bed small{position:absolute;top:0;bottom:0;left:var(--finish);display:flex;align-items:center;padding-left:.3em;border-left:.16em dashed var(--bad);color:var(--bad);font-weight:bold;font-size:inherit}
-.print-bed small{left:var(--old);border-left:.15em dotted var(--fg);color:var(--fg);top:auto;bottom:-1.1em;padding:.2em 0 0 .4em;font-size:.95em}
-.print-run.new{padding-bottom:1.8em}
-.tip-glass{background:var(--bg);border-style:dashed}
-.tip-glass>div{display:grid;grid-template-columns:6em 1fr;gap:.6em;align-items:center}
-.tip-glass.trace-tips>div{grid-template-columns:9em 1fr}
-.tip-glass figcaption{font-weight:bold;color:var(--muted)}
-.tip-change{display:flex;gap:.18em;transform-origin:left center}
-.tip-change i{width:13%;height:1.25em;background:repeating-linear-gradient(115deg,var(--ink) 0 .12em,var(--gold) .12em .37em);border:1px solid var(--ink);border-radius:.13em}
-.return-strip{grid-template-columns:minmax(0,1fr) 2.45em minmax(0,1fr);grid-template-areas:'early join signal' 'early join local';gap:.55em;align-items:center;position:relative}
-.branch-input{grid-area:signal;font-weight:bold}
-.branch-join{grid-area:join;align-self:start;background:var(--gold);color:var(--ink);font-weight:bold;padding:.5em 0;border-radius:50%;text-align:center;position:relative}
-.branch-join:after,.branch-join:before{position:absolute;color:var(--fg);font-size:1.45em;font-weight:700}
-.branch-join:after{content:'↘';top:91%;left:1.04em}
-.branch-join:before{content:'←';right:112%;top:.13em}
-.branch-up{grid-area:early;padding-right:.8em}
-.branch-local{grid-area:local;padding:.45em .8em 0 0}
-.return-strip>div>span{display:block;color:var(--muted)}
-.return-strip>div>div>span{display:block;height:.5em;border-radius:.2em;background:var(--act);width:var(--signal);margin:.35em 0;transform-origin:right center}
-.sensitivity{display:grid;gap:.46em;padding:.6em .8em;border-left:.25em solid var(--act);background:var(--slip);font-variant-numeric:tabular-nums}
-.sensitivity p+p{margin:0}
-@media(max-width:600px){
-  .print-run,.tip-glass,.return-strip{padding:.55em;gap:.52em}
-  .print-strip,.print-run.new .print-strip{grid-template-columns:4.7em 1fr}
-  .print-strip b{display:block}
-  .print-bed span{font-size:.85em}
-  .print-bed small{left:var(--old);padding-left:0;bottom:-1.2em;font-size:.82em}
-  .tip-glass>div,.tip-glass.trace-tips>div{grid-template-columns:5.25em 1fr}
-}
+/* Two paths through the same prediction. The arrowheads reverse when
+   the slopes travel from the loss back to the earlier weights. */
+.signal-map{text-align:center;line-height:1.26;font-size:var(--sm)}
+.signal-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.signal-weight,.signal-end{padding:.49em .34em;border:1px solid var(--edge);background:var(--bg);border-radius:.5em;display:grid;gap:.22em;align-content:center}
+.signal-map>.signal-weight,.signal-end{margin:auto;max-width:23em}
+.signal-weight b{color:var(--muted)}
+.signal-weight.found,.signal-end{border-color:var(--act);background:var(--wash)}
+.signal-weight.found b{color:var(--act)}
+.signal-weight small{font-size:.9em}
+.signal-fork{width:100%;height:1.6em;display:block;color:var(--muted)}
+.reverse .signal-fork{color:var(--act)}
+.onstage :is(.artboard,.look):has(.signal-map){gap:.38em}
+.onstage .signal-map{font-size:.78em}
+.onstage .artboard:has(.signal-map) details{margin:0}
+@media(max-width:540px){.signal-map{line-height:1.2}.signal-split{gap:.42em}.signal-fork{height:1.3em}}
 @media(prefers-reduced-motion:no-preference){
-  @keyframes print-copy{from{width:0}}
-  @keyframes print-again{from{width:var(--old)}}
-  @keyframes catch-tip{from{transform:scaleX(0)}}
-  @keyframes paper-note{from{opacity:0;transform:translateX(1.15em)}}
-  .print-run.feed i{animation:print-copy .52s ease-out calc(var(--order) * .44s) both}
-  .print-run.new i{animation:print-again .7s ease-out calc(var(--order) * .38s) both}
-  .tip-change{animation:catch-tip .45s ease-out both}
-  .tip-glass.trace-tips>div:nth-child(2) .tip-change{animation-delay:.58s}
-  .tip-glass.trace-tips>div:nth-child(3) .tip-change{animation-delay:1.13s}
-  .branch-join,.branch-local,.return-strip.sent .branch-up{animation:paper-note .42s ease-out .23s both}
-  .branch-local{animation-delay:.55s}
-  .return-strip.sent .branch-up{animation-delay:1.15s}
-  .return-strip span[style]{animation:catch-tip .6s ease-out .8s both}
-  .return-strip .branch-up span[style]{animation-delay:1.4s}
+  @keyframes traced-weight{from{opacity:.15;transform:translateY(.4em)}}
+  .signal-map.reverse .signal-weight.found b{animation:traced-weight .38s ease-out both}
+  .signal-map.reverse>.signal-weight.found b{animation-delay:.38s}
 }
-
-.onstage .artboard:has(.print-run),.onstage .look:has(.print-run){gap:.46em}
-.onstage :is(.print-run,.tip-glass,.return-strip){padding-block:.45em;gap:.32em}
-.onstage .print-run.new{padding-bottom:1.7em}
-.onstage .print-bed{height:2.1em}
-.onstage .artboard:has(.print-run) details{margin-block:0}
 
 /* Two voices, with the same connections in training and while typing. */
 .drink-examples,.test-drink{display:grid;gap:.65em}
@@ -2467,9 +2385,20 @@ main>[role=status]{animation:show-late .01s 2s both}
 .reply-pair .choice{padding:.8em 1em;font-family:var(--serif);font-weight:700;text-align:left}
 .reply-rows li{align-items:center;border-left:.35em solid var(--edge)}
 .reply-rows .top{border-left-color:var(--gold)}
-.reply-rows .chance-bar{flex:0 0 42%}
-@media(max-width:480px){.reply-rows li{flex-wrap:nowrap}.reply-rows .chance-bar{flex-basis:36%}.stars{letter-spacing:0}}
+.star-bar{display:grid;flex:0 0 38%;gap:.3em;justify-items:end}
+.star-bar .chance-bar{width:100%}
+@media(max-width:480px){.stars{letter-spacing:0}}
 .stars{letter-spacing:.08em;color:var(--muted)}
 .stars b{color:var(--fg)}
 .shop-note{display:grid;gap:.1em;padding:.6em .9em;border:2px dashed var(--edge);border-radius:.4em;line-height:1.35}
 .shop-note b{font-size:var(--sm);color:var(--muted)}
+
+/* Example replies in a training file, and what the model answers before and after */
+.example-file{list-style:none;padding:0;display:grid;gap:.35em}
+.example-file li{display:grid;margin:0;padding:.45em .85em;background:var(--slip);border-left:.35em solid var(--gold);border-radius:.3em;line-height:1.35}
+.example-file span{color:var(--muted);font-size:var(--sm)}
+.new-talk{display:grid;gap:.3em}
+.new-talk+.new-talk{border-top:1px solid var(--line);margin-top:.7em;padding-top:.7em}
+.new-talk>p:not(.mail-line){display:grid;grid-template-columns:4em 1fr;gap:.6em;line-height:1.4;overflow-wrap:anywhere}
+.new-talk>p>span{color:var(--muted);font-size:var(--sm)}
+.new-talk .now{padding:.4em .7em;background:var(--slip);border-radius:.3em}

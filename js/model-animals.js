@@ -14,7 +14,7 @@ export function animalRecipe(slug,model) {
     id:slug, method:'gradient', cards:[{words:['the','dog','is','barking'],from:3}],
     initialWords:[...words], probes:[{text:'The dog is',target:'barking'}], steps:50, rate:0.03
   };
-  if (slug === 'loss') return {
+  if (slug === 'loss' || slug === 'backpropagation') return {
     id: slug, method: 'gradient', cards: [cat()],
     initialWords: [...words], probes: [catProbe()], steps: 1, rate: 0.01
   };

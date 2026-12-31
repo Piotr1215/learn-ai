@@ -1,13 +1,12 @@
 // How models learn from mistakes: every number and verdict comes from the calculation, and every choice has an answer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stride, blame, exam } from '../js/play/part3.js';
+import { stride, exam } from '../js/play/part3.js';
 import { laps } from '../js/play/footprints.js';
 import { fits, practiseAt, rates, stroll, trace } from '../js/play/rates.js';
-import { measure, net, reversed } from '../js/play/backwards.js';
 import { rightOf, rules, sample } from '../js/play/hiring.js';
 import { album, cameras, dive, fresh, swap } from '../js/play/reef.js';
-import { chain, chainStep } from '../js/lab.js';
+import { chain } from '../js/lab.js';
 import { shift, training, unseen } from '../js/data.js';
 import { meanLoss, train } from '../js/math.js';
 
@@ -79,6 +78,11 @@ test('11: the runs are real, and the second sorter needs another rate than the f
 });
 
 test('the same output can have exactly opposite rankings of local sensitivity', () => {
+  const net={clue:2,first:3,second:0.5,target:5}, reversed={...net,first:net.second,second:net.first};
+  const measure=(job,key)=>{
+    const base=chain(job), moved=chain({...job,[key]:job[key]+0.01});
+    return {middle:moved.middle-base.middle,change:moved.guess-base.guess};
+  };
   const x = chain(net), y = chain(reversed);
   assert.equal(x.guess, y.guess);
   assert.equal(x.loss, y.loss);
@@ -93,48 +97,6 @@ test('the same output can have exactly opposite rankings of local sensitivity', 
     const centred = (chain({...job,[key]:job[key]+.001}).loss - chain({...job,[key]:job[key]-.001}).loss) / .002;
     near(centred, chain(job).sensitivity[key]);
   }
-});
-
-test('explain the unequal changes before the chain rule, and update separately from backpropagation', () => {
-  const first = blame.start();
-  assert.doesNotMatch(all(blame.draw(first)),/six times|chain rule/);
-  const bet = press(blame,first,['bet','same']);
-  assert.match(all(blame.draw(bet)),/six times/);
-  assert.doesNotMatch(all(blame.draw(bet)),/chain rule/);
-  for (const why of ['last','size']) {
-    const traced = press(blame,bet,['why',why],['trace','loss']);
-    assert.equal(blame.act(traced,'apply','step'),traced);
-    assert.equal(blame.act(traced,'send',''),traced);
-    assert.doesNotMatch(all(blame.draw(traced)),/One signal does two jobs/);
-    const explanations = new Set(['half','whole','double'].map(path => {
-      const shown = blame.draw(press(blame,traced,['send',path]));
-      assert.match(shown.board,/Effect at A/);
-      assert.match(shown.board,/Effect at B/);
-      assert.match(shown.hint,/no weights changed/);
-      return shown.copy;
-    }));
-    assert.equal(explanations.size,3);
-    const sent = press(blame,traced,['send','half']);
-    const view = blame.draw(sent);
-    assert.match(view.board,/−4<\/mark> × 6/);
-    assert.match(view.board,/−4<\/mark> × 0\.5/);
-    assert.match(view.board,/−2 × 2/);
-    assert.match(view.board,/−24/);
-    assert.equal(traced.applied,false);
-    const changed = press(blame,sent,['apply','step']);
-    const updated = chain(chainStep(net,.01));
-    assert.match(blame.draw(changed).board,/0.04.*0.24/);
-    assert.ok(blame.draw(changed).board.includes(String(Number(updated.guess.toFixed(2)))));
-    assert.match(blame.draw(changed).board,/Before/);
-    const fresh = press(blame,changed,['reverse','test']);
-    assert.equal(blame.draw(fresh).done,false);
-    for (const who of ['first','second','same']) {
-      const shown = blame.draw(press(blame,fresh,['swap',who]));
-      assert.ok(shown.done);
-      assert.match(shown.head,/A has the larger/);
-    }
-  }
-  assert.equal(chain({...net,clue:0}).sensitivity.first,0);
 });
 
 test('14: both optional classifiers match the reading on training and unseen mail', () => {

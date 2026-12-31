@@ -23,7 +23,7 @@ function tower(note, floors, shown) {
   const rows = floors.map((k, i) => i < shown ?
     `<li class="${i === shown - 1 ? 'here' : ''}"><span>Layer ${k}</span><b>${escape(word(note, k))}</b><span class="chance-bar" aria-hidden="true"><i style="width:${width(note, k)}"></i></span><span>${sure(note, k)}</span></li>` :
     `<li class="unlit"><span>Layer ${k}</span><b>…</b></li>`);
-  return `<ol class="tower" reversed aria-label="Leading word after each layer, top layer first">${rows.reverse().join('')}</ol>`;
+  return `<ol class="tower" reversed aria-label="Leading word after each layer, top layer first">${rows.reverse().join('')}</ol><p class="sub">Each layer passes numbers to the next, not a word. The word shows what the model would write if it stopped there.</p>`;
 }
 
 const inside = part => `<div class="layer-open">
@@ -39,7 +39,7 @@ export const layers = {
   puzzle: [
     { commit: ['stop'], reveals: [{ text: '“Mug” only took the lead near the top', invented: true }] },
     { commit: ['part'], reveals: [{ text: 'Attention fetches, the network works it out', invented: true }] },
-    { commit: ['exit'], reveals: [{ text: 'This time the early word was right', invented: true }] },
+    { commit: ['exit'], reveals: [{ text: 'This time the early word was also the final one', invented: true }] },
   ],
   start: () => ({ at: 0, seen: 0, stop: '', part: '', exit: '' }),
   act(s, act, value) {
@@ -89,8 +89,8 @@ export const layers = {
       goal: s.exit ? 'Compare this sentence with Maya’s parcel.' : 'Decide whether the last four layers are worth the work.',
       board: s.exit ? look(line(note, word(note, TOP)) + tower(note, [EARLY, TOP], 2)) :
         line(note) + tower(note, [EARLY, TOP], 1) + `<div class="row">${choices('exit', [['now', `Print “${escape(word(note, EARLY))}” now`], ['on', 'Go on to the top']])}</div>`,
-      head: s.exit ? 'This time the early word was right.' : `Now it’s ${sure(note, EARLY)} of “${escape(word(note, EARLY))}”.`,
-      copy: s.exit ? `<p>${s.exit === 'now' ? 'You saved four layers of work and lost nothing.' : 'You played it safe. The four layers didn’t change the word.'} Leaving before the top is called an <b>early exit</b>.</p>
+      head: s.exit ? 'This time the early word was also the final one.' : `Now it’s ${sure(note, EARLY)} of “${escape(word(note, EARLY))}”.`,
+      copy: s.exit ? `<p>${s.exit === 'now' ? 'You saved four layers of work and lost nothing.' : 'You played it safe. The last four layers didn’t change the word.'} Leaving before the top is called an <b>early exit</b>.</p>
         <p>With Maya’s parcel the model was just as sure, and wrong. <b>A sure answer halfway up doesn’t tell you that the work is finished.</b></p>` :
         '<p>Every layer costs time and electricity, for every word of every reply. Stopping here would save four of the 28.</p>' };
   },

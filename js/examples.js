@@ -238,24 +238,30 @@ for step in range(5):
     why: "On this particular valley, 0.5 lands at the bottom in one step. At 1 the weight keeps crossing the valley. Larger steps take it further away.",
   },
   backpropagation: {
-    full: {"title": "Send the loss backwards through two weights.", "try": "Try changing the target from 5 to 4 and compare the slopes and the updated guess.", "dependencies": ["torch==2.16.0", "numpy"]},
-    title: "Follow an error backwards",
-    try: "Swap the starting weights to 0.5 and 3. The first guess stays at 3. Does the same weight still get the larger update?",
-    from: "The two copiers from the exercise are `first` and `second` here. The slopes are the signal that comes back from the target.",
-    swap: ["first, second = 3, 0.5", "first, second = 0.5, 3"],
-    code: `clue, goal = 2, 5
-first, second = 3, 0.5
-middle = clue * first
-guess = middle * second
-# The loss is the squared difference.
-error_slope = 2 * (guess - goal)
-d_second = error_slope * middle
-d_first = error_slope * second * clue
-print("guess:", guess, "slopes:", d_first, d_second)
-first -= 0.01 * d_first
-second -= 0.01 * d_second
-print("new guess:", round(clue * first * second, 2))`,
-    why: "Both changes use the same original guess. The first weight affects the answer through the second, so the slope going back to it includes that weight.",
+    full: {"title": "Work back from “purring” to three weights.", "try": "Try changing the target from 1 to 0. Follow the three slopes before the optimiser takes a step.", "dependencies": ["torch==2.16.0", "numpy"]},
+    title: "One mistake, three slopes",
+    try: "Change the wanted ending from purring to barking. Which slopes change sign?",
+    from: "Here `clue` is one earlier weight for “cat”. It feeds both endings, `bark` and `purr`. This small example has only three weights.",
+    swap: ["target = 1", "target = 0"],
+    code: `from math import exp
+target = 1  # 0 barking, 1 purring
+clue = 2
+bark, purr = 0.5, 0.1
+# Forward pass
+a, b = exp(clue * bark), exp(clue * purr)
+chance = b / (a + b)
+# Backward pass
+miss = chance - target
+d_purr = miss * clue
+d_bark = -miss * clue
+d_clue = miss * purr - miss * bark
+print("slopes for bark, purr, clue", d_bark, d_purr, d_clue)
+print("weights before", bark, purr, clue)
+bark -= 0.05 * d_bark
+purr -= 0.05 * d_purr
+clue -= 0.05 * d_clue
+print("weights after", bark, purr, clue)`,
+    why: "Each ending contributes to the slope for the earlier weight. Changing the wanted word reverses the three directions. The original weights stay in place until the last three updates.",
   },
   exam: {
     full: {"title": "Choose a repair sorter on validation examples, then try fresh work.", "try": "Try changing the training steps from 100 to 5 and compare both validation counts.", "dependencies": ["torch==2.16.0", "numpy"]},

@@ -57,7 +57,7 @@ export const openProblem = {
   layer: 'Your network only knows which words are in a message. It doesn’t know what belongs to what.',
   loss: 'Loss tells us how bad a guess was. It doesn’t tell us what to change.',
   descent: 'We found a direction for one weight. Repeating those tests for every weight would be slow.',
-  backpropagation: 'A direction tells us whether to increase or decrease each weight. We still have to choose the size of the change.',
+  backpropagation: 'The cat sentence and the dog sentence share weights. A big correction for the cat might spoil the dog’s answer.',
   stride: 'Even if both old answers survive, the harder test is a sentence the model has never seen.',
   exam: 'Scoring well can hide a shortcut. Let’s test a simple one. Could we ignore all but the last word?',
   counting: 'Counting treats every word as a separate sign. A model needs a way to see that “cat” and “kitten” are alike.',
@@ -239,7 +239,7 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
 // The full exercises sometimes finish with a separate little calculation.
 // Take the choices and examples from that attempt, never a reset demo.
 export function fullRecipe(slug, { model, state, data, pages, sheet, selected }) {
-  if (slug === 'loss' || slug === 'descent') return animalRecipe(slug,model);
+  if (['loss','descent','backpropagation'].includes(slug)) return animalRecipe(slug,model);
   if (slug === 'library') return pages?.length ? recipes.file(pages) : null;
   // The reader's own model practises the same mail. Only the answer counts.
   if (slug === 'neuron' || slug === 'layer') {
@@ -263,7 +263,7 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
       rate:({walk:0.01,leap:0.1,tiptoe:0.001}[state.kept] ?? 0.01),
       probes:cards.map(t=>({text:t.split(' ').slice(0,3).join(' '),target:encode(t).at(-1)}))};
   }
-  if (slug === 'backpropagation' || Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;
+  if (Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;
   return null;
 }
 export function exerciseRecipe(model, name, next) {

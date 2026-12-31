@@ -13,7 +13,7 @@ export const edits = {
   loss: ['[0.01, 0.40]', '[0.45, 0.40]'],
   descent: ['signal = 1.0', 'signal = -1.0'],
   stride: ['steps = 3\n', 'steps = 100\n'],
-  backpropagation: ['target = torch.tensor(5.0', 'target = torch.tensor(4.0'],
+  backpropagation: ['target = 1', 'target = 0'],
   exam: ['steps = 100', 'steps = 5'],
   rows: ['THRESHOLDS = (0.25, 0.35)', 'THRESHOLDS = (0.15, 0.25)'],
   attention: ['SPOTS = (2, 7)', 'SPOTS = (3, 6)'],

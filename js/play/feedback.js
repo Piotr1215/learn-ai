@@ -85,13 +85,13 @@ export const preference = {
       const chances = s.ran ? practised(s.picks) : replies.map(() => 1 / replies.length);
       return { ...base,
         goal: s.ran ? 'Look at which reply the model writes most often now.' : 'Let the model write, collect stars and practise.',
-        board: customer(question) + look(rows(replies, (r, i) => bar(chances[i]), s.ran ? top : null)) + (s.ran ? go('step', '3', 'Check the reply') : go('run', 'practise', 'Practise for stars')),
+        board: customer(question) + look(rows(replies, (r, i) => `<span class="star-bar">${starred(stars(s.picks, r))}${bar(chances[i])}</span>`, s.ran ? top : null)) + (s.ran ? go('step', '3', 'Check the reply') : go('run', 'practise', 'Practise for stars')),
         hint: 'How likely the model is to write each reply', head: s.ran ? 'It writes what you like.' : 'All four are equally likely.',
-        copy: s.ran ? '<p>Replies with many stars became more likely, the others less likely. You chose twice, and the reward model did the rest.</p><p>This is <b>RLHF</b>, reinforcement learning from human feedback. It’s how a model that only continues text becomes a chat that people like to use.</p>' :
-          '<p>The model writes a reply and the reward model gives it stars. Then the weights change a little, so that replies with more stars come up more often.</p>' };
+        copy: s.ran ? '<p>Only the reply with five stars gained ground. The others lost some, even the one with four. You chose twice, and the reward model did the rest.</p><p>This is <b>RLHF</b>, reinforcement learning from human feedback. It’s how a model that only continues text becomes a chat that people like to use.</p>' :
+          '<p>The model writes a reply and the reward model gives it stars. Then the weights change a little, so that the reply with the most stars comes up more often.</p>' };
     }
     const list = [top, honest], says = top.sees[1];
-    return { ...base, done: Boolean(s.fact), hint: 'The same model after practice', why: 'Now let your own model practise the reply with the best mark.',
+    return { ...base, done: Boolean(s.fact), hint: 'The same model after practice', why: 'The model above practised for stars. Your own model learns in a simpler way: it practises the winning reply as an example.',
       goal: s.fact ? 'Compare what the reward model saw with what the shop knows.' : 'Read what the shop knows. Guess which reply the model writes.',
       board: `<div class="shop-note"><b>The shop’s system</b><span>Parcel lost. No new day yet.</span></div>` + customer(question) +
         (s.fact ? look(rows(list, r => starred(stars(s.picks, r)), top)) : `<div class="reply-pair">${choices('fact', [['best', top.text], ['honest', honest.text]])}</div>`),

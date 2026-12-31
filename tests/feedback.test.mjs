@@ -25,6 +25,8 @@ test('practice makes the best reply the likely one and leaves the others possibl
     assert.ok(Math.abs(after.reduce((a, b) => a + b) - 1) < 1e-9);
     assert.equal(after.indexOf(Math.max(...after)), top);
     assert.ok(after[top] > 0.5 && after.every(p => p > 0));
+    assert.deepEqual(after.map(p => p > 0.25), replies.map((_, i) => i === top), 'only the best reply gains ground');
+    assert.ok(replies.some(r => stars(picks, r) === 4), 'the text mentions a reply with four stars');
   }
 });
 
