@@ -190,22 +190,18 @@ for text in messages:
     why: "We told this program to go back to the nearest thing. A transformer learns from examples which earlier word matters.",
   },
   loss: {
-    full: {"title": "Measure the cost of a confident wrong repair decision.", "try": "Try changing the second chance from 0.90 to 0.60 and watch its loss and the average fall.", "dependencies": ["torch==2.16.0", "numpy"]},
-    title: "The cost of being certain",
-    try: "Change the first answer from 1 to 0, so that 0.9 becomes a confident mistake. What happens to the bill?",
-    from: "In the exercise you opened the bags to see how much room each copy left for the word on the page. Here that room is called `chance`.",
-    swap: ["(0.9, 1)", "(0.9, 0)"],
+    full: {"title": "Compare two predictions for the missing word in “The cat is purring”.", "try": "Change 0.01 to 0.45. Which copy gets the smaller loss? Does either get the word right?", "dependencies": ["torch==2.16.0", "numpy"]},
+    title: "Two wrong guesses, different penalties",
+    try: "Give copy A a 45% chance of “purring”. Can it beat B without getting the word right?",
+    from: "The exercise used your model’s word list. Here the only endings are purring and barking. Each copy’s `chance` of purring determines its `loss`.",
+    swap: ["0.01", "0.45"],
     code: `from math import log
-# Chance of "same", then the team's answer (1 means same)
-examples = [(0.9, 1), (0.25, 0), (0.6, 1)]
-total = 0
-for guess, answer in examples:
-    chance = guess if answer else 1 - guess
+# The training line is "The cat is purring".
+for copy, chance in [("A", 0.01), ("B", 0.40)]:
+    first = "purring" if chance > 0.5 else "barking"
     loss = -log(chance)
-    print("loss on this pair:", round(loss, 3))
-    total += loss
-print("average loss:", round(total / len(examples), 3))`,
-    why: "The loss function uses the chance assigned to the answer on the label. Being almost certain of the wrong answer costs much more than being unsure.",
+    print(copy, "chose", first, "loss", round(loss, 3))`,
+    why: "Both copies still choose barking. The one giving purring more chance has the smaller loss.",
   },
   descent: {
     full: {"title": "Use slopes to train the repair sorter.", "try": "Try changing the training steps from 1 to 100 and check the fresh repairs.", "dependencies": ["torch==2.16.0", "numpy"]},

@@ -567,9 +567,6 @@ mark.new{background:var(--gold)}
 .clues dt{color:var(--muted)}.clues dd{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .clues .lit{background:var(--marker)}.clues .lit dt{color:var(--fg)}
 .clues .sum{border-top:2px solid var(--edge);border-radius:0}
-@media(prefers-reduced-motion:no-preference){
-
-}
 
 .marks{display:grid;grid-template-columns:auto 1fr;gap:.45em .7em;align-items:center;font-weight:700}
 .ticks{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
@@ -1337,63 +1334,6 @@ mark.turn-rest{background:var(--sky)}
 
 @keyframes reveal-reply{from{clip-path:inset(0 100% 0 0)}}
 @keyframes page-again{45%{background:var(--gold);color:var(--ink);transform:translateY(-.1em)}}
-.sketch-studio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
-.sketch-pad{background:repeating-linear-gradient(#fffbeb 0, #fffbeb 26px,#e6e2d7 27px);padding:.55em .25em .18em;color:var(--ink);border:2px solid var(--ink);border-radius:.32em;box-shadow:.07em .16em 0 #c6ae76,.08em .22em 0 var(--ink);text-align:center;line-height:1.2}
-.sketch-pad b{font:700 var(--sm)/1.3 var(--serif)}
-.sketch-pad svg,.sketch-pad span{width:100%;display:grid;place-items:center;aspect-ratio:4/3;max-width:330px;margin:auto}
-.sketch-pad span{font:700 2.7em/1 var(--serif);color:#747b78}
-.sketch-desk[data-drop] .sketch-pad{border-style:dashed}
-.onstage .artboard:has(.sketch-studio){gap:.58em}
-.sketch-desk.landing .sketch-pad{outline:.2em solid var(--gold);outline-offset:.14em}
-.sketch-pens{display:flex;gap:.7em}
-.sketch-pens .choice{padding:.12em .85em .3em;background:#fff9df;color:var(--ink);border:2px solid var(--edge);box-shadow:0 .14em 0 var(--edge)}
-.sketch-pens .choice:hover{background:#ffdf92}
-.sketch-pens svg{width:5.5em;display:block;margin-bottom:-.6em}
-[data-carry="sketch"]{touch-action:none;cursor:grab}
-.proof-page,.proofs li{background:#fff9df;color:var(--ink);border:2px solid var(--ink);box-shadow:0 .15em 0 #c6ae76}
-.proof-page{padding:1em 1.2em;border-radius:.28em}
-.proof-page .label{color:#375460}
-.proof-page p{font:700 1.18em/1.45 var(--serif)}
-.proof-page mark{background:#ffe0a2;color:var(--ink)}
-.ink-proof,.proofs{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.45em}
-.ink-proof li{border:1px solid var(--edge);display:grid;gap:.35em;justify-items:center;border-radius:.4em;font-size:.95em;padding:.35em .6em}
-.ink-proof .picked{background:var(--gold);border-color:var(--ink);color:var(--ink)}
-.ink-proof span{display:flex;justify-content:center;gap:.21em;margin-bottom:.14em}
-.ink-proof i{display:block;width:.34em;height:.34em;background:currentColor;border-radius:50%}
-.proofs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5em}
-.proofs li{display:grid;align-content:space-between;font-size:var(--sm);line-height:1.35;padding:.4em .5em;border-radius:.18em}
-.proofs b{font-size:.9em;color:#3e5a56}
-.proofs .ink-diff{background:#ffe1b3}
-.proofs .ink-diff b{color:#8f3418}
-.proof-hidden{border:2px dashed var(--edge);color:var(--muted);font-size:var(--sm);padding:1em;border-radius:.5em}
-.proof-long{display:grid;grid-template-columns:6em 1fr;align-items:baseline;gap:.4em}
-.proof-long>b{line-height:1.28}
-.proof-long p{margin:0}
-.proof-tails{display:grid;gap:.2em}
-.proof-tails span{display:flex;align-items:center;gap:.7em}
-.proof-tails i{width:73%;height:.65em;border-radius:.1em;background:repeating-linear-gradient(90deg, var(--line) 0% 12%,transparent 12% 14%)}
-.onstage .artboard:has(.proof-long) .look{gap:.47em;font-size:.93em}
-.onstage .artboard:has(.proofs) .look{gap:.4em}
-.onstage .artboard:has(.proofs) .proofs li{padding-block:.23em}
-.onstage .artboard:has(.proofs) details{margin:0}
-@media(max-width:650px){
- .sketch-studio{gap:.38em}
- .sketch-pad b{font-size:.86em}
- .sketch-pens{gap:.48em}
- .sketch-pens .choice{padding-inline:.4em}
- .proofs{grid-template-columns:repeat(2,minmax(0,1fr))}
- .proof-long{grid-template-columns:1fr;gap:.16em}
- .ink-proof{font-size:.9em}
-}
-@media(prefers-reduced-motion:no-preference){
- .sketch-first,.sketch-last{transform-box:fill-box;transform-origin:center}
- .sketch-first{animation:mark-sheet .36s ease-out both}
- .sketch-last{animation:ink-outline .64s .33s ease-out both}
- .proofs li,.proof-long,.ink-proof li{animation:pull-proof .36s calc(65ms * var(--pass)) ease-out both}
-}
-@keyframes mark-sheet{from{transform:scale(.08) rotate(-35deg);opacity:.2}}
-@keyframes ink-outline{from{clip-path:inset(0 100% 0 0);opacity:.3}to{clip-path:inset(0)}}
-@keyframes pull-proof{from{opacity:0;transform:translateX(-1em) rotate(-3deg)}}
 /* A guest takes a note on entry. The question can come much later. */
 .guest-book{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;isolation:isolate}
 .guest-book .guest{display:grid;justify-items:center;grid-template-rows:auto auto 1fr}
@@ -1448,12 +1388,6 @@ mark.turn-rest{background:var(--sky)}
 .onstage .artboard:has(.handover)>.look+p{margin:0}
 .onstage .artboard:has(.handover){gap:.4em}
 .onstage .look:has(.page-line+.page-line+.page-line),.onstage .artboard:has(>.page-line+.page-line+.page-line){gap:.3em;font-size:.86em}
-.rule-pages :is(.yes,.no){white-space:nowrap}
-.onstage .artboard .rule-pages .figures{font-size:.8em}
-.onstage .artboard .rule-pages .figures :is(td,th){padding-block:.08em}
-.onstage .artboard:has(.rule-pages){gap:.26em}
-.onstage .artboard:has(.rule-pages) summary{padding-block:.4em}
-.onstage .artboard:has(.rule-pages) .slip{padding-block:.5em}
 .onstage .artboard:has(.notices){gap:.45em}
 .onstage .notices{gap:.1em}
 .page-words{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35em .3em;font:700 1.3em/1.4 var(--serif)}
@@ -1768,9 +1702,6 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .word-link{font:700 1.15em/1.35 var(--serif)}
 .artboard:has(.word-link) details{margin-top:0}
 .artboard .slip s{color:var(--muted)}
-@media(prefers-reduced-motion:no-preference){
-
-}
 .history-options{display:flex;flex-wrap:wrap;gap:.4em}
 .history-options{margin:.6em 0}
 .history-options .choice{min-height:44px;padding:.4em .8em;text-align:left}
@@ -1825,9 +1756,6 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .loss-slice>div span+span{text-align:right}
 .loss-slice figcaption i{width:.9em;height:.9em;border-radius:50%;border:2px solid var(--fg);background:var(--card)}
 .loss-slice figcaption .arrive{background:var(--gold);margin-left:.5em}
-@media(prefers-reduced-motion:no-preference){
-
-}
 
 /* Lesson 13. One multiplication at each stop. Lesson 14. The first shift. */
 .stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:.6em}
@@ -2088,43 +2016,23 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .plan-time .bars i{max-width:100%}
 @media(min-width:700px){.plan-time .bars div{grid-template-columns:6em minmax(0,1fr);gap:.65em}.plan-time .bars dt{text-align:right}.plan-time .bars dd{grid-template-columns:minmax(0,1fr) 9em}}
 
-/* The options share the same width so the change inside is visible. */
-.loss-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em;text-align:center;align-items:start;font-size:var(--sm)}
-.word-sack{display:grid;justify-items:center;gap:.45em;line-height:1.26;position:relative}
-.paper-bag{width:min(100%,13em);position:relative;border:1.5px solid #6f502e;border-radius:.28em .28em .72em .72em;background:linear-gradient(82deg,#bd884b 4%,#e0ad71 5% 11%,#f2cd96 12% 88%,#dfb983 89% 95%,#bc8f59 96%);box-shadow:0 .22em 0 #84633e;padding:.55em 1em .45em;margin-bottom:.3em}
-.bag-fold{display:block;width:100%;height:4.7em}
-.tied .paper-bag:before{content:'';position:absolute;inset:-1px -.14em auto;height:2.6em;background:repeating-linear-gradient(5deg,#c99452 0 1px,#ecc491 2px .5em);border-bottom:2px solid #77552e;border-radius:.23em;box-shadow:0 .16em 0 #75480d55}
-.tied .paper-bag:after{content:'';position:absolute;left:calc(50% - 1em);top:1.52em;width:2em;height:2em;border-radius:50%;background:#c04224;border:.19em double #8a301e;box-shadow:inset 0 0 0 .22em #f27756,0 .13em 0 #702e1f}
-.printed-word{display:inline-block;font:700 1.16em Georgia,serif;color:#142f36;background:#fff9df;padding:.16em .5em;transform:rotate(-2deg);box-shadow:0 1px 3px #52321085}
-.word-sack+.word-sack .printed-word{transform:rotate(2deg)}
-.chance-slips{display:grid;gap:2px;background:#573e27;border-radius:.25em;padding:.35em;overflow:hidden;margin-bottom:.56em}
-.chance-slips>span{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
-.chance-slips i,.ticket-keys i{display:block;height:.5em;border-radius:.05em;background:var(--sky)}
-.chance-slips .cat-slip,.ticket-keys .cat-slip{background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22% 50%)}
-.ticket-keys,.loss-legend{display:flex;gap:1em;font-size:var(--sm)}
-.ticket-keys span,.loss-legend span{display:inline-flex;align-items:center;gap:.28em}
-.ticket-keys i{width:1.25em;height:.8em;border:1px solid var(--ink)}
-.stamp-loss{position:absolute;right:5%;top:38%;padding:.13em .4em;border:.17em double #922b1e;border-radius:.22em;background:#fff9df;color:#922b1e;text-transform:uppercase;transform:rotate(9deg)}
-.sample-slips{max-width:28em;margin-block:.6em}
-.loss-receipts{display:grid;gap:1em}
-.surprise-bill{display:flex;margin-top:.25em;width:100%;height:1.65em}
-.surprise-bill i,.loss-legend span:before{background:var(--sky);border:1px solid var(--ink)}
-.loss-legend span:before{content:'';width:1.6em;height:.96em}
-.surprise-bill i:first-child,.loss-legend span:first-child:before{background:repeating-linear-gradient(120deg,var(--gold) 0 7px,#855400 7px 9px)}
-.onstage .artboard:has(.loss-pair),.onstage .look:has(.loss-pair){gap:.43em}
-.onstage .artboard:has(.loss-pair) details{margin-block:0}
-.onstage .chance-slips i{height:.42em}
-@media(max-width:640px){
-  .loss-pair{gap:.52em}.paper-bag{padding:.38em .42em}.chance-slips i{height:.38em}
-  .chance-slips{padding:.21em}.chance-slips>span{gap:1.5px}.word-sack>b{min-height:2.5em}
-}
-@media(prefers-reduced-motion:no-preference){
-  @keyframes deal-slips{from{transform:translateY(-8em) rotate(-8deg);opacity:.2}}
-  @keyframes mark-slip{from{opacity:0;transform:scale(1.7) rotate(9deg)}}
-  .chance-slips>span{animation:deal-slips .5s ease-out calc((9 - var(--deal)) * .046s) both}
-  .stamp-loss{animation:mark-slip .33s ease-in both}
-  .surprise-bill{animation:catch-tip .62s ease-out both;transform-origin:left center}
-}
+/* The practice word and both predictions stay together while the
+   reader changes what to measure. Each penalty starts at zero. */
+.target-line{font:700 1.16em/1.35 var(--serif);text-align:center;padding:.5em .55em;background:var(--slip);border-radius:.5em}
+.target-line mark{display:inline-block;padding:.04em .25em;border-radius:.2em;color:var(--ink);background:var(--mint)}
+.grade-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
+.guess-column{display:grid;align-content:start;text-align:center;padding:.68em .42em;gap:.22em;border:1px solid var(--edge);background:var(--bg);border-radius:.55em;font-size:var(--sm);line-height:1.28;overflow-wrap:anywhere}
+.guess-column>span{color:var(--muted);margin-top:.34em}
+.guess-column>strong{font:700 1.28em/1.24 var(--serif)}
+.guess-column>b:first-child{padding-bottom:.42em;border-bottom:1px solid var(--line);color:var(--act)}
+.error-track{display:block;position:relative;background:var(--line);height:.64em;border-radius:.15em;margin:.3em .36em;overflow:hidden}
+.onstage :is(.artboard,.look):has(.grade-pair){gap:.38em}
+.onstage .artboard:has(.grade-pair) details{margin:0}
+.onstage .grade-pair .guess-column{gap:.15em;padding-block:.48em}
+.error-track.likelihood i{background:var(--good)}
+.error-track i{display:block;height:100%;background:var(--bad);border-right:2px solid var(--fg)}
+@media(prefers-reduced-motion:no-preference){.error-track i{transform-origin:left;animation:catch-tip .4s ease-out both}}
+@media(max-width:640px){.guess-column{padding:.52em .28em;gap:.13em}.guess-column>strong{font-size:1.16em}}
 
 /* Each length uses the same scale. The separate comparison enlarges only
    the small change, otherwise the two endpoints would be a pixel apart. */
@@ -2598,3 +2506,20 @@ main>[role=status]{animation:show-late .01s 2s both}
 .onstage .timeline .choice:not(.milestone) span:not(.sr){display:none}
 .onstage .timeline .choice{padding:.2em .3em;font-size:.8em}
 .onstage .artboard:has([data-act=later]) details{display:none}
+
+/* The layers of a model as a building */
+.tower{list-style:none;padding:0;display:grid;gap:.25em}
+.tower li{display:grid;grid-template-columns:5.2em 5em 1fr 7.4em;gap:.7em;align-items:center;margin:0;padding:.4em .8em;background:var(--slip);border-left:.35em solid var(--edge);line-height:1.3}
+.tower li>:first-child{color:var(--muted);font-size:var(--sm)}
+.tower li>:last-child{font-size:var(--sm);text-align:right}
+.tower .here{border-left-color:var(--gold)}
+.tower .unlit{opacity:.6}
+.layer-open{display:grid;justify-items:center;gap:.35em}
+.layer-pass{color:var(--muted);font-size:var(--sm)}
+.layer-box{width:100%;max-width:24em;display:grid;gap:.5em;padding:.7em;border:2px solid var(--edge);border-radius:.6em}
+.layer-box>b{text-align:center}
+.layer-box div{display:grid;padding:.5em .8em;background:var(--slip);border-left:.35em solid var(--edge);border-radius:.3em;line-height:1.35}
+.layer-box div span{font-size:var(--sm);color:var(--muted)}
+.layer-box .first{border-left-color:var(--gold)}
+.layer-box .second{border-left-color:var(--blue)}
+@media(max-width:480px){.tower li{grid-template-columns:4.3em 1fr auto;gap:.5em;padding-inline:.55em}.tower .chance-bar{display:none}}

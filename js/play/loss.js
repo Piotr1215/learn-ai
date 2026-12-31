@@ -1,108 +1,128 @@
-// The tickets show rounded chances. Loss and the final comparison always
-// use the original probabilities, including on the dog.
-import { endings } from '../data.js';
-import { rehearse } from '../lab.js';
+// The labels and the two checks all refer to the same prediction. The
+// exercise uses copies. Only the separate Train action can keep a change.
+import { escape } from '../html.js';
 import { choice, go, look, more } from '../kit.js';
+import { start, teach } from '../shared-model.js';
+import { animalStart, animalRecipe } from '../model-animals.js';
+import { lossPair, wrongness } from '../model-evidence.js';
+import { prediction } from '../model-history.js';
+import { display } from '../model-path.js';
 
-const path = ['Two wrong answers', 'Open the bags', 'A different word', 'Choose what to keep'];
-const options = (act, pairs) => `<div class="row">${pairs.map(([value, name]) => choice(act, value, name)).join('')}</div>`;
-const versions = [['before', 'Before training'], ['after', 'After training'], ['tie', 'They tie']];
-const who = key => versions.find(([id]) => id === key)[1];
-const goalWord = (i, end) => `The ${endings[i].subject} is <b>${end}</b>.`;
-const clue = 'Next-word predictions · a tiny model in your browser';
-const size = p => p < .2 ? 'a long shot' : p < .5 ? 'a close second' : p < .8 ? 'the favourite' : 'a strong favourite';
-const key = '<div class="ticket-keys"><span><i class="cat-slip"></i> purring</span><span><i></i> barking</span></div>';
+const path = ['Teach the dog sentence', 'Choose a check', 'Try the other check', 'Compare the copies'];
+const cat = { text:'The cat is', target:'purring' };
+const line = '<p class="target-line">The cat is <mark>purring</mark>.</p>';
+const word = (m,w) => w==='.' ? 'a full stop' : w===',' ? 'a comma' : `“${w==='i'?'I':display(m,w)}”`;
+const options = (act,list) => `<div class="row">${list.map(([id,text])=>choice(act,id,text)).join('')}</div>`;
+const marks = [['top','Was the first choice right?'], ['chance','How likely was “purring”?']];
+const checks = [['a','Copy A'], ['b','Copy B'], ['tie','They tie']];
+const lower = (a,b) => a===b ? 'tie' : a<b ? 'a':'b';
+const name = id => id==='a' ? 'Copy A':'Copy B';
 
-export function tickets(chance) {
-  const count = Math.round(chance * 100);
-  return `<span class="chance-slips" aria-hidden="true">${Array.from({length:10},(_,i) =>
-    `<span style="--deal:${i}">${Array.from({length:10},(_,j) => 10*i + j < count ? '<i class="cat-slip"></i>' : '<i></i>').join('')}</span>`).join('')}</span>`;
+// Within each row both bars start at zero. The larger value sets the
+// scale so even two tiny chances can be compared on a phone.
+function track(x,y,kind) {
+  const scale=Math.max(x,y);
+  const width=!Number.isFinite(x)?100:scale?100*x/scale:0;
+  return `<span class="error-track ${kind}" aria-hidden="true"><i style="width:${width}%"></i></span>`;
 }
-const sample = () => more('Try two more bags', `<p>Imagine two other guesses. Both favour “barking”. How surprised would you be to draw “purring”?</p>${key}<div class="loss-pair sample-slips"><div>${tickets(.4)}<b>40% for “purring”</b></div><div>${tickets(.01)}<b>1% for “purring”</b></div></div><p>In the second bag, finding “purring” is much more surprising. If that’s the word on the page, the second guess has much higher loss.</p>`);
-function bags(run, i, open, verdict = '') {
-  const real = run[0].lines[i].printed;
-  return `<p>On the page · ${goalWord(i,real)}</p>${open ? key : ''}<div class="loss-pair">${run.map(({lines}, j) => {
-    const { chance,guess,support } = lines[i];
-    return `<div class="word-sack ${open ? 'unfold' : 'tied'}">
-      <b>${versions[j][1]}</b>
-      <div class="paper-bag">${open ? tickets(chance) : '<span aria-hidden="true" class="bag-fold"></span>'}
-        <span class="printed-word">${guess}</span>
-      </div>
-      ${open ? `<span class="${verdict === 'top' ? 'sr' : ''}">“${real}” was ${size(support)}.</span>` : ''}
-      ${verdict === 'top' ? `<strong class="stamp-loss">${guess === real ? 'Right' : 'Wrong'}</strong>` : ''}
-    </div>`;
-  }).join('')}</div>`;
+
+function compare(m,items,titles,{top,chance,loss}) {
+  const likely = (v,other) => v===other ? 'Same chance' : v>other ? 'More likely':'Less likely';
+  const score = (v,other) => v===other ? 'Same penalty' : v<other ? 'Smaller penalty':'Larger penalty';
+  const column = (x,i) => {
+    const right = x.word===cat.target;
+    const other=items[1-i];
+    return `<div class="guess-column"><b>${titles[i]}</b>
+      <span>First choice</span><strong>${escape(word(m,x.word))}</strong>
+      ${top ? `<b class="${right?'yes':'no'}">${right?'✓ Right':'✗ Wrong'}</b>` : ''}
+      ${chance ? `<span>Chance of “purring”</span>${track(x.target,other.target,'likelihood')}<b>${likely(x.target,other.target)}</b>`:''}
+      ${loss ? `${track(x.loss,other.loss,'penalty')}<b>${score(x.loss,other.loss)}</b>`:''}</div>`;
+  };
+  const scale = chance ? '<p class="sub">In each pair, the larger value fills the bar.</p>' : '';
+  return look(line+`<div class="grade-pair">${items.map(column).join('')}</div>`+scale);
 }
-const outcome = (before, after) => before.loss > after.loss ? 'less surprising' : 'more surprising';
-function receipts(run) {
-  const scale = Math.max(...run.map(r => r.average));
-  return `<div class="loss-receipts">${run.map((r,j) => `<div><b>${versions[j][1]}</b>
-    <div class="surprise-bill" role="img" aria-label="${j ? 'Small cost for the cat, small cost for the dog. Shorter overall.' : 'High cost for the cat, tiny cost for the dog. Longer overall.'}">
-    ${r.lines.map(l=>`<i style="width:${45*l.loss/scale}%"></i>`).join('')}</div></div>`).join('')}</div>`;
+function details(items,names) {
+  const rows=items.map((x,i)=>`<li>${names[i]} gave “purring” ${(100*x.target).toPrecision(6)}%. Loss was ${Number.isFinite(x.loss)?x.loss.toFixed(5):'too large to display'}.</li>`);
+  return more('How the penalty is calculated',`<p>The loss function takes the chance of the word in the training line and returns a penalty. A smaller chance means a larger penalty. Compare the green bars for chances and the red bars for penalties. Each pair starts at zero and the larger value fills the bar.</p><ul>${rows.join('')}</ul><p>We use the unrounded chance, written as a number from 0 to 1. Loss is minus its natural logarithm.</p>`);
 }
-const summary = ([a,b]) => a.lines.map((l,i) => `The ${endings[i].subject}’s word became <b>${outcome(l,b.lines[i])}</b>.`).join(' ');
+
+function trained(base,model,after) {
+  const items = [model,after].map(m=>{
+    const guess=prediction(m,cat);
+    return {...guess,loss:wrongness(guess.target)};
+  });
+  const [a,b]=items, names=['Before','After one step'];
+  const closer=a.word!==cat.target && b.word!==cat.target && a.loss>b.loss;
+  const head = closer ? 'Still wrong, but closer.' : a.loss===b.loss ? 'The penalty stayed the same.' :
+    a.loss>b.loss ? '“Purring” became more likely.' : '“Purring” became less likely.';
+  const verdict = closer ? 'The number of right answers stayed at zero. “Purring” became more likely, so the <b>loss</b> fell.' : a.loss===b.loss ? 'There was no measurable change in loss on this line.' :
+    (a.word===cat.target)===(b.word===cat.target)
+      ? `Counting correct guesses would have missed the change. The <b>loss</b> ${a.loss>b.loss?'fell':'rose'}.`
+      : `This time the first choice changed too. The <b>loss</b> ${a.loss>b.loss?'fell':'rose'}.`;
+  return { ...base, hint:'Your model · one training step', goal:'Compare the chances of the word in the training line.',
+    board:compare(model,items,names,{top:true,chance:true,loss:true}), head, copy:`<p>${verdict}</p>`,
+    result:`<div class="training-result" data-round="${after.round}">${details(items,names)}</div>` };
+}
+
+// The talk and the offline storyboard have no reader session. They use
+// exactly the same first practice round on a fresh, disposable model.
+let example;
 export const loss = {
-  puzzle: [
-    { commit: ['pick'], reveals: [{ text: 'a close second', invented: true }] },
-    { commit: ['dog'], reveals: [{ text: 'The right answer got weaker.', invented: true }] },
-    { commit: ['keep'], reveals: [{ text: 'Average loss fell.', invented: true }] },
-  ],
-  start: () => ({ at: 0, pick: '', rule: '', dog: '', keep: '' }),
-  act(s, name, value) {
-    if (!value) return s;
-    const valid = versions.some(([id]) => value === id);
-    if (s.at === 0 && name === 'pick' && valid) return { ...s, at: 1, pick: value };
-    if (s.at === 1 && s.rule !== 'support' && name === 'rule' && ['top','support'].includes(value)) return { ...s, rule: value };
-    if (s.at === 1 && s.rule === 'support' && name === 'test' && value === 'dog') return { ...s, at: 2 };
-    if (s.at === 2 && !s.dog && name === 'dog' && valid) return { ...s, dog: value };
-    if (s.at === 2 && s.dog && name === 'sum' && value === 'loss') return { ...s, at:3 };
-    if (s.at === 3 && !s.keep && name === 'keep' && valid) return { ...s, keep:value };
+  usesModel:true,
+  puzzle:{commit:['grade'],reveals:[{text:'A loss function turns',invented:true}]},
+  start:()=>({at:0,seen:[],grade:''}),
+  bookmark:s=>({choice:s.grade,selected:s.seen[0]}),
+  resumeRound(id,saved) {
+    if (id==='dog') return {at:1,seen:[],grade:''};
+    if (id==='loss' && checks.some(([id])=>id===saved?.choice))
+      return {at:3,seen:saved.selected==='chance'?['chance','top']:['top','chance'],grade:saved.choice};
+  },
+  act(s,action,value) {
+    if (s.at===0) return action==='practise' && value==='dog' ? {...s,at:1} : s;
+    if (action==='check' && marks.some(([id])=>id===value) && !s.seen.includes(value))
+      return {...s,seen:[...s.seen,value],at:s.at+1};
+    if (action==='grade' && s.at===3 && !s.grade && checks.some(([id])=>id===value))
+      return {...s,grade:value};
     return s;
   },
-  draw(s) {
-    const run = rehearse();
-    const [before, after] = run;
-    const base = { path, at:s.at, actions:'', done:false, hint:clue };
-    if (!s.at) return { ...base,
-      board: bags(run,0,false) + '<p>Both guesses are wrong. Can you tell which model came closer?</p>' + options('pick',[...versions.slice(0,2),['tie','I need to see inside']]),
-      head:'The cat is still barking.',
-      copy:'We saved a model before and after a training step. Picture each prediction as a bag of word slips. Only the most common word gets printed on the outside.',
-    };
-    if (s.at === 1) {
-      const byWord = s.rule === 'top', bySupport = s.rule === 'support';
-      const plan = s.pick === 'tie' ? 'You asked to see inside. The labels alone couldn’t settle it.' : `You picked the model ${who(s.pick).toLowerCase()}. Its label alone couldn’t settle it.`;
-      return { ...base,
-        goal:'Both bags are open. Look for the slips that match the word on the page.',
-        board: look(bags(run,0,true,s.rule))
-          + (bySupport ? go('test','dog','Use my test on the dog')
-            : '<p>How would you grade the guesses?</p>' + options('rule', [['top','Stamp the top word right or wrong'], ['support','Check how much room “purring” got']])) + sample(),
-        head: byWord ? 'Both still fail your test.' : bySupport ? 'The wrong guess got better.' : 'The labels hid a change.',
-        copy: byWord ? 'Your stamp leaves you with two identical marks. The word on the page is “purring”. Can you find a difference that matters to that word?'
-          : bySupport ? '<p>You looked for “purring”. The second bag has many more of those slips. Drawing one would be less surprising. That means <b>lower loss</b>, even while “barking” still wins.</p><p>Would you keep that copy if it got worse on the dog?</p>'
-            : `${plan} Both bags have more “barking” than “purring”. Which test can detect a change even when the winner stays the same?`,
-      };
-    }
-    const forecast = !s.dog ? '' : s.dog === 'tie' ? 'The labels do tie.' : `You picked the model ${who(s.dog).toLowerCase()}.`;
-    if (s.at === 2) return { ...base,
-      goal:'Both models get the dog right. Use the same rule on the new word from the page.',
-      board: look(bags(run,1,true)) + (s.dog ? go('sum','loss','Weigh the gain against the setback')
-        : '<p>Which bag would make the true word less surprising?</p>' + options('dog',versions)),
-      head:s.dog ? 'The right answer got weaker.' : 'The word to look for changed.',
-      copy:s.dog ? `${forecast} “Barking” has more slips in the first bag. The correction helped with the cat, but took support away from the dog’s true word. Its loss rose.`
-        : 'On this page “barking” is the right answer. Imagine drawing a slip without looking. Which bag would you reach into?',
-    };
-    const byLoss = after.average < before.average;
-    return { ...base, done:!!s.keep,
-      goal:'Each strip shows the loss on both sentences together. The stripes belong to the cat. The plain part belongs to the dog.',
-      board: look(`<p>${summary(run)}</p><div class="loss-legend"><span>Cat</span><span>Dog</span></div>${receipts(run)}`)
-        + (s.keep ? '<p>By correct answers · <b>Tie</b><br>By lower loss · <b>After training</b></p>' :
-            '<p>Keep the model with the lower total surprise. Which earns the place?</p>' + options('keep',versions)),
-      head:s.keep ? 'What you reward determines who wins.' : 'Did the gain outweigh the setback?',
-      hint:'Fitness · a rule for choosing between models',
-      copy:s.keep
-        ? `<p>${s.keep === 'tie' ? 'You’d get a tie by counting correct words.' : s.keep === 'after' ? 'You kept the model with the shorter strip.' : 'You kept the first model. It did better on the dog, but lost more on the cat.'} The cat’s improvement was bigger. ${byLoss ? 'Average loss fell.' : 'Average loss rose.'}</p><p>The rule that turned each guess into a strip is a <b>loss function</b>. Your <b>fitness function</b> ranks the copies. Language models train with loss because it can reward a better guess long before the printed word changes.</p>`
-        : 'Count only the right answers and the models tie. Now include the cost of each surprise. A short strip means a low cost.',
-    };
+  draw(s,data={}) {
+    if (s.at===0) return {path,at:0,actions:'',done:false,
+      hint:data.model?.round?'Your model · a new sentence':'A new model · a first example',
+      goal:'Practise the dog sentence. Then try the same words with a cat.',
+      board:look('<p class="target-line">The dog is <mark>barking</mark>.</p><p class="target-line">The cat is …</p>')+
+        go('practise','dog','Train on “The dog is barking”'),
+      head:'Will the cat bark too?',
+      copy:'<p>First teach the model how the dog sentence ends. We’ll find out whether it tries the same ending for a cat.</p>'};
+    const model=animalStart(data.model ?? (example ??= teach(start(),animalRecipe('dog')).model));
+    const base={path,at:s.at,actions:'',done:Boolean(s.grade),hint:data.model?'Two copies of your model':'A new model trained on the dog sentence'};
+    if (s.grade && data.after) return trained(base,model,data.after);
+    const {lower:a,higher:b}=lossPair(model,cat), items=[a,b], names=['Copy A','Copy B'];
+    const top=s.seen.includes('top'), chance=s.seen.includes('chance');
+    const board=compare(model,items,names,{top,chance,loss:s.grade});
+    if (s.at<3) return { ...base,
+      board:board+options('check',marks.filter(([id])=>!s.seen.includes(id))),
+      goal:s.at===1 ? 'Choose how to check the two guesses.' : top ? 'Check the chance each copy gave “purring”.':'Now check which copy got the word right.',
+      head:s.at===1 ? (a.word==='barking' && b.word==='barking'?'Both copies make the cat bark.':'Which copy came closer?') : top ?
+        ((a.word===cat.target)===(b.word===cat.target)?'A tie on right or wrong.':'One copy got it right.') :
+        (a.target===b.target?'Both gave “purring” the same chance.':'The chances are different.'),
+      copy:s.at===1 ? '<p>The model practised the dog sentence. The two copies differ in just one weight. Choose a rule for judging them. That rule is a <b>fitness function</b>.</p>' :
+        top ? '<p>Counting right answers is a fitness function. If both copies are wrong, it gives them the same score.</p>' :
+        '<p>The model gives each possible word a chance. Does checking which one came first tell you as much?</p>' };
+    if (!s.grade) return {...base,board:board+options('grade',checks),
+      goal:'Choose the copy that gave the word in the training line more chance.',
+      head:'Which copy should get the smaller penalty?',
+      copy:'<p>Compare the bars for “purring”. Longer means more likely. A smaller penalty means a better prediction.</p>'};
+    const best=lower(a.loss,b.loss);
+    const verdict=best==='tie'?'The two chances are equal, so the penalties are equal.':
+      `${name(best)} gave “purring” more chance and gets a smaller penalty.`;
+    return {...base,board:board+details(items,names),
+      why:'Now correct the original model once. Watch for a change that counting right answers could miss.',
+      goal:data.model ? 'Select “Train my model” below to check one real training step.' : 'Compare the two penalties. Which check noticed the difference?',
+      head:s.grade===best?'Your check worked.':best==='tie'?'It’s a tie.':`${name(best)} came closer.`,
+      copy:`<p>${verdict} A <b>loss function</b> turns the chance of the actual word into a penalty called <b>loss</b>.</p>`};
   },
-  tell(s) { const v = this.draw(s); return v.head + ' ' + v.copy.replace(/<[^>]+>/g,' '); },
+  tell(s,data) {
+    const v=loss.draw(s,data);
+    return `${v.head} ${v.copy.replace(/<[^>]+>/g,'')}`;
+  },
 };

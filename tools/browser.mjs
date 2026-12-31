@@ -6,6 +6,7 @@ import { start, teach, pack, recipes } from '../js/shared-model.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { background } from '../js/instructions.js';
+import { ModelHistory } from '../js/model-history.js';
 import { course } from '../js/course.js';
 import { examples } from '../js/examples.js';
 import { changed } from '../js/notebook.js';
@@ -25,7 +26,7 @@ const paths = lessons.map(({ play, slug, number }) => {
   const data = recordings(play.needs ?? []);
   const path = ways[slug] ? along(play, data, ways[slug]) : walk(play, data);
   assert(path.at(-1)?.view.done, `Add a path for ${slug} to tools/ways.mjs`);
-  return { slug, number, path };
+  return { slug, number, path, play, data };
 });
 
 async function press(page, [action, value, name], touch) {
@@ -113,13 +114,13 @@ async function playAt(browser, width, height, colorScheme) {
   const stage = width === 1920;
   let here = '';
   try {
-    for (const { slug, number, path } of paths) {
+    for (const { slug, number, path, play, data } of paths) {
       here = slug;
       await page.goto(`${origin}/#${slug}-${stage ? 'stage' : 'try'}`);
       await page.waitForFunction(n => document.querySelector('.lesson .kicker')?.innerText.startsWith(`Lesson ${n} ·`) && document.querySelector('.artboard'), number);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark');
-      for (const [i, { view, press: move }] of path.entries()) {
+      for (const [i, { state, view, press: move }] of path.entries()) {
         here = `${slug} screen ${i + 1}${move ? ' before ' + move.join(' ') : ''}`;
         const issues = await page.evaluate(inspect, { first: i === 0, stage });
         assert.deepEqual([...errors, ...issues], []);
@@ -134,7 +135,14 @@ async function playAt(browser, width, height, colorScheme) {
         }
         if (move) await press(page, move, touch);
         else {
-          assert.equal(text(await page.locator('.task h3').innerText()), text(view.head));
+          // Some findings depend on what the reader's model practised in the lessons before.
+          let expected = view.head;
+          if (play.usesModel && !stage) {
+            const saved = await page.evaluate(() => ({ ...sessionStorage }));
+            const { model } = new ModelHistory({ getItem: key => saved[key] ?? null, setItem() {}, removeItem() {} });
+            expected = play.draw(state, { ...data, model }).head;
+          }
+          assert.equal(text(await page.locator('.task h3').innerText()), text(expected));
           if (!stage) {
             const train = page.locator('[data-go=teach]');
             if (await train.count()) {

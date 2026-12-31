@@ -15,8 +15,8 @@ const jobs = {
     'Pick a year. Read what was new, then guess what the program does.'],
   neuron: ['Find out how a program learns a rule that nobody could write down.',
     'Read the three messages. Pick the word that your rule should look for.'],
-  loss: ['Decide whether a new version is improving even when both versions still give the same wrong answer.',
-    'Compare the two suggestions for the cat. Choose a version or say that you need more information.'],
+  loss: ['Find out whether training helps before the model gets the word right.',
+    'Train on the dog sentence, then check what happens when you change “dog” to “cat”.'],
   descent: ['Correct a bad suggestion without making a good one worse.',
     'The model practised the cat sentence. Test the cat or the dog and compare the two endings.'],
   stride: ['Find out why a model can keep changing its mind instead of settling on a useful answer.',
@@ -35,8 +35,8 @@ const jobs = {
     'Two lanterns shine on one screen. Try “blicket” or “dax” and compare which picture becomes clearer.'],
   heads: ['Work out how two parts of a model can look for different clues in the same list.',
     'Choose what guests write on their badges. Each guest can only see people who arrived earlier.'],
-  layers: ['Find out what can be lost when a chat gives a quick answer.',
-    'Choose Pupils or Spokes. Send the caption and then the drawing. Compare how much detail reaches the next artist.'],
+  layers: ['Find out why a model needs many layers and can’t answer after the first one.',
+    'Read the unfinished sentence about Maya’s parcel. Run the first layer and look at the model’s best guess.'],
   chances: ['Find out why the same question can get two answers, and how much you can trust either one.',
     'Spin again. Watch where the pointer lands and check whether the sizes of the slices changed.'],
   bert: ['Choose a tool that can use the end of a sentence to fill a missing word.',
@@ -75,7 +75,6 @@ export const background = {
   pieces: 'It shows what a model needs before it can read your text.',
   transformer: 'It shows what kind of model you’re training.',
   history: 'It shows where the ideas in this course come from.',
-  loss: 'It explains the score that every training step tries to lower.',
   heads: 'It shows how a large model follows several clues at once.',
   layers: 'It shows what the many layers of a large model do.',
   chances: 'It shows how a chat picks a word from a model’s guesses.',
@@ -90,6 +89,7 @@ export const background = {
 };
 export const modelNow = slug => background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
   slug === 'rows' || slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :
+  slug === 'loss' ? 'You train it on the dog sentence, then correct its guess for the cat.' :
   slug === 'model' ? 'You train it in this exercise.' : 'You train it at the end of this exercise.';
 export const purpose = slug => jobs[slug][0];
 export const firstMove = slug => jobs[slug][1];

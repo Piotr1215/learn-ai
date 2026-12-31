@@ -2,6 +2,7 @@
 // not the widget or the technical term that will solve it.
 import { keyboard } from './data.js';
 import { ask, encode, label, recipes, prepare, lines, drinkIds } from './shared-model.js';
+import { animalRecipe } from './model-animals.js';
 import { correction } from './model-evidence.js';
 import { examLesson } from './model-exam.js';
 import { laterLesson, laterNeeds } from './model-later.js';
@@ -238,6 +239,7 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
 // The full exercises sometimes finish with a separate little calculation.
 // Take the choices and examples from that attempt, never a reset demo.
 export function fullRecipe(slug, { model, state, data, pages, sheet, selected }) {
+  if (slug === 'loss') return animalRecipe(slug);
   if (slug === 'library') return pages?.length ? recipes.file(pages) : null;
   // The reader's own model practises the same mail. Only the answer counts.
   if (slug === 'neuron' || slug === 'layer') {
@@ -265,6 +267,7 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
   return null;
 }
 export function exerciseRecipe(model, name, next) {
+  if (name==='practise' && next.at===1) return animalRecipe('dog');
   if (name==='train' && next.at===1) return recipes.drinks(next.drinks,model);
   if (name==='teach' && next.at===2) return recipes.extra(next.drinks,next.trained,model);
   return null;

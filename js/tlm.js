@@ -9,7 +9,7 @@ import { prediction } from './model-history.js';
 import { pythonStep } from './model-python.js';
 
 // One correction for one line can be repeated exactly in Python.
-const oneStep = ({ method, cards, probes }) => method === 'gradient' && cards.length === 1 && probes.length > 0;
+const oneStep = ({ method, steps, cards, probes }) => method === 'gradient' && steps === 1 && cards.length === 1 && probes.length > 0;
 function download({ before, recipe }) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([pythonStep(before, recipe.probes[0], recipe.rate)], { type: 'text/x-python' }));

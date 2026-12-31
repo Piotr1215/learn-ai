@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loss, descent } from '../js/play/part3.js';
+import { descent } from '../js/play/part3.js';
 
 const view = (play, state) => play.draw(state, {});
 const path = (play, state) => {
@@ -23,32 +23,7 @@ test('a count of winners misses both a gain on the cat and a loss on the dog', a
   assert.deepEqual(a.lines.map(x => x.guess), b.lines.map(x => x.guess));
   assert.ok(a.lines[0].loss > b.lines[0].loss && a.lines[1].loss < b.lines[1].loss);
   assert.deepEqual([a,b].map(r => r.average.toFixed(2)), ['1.20','0.66']);
-  const start = loss.start();
-  assert.doesNotMatch(path(loss,start).board, /chance-slips|%|type="range"/);
-  const gold = html => Array.from(html.matchAll(/class="word-sack unfold">([\s\S]*?)<span class="printed-word">/g),
-    x => (x[1].match(/class="cat-slip"/g) ?? []).length);
-  assert.deepEqual(gold(path(loss,playSteps(loss,start,['pick','tie'])).board),[a,b].map(x=>Math.round(x.lines[0].chance*100)));
-  for (const pick of ['tie','before','after']) {
-    const choose = playSteps(loss,start,['pick',pick]);
-    const bad = playSteps(loss,choose,['rule','top']);
-    assert.match(path(loss,bad).head, /Both still fail/);
-    assert.equal(loss.act(bad,'test','dog'),bad);
-    const fresh = playSteps(loss,bad,['rule','support'],['test','dog']);
-    assert.deepEqual(gold(path(loss,fresh).board),[a,b].map(x=>Math.round(x.lines[1].chance*100)));
-    assert.equal(loss.act(fresh,'sum','loss'),fresh);
-    for (const guess of ['tie','before','after']) {
-      const judged = playSteps(loss,fresh,['dog',guess],['sum','loss']);
-      const totals = path(loss,judged);
-      assert.match(totals.board,/less surprising.*more surprising/);
-      assert.equal(totals.done,false);
-      assert.doesNotMatch(totals.copy,/Average loss fell/);
-      for (const keep of ['before','after','tie']) {
-        const shown = path(loss,playSteps(loss,judged,['keep',keep]));
-        assert.match(shown.copy,/Average loss fell/);
-        assert.ok(shown.done);
-      }
-    }
-  }
+
 });
 
 test('one sentence is not enough to distinguish a shared habit from an exception', async () => {

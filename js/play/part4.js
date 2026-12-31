@@ -2,6 +2,6 @@
 export { rows } from './sky.js';
 export { attention } from './cover.js';
 export { heads } from './headwork.js';
-export { layers } from './exits.js';
+export { layers } from './stack.js';
 export { chances } from './tickets.js';
 export { bert } from './gaps.js';

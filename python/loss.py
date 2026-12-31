@@ -2,17 +2,24 @@
 # requires-python = ">=3.10"
 # dependencies = ["torch==2.16.0", "numpy"]
 # ///
-"""Measure the cost of a confident wrong repair decision.
-Try changing the second chance from 0.90 to 0.60 and watch its loss and the average fall.
+"""Compare two predictions for the missing word in “The cat is purring”.
+Change 0.01 to 0.45. Which copy gets the smaller loss? Does either get the word right?
 """
 import torch
 import torch.nn.functional as F
-from _training import DATA
 
-pairs = [DATA["training"][i] for i in (4, 7, 2)]
-chances = torch.tensor([0.90, 0.90, 0.90], dtype=torch.float64)
-labels = torch.tensor([p["onCall"] for p in pairs], dtype=torch.float64)
-losses = F.binary_cross_entropy(chances, labels, reduction="none")
-for i, (pair, chance, loss) in enumerate(zip(pairs, chances, losses), 1):
-    print(f"Pair {i}: {chance.item():.0%} chance of one; team: {'one' if pair['onCall'] else 'two'}; loss {loss.item():.2f}. {pair['why']}")
-print(f"Total {losses.sum().item():.2f}; average {losses.mean().item():.2f}")
+# Two possible endings make it easy to check the arithmetic by hand.
+# These are teaching examples. The browser exercise uses a full word list.
+purring = torch.tensor([0.01, 0.40], dtype=torch.float64)
+words = ["purring", "barking"]
+probabilities = torch.stack((purring, 1 - purring), dim=1)
+correct = torch.zeros(len(purring), dtype=torch.long)
+losses = F.nll_loss(probabilities.log(), correct, reduction="none")
+for name, row, loss in zip(("A", "B"), probabilities, losses):
+    first = words[row.argmax().item()]
+    print(f"Copy {name} chose {first}. Chance of purring {row[0].item():.1%}. Loss {loss.item():.4f}")
+if losses[0] == losses[1]:
+    print("Both copies have the same loss.")
+else:
+    best = ("A", "B")[losses.argmin().item()]
+    print(f"Copy {best} gave the word in the training line more chance.")

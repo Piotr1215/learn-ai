@@ -55,7 +55,7 @@ export const chapters = [
     gain: "how training on shop notes produces a model that can continue text and follow a pattern",
     before: [["tokens", "pieces"], ["attention", "attention"], ["loss", "loss"]],
     jobs: [
-      ["layers", "Pass a sketch through the layers"],
+      ["layers", "Send a sentence up through the layers"],
       ["chances", "Spin a word wheel"],
       ["bert", "Give a writer both sides of a gap"],
       ["reading", "Turn a sentence into training examples"],

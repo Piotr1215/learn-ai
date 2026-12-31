@@ -12,7 +12,7 @@ import { morph } from './morph.js';
 import { ModelHistory } from './model-history.js';
 import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path.js';
 import { roundResult, practiceLines } from './model-report.js';
-import { prepare } from './shared-model.js';
+import { prepare, pack, unpack } from './shared-model.js';
 import { mountInspector, modelSection, working, showProgress } from './tlm.js';
 import { purpose, instruction, background, modelNow } from './instructions.js';
 import { factsPage, findFacts, helpContext, helpPage, connectHelp } from './learning-help.js';
@@ -62,7 +62,16 @@ const visit = () => {
       } catch { /* start fresh */ }
     }
     if (key === 'model' && book.sheet) work.state = {...work.state,drinks:[...book.sheet.names]};
-    visits.set(key, { ...work, future: [], answer: null, rounds:new WeakMap(), inputs:new WeakMap() });
+    const session = { ...work, future: [], answer: null, rounds:new WeakMap(), inputs:new WeakMap() };
+    const last = book.last();
+    if (key === last?.slug && open.play.resumeRound) {
+      const state = open.play.resumeRound(last.recipe.id, last.visit);
+      if (state) {
+        session.state = state;
+        session.rounds.set(state,last);
+      }
+    }
+    visits.set(key, session);
   }
   const session=visits.get(key);
   // The drink illustration advances when training finishes. A round undone
@@ -118,17 +127,18 @@ function sessionReport(view, round, recipe) {
   if (stage) return '';
   const slug = open.slug;
   if (round) {
-    if (!view.done) return '';
+    if (!view.done) return round.recipe.id === 'dog' && round === book.last()
+      ? `<section class="exercise-model"><button type="button" class="text-button" data-go="revert">Undo training round ${round.after.round}</button></section>` : '';
     // Lesson 2 trains twice. Compare with the model from before both rounds.
     const earlier = round.recipe.id === 'extra' && book.rounds[book.rounds.indexOf(round)-1];
     const since = earlier && earlier.slug === slug ? earlier.before : undefined;
-    return `<section class="exercise-model">${roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
+    return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
       <button type="button" class="text-button" data-go="model" data-inside="${round.after.round}">See how your model changed ↓</button>
       ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo training round ${round.after.round}</button>` :
         `<p class="sub">This is an earlier result. New training continues from round ${book.model.round}.</p>`}</section>`;
   }
   if (!recipe) return '';
-  const why = slug === 'library' ? 'Now train your own model on the lines you kept.' : 'Now train your own model on these examples.';
+  const why = view.why || (slug === 'library' ? 'Now train your own model on the lines you kept.' : 'Now train your own model on these examples.');
   return `<section class="exercise-model"><p>${why}</p>
     <details><summary>${recipe.cards.length===1?'Check the practice line':`Check the ${recipe.cards.length} practice lines`}</summary>${practiceLines(recipe,prepare(book.model,recipe))}</details>
     <button class="primary" type="button" data-go="teach">${slug === 'library' ? 'Train on my file' : 'Train my model'}</button></section>`;
@@ -143,7 +153,8 @@ async function trainExercise(recipe, commit) {
   box.innerHTML = working('Training your model…');
   $('button',box).focus({preventScroll:true});
   try {
-    const round = await book.train(slug,recipe.id === 'extra' ? 'One more example' : name,recipe,showProgress(box));
+    const title = recipe.id === 'dog' ? 'The dog is barking' : recipe.id === 'extra' ? 'One more example' : name;
+    const round = await book.train(slug,title,recipe,showProgress(box),open.play.bookmark?.(owner.state));
     if (!round || !box.isConnected) return;
     if (commit) commit();
     if (slug === 'model') book.keepExamples({...book.sheet,names:owner.state.drinks});
@@ -151,12 +162,17 @@ async function trainExercise(recipe, commit) {
     drawActivity();
     $('.stage').inert = false;
     box.replaceChildren();
-    const result = $('.exercise-model');
+    const result = recipe.id === 'dog' ? $('.task h3') : $('.exercise-model');
     if (result) {
       result.tabIndex=-1;
       result.focus({preventScroll:true});
-      result.scrollIntoView({block:'nearest'});
-      say(result.innerText.slice(0,440));
+      // The comparison belongs with the finding, even on a phone.
+      const board = open.play.usesModel && $('.artboard');
+      const space = innerHeight - underBar() - 24;
+      const fits = board && $('.copy').getBoundingClientRect().bottom - board.getBoundingClientRect().top <= space;
+      if (fits) board.scrollIntoView({block:'start'});
+      else result.scrollIntoView({block:'nearest'});
+      say(open.play.usesModel ? open.play.tell(owner.state,data) : result.innerText.slice(0,440));
     }
   } catch (error) {
     console.error(error);
@@ -190,8 +206,10 @@ function forget(erase) {
   if (!book.rounds.some(r => r.recipe.id === 'file')) {
     if (visits.has('library')) visits.get('library').pages=undefined;
   }
+  if (!book.rounds.some(r=>r.slug==='loss' && r.recipe.id==='dog')) visits.delete('loss');
   if (!erase) return;
   forgetModelCells();
+  for(const lesson of course) if (lesson.play.usesModel) visits.delete(lesson.slug);
   for(const v of visits.values()) { v.rounds=new WeakMap();v.inputs=new WeakMap(); }
   visits.delete('model');visits.delete('reading');
 }
@@ -216,9 +234,22 @@ function showModel(end) {
   leaveInspector.show(target);
 }
 
+// A play file can inspect a detached copy. Give it the same starting
+// words and dice as the real round, including after Undo and a reload.
+const views = new WeakMap();
+function snapshot(model) {
+  if (!views.has(model)) views.set(model, Object.freeze({ ...unpack(pack(model)), frozen:true }));
+  return views.get(model);
+}
 function drawActivity() {
   clearTimeout(frame);
   const { state, past } = visit();
+  if (open.play.usesModel && !stage) {
+    const current = pointer(visit());
+    const result = current && current.recipe.id !== 'dog';
+    data.model = snapshot(result ? current.before : book.model);
+    data.after = result ? snapshot(current.after) : undefined;
+  }
   const view = open.play.draw(state, data);
   visibleStep = view.at;
   if (!stage && open.slug === 'library') visit().pages = view.pages;
@@ -238,7 +269,7 @@ function drawActivity() {
     $('[data-go=restart]').textContent = state.quiz ? 'Restart quiz' : 'Restart';
   }
   const current = pointer(visit()), recipe = current ? null : forExercise(view);
-  const instructions = recipe ? open.slug==='library' ?
+  const instructions = recipe && view.goal && open.play.usesModel ? view.goal : recipe ? open.slug==='library' ?
     'Check your file below. Select “Train on my file” to see what your model learns from it.' :
     'Check the practice lines below, then select “Train my model” to compare its guesses.' :
     instruction(open,view,state,data);
@@ -282,7 +313,7 @@ function act(name, value, which, { quiet, again } = {}) {
     if (open.slug==='model' && now.rounds.has(previous)) now.rounds.set(next,now.rounds.get(previous));
     saveQuiz(now);
   };
-  if (!stage && open.slug==='model') {
+  if (!stage && (open.slug==='model' || (open.slug==='loss' && name==='practise'))) {
     const recipe=exerciseRecipe(book.model,name,next);
     if(recipe) {trainExercise(recipe,commit);return;}
   }
