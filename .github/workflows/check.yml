@@ -35,3 +35,15 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - if: matrix.part != 'offline'
         run: make browser LESSON="$PART"
+  # The one result that the protection of main asks for. Without always(), a failed part would skip this job,
+  # and GitHub counts a skipped job as passed.
+  all:
+    name: all checks
+    if: always()
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.check.result }}
