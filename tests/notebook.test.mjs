@@ -37,8 +37,9 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
       assert.doesNotMatch(page, /full-python|\.py"|uv run|training\.jsonl/);
       assert.match(page, /<details class="file-notebook">.*Optional/);
     } else {
-      assert.ok(page.includes(`href="python/${slug}.py"`));
-      assert.ok(page.includes(`uv run python/${slug}.py`));
+      assert.ok(page.includes(`href="https://github.com/Piotr1215/learn-ai/blob/main/python/${slug}.py"`));
+      assert.doesNotMatch(page,/href="python\/|uv run /);
+      assert.match(page, /<details class="file-notebook"><summary>Optional[^]*data-cell="download"[^]*<\/details>/);
     }
     assert.match(page, /MicroPython/);
     const notes = book.cells[(number - 1) * 3 + 2].source;

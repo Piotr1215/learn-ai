@@ -4,20 +4,10 @@ import { encode, prepare, LONGEST, SIZE } from './shared-model.js';
 import { count } from './tiny.js';
 import { roles, contributions, movements, valueAt, weightName, width, blocked, chance } from './model-evidence.js';
 import { display, sheetLines, sheetRecipe, typedLine } from './model-path.js';
-import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, resultLine, trainingNotes } from './model-report.js';
+import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, replyCards, resultLine, trainingNotes } from './model-report.js';
 import { prediction } from './model-history.js';
-import { pythonStep } from './model-python.js';
+import { connectPicker, promptText, wordPicker } from './word-picker.js';
 import { course } from './course.js';
-
-// One correction for one line can be repeated exactly in Python.
-const oneStep = recipe => recipe.method === 'gradient' && recipe.steps === 1 && recipe.cards.length === 1 && recipe.probes.length > 0;
-function download({ before, recipe }) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([pythonStep(before, recipe.probes[0], recipe.rate, {onlySay:recipe.onlySay})], { type: 'text/x-python' }));
-  link.download = 'my-training-step.py';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
   `<option value="${e(value)}"${String(value) === String(selected) ? ' selected' : ''}>${e(name)}</option>`).join('')}</select></label>`;
@@ -154,29 +144,29 @@ export function inspector(book, state, back) {
   const focus = state.probe >= 0 && state.probe < probes.length ? state.probe : probes.indexOf(round.recipe.probes[0]);
   const original = state.pinned ?? probes[focus] ?? round.recipe.probes[0];
   const text = state.text?.trim() ?? original.text;
-  const tokens = state.text!=null ? typedLine(book.model,text) : encode(text);
+  const example = original.tokens ?? encode(original.text);
+  const tokens = state.tokens ?? (state.text!=null ? typedLine(book.model,text) : example);
   const missing = tokens.slice(1-LONGEST).filter(w => !after.words.includes(w));
-  const problem = !tokens.length ? 'Type at least one word.' : missing.length ? `This model has no entry for “${missing.map(w=>display(model,w)).join('”, “')}”. Use words from the list below.` : '';
+  const problem = !tokens.length ? 'Choose at least one word.' : missing.length ? `This model has no entry for “${missing.map(w=>display(model,w)).join('”, “')}”. Choose another word.` : '';
   const target = after.words[state.target] ?? original.target;
   // The result above stays on the lesson's own line. A question of the reader
   // gets its answer under the button that asked it.
-  const shown = {text:original.text, target}, probe = {text, tokens, target};
+  const shown = {...original, target}, probe = {text, tokens, target};
   const b = prediction(after,probe), a = prediction(before,probe);
   const choices = rounds.map((r,i)=>[i,roundName(r)]);
   // One result and one thing to try. Every other control waits in a closed
   // section, because a page full of menus says nothing about what happened.
   const lines = `${practiceLines(round.recipe,after)}`;
   const overview = `<section class="investigation"><h2>${start<0 ? `Results from the lesson “${e(lessonName(round))}”` : `Training ${start+1} and training ${index+1}`}</h2>
-    <div class="model-answer" tabindex="-1">${compareView(before,after,shown,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`)}</div>
+    <div class="model-answer" tabindex="-1">${compareView(before,after,shown,round.recipe,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`)}</div>
     ${round.recipe.cards.length>8 ? moreNumbers(`The ${round.recipe.cards.length} lines it practised`,lines) : `<h3>${round.recipe.cards.length===1?'The line it practised':'The lines it practised'}</h3>${lines}`}
-    ${oneStep(round.recipe) ? '<p><button type="button" class="choice" data-python-step>Download this training step as Python</button></p><p class="sub">The file holds your model’s own numbers and word list. It runs with Python 3.</p>' : ''}</section>
-    <section class="investigation"><h2>Try your own line</h2><form data-ask>
-      <label>Start a sentence and your model adds the next word<input name="question" type="text" maxlength="160" autocomplete="off" value="${e(text)}" aria-describedby="probe-help"></label>
-      <p class="sub" id="probe-help">Use words it knows. It reads up to ${LONGEST-1} pieces at a time. Asking leaves the weights alone.${Object.keys(after.labels).length?' Put a drink in quotes to make sure it counts as one drink, even if its name is also an ordinary word.':''}</p>
-      <button class="primary" type="submit">Ask my model</button></form>
+    </section>
+    <section class="investigation try-line"><h2>Try your own line</h2>
+      <p class="measure-caption">${index===rounds.length-1 ? 'Latest model' : 'Earlier model'} · after ${e(lessonName(round))}</p>
+      ${wordPicker(after,state.draft ?? (problem ? example : tokens),example,replyCards(round.recipe).length>0)}
       <div class="asked" tabindex="-1" aria-live="polite">${state.text == null ? '' : problem ? `<p class="no">${e(problem)}</p>` :
-        `<p class="measure-caption">Your model’s next word</p>${resultLine(round.before,after,probe)}${b.skipped ? `<p class="sub">It could read only the last ${LONGEST-1} pieces of your line.</p>` : ''}`}</div>
-      ${moreNumbers('Words it knows',`<p class="sub">${after.words.map(w=>e(display(after,w))).join(' · ')}</p>`)}</section>`;
+        `${resultLine(round.before,after,probe,round.recipe,true)}${b.skipped ? `<p class="sub">It could read only the last ${LONGEST-1} pieces of your line.</p>` : ''}`}</div>
+    </section>`;
   const deeper = `<details class="investigation deeper"><summary>Compare lessons and look at the numbers</summary>
     ${howMany(before,after)}
     ${!problem && rounds.length>1 ? trajectory(rounds,probe,index) : ''}
@@ -210,6 +200,18 @@ export function mountInspector(root, book, back, say, reset, initial) {
     const title = d => d.querySelector('summary').textContent;
     const expanded = new Set([...root.querySelectorAll('details[open]')].map(title));
     root.innerHTML = inspector(book,state,back);
+    const form=root.querySelector('[data-ask]');
+    if (form) {
+      const current=book.rounds[state.end ?? book.rounds.length-1].after;
+      connectPicker(form,current,state.draft ?? state.tokens,(words,asked)=>{
+        state.draft=words;
+        state.tokens=asked ? words : undefined;
+        state.text=asked ? promptText(current,words) : undefined;
+        state.pos=null;
+        if (asked) render('.asked');
+        else root.querySelector('.asked').replaceChildren();
+      });
+    }
     if (!selector) return;
     for (const el of root.querySelectorAll('details')) if (expanded.has(title(el))) el.open = true;
     const target = root.querySelector(selector);
@@ -228,13 +230,6 @@ export function mountInspector(root, book, back, say, reset, initial) {
     else state[key] = value;
     render(`[data-view="${key}"]`);
   },options);
-  root.addEventListener('submit',event=>{
-    if (!event.target.matches('[data-ask]')) return;
-    event.preventDefault();
-    state.text = event.target.elements.question.value.trim();
-    state.pos = null;
-    render('.asked');
-  },options);
   root.addEventListener('click',async event=>{
     const button = event.target.closest('button');
     if (!button || book.busy) return;
@@ -242,17 +237,15 @@ export function mountInspector(root, book, back, say, reset, initial) {
       state.pos = Number(button.dataset.cut);
       render(`[data-cut="${state.pos}"]`);
       say(root.querySelector('.token-links + p + .observations').textContent);
-    } else if (button.hasAttribute('data-python-step')) {
-      const round = book.rounds[state.end ?? book.rounds.length-1];
-      if (oneStep(round.recipe)) download(round);
     } else if (button.hasAttribute('data-largest')) {
       const r = book.rounds[state.end ?? book.rounds.length-1];
       const earlier = state.start >= 0 ? book.rounds[state.start].after : r.before;
       const best = movements(earlier,r.after,state.table||'say').biggest;
       if(best) {state.row=best.row;state.col=best.col;render('[data-largest]');}
     } else if (button.dataset.compare != null) {
-      state = {end:Number(button.dataset.compare),pinned:{text:button.dataset.line,target:button.dataset.word},
-        text:button.closest('.rounds-chart') ? state.text : undefined};
+      const tokens = button.closest('.rounds-chart') ? state.tokens : undefined;
+      state = {end:Number(button.dataset.compare),pinned:{text:button.dataset.line,target:button.dataset.word,tokens},
+        tokens,text:tokens ? state.text : undefined};
       render('.model-answer');
       say(root.querySelector('.model-answer').innerText);
       root.querySelector('.investigation').scrollIntoView();

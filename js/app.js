@@ -7,7 +7,7 @@ import { recording } from './data-files.js';
 import { about, home } from './home.js';
 import { escape } from './html.js';
 import { more } from './kit.js';
-import { catalogue, codeSection, fileNote, connectCell, leaveCell, forgetModelCells } from './notebook.js';
+import { catalogue, codeSection, fileNote, stepNote, connectCell, leaveCell, forgetModelCells } from './notebook.js';
 import { morph } from './morph.js';
 import { ModelHistory } from './model-history.js';
 import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path.js';
@@ -162,11 +162,21 @@ async function trainExercise(recipe, commit) {
     if (slug === 'model') book.keepExamples({...book.sheet,names:owner.state.drinks});
     owner.rounds.set(owner.state,round);
     drawActivity();
-    // The reader just trained, so the result is what they want to see next.
-    showModel(book.rounds.indexOf(round));
     $('.stage').inert = false;
     box.replaceChildren();
-    const result = firstPractice(recipe.id) ? $('.task h3') : $('.exercise-model');
+    // A training inside a step sets up the next choice. Keep the exercise
+    // in view, even when the learner has already opened the report below.
+    if (commit) {
+      const next = stacked.matches ? $('.goal') : $('.task h3');
+      next.focus({preventScroll:true});
+      const top = underBar()+10;
+      const start = next.getBoundingClientRect().top;
+      if (start < top || start > innerHeight - 80) scrollBy(0,start-top);
+      say(open.play.tell(owner.state,data));
+      return;
+    }
+    showModel(book.rounds.indexOf(round));
+    const result = $('.exercise-model');
     if (result) {
       result.tabIndex=-1;
       result.focus({preventScroll:true});
@@ -224,6 +234,7 @@ function showModel(end) {
   const bar = $('.model-section');
   if (!bar) return;
   const mine = book.rounds.findLastIndex(r => r.slug === open.slug), target = end ?? mine;
+  stepNote(main,open,book.rounds[mine]);
   $('[data-model-round]',bar).textContent = mine < 0 ? 'No training in this lesson yet' : 'Trained in this lesson';
   if (end !== undefined) bar.open = true;
   if (!bar.open) return;
@@ -445,7 +456,7 @@ function route() {
     }
     main.innerHTML = lessonPage(open, view === 'code');
     shownRound = undefined;
-    if (!stage) { connectCell(main, [open], () => visits.get('library')?.pages); $('.model-section')?.addEventListener('toggle', () => showModel()); }
+    if (!stage) { connectCell(main, [open], () => visits.get('library')?.pages, () => book.rounds.findLast(r=>r.slug===open.slug)); $('.model-section')?.addEventListener('toggle', () => showModel()); }
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
     const currentCell = $('.notebook', main);
     const article = $('.lesson',main);

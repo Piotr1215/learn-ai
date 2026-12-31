@@ -2,6 +2,7 @@
 // Edits stay in the current page and no cell runs until the reader asks.
 import { examples } from './examples.js';
 import { escape } from './html.js';
+import { pythonStep } from './model-python.js';
 
 const drafts = new Map();
 export function forgetModelCells() {
@@ -14,7 +15,7 @@ export function withWeights(lesson, code, rate) {
   const other = rate === 0.1 ? 0.01 : 0.1;
   return { ...lesson, experiment: { ...examples[lesson.slug], code,
     title: 'Run one correction on your own model',
-    from: 'This uses your actual word list and a copy of the weights from before the step. The browser rounds the numbers to fit. The downloadable Python file keeps full precision.',
+    from: 'This uses your actual word list and a copy of the weights from before the step. The browser rounds the numbers to fit. The optional Jupyter notebook keeps full precision.',
     try: 'Change the step size. Compare the chance of your word and the error before and after the correction.',
     swap: [`RATE = ${rate} `, `RATE = ${other} `],
     why: 'Python changes its own copy. The training history in the lesson stays the same.'
@@ -38,7 +39,7 @@ const source = (lesson) => drafts.get(draftKey(lesson)) ?? original(lesson);
 
 // Only a file that has passed the exercise checks goes into the optional notebook.
 // The learner can run the short cleanup experiment without installing anything.
-export function notebook(lessons, pages) {
+export function notebook(lessons, pages, step) {
   const cells = lessons.flatMap((lesson) => {
     const { slug } = lesson;
     const { from, try: tip, why, links = [], full } = exampleFor(lesson);
@@ -51,6 +52,13 @@ export function notebook(lessons, pages) {
       { cell_type: 'markdown', metadata: {}, id: `notes-${slug}`, source: note },
     ];
   });
+  if (lessons.length === 1 && hasStep(lessons[0],step)) {
+    const {before,recipe} = step;
+    cells.push(
+      { cell_type: 'markdown', metadata: {}, id: 'my-step', source: '## Your training step\n\nRun the last correction from this lesson with your word list and starting weights. Change RATE to try another step size. The model on the page stays as it was.' },
+      { cell_type: 'code', metadata: {}, id: 'run-my-step', execution_count: null, outputs: [], source: pythonStep(before, recipe.probes[0], recipe.rate, {onlySay:recipe.onlySay}) },
+    );
+  }
   if (pages?.length && lessons.some(lesson => lesson.slug === 'library')) {
     cells.push(
       { cell_type: 'markdown', metadata: {}, id: 'my-file', source: `## Optional · Turn your ${pages.length} pages into numbers\n\nThese are the texts from your training file. The next cell uses the Qwen3 tokenizer, which splits words differently from the tiny model in your browser. The first run downloads the tokenizer. If needed, install the package in a separate cell with %pip install transformers.` },
@@ -68,8 +76,17 @@ for page in pages:
   return { nbformat: 4, nbformat_minor: 5, metadata: { kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' } }, cells };
 }
 
-function download(lessons, pages) {
-  const blob = new Blob([JSON.stringify(notebook(lessons, pages), null, 2)], { type: 'application/x-ipynb+json' });
+function hasStep(lesson,round) {
+  const r = round?.recipe;
+  return round?.slug === lesson.slug && r?.method === 'gradient' && r.steps === 1 && r.cards.length === 1 && r.probes.length > 0;
+}
+export function stepNote(root,lesson,round) {
+  const note = root.querySelector('[data-step-note]');
+  if (note) note.hidden = !hasStep(lesson,round);
+}
+
+function download(lessons, pages, step) {
+  const blob = new Blob([JSON.stringify(notebook(lessons, pages, step), null, 2)], { type: 'application/x-ipynb+json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = (lessons.length === 1 ? `learn-ai-${lessons[0].slug}` : 'learn-ai') + '.ipynb';
@@ -88,7 +105,7 @@ export const catalogue = (course, parts) => `<article class="plain catalogue">
   <a href="#home">Back to the course</a></article>`;
 
 export function codeSection(lesson, expanded) {
-  const { title, from, try: tip, swap: [was, now], why, links = [], full } = exampleFor(lesson);
+  const { title, from, try: tip, swap: [was, now], why, links = [] } = exampleFor(lesson);
   const code = source(lesson);
   const rows = Math.max(6, Math.min(20, code.split('\n').length + 1));
   return `<details class="notebook"${expanded ? ' open' : ''}>
@@ -111,13 +128,13 @@ export function codeSection(lesson, expanded) {
         <p></p><dl aria-label="Variables"></dl>
       </section>
       <div class="cell-notes"><p>${escape(why)}</p>
-      ${lesson.slug === 'library' ? `<p class="sub">This example runs in MicroPython in your browser. Choose Debug to see each step. Edits last until you reload.</p>
+      <p class="sub">This example runs in MicroPython in your browser. Choose Debug to see each step. Edits last until you reload.</p>
       <details class="file-notebook"><summary>Optional · Try the code in Jupyter</summary>
-        <p data-file-note>Download the cleanup example as a notebook. Finish preparing your file to include your own pages too.</p>
+        ${lesson.slug === 'library' ? '<p data-file-note>Finish preparing your file to include your own pages in the notebook.</p>' : `<p data-step-note hidden>This notebook includes a copy of your latest training step in this lesson, with your word list and the exact weights it used.</p>
+        <p>The notebook includes the example above and a link to the <a href="https://github.com/Piotr1215/learn-ai/blob/main/python/${lesson.slug}.py">full Python program</a>.</p>`}
         <button type="button" class="choice" data-cell="download">Download for Jupyter</button>
-      </details><a href="#python">All Python experiments</a>` : `<p class="sub">This small example runs in a fresh copy of MicroPython on your device. Choose Debug to replay your code one line at a time. Edits last until you reload. Full programs can use local files and packages that the browser interpreter cannot access.</p>
-      <section class="full-python"><h4>Full Python program</h4><p><a href="python/${lesson.slug}.py">${escape(full.title)} · open ${escape(lesson.slug)}.py</a></p><p>${escape(full.try)}</p><p>From a local repository checkout, run <code>uv run python/${escape(lesson.slug)}.py</code>. ${escape(packages(full))} uv reads the dependencies from the script.</p></section>
-      <div class="row"><a href="#python">All Python experiments</a><button type="button" data-cell="download">Download for Jupyter</button>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div>`}</div>
+      </details>
+      <div class="row"><a href="#python">All Python experiments</a>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div></div>
     </div></details>`;
 }
 
@@ -131,9 +148,9 @@ export function fileNote(root, pages) {
     'The notebook includes the cleanup example. Finish preparing your file to include your own pages and try a tokenizer on them.';
 }
 
-export function connectCell(root, lessons, getPages = () => undefined) {
+export function connectCell(root, lessons, getPages = () => undefined, getStep = () => undefined) {
   const box = root.querySelector('.notebook');
-  root.querySelector('[data-cell="download"]').onclick = () => download(lessons, getPages());
+  root.querySelector('[data-cell="download"]').onclick = () => download(lessons, getPages(), getStep());
   if (!box) return;
   const [lesson] = lessons;
   const edit = box.querySelector('textarea');

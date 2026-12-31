@@ -1816,6 +1816,29 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
 .rounds-chart i{display:block;width:75%;min-height:1px;border-radius:4px 4px 0 0;background:var(--act)}
 .rounds-chart button[aria-current] i{background:var(--good)}
 .inside :is(.model-answer,.asked){scroll-margin-block:1em}
+/* Choose real entries from the vocabulary of this version. */
+.try-line .measure-caption{margin-top:.65em}
+.try-line form>p{margin:.35em 0}
+.line-tools,.line-words,.word-options{display:flex;align-items:center;gap:.35em;flex-wrap:wrap}
+.line-tools .sub{margin-right:auto;flex:1 1 7em}
+.line-tools button{min-height:44px}
+.line-words{background:var(--bg);border:1px solid var(--edge);border-radius:11px;padding:.5em;min-height:3.2em}
+.line-words button,.word-options button{padding:.35em .6em;border-radius:8px;min-height:44px;min-width:44px;max-width:100%}
+.line-words button{font:700 1em/1.35 var(--serif);background:var(--wash);color:var(--fg)}
+.line-words button span{font:700 1em/1 Lato,sans-serif;color:var(--act);margin-left:.12em}
+.line-words button:hover,.word-options button:hover{box-shadow:inset 0 0 0 2px var(--act);text-decoration:none}
+.try-line .word-bank{border:1px solid var(--edge);border-radius:11px;margin:.45em 0 0}
+.try-line .word-bank>summary{display:flex;align-items:center;list-style:none;padding:.55em .75em;min-height:48px;gap:.5em}
+.word-bank>summary::-webkit-details-marker{display:none}
+.try-line .word-bank>summary::before{content:'+'}
+.try-line .word-bank[open]>summary::before{content:'−'}
+.try-line .word-bank label{padding:.1em .75em .4em}
+.word-bank input[type=search]{display:block;width:100%;margin-top:.3em;padding:.5em .65em;min-height:44px;border:1.5px solid var(--edge);border-radius:8px;font:inherit;font-weight:400;background:var(--bg);color:var(--fg)}
+.word-options{padding:.35em .65em .65em;max-height:min(14em,35dvh);overflow-y:auto;scroll-padding:.4em}
+.word-options:empty{display:none}
+.word-options button{border:1px solid var(--edge);background:var(--card);color:var(--fg)}
+.word-bank [data-matches]:not(:empty){padding:0 .75em .65em}
+.try-line button[type=submit]{margin-top:.8em}
 .asked:not(:empty){margin-block:1.2em}
 .model-answer+h3{margin-top:1.4em}
 .model-inside .deeper>summary{padding-inline:0}

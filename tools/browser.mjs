@@ -163,7 +163,13 @@ async function playAt(browser, width, height, colorScheme) {
           const order = width<=980 ? '.task .copy + .exam-options' : '.artboard > .exam-options';
           assert(await page.locator(order).isVisible(), 'The learner sees the explanation before the next choice on a phone');
         }
-        if (move) await press(page, move, touch);
+        if (move) {
+          await press(page, move, touch);
+          if (!stage && ['practise','prime'].includes(move[0]) && ['loss','exam'].includes(slug)) {
+            assert(!await page.locator('.model-section').evaluate(el=>el.open),'An intermediate training stays at the next decision');
+            assert(await page.evaluate(()=>document.activeElement.matches('.goal, .task h3') && document.activeElement.getBoundingClientRect().top < innerHeight),'The next step stays in view');
+          }
+        }
         else {
           // Some findings depend on what the reader's model practised in the lessons before.
           let expected = view.head;
@@ -205,13 +211,18 @@ async function playAt(browser, width, height, colorScheme) {
               await bar.locator(':scope > summary').click();
             }
             if (slug==='backpropagation' || slug==='descent') {
-              here = `${slug} downloads the reader’s own training step`;
-              await page.locator('.exercise-model [data-inside]').click();
-              const [file] = await Promise.all([page.waitForEvent('download'),page.locator('[data-python-step]').click()]);
-              const code=readFileSync(await file.path(),'utf8');
+              here = `${slug} exports the step only inside the optional Jupyter notebook`;
+              assert.equal(await page.locator('[data-python-step]').count(),0);
+              await page.locator('.notebook:not(.model-section) > summary').click();
+              assert(!await page.locator('[data-cell=download]').isVisible());
+              await page.locator('.file-notebook summary').click();
+              assert(await page.locator('[data-step-note]').isVisible());
+              const [file] = await Promise.all([page.waitForEvent('download'),page.locator('[data-cell=download]').click()]);
+              const notebook = JSON.parse(readFileSync(await file.path(),'utf8'));
+              const code = notebook.cells.find(c=>c.id==='run-my-step').source;
               assert.match(code,/import math/);
               if (slug==='descent') assert.match(code,/Only the one weight tested/);
-              await page.locator('.model-section > summary').click();
+              await page.locator('.notebook:not(.model-section) > summary').click();
             }
             if (number < course.length) assert(await page.locator(`.after-work a[href="#${course[number].slug}"]`).isVisible());
           }
@@ -281,13 +292,37 @@ async function modelAt(browser, width, height, colorScheme) {
       await tap('[data-largest]');
       await clean();
     }
-    await page.locator('[name=question]').fill('not-in-the-vocabulary');
-    await tap('[data-ask] button');
-    assert.match(await page.locator('.asked').innerText(),/no entry/);
-    await page.locator('[name=question]').fill('In the morning I drink');
-    await tap('[data-ask] button');
+    here='build a line from the vocabulary';
+    const submit='[data-ask] button[type=submit]', filter=page.locator('[data-word-search]');
+    await tap('[data-clear-line]');
+    assert(await page.locator(submit).isDisabled());
+    await filter.fill('not-in-the-vocabulary');
+    await filter.press('Enter');
+    assert.match(await page.locator('[data-matches]').innerText(),/No match/);
+    assert.equal(await page.locator('[data-add]').count(),0);
+    await filter.fill('tonic');
+    await tap('[data-add]');
+    assert.equal(await page.locator('[data-remove]').count(),1);
+    assert.match(await page.locator('.line-words').innerText(),/gin & tonic/i);
+    assert.equal(await filter.inputValue(),'');
+    await clean();
+    await tap('[data-remove="0"]');
+    for (const word of ['in','the','morning','I','drink']) {
+      await filter.fill(word);
+      if (touch) await page.getByRole('button',{name:word,exact:true}).and(page.locator('[data-add]')).tap();
+      else await filter.press('Enter');
+    }
+    await filter.press('Escape');
+    assert(!await filter.isVisible());
+    await tap(submit);
     await page.locator('.asked .model-line').waitFor();
-    assert(await page.evaluate(()=>document.querySelector('.asked').getBoundingClientRect().top>=document.querySelector('[data-ask] button').getBoundingClientRect().bottom),'The answer stands under the button');
+    assert.match(await page.locator('.asked .model-line').innerText(),/In the morning I drink/);
+    assert(await page.evaluate(()=>document.querySelector('.asked').getBoundingClientRect().top>=document.querySelector('[data-ask] button[type=submit]').getBoundingClientRect().bottom),'The answer stands under the button');
+    await tap('[data-remove="3"]');
+    assert.equal(await page.locator('.asked').innerText(),'');
+    await tap('[data-reset-line]');
+    assert.equal(await page.locator('[data-remove]').count(),5);
+    await clean();
     assert.deepEqual(await snapshots(),learned,'Inspecting an old round must leave every weight, example and random state alone');
     here='help';
     await tap('[data-go=help]');

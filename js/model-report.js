@@ -23,21 +23,36 @@ export function meter(name, value, note = '') {
 }
 const moved = (a,b) => b === a ? 'is as likely as before' : b > a ? 'became more likely' : 'became less likely';
 
-// The two finished sentences come first, because they show what happened. The
-// chance of the intended word is the detail underneath.
-export function compareView(before, after, probe, from = 'Before training', to = 'After training') {
+// Only examples with a reply have a stopping point beyond the next word.
+export const replyCards = recipe => (recipe?.cards ?? []).filter(c=>c.from != null && c.words.length-c.from > 1);
+const same = (left,right) => left.length===right.length && left.every((w,i)=>w===right[i]);
+function write(model,answer,cards) {
+  if (!answer) return '';
+  if (!cards.length) return top(model,answer);
+  // There is no end-of-reply symbol. Only take a length from the examples.
+  // Every word comes from the model, including those after the first.
+  const starts = cards.filter(c=>c.words[c.from]===answer.word);
+  const known = starts.find(c=>same(c.words.slice(0,c.from).slice(1-LONGEST),answer.tokens));
+  const maximum = Math.max(...(starts.length ? starts : cards).map(c=>c.words.length-c.from));
+  return continuation(model,answer.tokens,known ? known.words.length-known.from : maximum);
+}
+const replyNote = 'Your model adds one word at a time. We stop at the length of an example reply.';
+
+export function compareView(before, after, probe, recipe, from = 'Before training', to = 'After training') {
   const a = prediction(before, probe), b = prediction(after, probe), target = display(after, probe.target);
   const pa = a?.target, pb = b?.target;
-  const written = (name, model, x, then = '') => `<div class="finished${then}"><p class="measure-caption">${e(name)}</p>${x ? sample(probe.text, top(model, x)) : `${sample(probe.text, '?')}<p class="sub">The line contains unfamiliar words, so this version can’t finish it.</p>`}</div>`;
-  const change = !a || !b ? '' : a.word === b.word ? `Your model picks “${top(after, b)}” both times.` : `Its next word changed from “${top(before, a)}” to “${top(after, b)}”.`;
+  const cards = replyCards(recipe), was = write(before,a,cards), now = write(after,b,cards);
+  const written = (name, value, then = '') => `<div class="finished${then}"><p class="measure-caption">${e(name)}</p>${value ? sample(probe.text,value) : `${sample(probe.text, '?')}<p class="sub">The line contains unfamiliar words, so this version can’t finish it.</p>`}</div>`;
+  const change = !a || !b ? '' : was===now ? `Your model wrote “${now}” both times.` :
+    cards.length ? 'The reply changed.' : `Its next word changed from “${was}” to “${now}”.`;
   const chances = pa == null || pb == null ? 'A missing word has no chance to compare in that version.' : `“${target}” ${moved(pa, pb)}.`;
-  const untrained = a && before.round === 0 ? 'The first word was a guess. Your model hadn’t practised anything yet.' : '';
+  const untrained = a && before.round === 0 ? 'Your model hadn’t practised anything yet.' : '';
   return `<div class="comparison" data-line="${e(probe.text)}"><p class="finish-line">Your model finishes the same line twice.</p>
-    ${written(from, before, a, ' then')}${written(to, after, b)}
+    ${written(from, was, ' then')}${written(to, now)}
     <p class="finding">${e([change, untrained].filter(Boolean).join(' '))}</p>
-    <p class="measure-caption">How likely was “${e(target)}”?</p>
+    <p class="measure-caption">How likely was “${e(target)}”${cards.length?' as the first word':''}?</p>
     ${meter(from, pa)}${meter(to, pb)}
-    <p class="sub">${e(chances)}</p>
+    <p class="sub">${e(chances)}${cards.length ? " "+replyNote : ""}</p>
     ${b?.skipped ? `<p class="sub">This model can read only the last ${LONGEST - 1} pieces of text. It read “${e(asLine(after,b.tokens))}”.</p>` : ''}</div>`;
 }
 
@@ -95,7 +110,7 @@ function examMarks({ recipe, after }) {
 export function trainingReport(rounds, round, { second = false, focus, kept = true } = {}) {
   const { recipe, before, after } = round, primary = focus ?? recipe.probes[0];
   const score = recipe.id==='test', marks = score ? examMarks(round) : '';
-  const bars=compareView(before,after,primary)+(second&&recipe.probes[1]?compareView(before,after,recipe.probes[1]):'');
+  const bars=compareView(before,after,primary,recipe)+(second&&recipe.probes[1]?compareView(before,after,recipe.probes[1],recipe):'');
   return `<div class="training-result" data-round="${after.round}">
     <p class="kicker">Your model</p>
     ${marks}${replyView(round,primary)}${score ? moreNumbers('Compare the chances before and after',bars):bars}
@@ -107,17 +122,35 @@ export function changedWeights(before, after) {
   const totals = Object.keys(roles).map(t=>movements(before,after,t)), sum = key => totals.reduce((n,x)=>n+x[key],0);
   return { changed:sum('changed'), added:sum('added'), all:count(before) };
 }
-export function resultLine(before, after, probe) {
+export function resultLine(before, after, probe, recipe, own=false) {
   const a = prediction(before,probe), b = prediction(after,probe);
   if (!b) return '';
-  const now = top(after,b), said = !a ? 'Before you trained it, it didn’t know all these words.' : before.round === 0 ? `Before any training it guessed “${top(before,a)}”.` :
-    a.word === b.word ? 'It gave the same answer before you trained it.' : `Before you trained it, it wrote “${top(before,a)}”.`;
-  return `${sample(probe.text,now)}<p>${e(said)}</p>`;
+  const current = replyCards(recipe);
+  // A complete message in a later lesson can still elicit an earlier reply.
+  // Only use the selected snapshot's practice, never future rounds.
+  const earlier = own && !current.length && /^[.?!]$/.test(b.tokens.at(-1)) ?
+    after.learned.flatMap(replyCards).filter(c=>c.words[c.from]===b.word || c.words[c.from]===a?.word) : [];
+  const cards = current.length ? current : earlier;
+  const now=write(after,b,cards), was=write(before,a,cards);
+  const said = !a ? 'Before this training, it didn’t know all these words.' :
+    was===now ? 'It wrote the same thing before this training.' : `Before this training, it wrote “${was}”.`;
+  if (!own) return `${sample(probe.text,now)}<p>${e(said)}</p>`;
+  // A matching example is evidence of practice, not a causal explanation.
+  const overlap=c=>{
+    let n=0;
+    while (n<c.from && c.words[c.from-n-1]===b.tokens.at(-1-n)) n++;
+    return n;
+  };
+  const match=earlier.filter(c=>asLine(after,c.words.slice(c.from))===now).sort((l,r)=>overlap(r)-overlap(l))[0];
+  const evidence=match ? `<p>Your model practised that reply earlier with “${e(asLine(after,match.words.slice(0,match.from)))}” It can repeat an answer where it doesn’t fit.</p>` : '';
+  const old=a?.shares[before.words.indexOf(b.word)];
+  const likelihood=old==null ? '' : `<p class="sub">Chance of “${e(top(after,b))}”${cards.length?' as the first word':''} · ${pct(old)} before → ${pct(b.share)} after</p>`;
+  return `<p class="measure-caption">Your model’s ${cards.length?'reply':'next word'}</p>${sample(probe.text,now)}<p>${e(said)}</p>${likelihood}${evidence}${cards.length?`<p class="sub">${replyNote}</p>`:''}`;
 }
 export function roundResult(round, { second = false, since } = {}) {
   const { recipe, after } = round, before = since ?? round.before, [probe, other] = recipe.probes;
   const { changed, all } = changedWeights(before,after);
-  const lines = recipe.id === 'test' ? examMarks(round) : replyView(round,probe) || resultLine(before,after,probe) + (second && other ? resultLine(before,after,other) : '');
+  const lines = recipe.id === 'test' ? examMarks(round) : replyView(round,probe) || resultLine(before,after,probe,recipe) + (second && other ? resultLine(before,after,other,recipe) : '');
   const what = recipe.adapter ? 'Only the add-on changed. The original weights are still there.' :
     round.slug === 'model' ? `Your own model practised these lines too. It has ${num(all)} weights instead of two, and training changed ${num(changed)} of them.` : `Training changed ${num(changed)} of its ${num(all)} weights.`;
   return `<div class="training-result" data-round="${after.round}"><p class="kicker">Your own model</p>

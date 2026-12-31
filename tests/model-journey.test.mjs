@@ -254,7 +254,7 @@ test('the panel names the lesson, and an answer stands under the button that ask
   const quiet=inspect(book), asked=inspect(book,{text:'The cat is'});
   assert.match(quiet,/Results from the lesson “Counting”/);
   assert.doesNotMatch(quiet,/[Rr]ound \d/,'a number of rounds says nothing about the lesson');
-  assert.match(quiet,/name="question"[^>]*value="The (cat|dog) is"/,'the first question comes from the lines of this lesson');
+  assert.match(quiet,/data-remove="0"[^>]*>The .*?data-remove="1"[^>]*>(cat|dog) .*?data-remove="2"[^>]*>is /,'the first question comes from the lines of this lesson');
   assert.match(quiet,/class="asked"[^>]*><\/div>/);
   assert(asked.indexOf('Your model’s next word')>asked.indexOf('Ask my model'));
   const top=html=>html.slice(html.indexOf('model-answer'),html.indexOf('practice-list'));
@@ -437,7 +437,7 @@ test('inspect a weight in any table, including an entry or a whole prompt absent
     assert.match(report,/Follow my first example/);
     assert.doesNotMatch(report,/data-compare="0"/);
   }
-  assert.match(inspect(book,{text:''}),/Type at least one word/);
+  assert.match(inspect(book,{text:''}),/Choose at least one word/);
   assert.match(inspect(book,{text:'cloud'}),/no entry/);
   assert.deepEqual(pack(book.model),current);
 });

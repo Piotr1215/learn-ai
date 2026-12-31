@@ -45,6 +45,13 @@ try {
       await page.locator('.model-section[open] .model-answer').waitFor();
       await save();
       await save('.model-section');
+      const picker = page.locator('.try-line .word-bank:not([hidden])');
+      if (await picker.count()) {
+        await picker.locator('summary').click();
+        await save('.try-line');
+        await page.locator('[data-ask] button[type=submit]').click();
+        await save('.try-line');
+      }
     }
     await page.context().close();
     console.log(`${slug} ${width}: ${n} pictures`);
