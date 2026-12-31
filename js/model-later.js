@@ -1,8 +1,7 @@
 // What the reader's own model practises in the lessons on pretraining, scale, preferences, practice, fine-tuning and LoRA. Only plain data in here: a question, one choice and a recipe
 // for shared-model.js. `state` is the exercise of that lesson, when the reader has done it. Then their own choices are what the model learns.
 import { encode } from './shared-model.js';
-import { mark } from './lab.js';
-import { judge, photo } from './play/cakes.js';
+import { best, question as asked } from './play/feedback.js';
 import { trip } from './play/tram.js';
 
 export const laterNeeds = { reading: [], scale: [], replies: ['voices'], preference: [], practice: ['tram'], lora: ['inbox'] };
@@ -43,21 +42,16 @@ function replies({ choice, state, data }) {
     why: 'It was only corrected on the replies, so the questions were there to be read.' };
 }
 
-// 26. The judge of the cake contest marks four descriptions. The model practises the winner.
-const tastes = [{ id: 'tiers', label: 'Tall, no cherries', picks: [0, 0] }, { id: 'cherries', label: 'Cherries, not tall', picks: [1, 0] }, { id: 'both', label: 'Tall, with cherries', picks: [0, 1] }];
-const cakes = [[{ t: 0, c: 0 }, 'plain icing'], [{ t: 1, c: 0 }, 'tall layers'], [{ t: 0, c: 1 }, 'red cherries'], [{ t: 1, c: 1 }, 'both tall layers and red cherries']];
-export function best(picks) {
-  const taste = judge(picks), marks = cakes.map(([cake]) => mark(taste, photo(cake)));
-  return cakes[marks.indexOf(Math.max(...marks))][1];
-}
+// 24. The reward model marks four replies. The model practises the one it likes best.
+const tastes = [{ id: 'sorry', label: 'A short apology', picks: [0, 0] }, { id: 'day', label: 'Just the day', picks: [1, 0] }, { id: 'both', label: 'An apology and a day', picks: [0, 1] }];
 function preference({ choice, state }) {
   const options = tastes.map(({ id, label }) => ({ id, label })), picks = state?.picks?.length === 2 ? state.picks : null;
-  const id = pick(options, choice, picks ? (picks[1] ? 'both' : picks[0] ? 'cherries' : 'tiers') : 'both');
-  const winner = best(tastes.find((x) => x.id === id).picks), words = encode(`The best cake has ${winner}`);
-  return { question: 'What does a model learn from a thumbs up?', lead: 'Pick the cake you’d rather eat. A judge learns from your pick, and your model practises the description that the judge likes best.',
-    example: `The best cake has ${winner}`, options, selectedOption: id, action: 'Practise the winner',
-    recipe: { id: 'preference', cards: [{ words, from: 4 }], steps: 100, rehearse: 0.4, probes: [{ text: 'The best cake has', target: words[4] }] },
-    why: 'It practised the description with the best mark, and the judge never tasted a cake.' };
+  const id = pick(options, choice, picks ? (picks[1] ? 'both' : picks[0] ? 'day' : 'sorry') : 'both');
+  const winner = best(tastes.find((x) => x.id === id).picks).text;
+  return { question: 'What does a model learn from a thumbs up?', lead: 'Choose the reply you like. A reward model learns from your choice, and your model practises the reply that gets the best mark.',
+    example: `${asked} ${winner}`, options, selectedOption: id, action: 'Practise the best reply',
+    recipe: { id: 'preference', cards: [reply(asked, winner)], steps: 100, rehearse: 0.4, probes: [{ text: asked, target: encode(winner)[0] }] },
+    why: 'It practised the reply with the best mark. Nobody checked whether it is true.' };
 }
 
 // 27. The same trips, checked in two ways.

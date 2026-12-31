@@ -9,10 +9,10 @@ import { prediction } from './model-history.js';
 import { pythonStep } from './model-python.js';
 
 // One correction for one line can be repeated exactly in Python.
-const oneStep = ({ method, steps, cards, probes }) => method === 'gradient' && steps === 1 && cards.length === 1 && probes.length > 0;
+const oneStep = recipe => recipe.method === 'gradient' && recipe.steps === 1 && recipe.cards.length === 1 && recipe.probes.length > 0;
 function download({ before, recipe }) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([pythonStep(before, recipe.probes[0], recipe.rate)], { type: 'text/x-python' }));
+  link.href = URL.createObjectURL(new Blob([pythonStep(before, recipe.probes[0], recipe.rate, {onlySay:recipe.onlySay})], { type: 'text/x-python' }));
   link.download = 'my-training-step.py';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -237,7 +237,8 @@ export function mountInspector(root, book, back, say, reset, initial) {
       render(`[data-cut="${state.pos}"]`);
       say(root.querySelector('.token-links + p + .observations').textContent);
     } else if (button.hasAttribute('data-python-step')) {
-      download(book.rounds[state.end ?? book.rounds.length-1]);
+      const round = book.rounds[state.end ?? book.rounds.length-1];
+      if (oneStep(round.recipe)) download(round);
     } else if (button.hasAttribute('data-largest')) {
       const r = book.rounds[state.end ?? book.rounds.length-1];
       const earlier = state.start >= 0 ? book.rounds[state.start].after : r.before;

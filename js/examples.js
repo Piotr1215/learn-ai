@@ -204,18 +204,24 @@ for copy, chance in [("A", 0.01), ("B", 0.40)]:
     why: "Both copies still choose barking. The one giving purring more chance has the smaller loss.",
   },
   descent: {
-    full: {"title": "Use slopes to train the repair sorter.", "try": "Try changing the training steps from 1 to 100 and check the fresh repairs.", "dependencies": ["torch==2.16.0", "numpy"]},
-    title: "Find the bottom of the valley",
-    try: "Start at 7 instead of 1. Which number changes sign, and where does the walk end?",
-    from: "In the exercise you sent a cart downhill by the slope under its wheels. Here `weight` is where the cart stands, in a simpler valley.",
-    swap: ["weight = 1\n", "weight = 7\n"],
-    code: `weight = 1
-for step in range(6):
-    loss = (weight - 4) ** 2
-    slope = 2 * (weight - 4)
-    print("weight", weight, "slope", slope, "loss", loss)
-    weight -= 0.25 * slope`,
-    why: "The slope points uphill. Subtracting a share of it moves the weight towards 4 from either side.",
+    full: {"title": "Choose which way to move one weight for “purring”.", "try": "Try changing the signal from 1.0 to -1.0. Which direction helps now?", "dependencies": ["torch==2.16.0", "numpy"]},
+    title: "Which direction helps?",
+    try: "Change the signal from 1 to -1. Does a larger weight still help?",
+    from: "The exercise moved one `weight` that affects “purring”. Here only two endings compete. The score for “barking” stays at 1.",
+    swap: ["signal = 1", "signal = -1"],
+    code: `from math import exp, log
+
+signal = 1
+weight = 0
+for change in [-0.05, 0, 0.05]:
+    score = (weight + change) * signal
+    purring = exp(score) / (exp(1) + exp(score))
+    print("weight", weight + change, "loss", -log(purring))
+    if change == 0:
+        slope = (purring - 1) * signal
+print("slope", slope)
+print("new weight", weight - 0.05 * slope)`,
+    why: "With a positive signal, a larger weight helps “purring”. Reverse the signal and a smaller weight helps. Subtracting a share of the slope picks the right direction in both cases.",
   },
   stride: {
     full: {"title": "Compare learning rates on the same repair examples.", "try": "Try changing the training steps from 3 to 100 and compare the same starting weights.", "dependencies": ["torch==2.16.0", "numpy"]},
@@ -488,7 +494,7 @@ else:
     full: {"title": "Teach a preference judge and score a fresh refund reply.", "try": "Try --prefer date to favour a delivery date instead of an apology in the first comparison.", "dependencies": ["torch==2.16.0", "numpy"]},
     title: "Watch a preference spread",
     try: "Switch prefer_apology to False. What happens to the chance of naming a date in a different reply?",
-    from: "The cake judge in the exercise learned from your choices, and then a baker practised for it. Here `judge` learns first, and then the chances of two replies move.",
+    from: "In the exercise a reward model learned from your choices, and then a model practised for its marks. Here the reward model `judge` learns first, and then the chances of two replies move.",
     swap: ["prefer_apology = True", "prefer_apology = False"],
     code: `from math import exp
 prefer_apology = True

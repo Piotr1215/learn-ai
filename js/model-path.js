@@ -34,7 +34,7 @@ export const questions = {
   scale: 'Should we spend the next hour on new text or repeat the old text?',
   base: 'Can we show a pattern without retraining the model?',
   replies: 'How can we keep a style without repeating the instructions?',
-  preference: 'What if we can recognise a good reply but struggle to write one?',
+  preference: 'How does a model learn what people like?',
   practice: 'What if our model learns to pass a bad test?',
   lora: 'Can we change a model for one job and still keep the original?',
   sure: 'Does a confident answer mean the model knows a fact?',
@@ -56,7 +56,7 @@ export const openProblem = {
   neuron: 'The neuron adds up single words. “My mug is not broken” has the word “broken” in it, too.',
   layer: 'Your network only knows which words are in a message. It doesn’t know what belongs to what.',
   loss: 'Loss tells us how bad a guess was. It doesn’t tell us what to change.',
-  descent: 'Testing every weight separately would repeat almost the same calculation thousands of times.',
+  descent: 'We found a direction for one weight. Repeating those tests for every weight would be slow.',
   backpropagation: 'A direction tells us whether to increase or decrease each weight. We still have to choose the size of the change.',
   stride: 'Even if both old answers survive, the harder test is a sentence the model has never seen.',
   exam: 'Scoring well can hide a shortcut. Let’s test a simple one. Could we ignore all but the last word?',
@@ -71,7 +71,7 @@ export const openProblem = {
   scale: 'Training takes time. Sometimes we need the model to do something different just once.',
   base: 'It goes on with the text, but nobody has told it which replies people like.',
   replies: 'Now the whole model talks like that. Another team may need the same model for a different job.',
-  preference: 'Our model practised what won the best mark. That puts a lot of trust in the judge.',
+  preference: 'Our model practises what gets the best mark, true or not. Some answers can be checked by a program.',
   practice: 'Rewards made the model better at a job. Your own team may just want it to answer in your style.',
   lora: 'We can now teach a preference. A preference is different from a fact we can verify.',
   sure: 'For facts, the model may need evidence from earlier in the chat.',
@@ -239,7 +239,7 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
 // The full exercises sometimes finish with a separate little calculation.
 // Take the choices and examples from that attempt, never a reset demo.
 export function fullRecipe(slug, { model, state, data, pages, sheet, selected }) {
-  if (slug === 'loss') return animalRecipe(slug);
+  if (slug === 'loss' || slug === 'descent') return animalRecipe(slug,model);
   if (slug === 'library') return pages?.length ? recipes.file(pages) : null;
   // The reader's own model practises the same mail. Only the answer counts.
   if (slug === 'neuron' || slug === 'layer') {
@@ -257,10 +257,10 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
     return {id:slug,cards:[...album,dive].map(p=>encode(text(p)+' '+target(p))),steps:120,rehearse:0.25,probes};
   }
   if (['counting','rows','attention'].includes(slug)) return needsBanks(model) ? recipes.banks() : null;
-  if (slug === 'descent' || slug === 'stride') {
+  if (slug === 'stride') {
     const cards = ['The cat is purring','The dog is barking'].filter((_,i)=>!state.batch || state.batch==='both' || state.batch===['cat','dog'][i]);
     return {id:slug,method:'gradient',cards:cards.map(s=>({words:encode(s),from:3})),steps:1,
-      rate:slug === 'descent' ? 0.01 : ({walk:0.01,leap:0.1,tiptoe:0.001}[state.kept] ?? 0.01),
+      rate:({walk:0.01,leap:0.1,tiptoe:0.001}[state.kept] ?? 0.01),
       probes:cards.map(t=>({text:t.split(' ').slice(0,3).join(' '),target:encode(t).at(-1)}))};
   }
   if (slug === 'backpropagation' || Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;

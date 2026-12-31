@@ -109,17 +109,27 @@ async function surface(browser, width, height, colorScheme) {
   return {page,errors,touch};
 }
 
+async function readerModel(page) {
+  const saved = await page.evaluate(() => ({ ...sessionStorage }));
+  return new ModelHistory({ getItem: key => saved[key] ?? null, setItem() {}, removeItem() {} }).model;
+}
+
 async function playAt(browser, width, height, colorScheme) {
   const {page, errors, touch} = await surface(browser,width,height,colorScheme);
   const stage = width === 1920;
   let here = '';
   try {
-    for (const { slug, number, path, play, data } of paths) {
+    for (const { slug, number, path: example, play, data } of paths) {
       here = slug;
       await page.goto(`${origin}/#${slug}-${stage ? 'stage' : 'try'}`);
       await page.waitForFunction(n => document.querySelector('.lesson .kicker')?.innerText.startsWith(`Lesson ${n} ·`) && document.querySelector('.artboard'), number);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark');
+      // Earlier training can reverse the helpful direction. Walk the
+      // choices on this model as well as reading its final heading.
+      const current = play.usesModel && !stage ? { ...data, model:await readerModel(page) } : null;
+      const path = !current ? example : ways[slug] ? along(play,current,ways[slug]) : walk(play,current);
+      assert(path.at(-1)?.view.done, `No route through ${slug} from this reader’s model`);
       for (const [i, { state, view, press: move }] of path.entries()) {
         here = `${slug} screen ${i + 1}${move ? ' before ' + move.join(' ') : ''}`;
         const issues = await page.evaluate(inspect, { first: i === 0, stage });
@@ -138,9 +148,7 @@ async function playAt(browser, width, height, colorScheme) {
           // Some findings depend on what the reader's model practised in the lessons before.
           let expected = view.head;
           if (play.usesModel && !stage) {
-            const saved = await page.evaluate(() => ({ ...sessionStorage }));
-            const { model } = new ModelHistory({ getItem: key => saved[key] ?? null, setItem() {}, removeItem() {} });
-            expected = play.draw(state, { ...data, model }).head;
+            expected = play.draw(state, { ...data, model:await readerModel(page) }).head;
           }
           assert.equal(text(await page.locator('.task h3').innerText()), text(expected));
           if (!stage) {
@@ -168,11 +176,13 @@ async function playAt(browser, width, height, colorScheme) {
               assert.deepEqual([...errors,...await page.evaluate(inspect,{stage,first:false})],[]);
               await bar.locator(':scope > summary').click();
             }
-            if (slug==='backpropagation') {
+            if (slug==='backpropagation' || slug==='descent') {
               here = `${slug} downloads the reader’s own training step`;
               await page.locator('.exercise-model [data-inside]').click();
               const [file] = await Promise.all([page.waitForEvent('download'),page.locator('[data-python-step]').click()]);
-              assert.match(readFileSync(await file.path(),'utf8'),/import math/);
+              const code=readFileSync(await file.path(),'utf8');
+              assert.match(code,/import math/);
+              if (slug==='descent') assert.match(code,/Only the one weight tested/);
               await page.locator('.model-section > summary').click();
             }
             if (number < course.length) assert(await page.locator(`.after-work a[href="#${course[number].slug}"]`).isVisible());

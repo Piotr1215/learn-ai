@@ -26,6 +26,7 @@ function valid(recipe) {
   return recipe && typeof recipe.id === 'string' && Number.isSafeInteger(recipe.steps) && recipe.steps > 0 &&
     (recipe.rate==null || Number.isFinite(recipe.rate)) &&
     (recipe.method==null || recipe.method==='gradient') &&
+    (!Object.hasOwn(recipe, 'onlySay') || recipe.method==='gradient' && Number.isSafeInteger(recipe.onlySay) && recipe.onlySay>=0) &&
     (recipe.adapter==null || Number.isSafeInteger(recipe.adapter) && recipe.adapter>0) &&
     (recipe.rehearse==null || Number.isFinite(recipe.rehearse) && recipe.rehearse>=0 && recipe.rehearse<=1) &&
     Array.isArray(recipe.cards) && recipe.cards.length && recipe.cards.every(card => safeWords(card?.words ?? card) &&
@@ -45,6 +46,7 @@ function restore(raw) {
       !Number.isInteger(roll) || !safeWords(state.words) || state.round !== index + 1 ||
       Object.values(state.labels).some(v => typeof v !== 'string')) throw Error('Bad round');
     const before = prepare(previous, recipe);
+    if (Object.hasOwn(recipe, 'onlySay') && recipe.onlySay >= before.weights.say.length) throw Error('Bad output weight');
     const after = unpack(state);
     if (!after || after.words.length !== before.words.length || after.words.some((w, i) => w !== before.words[i]) ||
       (index === saved.length - 1 && after.frozen)) throw Error('Bad checkpoint');

@@ -75,3 +75,21 @@ test('a typed name stays a name, and bad input is refused', () => {
   for (const rate of [0, -1, NaN, Infinity, '1; import os']) assert.throws(() => pythonStep(model, cold, rate), /step size/);
   assert.equal(JSON.stringify(S.pack(model)), was);
 });
+
+test('the chart download moves just the chosen output weight, on a fresh or trained model', async()=>{
+  const {animalRecipe}=await import('../js/model-animals.js');
+  const dog=S.teach(model,animalRecipe('dog')).model;
+  const cat=S.teach(dog,animalRecipe('loss')).model;
+  for (const net of [S.start(),cat]) {
+    const recipe=animalRecipe('descent',net), {onlySay,rate,probes:[probe]}=recipe;
+    const {before,model:after,probes:[expected]}=S.teach(net,recipe);
+    const code=pythonStep(before,probe,rate,{onlySay});
+    const [chance,,weights]=JSON.parse(python(code+dump).split('@')[1]);
+    close(chance,expected.after.target,'one-weight prediction');
+    for (const [name,rows] of Object.entries(weights)) {
+      const n=name==='say'?before.words.length:S.SIZE;
+      for(const [i,row] of Object.entries(rows)) row.forEach((v,j)=>close(v,after.weights[name][i*n+j],name));
+    }
+    for (const invalid of [-1,0.2,onlySay+1,Infinity]) assert.throws(()=>pythonStep(before,probe,rate,{onlySay:invalid}));
+  }
+});

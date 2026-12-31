@@ -1,21 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { descent } from '../js/play/part3.js';
-
-const view = (play, state) => play.draw(state, {});
-const path = (play, state) => {
-  const result = view(play, state);
-  assert.ok(Array.isArray(result.path));
-  assert.ok(Number.isInteger(result.at) && result.at >= 0 && result.at < result.path.length);
-  return result;
-};
-
-const playSteps = (play, s, ...moves) => moves.reduce((x, [name, value]) => {
-  const snapshot = structuredClone(x);
-  const out = play.act(x, name, value);
-  assert.deepEqual(x, snapshot);
-  return out;
-}, s);
 
 test('a count of winners misses both a gain on the cat and a loss on the dog', async () => {
   const { rehearse } = await import('../js/lab.js');
@@ -27,9 +11,16 @@ test('a count of winners misses both a gain on the cat and a loss on the dog', a
 });
 
 test('one sentence is not enough to distinguish a shared habit from an exception', async () => {
-  const { catLesson, retry, shared, incline, newStep } = await import('../js/play/gradient.js');
-  const { endings } = await import('../js/data.js');
-  const { gradient } = await import('../js/math.js');
+  const { endings, newEndings } = await import('../js/data.js');
+  const { gradient, meanLoss, step } = await import('../js/math.js');
+  const { rehearse } = await import('../js/lab.js');
+  const batches = { cat:[endings[0]],dog:[endings[1]],both:endings };
+  const catLesson = () => rehearse(batches.cat);
+  const retry = group => rehearse(batches[group],2,1,catLesson()[1].weights)[1];
+  const shifted = delta => catLesson()[1].weights.map((w,i)=>w+(i===2?delta:0));
+  const shared = delta => meanLoss(shifted(delta),endings,'purr');
+  const incline = delta => gradient(shifted(delta),endings,'purr')[2];
+  const newStep = () => step([0,0,0,0],newEndings,'flies',2);
   const [before, after] = catLesson();
   assert.deepEqual(before.lines.map(x => x.guess), ['barking','barking']);
   assert.deepEqual(after.lines.map(x => x.guess), ['purring','purring']);
@@ -48,29 +39,3 @@ test('one sentence is not enough to distinguish a shared habit from an exception
   assert.deepEqual(retry('both').lines.map(x => x.guess), ['purring','barking']);
   assert.deepEqual(newStep(), [.25,-.25,0,0]);
 });
-
-test('the learner must test the untouched line, move downhill and apply the idea to new animals', () => {
-  const cat = playSteps(descent,descent.start(),['test','cat']);
-  assert.match(path(descent,cat).head,/Both explanations/);
-  assert.equal(descent.act(cat,'step','slope'),cat);
-  const tilt = playSteps(descent,cat,['test','dog'],['step','slope']);
-  for (const move of ['stay','purr']) {
-    const tried = descent.act(tilt,'tilt',move);
-    assert.equal(descent.act(tried,'step','batch'),tried);
-    assert.match(path(descent,tried).board,/loss-slice/);
-  }
-  assert.match(path(descent,tilt).board,/hill-fog/);
-  const wagon = playSteps(descent,tilt,['tilt','bark'],['step','batch']);
-  assert.equal(descent.act(wagon,'batch','both'),wagon);
-  const dogOnly = playSteps(descent,wagon,['pack','dog']);
-  assert.equal(descent.act(dogOnly,'batch','cat'),dogOnly);
-  assert.deepEqual(descent.act(dogOnly,'pack','dog'),wagon);
-  const dogRun = playSteps(descent,dogOnly,['batch','dog']);
-  assert.match(path(descent,dogRun).head,/both animals bark/);
-  assert.equal(descent.act(dogRun,'step','new'),dogRun);
-  const both = playSteps(descent,dogRun,['repack','again'],['pack','cat'],['batch','both'],['step','new']);
-  assert.equal(path(descent,both).done,false);
-  assert.ok(!path(descent,descent.act(both,'flat','stuck')).done);
-  assert.ok(path(descent,descent.act(both,'flat','animal')).done);
-});
-

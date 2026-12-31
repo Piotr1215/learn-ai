@@ -105,19 +105,6 @@ function history(s) {
 }
 
 // Pick the cake with everything, build until it falls, hide a box in it, then give the judge a knife and look for the next gap.
-function preference(s) {
-  if (s.at === 0) return s.picks.length < 2 ? ['prefer', '1'] : ['step', '1'];
-  if (s.at === 1) {
-    if (s.cut) return ['step', '2'];
-    if (s.shot) return ['cut', 'open'];
-    if (!s.box) return s.t + s.c > 2 ? ['mend', 'box'] : ['add', s.t < 2 ? 't' : 'c'];
-    return s.t < 3 ? ['add', 't'] : s.c < 3 ? ['add', 'c'] : ['shoot', 'photo'];
-  }
-  if (s.at === 2) return !s.guess ? ['guess', 'better'] : !s.open ? ['open', 'all'] : ['step', '3'];
-  if (s.at === 3) return !s.help ? ['help', 'photos'] : s.help === 'photos' ? ['help', 'knife'] : s.fix !== 'cake' ? ['fix', 'cake'] : ['step', '4'];
-  return !s.last ? ['last', 'box'] : s.last === 'box' ? ['last', 'salt'] : ['why', s.why ? 'book' : 'long'];
-}
-
 // Lay three cards about homes, then three about sounds, find the wrong sound, lift the page and find the page with answers.
 function base(s) {
   if (s.at === 0) return !s.scrap ? ['scrap', 'fox'] : !s.bet ? ['bet', 'sound'] : ['step', '1'];
@@ -140,4 +127,4 @@ function replies(s) {
   return !s.sorted.length ? ['to-show', s.slip ? 'page' : 'clay'] : s.sorted.length === 1 ? ['to-tone', 'clay'] : ['to-guest', 'page'];
 }
 
-export const ways = { library, history, lora, sure, memory, uneven, counting, rows, reading, whole, preference, base, replies };
+export const ways = { library, history, lora, sure, memory, uneven, counting, rows, reading, whole, base, replies };

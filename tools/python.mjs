@@ -11,7 +11,7 @@ const path = (slug) => fileURLToPath(new URL(`../python/${slug}.py`, import.meta
 // Programs without options are changed in a constant. The text names the same change.
 export const edits = {
   loss: ['[0.01, 0.40]', '[0.45, 0.40]'],
-  descent: ['steps = 1\n', 'steps = 100\n'],
+  descent: ['signal = 1.0', 'signal = -1.0'],
   stride: ['steps = 3\n', 'steps = 100\n'],
   backpropagation: ['target = torch.tensor(5.0', 'target = torch.tensor(4.0'],
   exam: ['steps = 100', 'steps = 5'],

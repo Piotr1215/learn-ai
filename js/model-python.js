@@ -8,12 +8,16 @@ import { numbers } from './tiny.js';
 const text = (word) => JSON.stringify(word.toWellFormed());
 
 // `digits` shortens the weights to that many places after the point, for a cell with a size limit. Without it they are exact.
-export function pythonStep(model, { text: line, target }, rate = 0.01, { digits } = {}) {
+export function pythonStep(model, { text: line, target }, rate = 0.01, { digits, onlySay } = {}) {
   const seen = encode(line).slice(1 - LONGEST), strange = unknown(model, [...seen, target]);
   if (!seen.length) throw new Error('There is no word to go on from.');
   if (strange.length) throw new Error(`The model doesn’t know: ${strange.join(', ')}`);
   if (!Number.isFinite(rate) || rate <= 0) throw new Error('The step size must be a number above zero.');
   const w = model.weights, V = model.words.length, ids = numbers(seen, model.words), used = [...new Set(ids)];
+  const single = onlySay !== undefined;
+  if (single && (!Number.isSafeInteger(onlySay) || onlySay < 0 || onlySay >= w.say.length || onlySay % V !== model.words.indexOf(target))) {
+    throw new Error('Choose a weight for the word in the training line.');
+  }
   const number = (x) => String(digits === undefined ? x : Number(x.toFixed(digits)));
   const row = (table, i, columns = SIZE) => `[${Array.from(table.subarray(i * columns, (i + 1) * columns), number).join(',')}]`;
   const table = (name, rows, columns) => `${name.toUpperCase()} = [\n${Array.from({ length: rows }, (_, i) => row(w[name], i, columns)).join(',\n')}]`;
@@ -132,7 +136,7 @@ print("Before: chance {:.2f}%, loss {:.4f}".format(100 * chance, loss))
 
 # Pick one weight in SAY and work out its slope in two ways.
 slope = slopes(*parts)
-k = max(range(SIZE), key=lambda i: abs(slope["say"][i][TARGET]))
+k = ${single ? Math.floor(onlySay / V) : 'max(range(SIZE), key=lambda i: abs(slope["say"][i][TARGET]))'}
 old, nudge = SAY[k][TARGET], 0.0001
 SAY[k][TARGET] = old + nudge
 up = result(mixed)[1]
@@ -143,11 +147,12 @@ print("One weight: SAY[{}][{}] = {:.4f}".format(k, TARGET, old))
 print("  slope, worked out backwards: {:.5f}".format(slope["say"][k][TARGET]))
 print("  slope, measured by nudging:  {:.5f}".format((up - down) / (2 * nudge)))
 
-# The step: every weight moves against its slope.
+${single ? `# Only the one weight tested on the chart can move.
+SAY[k][TARGET] -= RATE * slope["say"][k][TARGET]` : `# The step: every weight moves against its slope.
 for name, table in (("word", WORD), ("place", PLACE), ("ask", ASK), ("offer", OFFER), ("give", GIVE), ("say", SAY)):
     for i in (table if name == "word" else range(len(table))):
         for j in range(len(table[i])):
-            table[i][j] -= RATE * slope[name][i][j]
+            table[i][j] -= RATE * slope[name][i][j]`}
 print("  after the step: {:.4f} - {} * {:.5f} = {:.4f}".format(old, RATE, slope["say"][k][TARGET], SAY[k][TARGET]))
 
 chance, loss = result(read()[-1])

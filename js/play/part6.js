@@ -2,5 +2,5 @@
 // Every view names the stages of the job (path) and where the visitor stands (at).
 export { replies } from './clay.js';
 export { sure } from './mosaic.js';
-export { preference } from './cakes.js';
+export { preference } from './feedback.js';
 export { practice } from './tram.js';

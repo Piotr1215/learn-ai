@@ -2,22 +2,28 @@
 # requires-python = ">=3.10"
 # dependencies = ["torch==2.16.0", "numpy"]
 # ///
-"""Use slopes to train the repair sorter.
-Try changing the training steps from 1 to 100 and check the fresh repairs.
+"""Choose which way to move one weight for “purring”.
+Try changing the signal from 1.0 to -1.0. Which direction helps now?
 """
 import torch
-from _training import DATA, fit, loss_for, predict, show, tensors
 
-pairs = DATA["training"]
-x, y = tensors(pairs)
-weights = torch.zeros(4, dtype=torch.float64, requires_grad=True)
-loss = loss_for(weights, x, y)
+# The rest of the model has already turned “The cat is” into a signal.
+# Only two endings compete in this small example.
+signal = 1.0
+weight = torch.tensor(0.0, dtype=torch.float64, requires_grad=True)
+target = torch.tensor(1)  # index 1 is purring
+
+
+def loss_for(w):
+    scores = torch.stack([w.new_tensor(1.0), w * signal])  # barking, purring
+    return torch.nn.functional.cross_entropy(scores, target)
+
+
+for change in (-0.05, 0, 0.05):
+    print(f"Try weight {weight.item() + change:+.2f}, loss {loss_for(weight + change).item():.5f}")
+loss = loss_for(weight)
 loss.backward()
-print(f"Starting average loss: {loss.item():.3f}")
-for name, slope in zip(("same person", "same topic", "same cause", "starting lean"), weights.grad):
-    print(f"Slope for {name}: {slope.item():+.4f}; first update: {-slope.item():+.4f}")
-steps = 1
-trained = fit(pairs, steps=steps)
-print(f"Steps taken: {steps}. Loss {loss_for(trained, x, y).item():.3f}; weights {[round(w, 3) for w in trained.tolist()]}")
-for pair in (DATA["unseen"][6], DATA["unseen"][3]):
-    show(pair, predict(trained, pair))
+print(f"Slope at the original weight: {weight.grad.item():+.4f}")
+with torch.no_grad():
+    weight -= 0.05 * weight.grad
+    print(f"After one step: weight {weight.item():+.4f}, loss {loss_for(weight).item():.5f}")

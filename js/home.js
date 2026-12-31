@@ -48,8 +48,8 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
       <p>Prepare your examples in <a href="#library">lesson 1</a>. Then train one model in this tab. <a href="#tlm">Look inside</a> to compare its guesses and its numbers across rounds. Reloading keeps your model. Closing the tab ends that training session. The course remembers your place and quiz separately.</p>
-      <p>In <a href="#preference">lesson ${numberOf('preference')}</a> you teach a tiny judge your taste in cakes. See if you can win its contest with something that nobody can eat.</p>
-      <p>The judge is a separate calculation. Your model practises the example the judge picked.</p></section>
+      <p>In <a href="#preference">lesson ${numberOf('preference')}</a> you choose the replies you like. A second model learns your taste and trains the first one.</p>
+      <p>That second model is a separate calculation. Your own model practises the reply it liked best.</p></section>
     <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. Each lesson also links to a full Python program to run from a local copy of the course. <a href="#python">Browse the experiments</a>.</p></section>
     <section><h3>Course structure</h3>
       <p>The course has ${course.length} lessons in ${parts.length} parts. If you start in the middle, the glossary explains the words from earlier lessons.</p>

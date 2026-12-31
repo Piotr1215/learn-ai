@@ -76,11 +76,16 @@ function addition(m, rank) {
 
 // One plain correction: weight - rate * slope, for every weight and with one rate for all. The slope is the average over the cards.
 // Nothing is drawn by lot, and the running averages of the usual steps stay as they are. `slope` keeps the numbers of the last step for the page.
-function plainly(m, cards) {
+function plainly(m, cards, onlySay) {
   const job = { slope: null, step(rate) {
     for (const { words, from } of cards) learn(m, numbers(words, m.words), from);
     job.slope = Object.fromEntries(tables.map((name) => [name, m.slope[name].map((x) => x / cards.length)]));
-    for (const name of tables) { const w = m.weights[name], g = job.slope[name]; for (let i = 0; i < w.length; i++) w[i] -= rate * g[i]; m.slope[name].fill(0); }
+    for (const name of tables) {
+      const w = m.weights[name], g = job.slope[name];
+      if (onlySay === undefined) { for (let i = 0; i < w.length; i++) w[i] -= rate * g[i]; }
+      else if (name === 'say') w[onlySay] -= rate * g[onlySay];
+      m.slope[name].fill(0);
+    }
     m.read += cards.length; m.steps += 1;
   } };
   return job;
@@ -105,13 +110,17 @@ const distinct = (list) => [...new Map(list.map((x) => [JSON.stringify(x), x])).
 // `before` is the model just before the first step. It has the new words already, so both sides answer from one word list.
 // `replaces` names earlier lessons that this one makes out of date. `adapter` leaves the base alone and trains a small addition, with as many layers as it says.
 // `method: 'gradient'` makes plain corrections on all the cards at once, without older lines.
-export function teachSteps(model, { id, cards, steps, rehearse = 0, rate = RATE, probes = [], words = [], labels = {}, initialWords, replaces = [], adapter = 0, method }) {
+export function teachSteps(model, input) {
+  const { id, cards, steps, rehearse = 0, rate = RATE, probes = [], words = [], labels = {}, initialWords, replaces = [], adapter = 0, method, onlySay } = input;
   if (model.frozen) throw new Error('This snapshot can only be looked at.');
   if (method !== undefined && (method !== 'gradient' || adapter)) throw new Error('There is no such way to train.');
+  const restricted = Object.hasOwn(input, 'onlySay');
+  if (restricted && (method !== 'gradient' || !Number.isSafeInteger(onlySay) || onlySay < 0)) throw new Error('Invalid output weight.');
   const recipe = { id, cards, probes, words, labels, replaces, method, initialWords }, before = prepare(model, recipe), m = clone(before);
+  if (restricted && onlySay >= before.weights.say.length) throw new Error('Invalid output weight.');
   const fresh = cards.flatMap(cut), learned = remember(model.learned, recipe), again = distinct(learned.slice(0, -1).flatMap((x) => x.cards.flatMap(cut)));
   const next = () => { const deck = again.length && m.roll() < rehearse ? again : fresh; return deck[Math.floor(m.roll() * deck.length)]; };
-  const small = adapter ? addition(m, Number(adapter)) : null, simple = method ? plainly(m, fresh) : null;
+  const small = adapter ? addition(m, Number(adapter)) : null, simple = method ? plainly(m, fresh, onlySay) : null;
   let done = 0;
   const job = {
     model: m, before, steps, adapter: small, get slope() { return simple?.slope ?? null; }, get at() { return done; }, get done() { return done >= steps; },

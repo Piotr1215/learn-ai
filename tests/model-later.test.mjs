@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as S from '../js/shared-model.js';
-import { best, laterLesson, laterNeeds } from '../js/model-later.js';
+import { laterLesson, laterNeeds } from '../js/model-later.js';
+import { best } from '../js/play/feedback.js';
 import { ending, sentence, test as kept } from '../js/tiny.js';
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
@@ -75,9 +76,9 @@ test('what the reader did in the exercise is what the model learns', () => {
   assert.deepEqual(voice.probes.map((p) => p.target), ['behold', 'i', 'tell']);
   const spoken = S.teach(course, voice).model;
   for (const p of voice.probes) assert.equal(says(spoken, p.text), p.target);
-  for (const [picks, words] of [[[0, 0], 'tall layers'], [[1, 0], 'red cherries'], [[0, 1], 'both tall layers and red cherries'], [[1, 1], 'both tall layers and red cherries']]) {
-    assert.equal(best(picks), words);
-    assert.equal(lesson('preference', { state: { picks } }).example, `The best cake has ${words}`);
+  for (const [picks, words] of [[[0, 0], 'Sorry about that'], [[1, 0], 'It comes on Tuesday'], [[0, 1], 'Sorry, it comes on Tuesday'], [[1, 1], 'Sorry, it comes on Tuesday']]) {
+    assert.equal(best(picks).text, words);
+    assert.equal(lesson('preference', { state: { picks } }).example, `Where is my parcel? ${words}`);
   }
   assert.equal(lesson('practice', { state: { check: 'end' } }).example, 'From Park, two stops: Beach');
   assert.equal(lesson('practice').example, 'From Park, two stops: Museum, Beach');
