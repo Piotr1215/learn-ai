@@ -138,3 +138,14 @@ test('every lesson opens with a question and a concrete activity task', () => {
     assert.ok(lesson.task.trim().length > 0, lesson.slug);
   }
 });
+
+test('the first script fails to download: static main offers recovery alongside the no-JavaScript message', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i)?.[1];
+  assert.ok(main, 'the page has main content');
+  const noScript = main.match(/<noscript\b[^>]*>([\s\S]*?)<\/noscript\s*>/i);
+  assert.ok(noScript, 'the no-JavaScript message remains');
+  assert.match(noScript[1].replace(/<[^>]*>/g, ' '), /javascript/i);
+  const recovery = main.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript\s*>/gi, ' ').replace(/<[^>]*>/g, ' ');
+  assert.match(recovery, /(?:reload|refresh)\b[\s\S]*\b(?:this|same)\s+tab\b/i);
+});

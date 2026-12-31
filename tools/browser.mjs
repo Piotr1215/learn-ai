@@ -400,8 +400,20 @@ async function helpAndUndo(browser) {
     assert.deepEqual(await saved(),cold,'Undo step only moves within the illustration');
     await page.locator('[data-go=redo]').click();
     assert.deepEqual(await saved(),cold);
+    // The very first download can fail before the app can offer Try again.
+    await page.goto(`${origin}/#next`);
+    await page.locator('.guided[data-lesson=next]').waitFor();
+    await page.route('**/js/boot.js*',route=>route.fulfill({status:429,body:''}),{times:1});
+    await page.reload();
+    const recovery=page.locator('main > [role=status]');
+    assert.match(await recovery.innerText(),/reload this tab/i);
+    await page.reload();
+    await page.locator('.guided[data-lesson=next]').waitFor();
+    assert.equal(await recovery.count(),0);
+    assert.match(await page.locator('.model-bar').innerText(),/Round 2/);
+    assert.deepEqual(await saved(),cold);
     assert.deepEqual(errors,[]);
-    console.log('Optional help, exercise undo and training undo passed');
+    console.log('Optional help, exercise undo, training undo and startup recovery passed');
   } finally { await page.context().close(); }
 }
 

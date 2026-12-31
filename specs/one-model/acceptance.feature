@@ -54,3 +54,10 @@ Feature: Learn how a model changes by training the same model across lessons
     Then the explanation comes before the next button
     When I finish and retry
     Then I see only missed questions and my first score is kept
+
+  Scenario: The first script fails to download
+    Given I have saved training rounds in this tab
+    When the first script fails to load on a lesson link
+    Then I see how to reload the lesson
+    When the script is available and I reload the tab
+    Then the requested lesson opens with the same model and no recovery message

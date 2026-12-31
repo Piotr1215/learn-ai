@@ -37,6 +37,8 @@ If training is cancelled, keep the last complete model. If the browser refuses t
 
 When opening a later lesson in a fresh tab, identify the supplied examples or offer to train first. If a reader has a saved place but no file or model, offer lesson 1 alongside their place. Keep an existing quiz attempt on the questions it started with.
 
+If the startup script cannot load, the HTML itself must explain how to recover. Reloading the same tab should open the requested lesson with the saved model intact. The recovery text goes away once the course is ready.
+
 ## Properties
 
 - With the same start, examples and choices, training after a reload or undo gives the same weights and next prediction as an uninterrupted run.
