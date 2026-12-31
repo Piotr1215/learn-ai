@@ -520,7 +520,8 @@ async function helpAndUndo(browser) {
 // A star builds a new question, a teach button alone changes the model.
 // A refresh and Undo must recover the whole previous prediction.
 async function correctAt(browser,width) {
-  const {page,errors,touch}=await surface(browser,width,850,width===360?'light':'dark');
+  const height=width===360?740:850;
+  const {page,errors,touch}=await surface(browser,width,height,width===360?'light':'dark');
   const pressButton=selector=>touch?page.locator(selector).tap():page.locator(selector).press('Enter');
   const saved=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')||'[]'));
   try {
@@ -533,7 +534,9 @@ async function correctAt(browser,width) {
     await pressButton('[data-show-map]');
     assert(await page.locator('.try-line h2').evaluate(el=>el===document.activeElement));
     const map=await page.locator('.star-network').boundingBox();
-    assert(map.y>=0 && map.y+map.height<=850,'Open the word map in view');
+    const trainButton=await page.locator('[data-train-again]').boundingBox();
+    assert(map.y>=0 && map.y+map.height<=height,'Open the word map in view');
+    assert(trainButton.y+trainButton.height<=height,`Training button ends at ${trainButton.y+trainButton.height} px on a ${height} px screen`);
     const earlier=await saved(), first=await readerModel(page);
     assert.equal(earlier.length,1);
     assert(earlier[0].chunk,'The browser kept the large weight arrays outside sessionStorage');
@@ -558,6 +561,16 @@ async function correctAt(browser,width) {
     assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<0.001));
     assert.equal(await page.locator('.transfer-test mark').innerText(),ask(updated,'The kitten drinks').word);
     assert.deepEqual(await page.evaluate(inspect,{exercise:false}),[]);
+    // Change our mind in the same place. Undo just the second example.
+    await page.locator('[data-ending]').selectOption({label:'milk'});
+    await pressButton('[data-train-again]');
+    await page.locator('.star-network strong small').filter({hasText:'Was water'}).waitFor();
+    assert.equal(await page.locator('.practice-guess mark').innerText(),'milk');
+    assert.equal((await saved()).length,3);
+    await pressButton('[data-undo-example]');
+    await page.locator('.star-network strong small').filter({hasText:'Was milk'}).waitFor();
+    assert.deepEqual(await saved(),newer);
+    assert.equal(await page.locator('.practice-guess mark').innerText(),'water');
     await pressButton('[data-twinkle="0-0"]');
     assert.equal(await page.locator('.practice-guess mark').innerText(),ask(updated,'The cat in the car drinks').word);
     assert.deepEqual(await saved(),newer);

@@ -2184,12 +2184,20 @@ main>[role=status]{animation:show-late .01s 2s both}
 .correction-bar .meter i{height:100%;display:block;background:var(--act);border-radius:5px}
 .correction-bar+.correction-bar .meter i{background:var(--good)}
 @media(max-width:620px){
-  .sentence-sky{padding:.65em .16em}
+  .try-line:has(.star-network)>h2{margin-bottom:0}
+  .try-line:has(.star-network)>.measure-caption{margin:.35em 0}
+  .try-line .other-words{margin:.45em 0}
+  .try-line .other-words>summary{min-height:44px;padding:.4em 0}
+  .try-line .asked:has(.star-network){margin-top:.55em}
+  .try-line .star-instruction{line-height:1.35;margin-bottom:.5em}
+  .sentence-sky{padding:.55em .16em}
   .star-list .test-star,.star-network>strong{padding:.45em .35em;font-size:1rem;gap:.22em;border-radius:14px;min-height:51px}
   .star-list .test-star::before{font-size:.77em}
   .star-titles b{font-size:.92rem}
   .teach-choices{gap:.42em}
-  .teach-choices label,.teach-choices .primary{flex-basis:100%;max-width:none}
+  .teach-choices label{flex:1 1 7.7rem;max-width:none}
+  .teach-choices .primary{flex:1 1 7.8rem;max-width:none;min-height:54px;padding:.35em .4em;line-height:1.2}
+  .teach-choices select{font-size:1rem;padding:.4em}
   .teach-choices [data-undo-example]{min-height:44px}
   .correction-bar{grid-template-columns:3.4em 1fr auto;gap:.22em .55em}
   .correction-bar .meter{min-width:2em}

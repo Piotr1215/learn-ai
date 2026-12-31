@@ -57,7 +57,7 @@ function constellation({controls,titles,tail},answer,previous,latest) {
   const fields=controls.map((group,i)=>`<div class="star-list" role="group" aria-label="${titles[i]}">${
     group.map(({label,selected},j)=>`<button type="button" class="test-star" aria-pressed="${selected}" data-twinkle="${i}-${j}">${e(label)}</button>`).join('')
   }</div>`).join('');
-  return `<p class="star-instruction">Pick a star to test a sentence. ${latest?'To teach a new answer, choose an ending and train again.':'Testing a sentence leaves the weights alone.'}</p>
+  return `<p class="star-instruction">Pick a star to test. ${latest?'Choose an ending to teach.':'Testing leaves the weights alone.'}</p>
     <div class="sentence-sky"><div class="star-titles"><b>${titles[0]}</b><b>${titles[1]}</b><b>${tail?'Drinks …':'Model’s reply'}</b></div>
       <div class="star-network">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M17 ${a} L50 ${b} L83 50" vector-effect="non-scaling-stroke"/></svg>
@@ -239,11 +239,12 @@ export function practiceView(rounds,probe,state,latest,standalone=false) {
   const previous=path && trained ? write(before,ask(before,probe.tokens),replyCards(original)) : '';
   const current=standalone ? '<button data-latest type="button" class="choice">Test this line on my latest model</button>' :
     '<a href="#tlm">Open my latest model in TLM</a>';
+  const note=trained?'':`<p class="practice-source sub">${e(source(rounds,probe.tokens,path))}</p>`;
+  const controls=!latest ? `<p class="sub">This is an earlier version. ${current}</p>` :
+    probe.tokens.length>=LONGEST ? `<p class="sub">To teach a new answer, shorten this line to ${LONGEST-1} pieces or fewer.</p>` : teachControls(rounds,state,!!path,actual);
   return `${path ? constellation(path,actual,previous,latest) : ''}
     <div class="practice-guess" tabindex="-1">${result}</div>
-    ${trained?'':`<p class="practice-source sub">${e(source(rounds,probe.tokens,path))}</p>`}
-    ${!latest ? `<p class="sub">This is an earlier version. ${current}</p>` :
-      probe.tokens.length>=LONGEST ? `<p class="sub">To teach a new answer, shorten this line to ${LONGEST-1} pieces or fewer.</p>` : teachControls(rounds,state,!!path,actual)}
+    ${path ? controls+note : note+controls}
     ${trained ? change(rounds,probe.tokens,expected,state.elapsed,path) : ''}
     ${slug==='layer'?compareSignals(after,probe.tokens,path,original):''}`;
 }

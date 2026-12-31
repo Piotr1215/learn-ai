@@ -87,6 +87,7 @@ try {
       }
       await save('.model-section');
       if(slug==='rows') {
+        await page.evaluate(()=>document.querySelector('header').style.removeProperty('position'));
         await page.locator('[data-show-map]').click();
         await page.screenshot({path:join(folder,`${width}-map.png`)});
         await save('.try-line');
