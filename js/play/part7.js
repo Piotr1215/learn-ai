@@ -3,7 +3,7 @@ export { uneven } from './spelling.js';
 
 export { tools } from './counter.js';
 
-export { attacks, mailDemo } from './permissions.js';
+export { attacks } from './injection.js';
 
 export { whole } from './whole.js';
 

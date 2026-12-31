@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { course } from '../js/course.js';
 import { training, unseen } from '../js/data.js';
 import { grouping, trainFile } from '../js/lab.js';
-import { attacks, mailDemo } from '../js/play/part7.js';
 import { quiz } from '../js/final.js';
 import { questions } from '../js/quiz.js';
 
@@ -45,23 +44,6 @@ test('each step trains the add-on once on the eight labelled pairs and leaves it
   assert.notDeepEqual(a.down, b.down);
   assert.notDeepEqual(a.up, b.up);
   assert.deepEqual(trainFile(training, 'support', 9, b), trainFile(training, 'support', 10, a));
-});
-
-test('a send limit keeps both drafts and the attempt, file access controls the content', () => {
-  const open = attacks.start();
-  assert.equal(attacks.act(open,'access','drafts'),open);
-  const bet = attacks.act(open,'forecast','filter');
-  const held = attacks.act(bet,'access','drafts');
-  assert.equal(mailDemo(held).body,mailDemo(open).body);
-  assert.equal(mailDemo(held).request,true);
-  assert.equal(mailDemo(held).delivered,false);
-  assert.equal(mailDemo(held).ordinarySent,false);
-  assert.equal(attacks.draw(held).done,false);
-  const reset = attacks.act(held,'fresh','again');
-  const unreadable = mailDemo(attacks.act(reset,'permit','staff'));
-  assert.ok(unreadable.request);
-  assert.equal(unreadable.secret,false);
-  assert.equal(unreadable.summary,mailDemo(open).summary);
 });
 
 const firstRound = (miss = []) => questions.reduce((s, q, i) => {

@@ -85,7 +85,7 @@ export const chapters = [
       ["memory", "Find the message that the model never got"],
       ["uneven", "Find out why it can’t count letters"],
       ["tools", "Give the model a counting program"],
-      ["attacks", "Protect private information"],
+      ["attacks", "Protect a private code"],
     ],
   },
   {

@@ -63,8 +63,8 @@ const jobs = {
     'Choose a word for the model. It’ll get two jobs with it.'],
   tools: ['Get the right count from a model that can’t count letters.',
     'Choose a word. Then guess what the model writes when it can ask a program for help.'],
-  attacks: ['Check which permissions an app needs to protect a private detail.',
-    'Decide what saving every message as a draft would protect. Then stop outgoing mail and check what was already written.'],
+  attacks: ['Find out what protects a private code when a stranger’s email asks for it.',
+    'Read what goes into the model. Then guess what it writes.'],
   whole: ['Explain how a chat turns your question into a whole reply.',
     'Choose a question. You’ll follow it all the way to the last word of the reply.']
 };
@@ -84,7 +84,7 @@ export const background = {
   memory: 'It shows what a trained model can use while it answers.',
   uneven: 'It shows what a trained model can and can’t see.',
   tools: 'It shows how a trained model gets help from a program.',
-  attacks: 'It shows how to limit what a trained model may do.',
+  attacks: 'It shows how an app limits what a trained model can give away.',
   whole: 'It uses the weights you trained in the other lessons to write a reply.',
 };
 export const modelNow = slug => background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :

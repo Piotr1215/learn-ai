@@ -637,7 +637,7 @@ else:
     full: {"title": "Test a simulated instruction hidden in supplier mail.", "try": "Try --drafts-only to block the same mistaken request at the mail app.", "dependencies": []},
     title: "Limit what a tool can do",
     try: "Keep the assistant’s request unchanged. Remove \"send\" from the list of allowed actions. What still works?",
-    from: "In the exercise you closed the outgoing mail slot. Here that slot is the word “send” in the list `allowed`.",
+    from: "In the exercise the app decided what the model could read. Here it decides what the model can do. The limit is the list `allowed`.",
     swap: ["allowed = [\"draft\", \"send\"]", "allowed = [\"draft\"]"],
     code: `# A simulation. There is no mail service here.
 allowed = ["draft", "send"]
