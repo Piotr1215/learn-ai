@@ -55,12 +55,16 @@ function constellation({controls,titles,tail},answer,previous,latest) {
   const y=group=>(group.findIndex(x=>x.selected)+.5)*100/group.length;
   const [a,b]=controls.map(y);
   const fields=controls.map((group,i)=>`<div class="star-list" role="group" aria-label="${titles[i]}">${
-    group.map(({label,selected},j)=>`<button type="button" class="test-star" aria-pressed="${selected}" data-twinkle="${i}-${j}">${e(label)}</button>`).join('')
+    group.length===1 ? `<span class="test-star fixed">${e(group[0].label)}</span>` :
+      group.map(({label,selected},j)=>`<button type="button" class="test-star" aria-pressed="${selected}" data-twinkle="${i}-${j}">${e(label)}</button>`).join('')
   }</div>`).join('');
   return `<p class="star-instruction">Pick a star to test. ${latest?'Choose an ending to teach.':'Testing leaves the weights alone.'}</p>
     <div class="sentence-sky"><div class="star-titles"><b>${titles[0]}</b><b>${titles[1]}</b><b>${tail?'Drinks …':'Model’s reply'}</b></div>
       <div class="star-network">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M17 ${a} L50 ${b} L83 50" vector-effect="non-scaling-stroke"/></svg>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="direct-link" d="M17 ${a} L50 ${b} L83 50" vector-effect="non-scaling-stroke"/>
+          <path class="bent-link" d="M17 ${a} H33.33 V${b} H66.67 V50 H83" vector-effect="non-scaling-stroke"/>
+        </svg>
         ${fields}<strong>${previous && answer!==previous?`<small>Was ${e(previous)}</small><span aria-hidden="true">↓</span>`:''}${e(answer)}</strong>
       </div>
     </div>`;

@@ -52,6 +52,7 @@ test('a learner can make a new line on the map, change the answer and restore th
   const probe={text:unseen,tokens,target:'milk'};
   const html=practiceView(book.rounds,probe,{},true);
   assert.match(html,/data-twinkle="0-0"/);
+  assert.match(html,/class="bent-link" d="M17 75 H33.33 V50 H66.67 V50 H83"/);
   assert.match(html,/This line is new/);
   assert.match(html,/data-train-again/);
   assert.match(html,/data-ending/);
@@ -229,6 +230,10 @@ test('the gap comparison scores every word from the gap through the end, with no
     assert(Math.abs(Math.log(p)-score)<1e-8);
   }
   assert.match(gapView(model),/one word at a time/);
+  const initial=exerciseRecipe(start(),'train',{drinks,at:1});
+  const html=practiceView([{slug:'model',recipe:initial,before:start(),after:model}],{tokens:sample.slice(0,-1),text:'On a cold morning I drink'},{},true);
+  assert.match(html,/class="test-star fixed">I drink/);
+  assert(!html.includes('data-twinkle="1-0"'),'I drink stays fixed until the model knows an animal');
   assert.deepEqual(pack(model),before);
 });
 

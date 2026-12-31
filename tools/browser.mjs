@@ -519,6 +519,19 @@ async function helpAndUndo(browser) {
 
 // A star builds a new question, a teach button alone changes the model.
 // A refresh and Undo must recover the whole previous prediction.
+// A connector behind another option reads as a different sentence.
+function pathClear() {
+  const box=document.querySelector('.star-network');
+  const path=Array.from(box.querySelectorAll('path')).find(p=>getComputedStyle(p).display!=='none');
+  const avoid=[...box.querySelectorAll('[aria-pressed=false]')].map(node=>node.getBoundingClientRect());
+  const transform=path.getScreenCTM(),length=path.getTotalLength();
+  for(let i=0;i<length;i+=.25) {
+    const {x,y}=path.getPointAtLength(i).matrixTransform(transform);
+    if(avoid.some(r=>x>r.left && x<r.right && y>r.top && y<r.bottom)) return false;
+  }
+  return true;
+}
+
 async function correctAt(browser,width) {
   const height=width===360?740:850;
   const {page,errors,touch}=await surface(browser,width,height,width===360?'light':'dark');
@@ -537,6 +550,7 @@ async function correctAt(browser,width) {
     const trainButton=await page.locator('[data-train-again]').boundingBox();
     assert(map.y>=0 && map.y+map.height<=height,'Open the word map in view');
     assert(trainButton.y+trainButton.height<=height,`Training button ends at ${trainButton.y+trainButton.height} px on a ${height} px screen`);
+    assert(await page.evaluate(pathClear),'The gold line touches only the selected stars');
     const earlier=await saved(), first=await readerModel(page);
     assert.equal(earlier.length,1);
     assert(earlier[0].chunk,'The browser kept the large weight arrays outside sessionStorage');
@@ -612,6 +626,7 @@ async function correctAt(browser,width) {
     await maps.selectOption('neuron');
     await pressButton('[data-twinkle="0-1"]');
     await pressButton('[data-twinkle="1-2"]');
+    assert(await page.evaluate(pathClear),'The path for a broken mug stays clear of the other words');
     const test=await page.locator('.practice-guess').innerText();
     assert.match(test,/My mug is snapped and broken[.]/);
     assert.deepEqual(await page.locator('[data-ending] option').allTextContents(),['send a mug','no mug']);

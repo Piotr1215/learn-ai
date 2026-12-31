@@ -4,14 +4,18 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { allActivities as course } from '../js/course.js';
-import { start } from '../js/shared-model.js';
+import { start, sizes as modelSizes } from '../js/shared-model.js';
 import { ModelHistory } from '../js/model-history.js';
 import { animalRecipe } from '../js/model-animals.js';
 import { along, recordings } from './teaching.mjs';
 import { walk } from './storyboard.mjs';
 import { ways } from './ways.mjs';
 
-const [slug, folder = 'pictures'] = process.argv.slice(2), root = new URL('..', import.meta.url).pathname;
+// The optional suffix selects a real size in the lesson, e.g. rows-4000000.
+const [request, folder = 'pictures'] = process.argv.slice(2), root = new URL('..', import.meta.url).pathname;
+const [slug,number]=request.split(/-(?=\d+$)/);
+const size=modelSizes.find(m=>m.about===Number(number));
+if(number && !size) throw Error(`Unknown model size: ${number}`);
 const lesson = course.find((l) => l.slug === slug);
 if (!lesson) throw new Error(`There is no lesson called ${slug}`);
 mkdirSync(folder, { recursive: true });
@@ -78,8 +82,19 @@ try {
     }
     const train = page.locator('[data-go=teach]');
     if (!view && await train.count()) {
+      if(size) {
+        const picker=page.locator('.exercise-model .train-size');
+        await picker.locator('summary').click();
+        await picker.locator('select').selectOption(String(size.width));
+        await save('.exercise-model');
+      }
+      const startTime=Date.now();
       await train.click();
-      await page.locator('.model-section[open] .model-answer').waitFor();
+      await page.locator('.model-section[open] .model-answer').waitFor({timeout:180000});
+      const elapsed=Date.now()-startTime;
+      const actual=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')).at(-1).width);
+      if(size && actual!==size.width) throw Error('Training ignored the chosen size');
+      console.log(`${width}px, ${actual} numbers per word, from click to report: ${elapsed} ms`);
       await save();
       if(slug==='rows') {
         await page.locator('[data-go=embedding][data-value=bus]').click();
@@ -94,8 +109,12 @@ try {
         await page.locator('[data-twinkle="1-1"]').click();
         await save('.try-line');
         await page.locator('[data-ending]').selectOption({label:'water'});
+        const startTime=Date.now();
         await page.locator('[data-train-again]').click();
-        await page.locator('.teach-result').waitFor();
+        await page.locator('.teach-result').waitFor({timeout:180000});
+        const elapsed=Date.now()-startTime;
+        const result=await page.locator('.teach-result').innerText();
+        console.log(`${width}px, correction and retest: ${elapsed} ms. ${result.replace(/\s+/g,' ')}`);
         await save('.try-line');
         await page.locator('[data-twinkle="0-0"]').click();
         await save('.try-line');
