@@ -1,4 +1,4 @@
-// The timeline. Every year is open from the start. Four of them are the steps from the lesson before.
+// The timeline. Every year is open from the start. Four of them mark turning points in the course.
 import { escape } from '../html.js';
 import { bits, go, look, reply, slip } from '../kit.js';
 import { rich, plain } from '../text.js';
@@ -34,7 +34,7 @@ export const history = {
       `<div class="history-options" role="group" aria-labelledby="history-ask">${stop.options.map(([say], i) => button('pick', i, pick === i, escape(say))).join('')}</div>` +
       (option ? reply({ right: yes, say: yes ? escape(option[1]) : `Not quite. ${escape(option[1])} Try another answer.` }) : ''));
     return {
-      goal: done ? 'You answered the four turning points. Open any other year you’re curious about.' : 'Open any year. The four gold ones are the steps from the last lesson. Answer their questions.',
+      goal: done ? 'You answered the four turning points. Open any other year you’re curious about.' : 'Open any year. Answer the questions at the four gold turning points.',
       board: look(line(s) + card) + (yes && !done ? go('date', String(next), `Go to ${escape(stops[next].year)} · ${escape(stops[next].turn)}`) : ''),
       hint: stop.turn ? `${escape(stop.turn)} · a turning point` : 'We made up the example · the link leads to the original',
       head: `${escape(stop.year)} · ${escape(stop.name)}`,

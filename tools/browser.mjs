@@ -173,7 +173,7 @@ async function playAt(browser, width, height, colorScheme) {
         }
         if (move) {
           await press(page, move, touch);
-          if (!stage && ['practise','prime'].includes(move[0]) && ['loss','exam'].includes(slug)) {
+          if (!stage && ['practise','prime'].includes(move[0]) && ['loss','exam','descent','backpropagation'].includes(slug)) {
             assert(!await page.locator('.model-section').evaluate(el=>el.open),'An intermediate training stays at the next decision');
             assert(await page.evaluate(()=>document.activeElement.matches('.goal, .task h3') && document.activeElement.getBoundingClientRect().top < innerHeight),'The next step stays in view');
           }

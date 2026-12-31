@@ -1,16 +1,18 @@
 // All three highlighted connections come from the reader's model. Compare a
 // separate numerical check with the slopes used by the real training step.
+import { withDog } from './animal-practice.js';
 import { choice, count, go, look, more } from '../kit.js';
 import { escape } from '../html.js';
-import { SIZE, start } from '../shared-model.js';
+import { SIZE } from '../shared-model.js';
 import { animalStart } from '../model-animals.js';
 import { display } from '../model-path.js';
+import { pct } from '../model-report.js';
 import { prediction } from '../model-history.js';
 import { backwards, contributions, wrongness, coordinate, weightName } from '../model-evidence.js';
 
 const probe = {text:'The cat is',target:'purring'};
 const endings = ['purring','barking'];
-const path = ['Test a weight', 'Find the other slopes', 'Check what changed'];
+const path = ['Make a prediction', 'Test one weight', 'Trace the loss back'];
 const direction = x => x<0 ? 'Increase' : x>0 ? 'Decrease' : 'No change';
 const fmt = n => Number.isFinite(n) ? n.toPrecision(5) : 'too large to display';
 const checked = (s,id) => s.first===id || s.both;
@@ -26,7 +28,33 @@ export function inspectStep(model) {
   const from=net.words.indexOf('cat')*SIZE;
   let cat=from;
   for(let i=from+1;i<from+SIZE;i++) if(Math.abs(slope.word[i])>Math.abs(slope.word[cat])) cat=i;
-  return {total,changed,signal:strongest.input,guess,links:{purring:output('purring'),barking:output('barking'),cat:link('word',cat)}};
+  const paths=catPaths(net,guess,cat % SIZE);
+  return {total,changed,paths,signal:strongest.input,guess,links:{purring:output('purring'),barking:output('barking'),cat:link('word',cat)}};
+}
+// Split the backward calculation for one entry of the cat embedding into
+// the effect through each possible ending. This is specific to the single
+// occurrence of cat before the last token in our one-head, one-layer TLM.
+// The lesson uses the slope from learn() for the actual update, as usual.
+function catPaths(net,guess,column) {
+  const {weights:w,words}=net, place=guess.tokens.indexOf('cat');
+  const end=(guess.tokens.length-1)*SIZE, share=guess.looks.at(-1)[place];
+  let match=0;
+  for(let k=0;k<SIZE;k++) match+=guess.ask[end+k]*w.offer[column*SIZE+k];
+  match/=Math.sqrt(SIZE);
+  const mix=[];
+  for(let k=0;k<SIZE;k++) {
+    // The value changes, and the attention share also changes.
+    const mean=guess.mixed[end+k]-guess.x[end+k];
+    mix.push(share*(w.give[column*SIZE+k]+match*(guess.give[place*SIZE+k]-mean)));
+  }
+  const paths={purring:0,barking:0,other:0};
+  for(let j=0;j<words.length;j++) {
+    let effect=0;
+    for(let k=0;k<SIZE;k++) effect+=mix[k]*w.say[k*words.length+j];
+    const word=words[j], loss=guess.shares[j]-Number(word===probe.target);
+    paths[endings.includes(word)?word:'other']+=effect*loss;
+  }
+  return paths;
 }
 export function measureWeight(model,{table,index}) {
   const net=animalStart(model), gap=0.0001;
@@ -45,28 +73,37 @@ const fork = (back,join) => {
       ${merge?'<path d="M75 0V10H225V0M150 10V22m-6-6 6 6 6-6"/>':'<path d="M150 0V10M75 22V10H225V22M69 16l6 6 6-6M219 16l6 6 6-6"/>'}
     </g></svg>`;
 };
+const suggestion=d=>d===0?'No change':d>0?'Smaller weight':'Larger weight';
+const effect=(one,all)=>one===all?'The other paths cancel out.':all===0?'The other paths cancel that effect.':
+  one===0?'The effect comes from the other endings.':Math.sign(one)!==Math.sign(all)?'The other endings reverse the direction.':
+  Math.abs(all)>Math.abs(one)?'The other endings make the effect stronger.':'The other endings make the effect weaker.';
 function diagram(s,net,work,after,tests) {
-  const back=s.at===2;
+  const back=s.at===2, complete=Boolean(s.decision);
   const row=key=>{
-    const link=work.links[key], {index,table,slope}=link;
-    const label=key==='cat'?'One input weight for “cat”':`Weight for “${key}”`;
+    const {index,table,slope}=work.links[key], input=key==='cat';
+    const label=input?'One number in the row for “cat”':`Weight for “${key}”`;
     const shown=back||checked(s,key);
-    let status='Direction unknown';
+    let status='Not tested', note='';
     if(after) {
       const was=net.weights[table][index],now=after.weights[table][index];
-      status=now>was?'↑ Increased':now<was?'↓ Decreased':'Unchanged';
+      status=now>was?'Weight increased':now<was?'Weight decreased':'Weight unchanged';
+    } else if(input && back) {
+      status=suggestion(complete?slope:work.paths[s.first]);
+      note=complete?'All endings combined':`Through “${s.first}” alone`;
     } else if(shown) {
       const d=back?slope:tests[key];
-      status=`${d<0?'↑ ':d>0?'↓ ':''}${direction(d)}`;
+      status=suggestion(d);
+      if(back && checked(s,key)) note=direction(tests[key])===direction(slope)?'Matches your test':'Different from the test';
     }
-    const proof=back && checked(s,key) && !after
-      ? (direction(tests[key])===direction(slope)?'<small>Matches your test</small>':'<small>Different from the test</small>'):'';
-    return `<div class="signal-weight${shown?' found':''}"><span>${label}</span><b>${status}</b>${proof}</div>`;
+    const route=back && !complete && key===s.first?' traced':'';
+    return `<div class="signal-weight${shown?' found':''}${route}"><span>${label}</span><b>${status}</b>${note?`<small>${note}</small>`:''}</div>`;
   };
   const costs=2*(s.both?2:s.first?1:0);
-  const summary=after?'One training step':back?`Backward pass · ${count(work.total)} slopes`:
+  const summary=after?'One training step':back?complete?`One backward pass · ${count(work.total)} slopes`:'Backward pass · no new guesses':
     costs?`${costs} extra guesses · ${costs/2} of ${count(work.total)} weights checked`:'Forward pass · one prediction';
-  return look(`<p class="target-line">The cat is <mark>purring</mark>.</p>
+  const word=escape(display(after||net, after?prediction(after,probe).word:work.guess.word));
+  return look(`<div class="trace-line"><p><span>${after?'After training':'Prediction'}</span> The cat is <mark>${word}</mark></p>
+    <p><span>Training word</span> <b>purring</b></p></div>
     <div class="signal-map${back?' reverse':''}">${row('cat')}${fork(back,false)}
     <div class="signal-split">${endings.map(row).join('')}</div>${fork(back,true)}
     <div class="signal-end"><b>Loss on “purring”</b><span>${summary}</span></div></div>`);
@@ -79,14 +116,14 @@ function details(net,work,after,tests) {
     const moved=after?` Weight ${fmt(value)} became ${fmt(after.weights[table][index])}.`:'';
     return `<li>${escape(label)}. Calculated slope ${fmt(slope)}.${measured}${moved}</li>`;
   });
-  const loss=after?`<p>Loss went from ${fmt(wrongness(work.guess.target))} to ${fmt(wrongness(prediction(after,probe).target))}.</p>`:'';
+  const loss=after?`<p>Loss went from ${fmt(wrongness(work.guess.target))} to ${fmt(wrongness(prediction(after,probe).target))}. The chance of “purring” went from ${pct(work.guess.target)} to ${pct(prediction(after,probe).target)}.</p>`:'';
   return more('Follow the three weights',`<p>The drawing picks out three weights. Other paths connect them. The same signal, ${fmt(work.signal)}, reached both final weights. To find the slope for a weight, the program multiplies that signal by the slope for the word’s score. The two results have opposite signs when the signal and both score slopes are nonzero.</p>
-    <ul>${rows.join('')}</ul><p>The earlier weight for “cat” affects many scores. The calculation adds up the effects along every path from it to the loss. Of ${count(work.total)} weights, ${count(work.changed)} have a nonzero slope on this example.</p>${loss}`);
+    <ul>${rows.join('')}</ul><p>For the earlier weight for “cat”, the path through “purring” contributes ${fmt(work.paths.purring)}, “barking” contributes ${fmt(work.paths.barking)}, and all the other endings together contribute ${fmt(work.paths.other)}. Adding those effects gives the slope for that weight. Of ${count(work.total)} weights, ${count(work.changed)} have a nonzero slope on this example.</p>${loss}`);
 }
 
 const seed = () => ({at:0,first:'',both:false,decision:''});
-const decisions=['slopes','moved'];
-export const blame = {
+const decisions=['slopes','moved']; // Older visits saved a prediction about whether the weights had moved.
+export const blame = withDog({
   usesModel:true,
   puzzle:[
     {commit:['test'],reveals:[{text:'Two more guesses for one weight.',invented:true}]},
@@ -107,7 +144,7 @@ export const blame = {
     return s;
   },
   draw(s,data={}) {
-    const model=data.model??start(),net=animalStart(model),work=inspectStep(net);
+    const net=animalStart(data.model),work=inspectStep(net);
     const tests=Object.fromEntries(endings.filter(k=>checked(s,k)).map(k=>[k,measureWeight(net,work.links[k])]));
     const done=Boolean(s.decision),after=done?data.after:null;
     const picture=diagram(s,net,work,after,tests);
@@ -115,38 +152,36 @@ export const blame = {
     const describe=w=>w==='.'?'a full stop':w===','?'a comma':`“${escape(w==='i'?'I':display(net,w))}”`;
     const first=describe(raw);
     const base={path,at:s.at,done,actions:'',hint:net.round?`Your model’s first choice was ${first}`:'Three weights in a new model'};
-    const offer=id=>choice('test',id,`Test “${id}”`);
+    const offer=id=>choice('test',id,`Test the weight for “${id}”`);
     if(!s.first) return {...base,board:picture+`<div class="row">${endings.map(offer).join('')}</div>`,
-      head:`${count(2*work.total)} extra guesses?`,
-      goal:'Test one of the two weights for the ending.',
-      copy:'<p>A <b>forward pass</b> makes a guess and measures the loss. Finding every slope by testing each weight twice would mean doing that work over and over.</p>'};
+      head:`Would you make ${count(2*work.total)} more guesses?`,
+      goal:'Pick an ending. We’ll test its weight with a small increase and a small decrease.',
+      copy:'<p>The model made one prediction and measured its loss. That’s the <b>forward pass</b>. Last time you tried a weight both ways. What would it cost to do that for every weight?</p>'};
     if(s.at===1) return {...base,
-      board:picture+`<div class="row">${go('trace','back','Trace this mistake backwards')}${s.both?'':offer(endings.find(k=>k!==s.first))}</div>`,
+      board:picture+`<div class="row">${go('trace','back','Work back from this prediction')}${s.both?'':offer(endings.find(k=>k!==s.first))}</div>`,
       head:s.both?'Four guesses to check two weights.':'Two more guesses for one weight.',
       goal:s.both?'Start at the loss and trace it back to the earlier weights.':'Trace the mistake back through the model, or test the other weight.',
-      copy:`<p>${s.both?'That still leaves the earlier weight for “cat”.':`You found a direction for “${s.first}”.`} Can we reuse the work the model did to make its guess?</p>`};
-    if(!done) return {...base,board:picture+`<div class="row">${choice('decide','moved','The weights have changed')}${choice('decide','slopes','We know how to change them')}</div>`,
-      goal:'Follow the arrows from the loss. What has the model done so far?',
-      head:'Have the weights changed yet?',
-      copy:'<p>On the <b>backward pass</b>, the program traces how each weight affected the loss. It reuses the values from the forward pass to find all the slopes. That is <b>backpropagation</b>.</p>'};
+      copy:`<p>${s.both?'That still leaves the earlier weight for “cat”.':`You found a direction for “${s.first}”.`} The model saved the numbers it used to make the first prediction. Can we reuse them to find the same direction?</p>`};
+    if(!done) return {...base,board:picture+go('decide','slopes','Include all the endings'),
+      goal:'Follow the highlighted path back to “cat”. Then include the other endings.',
+      head:direction(tests[s.first])===direction(work.links[s.first].slope)?'The same direction without another guess.':'The two tests gave a different direction.',
+      copy:`<p>On the <b>backward pass</b>, the model uses the saved numbers to work out how each weight affected the loss. That is <b>backpropagation</b>.</p><p>We’ve traced one path back to “cat” through “${s.first}”. What about all the other endings that use “cat” too?</p>`};
     if(!after) return {...base,board:picture+details(net,work,null,tests),
-      head:s.decision==='slopes'?'Right. The weights haven’t moved.':'So far, the weights haven’t moved.',
-      goal:data.model?'Select “Train my model” to apply the changes.':'Compare the directions for the two endings.',
-      copy:'<p>Backpropagation found the slopes. The <b>optimiser</b> uses them to change the weights. Here it uses gradient descent.</p>',
-      why:'Apply the directions and check the loss on “purring”.'};
+      head:'Every path counts.',
+      goal:!data.demo?'Select “Train my model” to apply the changes.':'Compare the directions for the two endings.',
+      copy:`<p>For “cat”, we add up the effects through all the endings. ${effect(work.paths[s.first],work.links.cat.slope)}</p><p>One backward pass found ${count(work.total)} slopes. The weights haven’t moved yet. The optimiser uses those slopes to update them.</p>`,
+      why:'Apply the slopes and check the loss on “purring”.'};
     const a=wrongness(work.guess.target),b=wrongness(prediction(after,probe).target);
     const change=endings.map(k=>after.weights.say[work.links[k].index]-net.weights.say[work.links[k].index]);
     const moved=change[0]*change[1]<0;
+    const sign=work.signal<0?'negative':'positive';
+    const weightEffect=work.signal<0?'a smaller weight raises':'a larger weight raises';
     const final=prediction(after,probe).word;
     const hint=final===raw?`Before and after · ${first}`:
       `Before · ${first} &nbsp; After · ${describe(final)}`;
-    return {...base,hint,board:picture,head:b<a?'The loss fell.':b>a?'The loss rose.':'The loss stayed the same.',
+    return {...base,hint,board:picture,head:b<a?'One backward pass guided the whole update.':b>a?'The loss rose.':'The loss stayed the same.',
       goal:'Compare the two weights for the endings.',
-      copy:`<p>${moved?'The weights for the endings moved in opposite directions.':'The slopes for this line guided the step.'} Backpropagation found the slopes in one backward pass. The optimiser applied them.</p>`,
+      copy:`<p>Backpropagation found the slopes. The optimiser then changed the weights. ${b<a?'The loss fell, so “purring” is more likely.':b>a?'The loss rose on this step.':'The loss stayed the same.'}</p>${moved?`<p>The two ending weights moved in opposite directions. Both received the same ${sign} signal, so ${weightEffect} the score it feeds.</p>`:''}`,
       result:`<div class="training-result" data-round="${after.round}">${details(net,work,after,tests)}</div>`};
   },
-  tell(s,data) {
-    const v=blame.draw(s,data);
-    return `${v.head} ${v.copy.replace(/<[^>]+>/g,'')}`;
-  },
-};
+});

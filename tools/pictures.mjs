@@ -13,8 +13,11 @@ const [slug, folder = 'pictures'] = process.argv.slice(2), root = new URL('..', 
 const lesson = course.find((l) => l.slug === slug);
 if (!lesson) throw new Error(`There is no lesson called ${slug}`);
 mkdirSync(folder, { recursive: true });
-const { play } = lesson, data = { ...recordings(play.needs ?? []), ...(play.usesModel ? { model: start() } : {}) };
-const path = ways[slug] ? along(play, data, ways[slug]) : walk(play, data);
+const { play } = lesson;
+function route(talk) {
+  const data = { ...recordings(play.needs ?? []), ...(play.usesModel && !talk ? { model: start() } : {}) };
+  return ways[slug] ? along(play, data, ways[slug]) : walk(play, data);
+}
 const sizes = [[1440, 900, 'dark', ''], [360, 740, 'light', ''], [1920, 1080, 'light', '-stage']];
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
@@ -40,10 +43,13 @@ try {
     };
     if (!view) await page.screenshot({path:join(folder,`${width}-opening.png`)});
     await save();
-    for (const { press } of path) {
+    for (const { press } of route(view)) {
       if (!press) break;
       const [act, value, name] = press;
-      await page.locator(`[data-act="${act}"]${value === undefined || value === '' ? '' : `[data-value="${value}"]`}${name ? `[data-name="${name}"]` : ''}`).first().click();
+      const field = page.locator(`:is(input,textarea)[data-act="${act}"]${name ? `[data-name="${name}"]` : ''}`);
+      if (await field.count()) await field.fill(String(value));
+      else await page.locator(`[data-act="${act}"]${value === undefined || value === '' ? '' : `[data-value="${value}"]`}${name ? `[data-name="${name}"]` : ''}`).first().click();
+      await page.locator('.exercise-progress progress').waitFor({state:'detached'});
       await save();
     }
     const train = page.locator('[data-go=teach]');

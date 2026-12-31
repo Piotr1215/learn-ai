@@ -1,94 +1,107 @@
-// A section of this model’s loss curve, measured with one weight free.
-// The horizontal axis is the weight, the vertical axis is the loss.
-import { choice, count, look, more } from '../kit.js';
-import { chart } from './slope.js';
-import { start } from '../shared-model.js';
+// One real weight of the reader's model. Move it on a copy, see the loss of one prediction, read the slope where it started,
+// then let one training step move it. Only the training at the end changes the model.
+import { withDog } from './animal-practice.js';
+import { choice, count, go, look, more, slider } from '../kit.js';
+import { REACH, chart } from './slope.js';
 import { prediction } from '../model-history.js';
 import { wrongness, weightName } from '../model-evidence.js';
 import { animalStart, oneWeight } from '../model-animals.js';
+import { pct } from '../model-report.js';
 import { display } from '../model-path.js';
 import { escape } from '../html.js';
 
-const path = ['Test a change', 'Try the other way', 'Choose the direction'];
-const probe = {text:'The cat is',target:'purring'};
-const ways = ['lower','higher'];
-const target = '<p class="target-line">The cat is <mark>purring</mark>.</p>';
-const step = (a,b) => a===b?'Same loss':a<b?'Less loss':'More loss';
-const better = x => x.lower.loss===x.higher.loss ? 'same' : x.lower.loss<x.higher.loss ? 'lower':'higher';
-const heading = side => side==='same'?'Leave it alone':side==='lower'?'Lower the weight':'Raise the weight';
+const path = ['Try a direction', 'Explore the curve', 'Use the slope'];
+const probe = { text: 'The cat is', target: 'purring' };
+const NOTCH = 0.25, FAR = REACH / NOTCH, ENOUGH = 2; // the control moves in notches, and two of them show a side
+const directions = ['lower', 'higher', 'same'];
 
-const fmt = x=>Number.isFinite(x)?x.toFixed(6):'too large to display';
-function detail(m,x,now,after) {
-  const row = (title,v) => `<li>${title} · weight ${fmt(v.weight)} · loss ${fmt(v.loss)}</li>`;
-  return more('Which weight did I change?',`<p>${escape(weightName(m,'say',x.row,x.column))}. This weight connects one of the model’s signals to the score for “purring”. The chart magnifies the difference in loss.</p>
-    <ul>${row('Smaller',x.lower)}${row('Original',now)}${row('Larger',x.higher)}${after?row('After training',after):''}</ul>
-    <p>The change in loss divided by the distance between the test weights estimates a slope of ${fmt(x.slope)}. For training, the program works out the slope at the original weight. Only this weight is allowed to move.</p>`);
-}
-function scores(data) {
-  const m=animalStart(data.model??start());
-  const x=oneWeight(m);
-  const point=net=>{
-    const guess=prediction(net,probe);
-    return {weight:net.weights.say[x.index],loss:wrongness(guess.target),word:guess.word};
+// Everything the lesson measures on one model. The copies differ from it in this one weight.
+const known = new WeakMap();
+function measure(model) {
+  if (known.has(model)) return known.get(model);
+  const m = animalStart(model), x = oneWeight(m);
+  const point = (d) => {
+    const say = m.weights.say.slice();
+    say[x.index] += d;
+    const { word, target } = prediction({ ...m, weights: { ...m.weights, say } }, probe);
+    return { d, weight: say[x.index], word, chance: target, loss: wrongness(target) };
   };
-  return {m,x,now:point(m),after:data.after?point(data.after):null};
+  const curve = Array.from({ length: 2 * FAR + 1 }, (_, i) => point((i - FAR) * NOTCH));
+  const found = { m, x, curve, now: { ...curve[FAR], slope: x.slope }, best: x.slope < 0 ? 'higher' : x.slope > 0 ? 'lower' : 'same' };
+  known.set(model, found);
+  return found;
 }
-export const descent = {
-  usesModel:true,
-  puzzle:[
-    {commit:['test'],reveals:[{text:'Try the same change in the other direction.',invented:true}]},
-    {commit:['choose'],reveals:[{text:'Gradient descent uses it to step',invented:true}]}
+const scene = data => measure(data.model);
+
+const said = (m, word) => (word === '.' ? 'a full stop' : word === ',' ? 'a comma' : `“${escape(display(m, word))}”`);
+const fixed = (v) => (Object.is(Number(v.toFixed(2)), -0) ? 0 : v).toFixed(2).replace('-', '−');
+const amount = (n) => (n ? `${Math.abs(n) <= 2 ? 'a little ' : Math.abs(n) >= 8 ? 'much ' : ''}${side(n)}` : 'original');
+const side = (d) => (d < 0 ? 'smaller' : 'larger');
+// The word the model writes now, and how much of the bar “purring” has.
+const guess = (m, p, label) => `<div class="one-weight-guess"><p><span class="sub">${label}</span> The cat is <mark>${p.word === '.' ? '.' : escape(display(m, p.word))}</mark></p><p><span>Chance of “purring”</span><span class="chance-bar" role="img" aria-label="${pct(p.chance)}"><i style="width:${(100 * p.chance).toFixed(1)}%"></i></span></p></div>`;
+
+function detail({ m, x, now }, after) {
+  return more('Which weight is it?', `<p>${escape(weightName(m, 'say', x.row, x.column))}. It carries one of the model’s signals to the score for “purring”.</p>
+    <ul><li>Original weight ${now.weight.toFixed(4)} · loss ${now.loss.toFixed(4)} · chance of “purring” ${pct(now.chance)}</li>${after ? `<li>After training ${after.weight.toFixed(4)} · loss ${after.loss.toFixed(4)} · chance of “purring” ${pct(after.chance)}</li>` : ''}</ul>
+    <p>We estimated a slope of ${x.slope.toFixed(4)} from two small tests, 0.05 below and 0.05 above the original. The training step calculates it at the original weight.</p>`);
+}
+
+export const descent = withDog({
+  usesModel: true,
+  puzzle: [
+    { commit: ['test'], reveals: [{ text: 'Nothing has been learned yet', invented: true }] },
+    { commit: ['choose'], reveals: [{ text: 'Downhill means', invented: true }] },
   ],
-  start:()=>({at:0,seen:[],choice:''}),
-  bookmark:s=>({choice:s.choice,selected:s.seen[0]}),
-  resumeRound(id,saved) {
-    if (id==='descent' && [...ways,'same'].includes(saved?.choice)) {
-      return {at:2,seen:saved.selected==='higher'?['higher','lower']:['lower','higher'],choice:saved.choice};
-    }
+  start: () => ({ at: 0, first: '', notch: 0, low: 0, high: 0, choice: '' }),
+  bookmark: (s) => ({ choice: s.choice, selected: s.first }),
+  resumeRound(id, saved) {
+    if (id === 'descent' && directions.includes(saved?.choice)) return { at: 2, first: saved.selected === 'higher' ? 'higher' : 'lower', notch: 0, low: -FAR, high: FAR, choice: saved.choice };
   },
-  act(s,action,value,which,data={}) {
-    if (action==='test' && ways.includes(value) && !s.seen.includes(value)) return {...s,seen:[...s.seen,value],at:s.at+1};
-    if (action==='choose' && s.at===2 && ['lower','higher','same'].includes(value) && s.choice!==value) {
-      const expected=better(scores(data).x);
-      if (s.choice!==expected && (value!=='same'||expected==='same')) return {...s,choice:value};
+  act(s, action, value, which, data) {
+    const to = (notch, rest = {}) => ({ ...s, ...rest, notch, low: Math.min(s.low, notch), high: Math.max(s.high, notch) });
+    if (action === 'test' && s.at === 0 && ['lower', 'higher'].includes(value)) return to(value === 'lower' ? -4 : 4, { at: 1, first: value });
+    if (action === 'set' && which === 'weight' && s.at === 1) {
+      const notch = Math.round(Number(value) / NOTCH);
+      return Number.isFinite(notch) && Math.abs(notch) <= FAR && notch !== s.notch ? to(notch) : s;
     }
+    if (action === 'step' && value === '2' && s.at === 1 && s.low <= -ENOUGH && s.high >= ENOUGH) return { ...s, at: 2, notch: 0 };
+    if (action === 'choose' && s.at === 2 && directions.includes(value) && s.choice !== value && s.choice !== scene(data).best) return { ...s, choice: value };
     return s;
   },
-  draw(s,data={}) {
-    const {m,x,now,after}=scores(data), direction=better(x), done=s.choice===direction;
-    const guess=now.word==='.'?'a full stop':now.word===','?'a comma':`“${escape(display(m,now.word))}”`;
-    const hint=m.round?`Your model’s first choice was ${guess}`:'One weight in a new model';
-    const board=look(target+chart(x,s.seen,now,done&&after));
-    const base={path,at:s.at,actions:'',hint,done};
-    if(s.at<2) {
-      const first=s.seen[0], buttons=ways.filter(id=>!s.seen.includes(id)).map(id=>choice('test',id,id==='lower'?'Test a smaller weight':'Test a larger weight'));
-      return {...base,board:board+`<div class="row">${buttons.join('')}</div>`,
-        goal:first?'Try the same change in the other direction.':'Test a smaller or larger value on a copy.',
-        head:first?step(x[first].loss,now.loss)+'.':'Which way will help?',
-        copy:first?`<p>${first==='lower'?'Lowering':'Raising'} the weight ${x[first].loss===now.loss?'left the loss unchanged':x[first].loss<now.loss?'helped':'hurt'}. The original model is still at the centre.</p>`:
-          '<p>A weight helps set the chance of “purring”. We’ll change just this weight and keep the rest still, so we can see its effect.</p>'};
+  draw(s, data = {}) {
+    const all = scene(data), { m, x, curve, now, best } = all, seen = { low: s.low * NOTCH, high: s.high * NOTCH };
+    const mine = data.demo ? 'Example model' : 'Your model', base = { path, at: s.at, actions: '', done: false };
+    if (s.at === 0) return { ...base, goal: 'Guess which way to move one weight.',
+      board: look(chart(all) + guess(m, now, mine)) + `<div class="row">${choice('test', 'lower', 'Try a smaller weight')}${choice('test', 'higher', 'Try a larger weight')}</div>`,
+      hint: `One of ${count(x.total)} weights`, head: 'We want “The cat is purring”.',
+      copy: `<p>${mine} ends the line with ${said(m, now.word)}. Which way would you move one weight to make “purring” more likely? Test it on a copy. A lower dot means less loss.</p>` };
+    if (s.at === 1) {
+      const p = curve[s.notch + FAR], both = s.low <= -ENOUGH && s.high >= ENOUGH, less = p.loss < now.loss;
+      const head = !s.notch ? 'Back where it started.' : p.loss === now.loss ? 'The loss stayed the same.' : p.word !== now.word ? `Now it says ${said(m, p.word)}.` : less ? 'Less loss.' : 'More loss.';
+      return { ...base, goal: both ? 'Compare both sides. Then go back to the original weight.' : `Drag the control or use the arrow keys. Now try a ${s.low <= -ENOUGH ? 'larger' : 'smaller'} weight too.`,
+        board: look(chart(all, { ...seen, at: s.notch * NOTCH }) + slider('weight', 'This weight', { min: -REACH, max: REACH, step: NOTCH, value: s.notch * NOTCH, words: amount(s.notch) }) + guess(m, p, 'The copy')) + (both ? go('step', '2', 'Go back to the original weight') : ''),
+        hint: 'A copy · your model stays as it is', head,
+        copy: `<p>${s.notch && p.loss !== now.loss ? `With a ${side(s.notch)} weight, “purring” gets ${less ? 'more' : 'less'} chance, so the loss is ${less ? 'lower' : 'higher'}. The weight went from ${fixed(now.weight)} to ${fixed(p.weight)}.` : 'Move it to either side and watch the dot.'}</p><p>Only this weight on the copy has changed. Nothing has been learned yet.</p>` };
     }
-    if (!done) {
-      const choices=direction==='same'?['same',...ways]:ways;
-      return {...base,board:board+`<div class="row">${choices.map(id=>choice('choose',id,heading(id),{on:s.choice===id})).join('')}</div>`,
-        goal:direction==='same'?'What should you do if neither change helps?':'Choose the direction that lowers the loss.',
-        head:s.choice?'That wouldn’t reduce the loss.':'Which way should this weight move?',
-        copy:s.choice?'<p>Read the labels under the line. Try the other direction.</p>':
-          '<p>The slope shows how the loss responds to this weight. Follow the line towards less loss.</p>'};
-    }
-    const finding='The <b>gradient</b> gives the slope for each weight. <b>Gradient descent</b> uses it to step towards lower loss.';
-    if (!after) return {...base,board:board+detail(m,x,now),head:heading(direction)+'.',
-      goal:data.model ? 'Select “Train my model” below to change just this weight.' : 'Follow the slope towards lower loss.',
-      why:'See where one step puts the weight on the chart.',
-      copy:`<p>${finding}</p><p>In this <b>training step</b>, only this weight can move.</p>`};
-    const moved=after.weight===now.weight?'kept the same weight':after.weight<now.weight?'lowered the weight':'raised the weight';
-    return {...base,board,goal:'Compare the new weight with the original point.',
-      head:step(after.loss,now.loss)+' after one training step.',
-      copy:`<p>Gradient descent ${moved} to make “purring” more likely. Testing both ways for all <b>${count(x.total)} weights</b> would take <b>${count(2*x.total)} guesses</b> on this one line.</p>`,
-      result:`<div class="training-result" data-round="${data.after.round}">${detail(m,x,now,after)}</div>`};
+    const right = s.choice === best;
+    if (!right) return { ...base, goal: 'Use only the short line to choose a direction.',
+      board: look(chart(all, { line: true, covered: true })) + `<div class="row">${choice('choose', 'lower', 'Make the weight smaller', { on: s.choice === 'lower' })}${choice('choose', 'higher', 'Make the weight larger', { on: s.choice === 'higher' })}${best === 'same' ? choice('choose', 'same', 'Leave it alone', { on: s.choice === 'same' }) : ''}</div>`,
+      hint: 'The curve is covered', head: s.choice ? 'That way the loss goes up.' : 'Do you need the whole curve?',
+      copy: s.choice ? '<p>Look at the short line again. Which end is lower?</p>' : '<p>The short line shows the <b>slope</b> where you started. Two tiny changes on either side give a good estimate. Which way is downhill?</p>' };
+    const word = { lower: 'smaller', higher: 'larger', same: 'unchanged' }[best];
+    if (!data.after) return { ...base, at: 2, done: true, goal: !data.demo ? 'Let one real training step move this weight.' : 'See how the slope gives the direction.',
+      board: look(chart(all, { low: -REACH, high: REACH, line: true })) + detail(all),
+      hint: 'Nothing is trained yet', head: best === 'same' ? 'A flat line gives no direction.' : `Downhill means a ${word} weight.`,
+      why: 'Train your model to make that change. All its other weights stay the same.',
+      copy: '<p>The slopes for all the weights together form the <b>gradient</b>. Here the <b>optimiser</b> uses just one slope to move one weight downhill. That’s one <b>training step</b> using <b>gradient descent</b>.</p>' };
+    const answer = prediction(data.after, probe), weight = data.after.weights.say[x.index];
+    const after = { d: weight - now.weight, weight, word: answer.word, chance: answer.target, loss: wrongness(answer.target) };
+    const better = after.loss < now.loss;
+    return { ...base, at: 2, done: true, goal: 'Compare the circle where you started with the diamond where you landed.',
+      board: look(chart(all, { low: -REACH, high: REACH, after }) + guess(data.after, now, 'Before') + guess(data.after, after, 'After one step')),
+      hint: 'Your own model · one training step', head: better ? 'One real step downhill.' : 'This step didn’t lower the loss.',
+      copy: `<p>The circle marks the start. The diamond shows where the optimiser moved the weight. ${better ? 'That gave “purring” more chance.' : 'The chance of “purring” didn’t improve.'}${after.word === now.word ? ' The first choice stayed the same.' : ''}</p>
+        <p>Testing both directions for all <b>${count(x.total)} weights</b> would take <b>${count(2 * x.total)} predictions</b> for one step.</p>`,
+      result: `<div class="training-result" data-round="${data.after.round}">${detail(all, after)}</div>` };
   },
-  tell(s,data) {
-    const v=descent.draw(s,data);
-    return `${v.head} ${v.copy.replace(/<[^>]+>/g,'')}`;
-  },
-};
+});

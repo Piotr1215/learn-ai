@@ -19,14 +19,14 @@ const jobs = {
     'Read the three messages. Pick the word that your rule should look for.'],
   loss: ['Find out whether training helps before the model gets the word right.',
     'Train on the dog sentence, then check what happens when you change “dog” to “cat”.'],
-  descent: ['Find which way to change a weight to make “purring” more likely.',
-    'Test a smaller or larger value on a copy. Watch what happens to the loss.'],
+  descent: ['Find a change to one weight that makes “purring” more likely.',
+    'Try a smaller or a larger weight. Watch the dot move as the loss changes.'],
   stride: ['Help the cat purr while keeping the dog barking.',
     'Predict which will lower the loss more in two steps. Try a very small change or a very large one.'],
   layer: ['Find out what several neurons can do that one can’t.',
     'Read the message. Guess what the neuron from the last lesson answers.'],
-  backpropagation: ['Find which way to move thousands of weights without testing them one at a time.',
-    'Choose a weight to test. Two extra guesses will tell you which way it should move.'],
+  backpropagation: ['Find the slopes for thousands of weights from one prediction.',
+    'Choose one ending. Test its weight both ways, then try to find the same direction with one prediction.'],
   exam: ['Find out whether the model can finish a question after practising sentences.',
     'Choose which pair of lines will tell you something new.'],
   counting: ['Find out why counting the most common next word can still give a wrong answer.',
@@ -102,7 +102,7 @@ export const purpose = slug => jobs[slug][0];
 export const firstMove = slug => jobs[slug][1];
 
 export function instruction(lesson, view, state, data) {
-  if (lesson.slug==='exam' && view.goal) return view.goal;
+  if ((view.setup || lesson.slug==='exam') && view.goal) return view.goal;
   if (state.quiz) return view.goal || 'Choose the answer you would give a friend. Read the explanation before you go on.';
   if (view.done) return lesson.slug === 'whole' ? 'Take the final quiz or read how the model wrote its answer.' : 'Read the explanation below or continue to the next lesson.';
   const first = lesson.play.start();

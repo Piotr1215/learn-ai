@@ -271,7 +271,7 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
 }
 export function exerciseRecipe(model, name, next) {
   if (name==='prime' && next.warmed) return {...animalRecipe('stride'),id:'animals'};
-  if (name==='practise' && next.at===1) return animalRecipe('dog');
+  if (name==='practise' && (next.at===1 || next.dog)) return animalRecipe('dog');
   // Two examples teach the two visible weights. The language model has to
   // learn the intervening words as well. Vary the phrasing, reserving the
   // complete cold-morning prompt for the test. Keep its full vocabulary.

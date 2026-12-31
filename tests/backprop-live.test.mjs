@@ -40,6 +40,12 @@ test('inspection returns the full real gradient without changing live or frozen 
       assert.equal(link.index%V,prepared.words.indexOf(word));
       assert.equal(link.slope,gradient.say[link.index]);
     }
+    const combined=Object.values(examined.paths).reduce((a,b)=>a+b,0);
+    assert.ok(Math.abs(combined-links.cat.slope)<1e-10, 'the branches add up to the real gradient on cat');
+    for (const word of ['purring','barking']) {
+      const share=examined.guess.shares[prepared.words.indexOf(word)];
+      assert.equal(links[word].slope,examined.signal * (share-Number(word==='purring')));
+    }
     const cat=links.cat, width=prepared.weights.word.length/V;
     assert.equal(cat.table,'word');
     assert.equal(Math.floor(cat.index/width),prepared.words.indexOf('cat'));
@@ -73,7 +79,7 @@ test('one whole-network correction updates every inspected link by its exact slo
 });
 
 for(const mode of ['fresh','trained']) test(`${mode} exercise measures, traces and answers before any update`,()=>{
-  const model=mode==='fresh'?start():trainPath(), data=mode==='fresh'?{}:{model};
+  const model=mode==='fresh'?teach(start(),animalRecipe('dog')).model:trainPath(), data=mode==='fresh'?{}:{model};
   const saved=snapshot(model), {total}=inspectStep(model);
   assert.equal(blame.usesModel,true);
   for(const first of ['purring','barking']) for(const testBoth of [false,true]) for(const decision of ['moved','slopes']) {
@@ -92,10 +98,14 @@ for(const mode of ['fresh','trained']) test(`${mode} exercise measures, traces a
     assert.notEqual(traced,state);
     assert.equal(viewOf(traced,data).done,false);
     assert.match(visible(viewOf(traced,data)),/backpropagation/i);
+    assert.match(visible(viewOf(traced,data)),new RegExp('Through “'+first+'” alone'));
+    assert.match(visible(viewOf(traced,data)),/Include all the endings/);
     assert.deepEqual(act(traced,'test',first,data),traced);
     const done=act(traced,'decide',decision,data), complete=viewOf(done,data);
     assert.equal(complete.done,true);
     assert.match(visible(complete),/optimi[sz]er/i);
+    assert.match(visible(complete),/All endings combined/);
+    assert.match(visible(complete),/weights haven’t moved/);
     const resumed=blame.resumeRound('backpropagation',blame.bookmark(done));
     assert.deepEqual(resumed,done);
     assert.deepEqual(snapshot(model),saved);
@@ -126,13 +136,17 @@ test('saved result compares the real before and after without a second update',(
 
 test('a saved drink correction still replays after teaching the new cat example', async()=>{
   const { ModelHistory }=await import('../js/model-history.js');
-  const { stepFor }=await import('../js/model-path.js');
+  const { stepFor, exerciseRecipe }=await import('../js/model-path.js');
   const items=new Map(),storage={getItem:k=>items.get(k),setItem:(k,v)=>items.set(k,v)};
   const book=new ModelHistory(storage);
   const old=stepFor('backpropagation',{model:book.model,sheet:{names:['tea','coffee'],advert:false,repeat:false}}).recipe;
   assert.notEqual(old.probes[0].text,probe.text);
   await book.train('backpropagation','A drink',old);
   const kept=snapshot(book.model);
+  const primer=act(blame.start(),'practise','dog',{model:book.model});
+  const dog=exerciseRecipe(book.model,'practise',primer);
+  await book.train('backpropagation','A dog',dog);
+  const primed=snapshot(book.model);
   const opening=act(blame.start(),'test','barking',{model:book.model});
   const ready=act(act(opening,'trace','back'),'decide','slopes');
   const recipe=fullRecipe('backpropagation',{model:book.model,state:ready});
@@ -141,9 +155,13 @@ test('a saved drink correction still replays after teaching the new cat example'
   assert.deepEqual(blame.resumeRound(again.last().recipe.id,again.last().visit),ready);
   assert.deepEqual(snapshot(again.model),saved);
   assert.equal(await again.undo(),true);
+  assert.deepEqual(snapshot(again.model),primed);
+  assert.deepEqual(blame.resumeRound(again.last().recipe.id),primer);
+  assert.equal(await again.undo(),true);
   assert.deepEqual(snapshot(again.model),kept);
   assert.deepEqual(again.last().recipe.probes,old.probes);
   assert.equal(blame.resumeRound(again.last().recipe.id,again.last().visit),undefined);
+  await again.train('backpropagation','A dog',dog);
   await again.train('backpropagation','A cat',recipe);
   assert.deepEqual(snapshot(again.model),saved);
 });

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { start, teach, teachSteps, pack, unpack, recipes } from '../js/shared-model.js';
-import { fullRecipe } from '../js/model-path.js';
+import { fullRecipe, exerciseRecipe } from '../js/model-path.js';
 import { animalRecipe, animalStart } from '../js/model-animals.js';
 import { trial } from '../js/model-evidence.js';
 import { descent } from '../js/play/gradient.js';
-import { ModelHistory } from '../js/model-history.js';
+import { ModelHistory, prediction } from '../js/model-history.js';
 
 const probe={text:'The cat is',target:'purring'};
 const snapshot=model=>structuredClone(pack(model));
@@ -38,7 +38,7 @@ test('descent chooses the live trial weight and changes only that output weight'
     const index=trial(prepared,probe,0.05).index, recipe=makeRecipe(model);
     assert.equal(recipe.method,'gradient');
     assert.equal(recipe.onlySay,index);
-    assert.equal(recipe.rate,0.01);
+    assert.equal(recipe.rate,0.5);
     assert.equal(recipe.steps,1);
     assert.equal(recipe.cards.length,1);
     const card=recipe.cards[0], words=Array.isArray(card)?card:card.words;
@@ -70,41 +70,64 @@ test('onlySay validates against the prepared model and accepts index zero',()=>{
   assert.throws(()=>teachSteps(model,{...recipe,onlySay:size}));
 });
 
-for(const mode of ['direct','trained']) test(`${mode} descent compares both trials before accepting the lower loss`,()=>{
-  const model=mode==='direct'?start():trained(), data=mode==='direct'?{}:{model};
+const set=(state,value,data)=>descent.act(state,'set',String(value),'weight',data);
+const lossAt=(model,d)=>{
+  const m=animalStart(model), {index}=trial(m,probe,0.05), say=m.weights.say.slice();
+  say[index]+=d;
+  return -Math.log(prediction({...m,weights:{...m.weights,say}},probe).target);
+};
+
+for(const mode of ['direct','trained']) test(`${mode} descent moves one weight on a copy, reads the slope and then takes one real step`,()=>{
+  const model=mode==='direct'?teach(start(),animalRecipe('dog')).model:trained(), data=mode==='direct'?{}:{model};
   const saved=snapshot(model), measured=trial(animalStart(model),probe,0.05);
-  assert.notEqual(measured.lower.loss,measured.higher.loss);
-  const right=measured.lower.loss<measured.higher.loss?'lower':'higher';
-  const wrong=right==='lower'?'higher':'lower';
+  const right=measured.slope<0?'higher':'lower', wrong=right==='lower'?'higher':'lower';
   assert.equal(descent.usesModel,true);
-  for(const order of [['lower','higher'],['higher','lower']]) {
+  for(const first of ['lower','higher']) {
     let state=descent.start();
-    assert.equal(inspect(state,data).done,false);
     assert.deepEqual(run(state,'choose',right,data),state);
-    const first=run(state,'test',order[0],data);
-    assert.notEqual(first,state);
-    assert.equal(inspect(first,data).done,false);
-    assert.deepEqual(run(first,'choose',right,data),first);
-    const both=run(first,'test',order[1],data);
-    assert.notEqual(both,first);
-    assert.equal(inspect(both,data).done,false);
-    const incorrect=run(both,'choose',wrong,data);
-    const feedback=inspect(incorrect,data);
-    assert.equal(feedback.done,false);
-    assert.match(shown(feedback),/\b(?:try|other|again|not|instead|wrong)\b/i);
-    state=run(incorrect,'choose',right,data);
+    assert.equal(set(state,1,data),state,'the control comes after the guess');
+    state=run(state,'test',first,data);
+    // One side alone is no comparison.
+    assert.doesNotMatch(descent.draw(state,data).board,/data-act="step"/);
+    assert.equal(run(state,'step','2',data),state);
+    for(const d of [-3,-1.5,-0.25,0.25,0.5,3]) {
+      state=set(state,d,data);
+      const view=inspect(state,data), less=lossAt(model,d)<lossAt(model,0);
+      assert.match(shown(view),new RegExp(`so the loss is ${less?'lower':'higher'}`));
+      assert.match(shown(view),/Nothing has been learned yet/);
+      assert.equal(view.done,false);
+    }
+    for(const bad of ['4','-3.25','x','']) if(bad) assert.equal(set(state,bad,data),state,bad);
+    state=run(state,'step','2',data);
+    assert.equal(state.notch,0,'the slope belongs to the original weight');
+    const covered=inspect(state,data);
+    assert.match(covered.board,/class="tangent"/); assert.doesNotMatch(covered.board,/class="curve"/);
+    const mistaken=run(state,'choose',wrong,data);
+    assert.equal(inspect(mistaken,data).done,false);
+    assert.match(shown(inspect(mistaken,data)),/loss goes up/);
+    state=run(mistaken,'choose',right,data);
     const done=inspect(state,data);
     assert.equal(done.done,true);
-    assert.deepEqual(descent.resumeRound('descent',descent.bookmark(state)),state);
-    for(const phrase of [/\bgradient\b/i,/gradient descent/i,/training step/i]) assert.match(shown(done),phrase);
-    const round=teach(model,makeRecipe(model));
-    const result=inspect(state,{model:round.before,after:round.model});
+    assert.equal(run(state,'choose',wrong,data),state);
+    for(const phrase of [/\bgradient\b/i,/gradient descent/i,/optimiser/i,/training step/i]) assert.match(shown(done),phrase);
+    const saw=inspect(descent.resumeRound('descent',descent.bookmark(state)),data);
+    assert.deepEqual([saw.done,saw.board],[true,done.board]);
+    assert.deepEqual(snapshot(model),saved,'only training may change the model');
+    const round=teach(model,makeRecipe(model)), result=inspect(state,{model:round.before,after:round.model});
+    assert.equal(result.head,'One real step downhill.');
+    assert.match(result.board,/class="kept"/);
     assert.match(result.result,/class="[^"]*training-result/);
-    for(const count of [measured.total,2*measured.total]) {
-      assert.match(shown(result),new RegExp(`\\b${String(count).replace(/\B(?=(\d{3})+(?!\d))/g,',?')}\\b`));
-    }
+    for(const count of [measured.total,2*measured.total]) assert.ok(shown(result).includes(count.toLocaleString('en-US')));
     assert.deepEqual(snapshot(model),saved);
   }
+});
+
+test('one step is large enough to see, lowers the loss and leaves the dog barking',()=>{
+  const model=trained(), {model:after,before}=teach(model,makeRecipe(model)), {index}=trial(before,probe,0.05);
+  const moved=Math.abs(after.weights.say[index]-before.weights.say[index]);
+  assert.ok(moved>0.4 && moved<2.5,`moved ${moved}`);
+  assert.ok(prediction(after,probe).target>1.5*prediction(before,probe).target);
+  assert.equal(prediction(after,{text:'The dog is',target:'barking'}).word,'barking');
 });
 
 test('the single-weight recipe survives pack, reload, undo and replay',async()=>{
@@ -123,4 +146,26 @@ test('the single-weight recipe survives pack, reload, undo and replay',async()=>
   assert.deepEqual(snapshot(reloaded.model),before);
   await reloaded.train('descent','Descent',recipe);
   assert.deepEqual(snapshot(reloaded.model),after);
+});
+
+test('direct links practise the dog once, keep those weights and never use a display-only prediction to train',async()=>{
+  const {blame}=await import('../js/play/backwards.js');
+  for(const play of [descent,blame]) {
+    const model=start(), first=play.start(), original=snapshot(model);
+    const opening=play.draw(first,{model});
+    assert.match(opening.board,/Train on “The dog is barking”/);
+    assert.deepEqual(play.act(first,'test','lower',null,{model}),first);
+    const ready=play.act(first,'practise','dog',null,{model});
+    const recipe=exerciseRecipe(model,'practise',ready);
+    assert.equal(recipe.id,'dog');
+    const trained=teach(model,recipe).model;
+    assert.deepEqual(play.resumeRound('dog'),ready);
+    const screen=play.draw(ready,{model:trained});
+    assert.match(screen.board,/barking/);
+    assert.doesNotMatch(screen.board,/data-act="practise"/);
+    assert.equal(screen.board,play.draw(ready,{model}).board);
+    assert.equal(play.draw(first,{model:trained}).board,screen.board);
+    assert.match(play.draw(first,{}).hint,/Example model/);
+    assert.deepEqual(snapshot(model),original);
+  }
 });

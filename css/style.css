@@ -1340,20 +1340,6 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
 .training-labels>div{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
 /* The horizontal direction changes just one weight. The measured loss
    goes on the vertical axis, with the original weight in the middle. */
-.change-line{border:1px solid var(--edge);background:var(--bg);border-radius:.6em;overflow:hidden;padding:.6em .38em .8em;line-height:1.26}
-.change-line>svg{display:block;width:100%;margin-inline:auto}
-.change-line>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:var(--sm)}
-.change-line>div>div{display:grid;text-align:center;gap:.22em;padding-inline:.1em}
-.change-line>div>div+div{border-left:1px solid var(--edge)}
-.change-line>div>div span{color:var(--muted)}
-.change-line>figcaption{text-align:center}
-.change-line .new-value{color:var(--gold);-webkit-text-stroke:1px var(--ink)}
-.change-line>figcaption:last-child{padding-top:.6em;color:var(--good);font-weight:700}
-.onstage :is(.artboard,.look):has(.change-line){gap:.38em}
-.onstage .change-line{font-size:.92em;padding:.35em}
-.onstage .change-line svg{max-width:27em}
-.onstage .artboard:has(.change-line) details{margin:0}
-@media(prefers-reduced-motion:no-preference){@keyframes mark-step{from{opacity:0}}.change-line .kept-weight{animation:mark-step .34s ease-out both}}
 
 /* Lesson 13. One multiplication at each stop. Lesson 14. The first shift. */
 .stops{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:.6em}
@@ -1521,6 +1507,11 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
 
 /* Two paths through the same prediction. The arrowheads reverse when
    the slopes travel from the loss back to the earlier weights. */
+.trace-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45em 1em;padding:.6em .8em;border-radius:.5em;background:var(--slip)}
+.trace-line p{margin:0;font:700 1.08em/1.3 var(--serif)}
+.trace-line span{display:block;color:var(--muted);font:700 var(--sm)/1.4 Lato,Arial,sans-serif}
+.trace-line mark{display:inline-block;background:var(--marker);color:var(--fg);padding:.05em .22em;border-radius:.15em}
+.signal-map .signal-weight.traced{outline:2px solid var(--focus);outline-offset:1px}
 .signal-map{text-align:center;line-height:1.26;font-size:var(--sm)}
 .signal-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em}
 .signal-weight,.signal-end{padding:.49em .34em;border:1px solid var(--edge);background:var(--bg);border-radius:.5em;display:grid;gap:.22em;align-content:center}
@@ -2052,3 +2043,24 @@ main>[role=status]{animation:show-late .01s 2s both}
 .onstage .chat-log li{padding:.28em .7em;line-height:1.25}
 .onstage .context-frame{margin-top:.2em;padding:.4em .5em}
 .onstage .chat-turn{margin:.3em 0}
+/* One weight of the reader's model: the loss against the weight, a control to move it, and the guess that comes out. */
+.one-weight{margin:.7em 0 0}
+.one-weight figcaption{font-size:var(--sm);color:var(--muted)}
+.one-weight svg{width:100%;height:auto}
+.one-weight path,.one-weight circle{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.one-weight .axis{stroke:var(--edge);stroke-width:2.5}
+.one-weight .origin{stroke:var(--edge);stroke-width:2;stroke-dasharray:5 7}
+.one-weight .curve{stroke:var(--act)}
+.one-weight .tangent{stroke:var(--focus);stroke-width:7}
+.one-weight .stride{stroke:var(--good);stroke-width:7}
+.one-weight .start{fill:var(--card);stroke:var(--act)}
+.one-weight .moved{fill:var(--act);stroke:var(--card);stroke-width:3}
+.one-weight .kept{fill:var(--gold);stroke:var(--ink);stroke-width:3}
+.one-weight-ends{display:flex;justify-content:space-between;gap:.5em;font-size:var(--sm);font-weight:700}
+.one-weight-guess{margin-top:.6em;padding:.5em .8em;background:var(--slip);border-radius:.5em}
+.one-weight-guess p{margin:0;font:700 1.08em/1.4 var(--serif)}
+.one-weight-guess mark{background:var(--mint);color:var(--ink)}
+.one-weight-guess .sub{font:700 var(--sm)/1.4 Lato,Arial,sans-serif;margin-right:.6em}
+.one-weight-guess .chance-bar i{background:var(--good);transition:none}
+.one-weight-guess p+p{display:grid;grid-template-columns:auto 1fr;gap:.8em;align-items:center;margin-top:.25em;font:var(--sm)/1.4 Lato,Arial,sans-serif}
+@media(max-width:540px){.one-weight-guess p+p{grid-template-columns:1fr;gap:.2em}}

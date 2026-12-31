@@ -1,26 +1,22 @@
-// Plot only the points the learner has measured. The centre is the original weight.
-const ways = ['lower','higher'];
-const step = (a,b) => a===b?'Same loss':a<b?'Less loss':'More loss';
-export function chart(x,seen,now,after) {
-  const values = [now,...seen.map(i=>x[i]),...(after?[after]:[])];
-  const span = Math.max(0.05,...values.map(v=>Math.abs(v.weight-x.weight)));
-  const high = Math.max(1e-14,...values.map(v=>Math.abs(v.loss-now.loss)).filter(Number.isFinite));
-  const xx = v => 245+164*(v.weight-x.weight)/span;
-  const yy = v => v.loss===now.loss ? 107 : !Number.isFinite(v.loss) ? 40 : !Number.isFinite(now.loss) ? 174 : 107-67*(v.loss-now.loss)/high;
-  const tests = ways.filter(i=>seen.includes(i)).map(i=>x[i]);
-  const points = [now,...tests].sort((a,b)=>a.weight-b.weight).map(v=>`${xx(v)},${yy(v)}`).join(' ');
-  const axes = ways.map((id,i)=>`<div><b>${i?'Larger':'Smaller'} weight</b><span>${seen.includes(id)?step(x[id].loss,now.loss):'Untested'}</span></div>`);
-  const marker = v=>`<circle cx="${xx(v)}" cy="${yy(v)}" r="9" stroke-width="4" stroke="var(--act)" fill="var(--card)"/>`;
-  const shift = after ? `<g class="kept-weight"><path d="M245 107L${xx(after)} ${yy(after)}" stroke="var(--good)" stroke-width="7"/><path transform="translate(${xx(after)} ${yy(after)})" d="M0 -15L15 0 0 15 -15 0Z" fill="var(--gold)" stroke="var(--ink)" stroke-width="3"/></g>` : '';
-  return `<figure class="change-line">
-    <figcaption>Higher on the chart means more loss.</figcaption>
-    <svg viewBox="0 0 490 207" aria-hidden="true">
-      <path d="M24 13V187H466 M16 23L24 13 32 23 M456 179L466 187 456 195" stroke="var(--edge)" stroke-width="3" fill="none"/>
-      <path d="M24 107H466 M245 27V187" stroke="var(--edge)" stroke-width="2" stroke-dasharray="6 7"/>
-      <polyline points="${points}" stroke="var(--act)" stroke-width="4" fill="none"/>
-      ${tests.map(marker).join('')}${shift}${marker(now)}
+// The loss of one real prediction, drawn against one weight. The part between `low` and `high` is what the reader has explored.
+const LEFT = 30, RIGHT = 470, TOP = 22, FLOOR = 196;
+export const REACH = 3; // how far the weight may move from where it was
+export function chart({ curve, now }, { low = 0, high = 0, at = 0, line = false, covered = false, after = null } = {}) {
+  const most = Math.max(...curve.map((p) => p.loss), 1e-9) * 1.06;
+  const x = (d) => (LEFT + RIGHT) / 2 + (d / REACH) * ((RIGHT - LEFT) / 2 - 12), y = (loss) => FLOOR - (Math.min(loss, most) / most) * (FLOOR - TOP);
+  const path = (list) => list.map((p, i) => `${i ? 'L' : 'M'}${x(p.d).toFixed(1)} ${y(p.loss).toFixed(1)}`).join('');
+  const seen = curve.filter((p) => p.d >= low - 1e-9 && p.d <= high + 1e-9), here = curve.find((p) => Math.abs(p.d - at) < 1e-9) ?? now;
+  // The slope at the original weight, as a short straight line through it.
+  const run = 0.85, tangent = `M${x(-run)} ${y(now.loss - run * now.slope)}L${x(run)} ${y(now.loss + run * now.slope)}`;
+  const dot = (cls, p, r = 10) => `<circle class="${cls}" cx="${x(p.d).toFixed(1)}" cy="${y(p.loss).toFixed(1)}" r="${r}"/>`;
+  return `<figure class="one-weight"><figcaption>Higher means more loss</figcaption>
+    <svg viewBox="0 0 500 206" aria-hidden="true">
+      <path class="axis" d="M${LEFT} ${TOP - 10}V${FLOOR}H${RIGHT}"/><path class="origin" d="M${x(0)} ${TOP - 6}V${FLOOR}"/>
+      ${covered || seen.length < 2 ? '' : `<path class="curve" d="${path(seen)}"/>`}
+      ${line ? `<path class="tangent" d="${tangent}"/>` : ''}
+      ${after ? `<path class="stride" d="M${x(0)} ${y(now.loss)}L${x(after.d).toFixed(1)} ${y(after.loss).toFixed(1)}"/>` : ''}
+      ${dot('start', now)}${at ? dot('moved', here) : ''}
+      ${after ? `<path class="kept" transform="translate(${x(after.d).toFixed(1)} ${y(after.loss).toFixed(1)})" d="M0-15 15 0 0 15-15 0Z"/>` : ''}
     </svg>
-    <div>${axes[0]}<div><b>Original weight</b><span>Start</span></div>${axes[1]}</div>
-    ${after?'<figcaption><span class="new-value" aria-hidden="true">◆</span> The new weight after training</figcaption>':''}
-  </figure>`;
+    <div class="one-weight-ends"><span>Smaller weight</span><span>Original</span><span>Larger weight</span></div></figure>`;
 }

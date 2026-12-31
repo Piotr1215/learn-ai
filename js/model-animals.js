@@ -19,7 +19,8 @@ export function animalRecipe(slug,model,selection) {
   }
   if (slug === 'descent') {
     const test=oneWeight(animalStart(model));
-    return { ...animalRecipe('loss'), id:slug, onlySay:test.index };
+    // One weight alone does little. A step of this size is large enough to see on the chart, and the loss still goes down.
+    return { ...animalRecipe('loss'), id:slug, onlySay:test.index, rate:0.5 };
   }
   if (slug === 'dog') return {
     id:slug, method:'gradient', cards:[{words:['the','dog','is','barking'],from:3}],

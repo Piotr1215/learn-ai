@@ -220,7 +220,9 @@ function forget(erase) {
   if (!book.rounds.some(r => r.recipe.id === 'file')) {
     if (visits.has('library')) visits.get('library').pages=undefined;
   }
-  if (!book.rounds.some(r=>r.slug==='loss' && r.recipe.id==='dog')) visits.delete('loss');
+  for (const slug of ['loss','descent','backpropagation']) {
+    if ((slug==='loss' || visits.get(slug)?.state.dog) && !book.rounds.some(r=>r.slug===slug && r.recipe.id==='dog')) visits.delete(slug);
+  }
   if (visits.get('exam')?.state.warmed && !book.rounds.some(r=>r.slug==='exam' && r.recipe.id==='animals')) visits.delete('exam');
   if (!erase) return;
   forgetModelCells();
@@ -311,7 +313,7 @@ function drawActivity() {
       'Try the numbers for “cat” and “bus”. Does the same line still get the same answer?' :
       'Select “View my model” to compare its answers before and after training.';
     $('.model-now').textContent = current === book.last() ? 'You’ve trained it on these examples.' : 'This result is saved. Your latest model has had more training.';
-  } else if (!stage) $('.model-now').textContent = modelNow(open.slug);
+  } else if (!stage) $('.model-now').textContent = view.setup ? 'You’ll train it on the dog sentence first.' : modelNow(open.slug);
   if (ready && !stage && !open.optional) complete(open.slug);
   showModel();
   const after = stage || state.quiz ? '' : `${report}${ready ? '<b class="yes">✓ Exercise complete</b>' : ''}
@@ -339,7 +341,7 @@ function act(name, value, which, { quiet, again } = {}) {
     if (open.slug==='model' && now.rounds.has(previous)) now.rounds.set(next,now.rounds.get(previous));
     saveQuiz(now);
   };
-  if (!stage && (open.slug==='model' || (open.slug==='loss' && name==='practise') || (open.slug==='exam' && name==='prime'))) {
+  if (!stage && (open.slug==='model' || (['loss','descent','backpropagation'].includes(open.slug) && name==='practise') || (open.slug==='exam' && name==='prime'))) {
     const recipe=exerciseRecipe(book.model,name,next);
     if(recipe) {trainExercise(recipe,commit);return;}
   }
