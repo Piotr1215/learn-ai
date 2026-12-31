@@ -85,26 +85,30 @@ for text, needs in mail:
     why: "Here we handed the program the pairs. In deep learning a layer finds out for itself which words belong together.",
   },
   library: {
-    full: {"title": "Collect, label and clean the shop's pages.", "try": "Try --keep-menu to see what happens when menu-only pages are not stripped.", "dependencies": []},
-    title: "A filter for the library",
-    try: "Add the page \"Thank you!!! The mug arrived safely.\" to the list. Would you keep it? Which rule throws it out?",
-    from: "In the exercise the browser copied your six labels to similar pages. This filter goes through the `pages` with fixed rules instead.",
-    swap: ["    \"ok\",\n]", "    \"ok\",\n    \"Thank you!!! The mug arrived safely.\",\n]"],
-    code: `# Toy pages, with rules that we made up
-pages = [
-    "Rinse the teapot with hot water first.",
-    "BUY NOW!!! CHEAP MUGS!!!",
-    "Rinse the teapot with hot water first.",
-    "ok",
-]
+    full: { title: "Filter and clean the sample web pages.", try: "Try --keep-menu to see which fact the filter loses.", dependencies: [] },
+    title: "Find a copy hidden by a menu",
+    try: "Leave the menu in place. Does the archived copy still match the article?",
+    from: "The two entries in `pages` are the sports article and its archived copy. Compare them before and after removing menu lines.",
+    swap: ["strip_menu = True", "strip_menu = False"],
+    code: `pages = ["Home | Sport\\nThe final is tomorrow.",
+         "The final is tomorrow."]
+strip_menu = True
 kept = []
 for page in pages:
-    short = len(page.split()) < 3
-    shouting = page.count("!") > 2
-    if not short and not shouting and page not in kept:
-        kept.append(page)
-print("Kept", len(kept), "of", len(pages), kept)`,
-    why: "This Python really removes exact copies. The other rules are rough guesses. A thank-you can look like spam, and three unrelated words can pass. Real filters also check for private details and near copies.",
+    print("Before:", page)
+    lines = []
+    for line in page.split("\\n"):
+        if strip_menu and "|" in line:
+            continue
+        lines.append(line.strip())
+    text = " ".join(lines)
+    print("After:", text)
+    if text in kept:
+        print("Extra copy removed")
+    else:
+        kept.append(text)
+print("Pages kept:", len(kept), "of", len(pages))`,
+    why: "With the menu gone, the two texts match exactly. Checking for copies first would leave both versions in the file.",
   },
   pieces: {
     full: {"title": "Replay saved joining rules on a new notice.", "try": "Try --rules 100 to compare a longer saved list on the same text.", "dependencies": []},

@@ -7,7 +7,7 @@ import { recording } from './data-files.js';
 import { about, home } from './home.js';
 import { escape } from './html.js';
 import { more } from './kit.js';
-import { catalogue, codeSection, connectCell, leaveCell, forgetModelCells } from './notebook.js';
+import { catalogue, codeSection, fileNote, connectCell, leaveCell, forgetModelCells } from './notebook.js';
 import { morph } from './morph.js';
 import { ModelHistory } from './model-history.js';
 import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path.js';
@@ -257,7 +257,10 @@ function drawActivity() {
   }
   const view = open.play.draw(state, data);
   visibleStep = view.at;
-  if (!stage && open.slug === 'library') visit().pages = view.pages;
+  if (!stage && open.slug === 'library') {
+    visit().pages = view.pages;
+    fileNote(main, view.pages);
+  }
   if (view.pulse) {
     const activity = open, session = visit();
     frame = setTimeout(() => {
@@ -442,7 +445,7 @@ function route() {
     }
     main.innerHTML = lessonPage(open, view === 'code');
     shownRound = undefined;
-    if (!stage) { connectCell(main, [open]); $('.model-section')?.addEventListener('toggle', () => showModel()); }
+    if (!stage) { connectCell(main, [open], () => visits.get('library')?.pages); $('.model-section')?.addEventListener('toggle', () => showModel()); }
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
     const currentCell = $('.notebook', main);
     const article = $('.lesson',main);
@@ -455,7 +458,7 @@ function route() {
   } else if (slug === 'python') {
     document.title = 'Python experiments | Learn AI';
     main.innerHTML = catalogue(course, parts);
-    connectCell(main, course);
+    connectCell(main, course, () => visits.get('library')?.pages);
   } else if (slug === 'tlm') {
     document.title = 'Your tiny language model | Learn AI';
     data = null;

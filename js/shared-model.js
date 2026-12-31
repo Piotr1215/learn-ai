@@ -161,10 +161,21 @@ export const recipes = {
     probes: [...keyboard.examples.map((text, i) => ({ text, target: ids[i] })), { text: keyboard.line, target: ids[0] }] }; },
   extra: (names, i, model) => { const ids = drinkIds(names, model); return { id: 'extra', cards: [[...encode(keyboard.extra[i]), ids[i]]], steps: 100, rehearse: 0.3, words: [...ids, ...asked], labels: named(ids, names),
     probes: [{ text: keyboard.line, target: ids[i] }, ...lines.one.map((text, j) => ({ text, target: ids[j] }))] }; },
-  // The lines are exactly what the reader kept, menus and adverts included.
-  file: (kept) => { const cards = kept.flatMap((x) => x.split('\n')).map(encode).filter((x) => x.length > 1), pickup = cards.find((x) => x.join(' ').startsWith('last pickup is at')), last = pickup ?? cards[0];
-    const to = pickup ? 4 : Math.min(last.length - 1, LONGEST - 1);
-    return { id: 'file', cards, steps: 300, rehearse: 0.25, probes: last ? [{ text: last.slice(0, to).join(' '), target: last[to] }] : [] }; },
+  // Ask about the news that survived the cutoff. The old pickup example still works for saved files.
+  file: kept => {
+    const cards = kept.flatMap(line => line.split('\n')).map(encode).filter(words => words.length > 1);
+    const probes = [];
+    for (const text of ['The final was won by', 'The final starts at', 'Last pickup is at']) {
+      const prefix = encode(text);
+      const card = cards.find(words => words.length > prefix.length && prefix.every((word, i) => words[i] === word));
+      if (card) probes.push({ text, target: card[prefix.length] });
+    }
+    if (!probes.length && cards.length) {
+      const words = cards[0], end = Math.min(words.length - (words.length > 2 && /^[.!?]$/.test(words.at(-1)) ? 2 : 1), LONGEST - 1);
+      probes.push({ text: words.slice(0, end).join(' '), target: words[end] });
+    }
+    return { id: 'file', cards, steps: 300, rehearse: 0.25, probes };
+  },
   banks: () => ({ id: 'banks', cards: lessons.map((s) => [...sentence(s.place, s.mood), ending(s.place)]), steps: 500, rehearse: 0.25,
     probes: [['river', 'calm'], ['city', 'calm']].map(([place, mood]) => ({ text: sentence(place, mood).join(' '), target: ending(place) })) }),
 };

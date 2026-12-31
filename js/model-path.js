@@ -10,7 +10,7 @@ import { pairs, sorted } from './play/mail.js';
 
 export const questions = {
   library: 'What should our model learn from?',
-  model: 'How do we turn those examples into better guesses?',
+  model: 'How does practice change the next word your model suggests?',
   next: 'How can a model that guesses one word write a whole reply?',
   pieces: 'How can a model read a word it has never seen?',
   transformer: 'Why isn’t it enough to know which words are there?',
@@ -46,7 +46,7 @@ export const questions = {
 // The result on this page is the reason for the next experiment. A link
 // alone cannot tell a beginner why a different problem follows this one.
 export const openProblem = {
-  library: 'The file is ready. So far the model hasn’t read a word of it.',
+  library: 'Your model has practised the lines you chose. Next we’ll look inside as it learns from two new examples.',
   model: 'Your model adds one word and stops. A chat writes whole replies.',
   next: 'Your model has a list of the words it practised. Type any other word, and it can’t read your sentence.',
   pieces: 'Your message is a row of numbers now. The model still has to get from those numbers to an answer.',
@@ -143,7 +143,7 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
     '', 'Save my training file', 'The lines you keep are the training data. A repeated line gives that example more chances to be read. Saving the file alone teaches nothing.');
   if (slug === 'model') {
     if (pages) return testOnly('Use the lines you kept in the full exercise. Compare the same unfinished line before and after training.',
-      pages.find(p => p.includes('Last pickup')) ?? pages[0], 'Train on my file', 'The filter only collected text. Training used those exact lines to change the model’s numbers.', { recipe: recipes.file(pages) });
+      recipes.file(pages).probes[0]?.text ?? pages[0], 'Train on my file', 'The filter only collected text. Training used those exact lines to change the model’s numbers.', { recipe: recipes.file(pages) });
     if (phase === 'extra') return testOnly('Choose a drink. Teach one more line and check the same guess again.',
       `${keyboard.extra[i]} ${names[i]}`, 'Teach one more line', 'The extra line gives one clue more practice. Look at its drink’s chance even if the favourite stayed the same.',
       { options: days.map((d, j) => option(d, names[j])), recipe: recipes.extra(names, i, model) });

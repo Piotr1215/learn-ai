@@ -36,24 +36,40 @@ const packages = ({ dependencies: list }) => `Requires Python 3.10+${list.length
 const prose = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
 const source = (lesson) => drafts.get(draftKey(lesson)) ?? original(lesson);
 
-export function notebook(lessons) {
+// Only a file that has passed the exercise checks goes into the optional notebook.
+// The learner can run the short cleanup experiment without installing anything.
+export function notebook(lessons, pages) {
   const cells = lessons.flatMap((lesson) => {
     const { slug } = lesson;
     const { from, try: tip, why, links = [], full } = exampleFor(lesson);
     const intro = `## ${heading(lesson)}\n\n[Open the lesson](https://learn-ai.cloudrumble.net/#${slug})\n\n${from}\n\n${tip}`;
     const companion = `[Full Python program: ${full.title}](https://github.com/Piotr1215/learn-ai/blob/main/python/${slug}.py)\n\n${full.try}\n\nFrom a local checkout, run \`uv run python/${slug}.py\`. ${packages(full)} uv reads the script's dependency metadata. The browser cell is a smaller MicroPython experiment; it cannot run the full program's filesystem data or third-party packages.`;
-    const note = [why, companion, ...links.map(([text, url]) => `[${text}](${url})`)].join('\n\n');
+    const note = [why, ...(slug === 'library' ? [] : [companion]), ...links.map(([text, url]) => `[${text}](${url})`)].join('\n\n');
     return [
       { cell_type: 'markdown', metadata: {}, id: `intro-${slug}`, source: intro },
       { cell_type: 'code', metadata: {}, id: `run-${slug}`, execution_count: null, outputs: [], source: source(lesson) },
       { cell_type: 'markdown', metadata: {}, id: `notes-${slug}`, source: note },
     ];
   });
+  if (pages?.length && lessons.some(lesson => lesson.slug === 'library')) {
+    cells.push(
+      { cell_type: 'markdown', metadata: {}, id: 'my-file', source: `## Optional · Turn your ${pages.length} pages into numbers\n\nThese are the texts from your training file. The next cell uses the Qwen3 tokenizer, which splits words differently from the tiny model in your browser. The first run downloads the tokenizer. If needed, install the package in a separate cell with %pip install transformers.` },
+      { cell_type: 'code', metadata: {}, id: 'tokenize-my-file', execution_count: null, outputs: [], source: `from transformers import AutoTokenizer
+
+pages = ${JSON.stringify(pages, null, 4)}
+tokenizer = AutoTokenizer.from_pretrained(
+    "Qwen/Qwen3-0.6B", revision="c1899de289a04d12100db370d81485cdf75e47ca"
+)
+for page in pages:
+    print(page)
+    print(tokenizer.encode(page, add_special_tokens=False))` },
+    );
+  }
   return { nbformat: 4, nbformat_minor: 5, metadata: { kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' } }, cells };
 }
 
-function download(lessons) {
-  const blob = new Blob([JSON.stringify(notebook(lessons), null, 2)], { type: 'application/x-ipynb+json' });
+function download(lessons, pages) {
+  const blob = new Blob([JSON.stringify(notebook(lessons, pages), null, 2)], { type: 'application/x-ipynb+json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = (lessons.length === 1 ? `learn-ai-${lessons[0].slug}` : 'learn-ai') + '.ipynb';
@@ -95,18 +111,29 @@ export function codeSection(lesson, expanded) {
         <p></p><dl aria-label="Variables"></dl>
       </section>
       <div class="cell-notes"><p>${escape(why)}</p>
-      <p class="sub">This small example runs in a fresh copy of MicroPython on your device. Choose Debug to replay your code one line at a time. Edits last until you reload. Full programs can use local files and packages that the browser interpreter cannot access.</p>
+      ${lesson.slug === 'library' ? `<p class="sub">This example runs in MicroPython in your browser. Choose Debug to see each step. Edits last until you reload.</p>
+      <details class="file-notebook"><summary>Optional · Try the code in Jupyter</summary>
+        <p data-file-note>Download the cleanup example as a notebook. Finish preparing your file to include your own pages too.</p>
+        <button type="button" class="choice" data-cell="download">Download for Jupyter</button>
+      </details><a href="#python">All Python experiments</a>` : `<p class="sub">This small example runs in a fresh copy of MicroPython on your device. Choose Debug to replay your code one line at a time. Edits last until you reload. Full programs can use local files and packages that the browser interpreter cannot access.</p>
       <section class="full-python"><h4>Full Python program</h4><p><a href="python/${lesson.slug}.py">${escape(full.title)} · open ${escape(lesson.slug)}.py</a></p><p>${escape(full.try)}</p><p>From a local repository checkout, run <code>uv run python/${escape(lesson.slug)}.py</code>. ${escape(packages(full))} uv reads the dependencies from the script.</p></section>
-      <div class="row"><a href="#python">All Python experiments</a><button type="button" data-cell="download">Download for Jupyter</button>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div></div>
+      <div class="row"><a href="#python">All Python experiments</a><button type="button" data-cell="download">Download for Jupyter</button>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div>`}</div>
     </div></details>`;
 }
 
 let cancel;
 export function leaveCell() { cancel?.(); }
 
-export function connectCell(root, lessons) {
+export function fileNote(root, pages) {
+  const note = root.querySelector('[data-file-note]');
+  if (note) note.textContent = pages?.length ?
+    `The notebook includes the cleanup example and all ${pages.length} pages in your file. In Jupyter you can run a tokenizer to turn each page into numbers. That optional step uses Python’s transformers package and downloads Qwen’s tokenizer the first time.` :
+    'The notebook includes the cleanup example. Finish preparing your file to include your own pages and try a tokenizer on them.';
+}
+
+export function connectCell(root, lessons, getPages = () => undefined) {
   const box = root.querySelector('.notebook');
-  root.querySelector('[data-cell="download"]').onclick = () => download(lessons);
+  root.querySelector('[data-cell="download"]').onclick = () => download(lessons, getPages());
   if (!box) return;
   const [lesson] = lessons;
   const edit = box.querySelector('textarea');

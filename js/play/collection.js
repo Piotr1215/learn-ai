@@ -1,27 +1,34 @@
-// All the sites and pages are invented. The filter, counts and
-// source checks run here. There is no trained language model in this job.
-import { numberOf } from '../structure.js';
+// All pages are invented. The reader's labels, cleaning and training file are real.
 import { escape } from '../html.js';
 import { choice, go, look, more, quiet, slip } from '../kit.js';
 
-const path = ['Open the sample sites', 'Keep or discard', 'Filter and clean', 'Result'];
-const options = { trim: 'Strip menu lines', unique: 'Remove exact copies', english: 'Keep only English pages' };
-const defaults = { trim: true, unique: true, english: false };
+const path = ['Collect pages', 'Keep or discard', 'Check the filter', 'Clean the text', 'Your training file'];
+const dates = ['31 May', '1 June'];
+const options = { trim: 'Strip menus and signatures', unique: 'Remove exact copies', english: 'Keep only English pages' };
 const counter = n => `${n} page${n === 1 ? '' : 's'}`;
-const title = page => escape(page.title) + (['bank','invoice'].includes(page.id) ? ' (fictional)' : '');
+const copies = n => n === 1 ? '1 copy' : `${n} copies`;
 const text = line => escape(line).replaceAll('\n', '<br>');
-const translation = page => page.en ? quiet('In English · ' + escape(page.en)) : '';
-const shown = page => text(page.en || page.text);
-const language = page => page.en ? ' · ' + escape(page.language) + ', shown in English' : '';
-const sampleOf = (pages, data) => data.sample.map(id => pages.find(p => p.id === id)).filter(Boolean);
+const pageById = (data, id) => data.pages.find(p => p.id === id);
+const sampleOf = data => data.sample.map(id => pageById(data, id));
+const label = tag => tag === 'in' ? 'Keep' : 'Discard';
+const term = word => `<strong class="data-term">${word}</strong>`;
+const retain = rows => rows.filter(r => !r.reason);
+const why = {
+  tip: ['in', 'The reply explains how to find a leak. We can remove the signature later.'],
+  advert: ['out', 'Repeating a sales pitch would give the model extra practice at writing adverts.'],
+  report: ['in', 'The article tells us when the final takes place. We can strip the menu later.'],
+  profile: ['out', 'A model might repeat someone’s home address. The details here are invented.'],
+  menu: ['out', 'This entire page is a list of links. There’s no article underneath.'],
+  notice: ['in', 'The opening time is useful even though the notice is in French.'],
+};
 
-export function crawl({ sites, pages }, limit = Infinity) {
-  const queue = ['shop'], seen = new Set(), result = [];
+export function crawl({ sites, pages }, limit = Infinity, cutoff = dates[0]) {
+  const queue = ['forum'], seen = new Set(), result = [];
   while (queue.length && seen.size < limit) {
     const site = queue.shift();
     if (seen.has(site)) continue;
     seen.add(site);
-    for (const page of pages.filter(p => p.site === site)) {
+    for (const page of pages.filter(p => p.site === site && (!p.date || p.date === cutoff))) {
       result.push(...Array(page.copies || 1).fill(page));
     }
     queue.push(...sites[site].links);
@@ -29,8 +36,7 @@ export function crawl({ sites, pages }, limit = Infinity) {
   return result;
 }
 
-// Count different words in common. A repeated menu word earns no extra
-// vote. A labelled page keeps its own label, ties use the first example.
+// Each word gets one vote. A labelled page keeps its own label. Ties use the first example.
 const terms = page => new Set(page.text.toLowerCase().match(/\p{L}+/gu));
 export function classify(page, sample, labels) {
   const words = terms(page);
@@ -42,26 +48,30 @@ export function classify(page, sample, labels) {
   return { page, ...best, keep: labels[best.example.id] === 'in' };
 }
 
-// Retain the reason and the original source for every line, including
-// losses. Apply the same rules to all pages, never just to the preview.
+const cleanLine = line => line.split('\n').filter(row => !row.includes('|') && row !== 'Sent from my phone').join('\n');
+// Only the lines left after stripping a menu get a second look. Never overrule a human label.
 export function prepare(s, data, limit = Infinity) {
-  const pages = crawl(data), sample = sampleOf(pages, data);
-  const seen = new Set(), memo = new Map();
-  return pages.slice(0, limit).map(page => {
-    if (!memo.has(page)) memo.set(page, classify(page, sample, s.labels));
-    const match = memo.get(page);
-    let line = page.text, reason = '';
-    if (s.trim && match.example.id === 'menu') {
-      line = line.split('\n').filter(row => !row.includes('|')).join('\n');
-      if (!line) reason = 'Menu only';
-    } else if (!match.keep) reason = 'Label · ' + match.example.title;
-    if (!reason && s.english && page.en) reason = 'English only';
-    if (!reason && s.unique && seen.has(line)) reason = 'Extra copy';
+  const sample = sampleOf(data), seen = new Set(), memo = new Map();
+  return crawl(data, Infinity, s.cutoff).slice(0, limit).map(page => {
+    if (!memo.has(page)) {
+      const match = classify(page, sample, s.labels);
+      const line = s.trim ? cleanLine(page.text) : page.text;
+      const revised = line && line !== page.text && match.example.id === 'menu'
+        ? classify({ text: line }, sample, s.labels) : match;
+      memo.set(page, { ...revised, page, line });
+    }
+    const row = memo.get(page), { line, keep, example } = row;
+    let reason = '';
+    if (!line) reason = 'Menu only';
+    else if (!keep) reason = 'Discard · ' + example.title;
+    else if (s.english && page.en) reason = 'English only';
+    else if (s.unique && seen.has(line)) reason = 'Extra copy';
     if (!reason) seen.add(line);
-    return { ...match, line, reason };
+    return { ...row, reason };
   });
 }
-const retained = rows => rows.filter(r => !r.reason);
+export const trainingFile = picked => picked.map(({ line }) => JSON.stringify({ text: line }) + '\n').join('');
+const original = s => ({ ...s, trim: false, unique: false, english: false });
 const group = (rows, key) => {
   const map = new Map();
   for (const item of rows) {
@@ -71,283 +81,200 @@ const group = (rows, key) => {
   }
   return [...map.values()];
 };
-const roll = (label, lines) => `<div class="text-roll" tabindex="0" role="region" aria-label="${label}">${lines.join('')}</div>`;
+const roll = (title, items) => `<div class="text-roll" tabindex="0" role="region" aria-label="${title}">${items.join('')}</div>`;
 const times = n => n > 1 ? ` · × ${n}` : '';
-const showPages = (pages, data) => roll('Unfiltered pages', group(pages, p => p.text).map(({ item, n }) =>
-  `<p><b>${title(item)}${times(n)}</b> · ${escape(data.sites[item.site].name)}<br>${text(item.text)}</p>${translation(item)}`));
-const sheets = (n, tag) => `<span class="parcel-pages ${tag}" aria-hidden="true">${Array.from({ length: n }, (_, j) => `<i style="--j:${j}"></i>`).join('')}</span>`;
 const playback = (s, finish) => (s.running ? choice('pause', '', 'Pause') : go('resume', '', 'Resume')) + choice('finish', '', finish);
+const showPages = (pages, data) => roll('Unfiltered pages', group(pages, p => p.id).map(({ item, n }) =>
+  `<p><b>${escape(item.title)}${times(n)}</b> · ${escape(data.sites[item.site].name)}<br>${text(item.text)}</p>`));
 function delivery(s, data) {
-  const pages = crawl(data, s.pulled);
-  const offered = Object.entries(data.sites);
+  const pages = crawl(data, s.pulled), offered = Object.entries(data.sites);
   const ready = s.pulled === offered.length;
-  const stacks = `<div class="web-delivery">${offered.map(([key, site]) => {
+  const stacks = `<div class="crawl-sources">${offered.map(([key, site]) => {
     const n = pages.filter(p => p.site === key).length;
-    return `<div class="${n ? 'arrived' : ''}">${sheets(Math.min(7, n || 1), key)}<b>${escape(site.name)}</b><span>${n ? counter(n) : s.running || s.pulled ? 'Waiting' : 'Not collected yet'}</span></div>`;
+    const sample = pageById(data, site.preview);
+    return `<div class="crawl-${key}${n ? ' arrived' : ''}"><div><b>${escape(site.name)}</b>${n ? `<span>${counter(n)}</span>` : ''}</div><p>${text(sample.text)}</p></div>`;
   }).join('')}</div>`;
-  const piles = group(pages, p => p.text).sort((a,b) => b.n - a.n);
-  const repeats = pages.length - piles.length;
-  const raw = pages.length ? slip(`${counter(pages.length)} · ${piles.length} distinct texts · ${repeats} extra copies`,
-    `<p><b>${title(piles[0].item)}${times(piles[0].n)}</b> · ${escape(data.sites[piles[0].item.site].name)}</p><p>${text(piles[0].item.text)}</p>`) +
-    more('Inspect all unfiltered pages', showPages(pages, data)) : '';
-  const intro = '<p class="file-origin">These pages and account records are made up. They come with the lesson. The simulation runs here without visiting a shop or using an AI account.</p>';
-  const books = more('How many books would a real collection fill?', '<p>FineWeb is a public collection of web text. Imagine printing it in books of 100,000 pieces of text each. You’d fill about 150 million books. At 3 cm each, the stack would be 4,500 km tall. That’s about one 85th of the way to the Moon.</p>');
+  const repeats = pages.length - new Set(pages.map(p => p.text)).size;
   return {
-    goal: ready ? 'Look through the raw pages. What would you want a model to learn from them?' : 'Make a training file that keeps the opening days and the last pickup time.',
-    board: (s.pulled ? '' : intro) + stacks + (raw ? look(raw) : ''), hint: 'Simulation · in your browser',
-    head: !s.pulled ? 'Would you train on every page?' : ready ? `${counter(pages.length)} collected. Only ${piles.length} are different.` : s.running ? 'Following the sample links…' : 'Collection paused.',
-    copy: !s.pulled ? '<p>A web crawler follows links and saves pages. Here it follows links inside a file. Each page is a short excerpt so you can see what lands in the pile.</p>' + books
-      : !ready ? 'In this simulation the crawler follows each site’s links once, even when they point back to the first shop.'
-        : `<p>One story arrived ${piles[0].n} times. Imagine how often the model would see it compared with the opening hours.</p><p>We chose ${sampleOf(pages, data).length} examples to show different kinds of page. That’s a small teaching sample. You’ll decide what to keep, and a filter will handle the rest.</p>`,
-    actions: !s.pulled ? go('fetch', '', 'Simulate collecting the pages')
-      : !ready ? playback(s, 'Finish collecting')
-        : go('sample', '', `Choose what to keep from ${sampleOf(pages, data).length} examples`),
-    pulse: s.running ? 600 : 0,
+    goal: ready ? 'Look at what came in more than once. Start with a few examples to tell the filter which pages to keep.' :
+      s.pulled ? 'Watch the page counts change as the program follows links.' : 'Collect the sample pages.',
+    board: stacks + (ready ? more('Inspect all collected pages', showPages(pages, data)) : ''),
+    hint: 'Invented pages · collected in this browser',
+    head: ready ? `${counter(pages.length)} collected by 31 May` : !s.pulled ? 'Could you check every page yourself?' : s.running ? 'Following the links…' : 'Collection paused',
+    copy: ready ? `<p>${repeats} are extra copies. An archived article can turn up many times, so a model could practise that one story over and over.</p><p>You’ll label ${data.sample.length} pages. A filter will use your choices to sort the other ${pages.length - data.sample.length}.</p>` :
+      '<p>Common Crawl collected <b>2.64 billion pages</b> in December 2024. Even at one page every second, checking them all would take about <b>84 years</b> without a break.</p>' +
+      '<p>A program called a crawler follows links and saves pages. Try it on this small collection.</p>',
+    actions: !s.pulled ? go('fetch', '', 'Collect the sample pages') : ready ? go('sample', '', `Label ${data.sample.length} examples`) : playback(s, 'Finish collecting'),
+    pulse: s.running ? 500 : 0,
   };
 }
 
+// A decision stays visible with its reason while the next page is ready to sort.
+function feedback(s, data) {
+  if (!s.last) return '';
+  const page = pageById(data, s.last), [advice, reason] = why[page.id], picked = s.labels[page.id];
+  const verdict = picked === 'in' ? 'Kept' : 'Discarded';
+  const review = picked === advice ? '' : ` <b>We’d ${label(advice).toLowerCase()} it.</b>`;
+  return `<div class="file-feedback"><b>${verdict} · ${escape(page.title)}</b>${review}<p>“${escape(cleanLine(page.text) || page.text)}”</p><p>${escape(reason)}</p>${picked === advice ? '' :
+    choice('correct', page.id, `${label(advice)} this page instead`)}</div>`;
+}
 function sorting(s, data) {
-  const pages = crawl(data), sample = sampleOf(pages, data);
-  const page = sample.find(p => !s.labels[p.id]);
-  const tray = (tag, label) => {
-    const inside = sample.filter(p => s.labels[p.id] === tag);
-    return `<button type="button" class="sort-tray ${tag === 'in' ? 'keep' : 'discard'}" data-act="file" data-value="${tag}" data-drop data-stay><b>${label}</b><span>${inside.length ? inside.map(title).join(' · ') : 'Drop here'}</span></button>`;
-  };
+  const sample = sampleOf(data), page = sample.find(p => !s.labels[p.id]);
+  const tray = (tag, name) => `<button type="button" class="sort-tray ${tag === 'in' ? 'keep' : 'discard'}" data-act="file" data-value="${tag}" data-drop data-stay><b>${name}</b><span>${sample.filter(p => s.labels[p.id] === tag).length} so far</span></button>`;
+  const summary = page.en ? quiet('In English · ' + escape(page.en)) : '';
   return {
-    goal: 'Keep useful shop information. Discard ads, menus and private records. Drag a page into a tray or tap the tray.',
-    hint: s.before ? 'Review your label' : `Example ${Object.keys(s.labels).length + 1} of ${sample.length} · fictional pages`, head: 'Should a model learn from this page?',
-    board: look(`<div class="paper-sheet ${page.id}" data-carry data-key="${page.id}"><small>${title(page)} · ${escape(data.sites[page.site].name)}${language(page)}</small><p>${shown(page)}</p></div>` +
-      `<div class="sort-trays">${tray('in', 'Keep')}${tray('out', 'Discard')}</div>`),
-    copy: (s.before ? `<p>You chose “${s.before.labels[page.id] === 'in' ? 'Keep' : 'Discard'}” for this example. The other ${sample.length - 1} labels are unchanged.</p>` : `<p>We picked ${sample.length} examples from ${counter(pages.length)} so you need only label a few. Your answer is called a <b>label</b>. The filter will copy it to pages with similar words.</p>`) +
-      (page.id === 'bank' ? '<p>This account was invented for the lesson. Would this kind of detail belong in a public training file?</p>' : quiet('Keep facts and advice. Discard adverts, menus and personal records.')) +
-      quiet('After the last choice your browser runs the filter. The bar counts pages checked.'),
-    actions: '',
+    goal: 'Keep facts and useful advice. Discard sales pitches, private details and pages made up entirely of links.',
+    hint: `Example ${sample.indexOf(page) + 1} of ${sample.length} · ${escape(data.sites[page.site].name)}`,
+    head: 'Should your model learn from this page?',
+    board: look(`<div class="paper-sheet ${page.id}" data-carry data-key="${page.id}"><small>${escape(page.title)} · ${escape(data.sites[page.site].name)}</small><p>${text(page.text)}</p>${summary}</div>` +
+      `<div class="sort-trays">${tray('in', 'Keep')}${tray('out', 'Discard')}</div>` + feedback(s, data)),
+    copy: `<p>Drag the page or tap <b>Keep</b> or <b>Discard</b>. Your choice is a ${term('label')}. The filter copies it to pages with similar words.</p>` +
+      (s.editing ? `<p>You’re changing one label. The other ${sample.length - 1} stay the same.</p>` :
+        '<p>Choose whole pages for your training run. If a useful page also has a menu, you can clean that up later.</p>'),
   };
 }
-
+const labels = (s, data) => more('Edit your labels', '<div class="page-labels">' + sampleOf(data).map(p =>
+  `<div><span>${escape(p.title)} · ${label(s.labels[p.id])}</span>${choice('relabel', p.id, `Edit<span class="sr"> ${escape(p.title)}</span>`)}</div>`).join('') + '</div>');
 function audit(s, data) {
-  const total = crawl(data).length;
-  // At this point only the labels apply. A mixed page may lose its good
-  // text here and regain it when we process individual lines.
-  const rows = prepare({ ...s, trim: false, unique: false, english: false }, data, s.scanned);
-  const kept = retained(rows).length, ready = rows.length === total;
-  const meter = `<label class="read-meter">Browser filter · ${rows.length} of ${total} checked · ${kept} kept · ${rows.length - kept} discarded<progress value="${rows.length}" max="${total}"></progress></label>`;
-  const target = ready ? rows.find(r => r.page.id === 'pickup') : rows.at(-1);
+  const rows = prepare(original(s), data, s.scanned), total = crawl(data, Infinity, s.cutoff).length;
+  const kept = retain(rows).length, ready = rows.length === total;
+  const meter = `<label class="read-meter">${rows.length} of ${total} checked · ${kept} kept · ${rows.length - kept} discarded<progress value="${rows.length}" max="${total}"></progress></label>`;
+  const target = ready ? rows.find(r => r.page.id === 'time') : rows.at(-1);
   const { page, example, shared, keep } = target;
-  const trace = slip(`${title(page)} · ${keep ? 'Kept' : 'Discarded'}${language(page)}`, `<p>${shown(page)}</p>`) +
-    (page === example ? quiet('You labelled this page yourself.') :
-      slip(`Closest example · ${title(example)}`, `<p>${shown(example)}</p>` +
-        quiet(`${shared.length} shared words · ${escape(shared.join(', '))}. The filter copied your “${keep ? 'Keep' : 'Discard'}” label.`), 'answer'));
+  const trace = slip(`${escape(page.title)} · ${keep ? 'Kept' : 'Discarded'}`, `<p>${text(page.text)}</p>`) +
+    (ready ? quiet(`The filter found ${shared.length} words in common with “${escape(example.title)}” and copied your “${label(s.labels[example.id])}” label.`) : '');
   const log = group(rows, r => r.page.id).map(({ item: r, n }) =>
-    `<p><b>${title(r.page)}${times(n)}</b> · ${r.keep ? 'Kept' : 'Discarded'}<br>${r.example === r.page ? 'Your label' : 'Matched ' + title(r.example) + ' · ' + escape(r.shared.join(', '))}</p>`);
-  const how = 'The filter counts words each page shares with your examples. The closest match wins. Each word counts once. Ties go to the first example.';
+    `<p><b>${escape(r.page.title)}${times(n)}</b> · ${r.keep ? 'Kept' : 'Discarded'}<br>${r.example === r.page ? 'Your label' : 'Matched ' + escape(r.example.title) + ' · ' + escape(r.shared.join(', '))}</p>`);
   return {
-    board: meter + look(trace + more('Inspect the decisions', quiet(how) + roll('Decisions', log))),
-    hint: 'Your browser compares words · no AI service',
-    head: ready ? (keep ? 'The pickup time survived, but so did the menu.' : 'The filter discarded the pickup time.') : s.running ? 'Matching pages to your examples…' : 'Filter paused.',
-    copy: ready ? `<p>The pickup page shares ${shared.length} menu words with “${title(example)}”. The filter used your label for the whole page.</p>` +
-      (s.trim && s.unique ? '<p>Clean the data to strip just the menu lines and remove repeated pages. That keeps the pickup time.</p><p>Removing the extra copies is called <b>deduplication</b>. Without it, the model would practise the same story again and again.</p>' :
-        `<p>Cleanup will ${s.trim ? 'strip menus' : 'keep whole-page labels'} and ${s.unique ? 'remove copies' : 'keep repeats'}.</p>`) : how,
-    goal: ready ? 'The pickup page has a menu and a useful fact. Can you remove one and keep the other?' : 'The bar counts fictional pages checked against your examples. This filter runs in your browser.',
-    actions: ready ? go('clean', '', 'Clean the training data') : playback(s, 'Finish filtering'),
-    pulse: s.running ? 240 : 0,
+    board: meter + look(trace + feedback(s, data) + (ready ? more('Inspect the decisions', roll('Decisions', log)) + labels(s, data) : '')),
+    goal: 'Check the filter’s decision about the kick-off time. Look at which words it used.',
+    hint: `${data.sample.length} pages labelled by you · ${total - data.sample.length} by the filter`,
+    head: !ready ? s.running ? 'Comparing pages…' : 'Filter paused' :
+      keep ? 'The time survived, along with the menu.' : 'The menu cost us the kick-off time.',
+    copy: ready ? `<p>The filter used your label for the whole page. The shared words were <b>${escape(shared.join(', '))}</b>.</p><p>Can we remove just the menu and keep the time?</p>` :
+      '<p>The filter finds the example with the most words in common. Each word counts once. Ties go to the first example.</p>',
+    actions: ready ? go('clean', '', 'Clean the text') : playback(s, 'Finish filtering'),
+    pulse: s.running ? 180 : 0,
   };
 }
 
-function compare(s, data, picked) {
-  if (!s.before) return '';
-  const old = retained(prepare(s.before, data));
-  const diff = (a,b) => group(a, r => r.line).map(({ item, n }) => {
-    const delta = n - b.filter(r => r.line === item.line).length;
-    return delta > 0 ? title(item.page) + times(delta) : '';
-  }).filter(Boolean).join(', ');
-  const added = diff(picked, old), lost = diff(old, picked);
-  return quiet(`Last run · ${counter(old.length)} → ${counter(picked.length)}. ${added ? 'Added ' + added + '. ' : ''}${lost ? 'Removed ' + lost + '.' : ''}${added || lost ? '' : 'Same text.'}`);
+// Turn a choice into a visible consequence. Only the texts that pass the checks can reach training.
+function problem(s, data, picked) {
+  const fix = (id, message) => ({ message, id, action: go('correct', id, `${label(why[id][0])} “${escape(pageById(data, id).title)}”`) });
+  if (picked.some(r => r.example.id === 'profile')) return fix('profile', 'Your label kept two private addresses. A model could repeat them.');
+  if (picked.some(r => r.example.id === 'advert')) return fix('advert', 'Your label kept two sales pitches. They would give the model practice writing adverts.');
+  if (s.labels.report !== 'in') return fix('report', 'The filter used your match preview label for the football reports. Keep that example to recover the news.');
+  if (!s.trim) return { message: 'Turn on “Strip menus and signatures”. Check what happens to the kick-off time.' };
+  if (new Set(picked.map(r => r.line)).size !== picked.length) return { message: 'Turn on “Remove exact copies” so your model practises the match preview just once.' };
+  return null;
 }
-// These are checks on the finished text of the invented collection.
-// No chatbot answers the questions and no model has been trained yet.
-export function inspect(picked, data) {
-  const lines = picked.map(r => r.line);
-  const notice = data.pages.find(p => p.id === 'notice');
-  const pickup = data.pages.find(p => p.id === 'pickup').text.split('\n').at(-1);
-  const days = lines.includes(notice.text), time = lines.some(t => t.split('\n').includes(pickup));
-  const issues = [];
-  if (lines.some(t => /Customer account \d/.test(t))) issues.push('private account details');
-  if (lines.some(t => /BUY NOW/.test(t))) issues.push('adverts');
-  if (lines.some(t => t.includes('|'))) issues.push('menu text');
-  if (new Set(lines).size < lines.length) issues.push('repeated pages');
-  return { days, time, issues, ready: days && time && !issues.length };
-}
-
-const checkLine = (ok, label, words) => `<p><b class="${ok ? 'yes' : 'no'}">${ok ? '✓' : '✗'} ${label}</b> ${words}</p>`;
-function checks(report) {
-  const { days, time, issues } = report;
-  return `<div class="text-checks">${checkLine(days, 'Open on Thursday?', days ? 'Yes, Wednesday to Saturday.' : 'Opening days missing.')}${checkLine(time, 'Last pickup?', time ? '4 pm.' : 'Time missing.')}${checkLine(!issues.length, issues.length ? 'Still in the text' : 'Removed', issues.length ? issues.map(x => x === 'private account details' ? 'fictional account details' : x).join(', ') + '.' : 'Ads, menus, copies and private records.')}</div>`;
-}
-
-function removed(rows) {
-  const gone = group(rows.filter(r => r.reason), r => r.page.id).map(({ item: r, n }) =>
-    `<p><b>${title(r.page)}${times(n)}</b> · ${escape(r.reason)}<br>${shown(r.page)}</p>`);
-  for (const { page, line } of retained(rows)) if (line !== page.text)
-    gone.push(`<p><b>${title(page)}</b> · Menu line<br>${text(page.text.split('\n').filter(l => l.includes('|')).join('\n'))}</p>`);
-  return gone.length ? more('Inspect what was removed', roll('Removed text', gone)) : '';
-}
-
-function rules(s) {
-  return more('Adjust cleanup rules', '<div class="cleanup-options">' + Object.entries(options).map(([k, label]) =>
-    `<button type="button" role="switch" aria-checked="${s[k]}" data-act="rule" data-value="${k}"><span>${label}</span><b>${s[k] ? 'On' : 'Off'}</b></button>`
-  ).join('') + '</div>' + quiet('Changing a rule runs the cleanup again on the same pages.'));
-}
-
-function scrubbing(s, data) {
-  const rows = prepare(s, data, s.swept);
-  const total = crawl(data).length, kept = retained(rows);
-  const menu = rows.filter(r => r.line !== r.page.text).length;
-  const repeats = rows.filter(r => r.reason === 'Extra copy').length;
+const fileList = picked => roll('Text for training', group(picked, r => r.line).map(({ item, n }) =>
+  `<p>${text(item.line)}${n === 1 ? '' : ` <b>× ${n}</b>`}</p>`));
+function cleanup(s, data) {
+  const rows = prepare(s, data), picked = retain(rows);
+  const mistake = problem(s, data, picked);
+  const time = rows.find(r => r.page.id === 'time'), notice = rows.find(r => r.page.id === 'notice');
+  const repeats = retain(prepare({ ...s, unique: false }, data));
+  const n = repeats.length - new Set(repeats.map(r => r.line)).size;
+  const strip = time.reason ? 'Missing from the file' : 'In your file';
+  const timing = `${strip} · ${text(time.line)}`;
+  const duplicates = n ? `${copies(n)} ${s.unique ? 'removed' : 'still repeated'}` : 'No repeated text found';
+  const french = `${notice.reason ? 'Left out' : 'Kept'} · “${escape(notice.page.en)}” (French notice)`;
+  const effects = { trim: timing, unique: duplicates, english: french };
+  const controls = Object.entries(options).map(([id, name]) =>
+    `<button type="button" class="clean-rule" data-act="rule" data-value="${id}" aria-pressed="${s[id]}" data-stay><span>${name}</span><b>${s[id] ? 'On' : 'Off'}</b><small>${effects[id]}</small></button>`).join('');
+  const total = retain(prepare(original(s), data)).length;
   return {
-    board: look(`<label class="read-meter">Browser cleanup · ${rows.length} of ${total} cleaned<progress value="${rows.length}" max="${total}"></progress></label>` +
-      slip('Cleanup log', `<p>Menu lines stripped · ${menu}</p><p>Extra copies removed · ${repeats}</p><p>Pages kept · ${kept.length}</p>`) +
-      (kept.length ? slip('Latest text kept', `<p>${text(kept.at(-1).line)}</p>`, 'answer') : '')),
-    goal: 'Your browser is rebuilding the file. The bar counts how many sample pages it has cleaned.',
-    hint: 'Local cleanup · fictional pages', head: s.running ? 'Cleaning the text…' : 'Cleanup paused.',
-    copy: 'The filter starts with the original pages, applies your labels and cleanup rules, then checks whether the facts survived.',
-    actions: playback(s, 'Finish cleanup'), pulse: s.running ? 220 : 0,
+    goal: mistake?.message ?? 'Check what remains. Try changing a rule or review your file.',
+    board: look(`<div class="file-counts"><b>${total} pages after filtering</b><span>→</span><b>${counter(picked.length)} now</b></div><div class="file-rules">${controls}</div>` +
+      more('Inspect the text so far', fileList(picked) || '') + labels(s, data)),
+    hint: 'Cleanup rules · changes apply immediately',
+    head: mistake?.id ? 'Check a label before training.' : !s.trim ? 'A page can be part menu, part news.' :
+      s.unique ? 'One copy of the article is enough.' : 'The time is back. Now look for copies.',
+    copy: mistake?.id ? `<p>${escape(mistake.message)}</p>` :
+      (s.trim ? '<p>Without the menu, the filter matches the kick-off time to the sports article. The article and the archived version now have identical text.</p>' :
+        '<p>Strip the menu and the filter checks the remaining words again. A useful sentence can get back in.</p>') +
+      `<p>Removing repeated text is called ${term('deduplication')}. Each extra copy would give the same story another turn in training.</p>`,
+    actions: mistake ? mistake.action : go('review', '', 'Review my training file'),
+  };
+}
+function result(s, data) {
+  const rows = prepare(s, data), picked = retain(rows);
+  const late = s.cutoff === dates[1];
+  const story = ['report', 'score'].map((id, i) => {
+    const page = pageById(data, id);
+    const kept = picked.some(r => r.page === page);
+    return `<div class="dated-page${kept ? ' included' : ''}"><b>${dates[i]}</b><span>${kept ? 'In your file' : 'After the cutoff'}</span><p>${text(cleanLine(page.text))}</p></div>`;
+  }).join('');
+  const dateChoice = `<div class="row cutoff-choice" role="group" aria-label="Collect through"><b>Collect through</b>${dates.map(date => choice('cutoff', date, date, { on: s.cutoff === date })).join('')}</div>`;
+  const preview = more('See the file as JSON Lines', quiet('Each line holds one page. Your model reads only the text inside each record.') +
+    `<pre class="training-file" tabindex="0" aria-label="Contents of the training file">${escape(trainingFile(picked))}</pre>`);
+  return {
+    goal: 'Compare the two dates. Check which facts are in your file.',
+    hint: `${rows.length} pages collected · ${counter(picked.length)} in your file`,
+    board: look(dateChoice + `<div class="cutoff-news">${story}</div>` +
+       more(`Read all ${counter(picked.length)} in your file`, fileList(picked)) + preview),
+    head: late ? 'Now the file includes the winner.' : 'Your file stops before the result.',
+    copy: `<p>The texts you kept are your ${term('training data')}. Together they form a ${term('corpus')}.</p>` +
+      `<p>${s.cutoff} is the ${term('knowledge cutoff')} for this run. ${late ? 'The model can practise the result now. It could still get it wrong.' : 'The winner was announced a day later. The model can’t learn who won from this file.'}</p>`,
+    pages: picked.map(r => r.line), done: true,
   };
 }
 
-// The file the learner sees and downloads has one record per cleaned
-// page. Translations, sources, labels and the sample decisions stay here.
-export const trainingFile = picked => picked.map(({ line }) => JSON.stringify({ text: line }) + '\n').join('');
-
-function tokenPreview(pickup) {
-  const inputs = pickup.pieces.map((piece, i) =>
-    `<span><code>${escape(piece.replaceAll(' ', '␣'))}</code><b>${pickup.input_ids[i]}</b></span>`).join('');
-  return more('See the numbers for the pickup notice',
-    `<p>${text(pickup.text)}</p><div class="input-pieces">${inputs}</div>` +
-    quiet(`Recorded with ${escape(pickup.model)}. Each piece has a number. The ␣ mark means a space. Lesson ${numberOf('pieces')} shows how the pieces are chosen.`) +
-    '<p class="sub run-local">To convert every page, save <a download href="tools/prepare.py">prepare.py</a> beside training.jsonl. With uv installed, run <code>uv run prepare.py training.jsonl</code>. The first run downloads the tokenizer.</p>');
-}
-
-// A page that the reader never labelled went the same way as one of their examples.
-const strays = { bank: 'invoice', advert: 'flyer', notice: 'workshop' };
-// The filter compares the words as they were written, so a translated page shows those, too.
-const original = page => page.en ? quiet(`${escape(page.language)} original · ${escape(page.text)}`) : '';
-function suspect(s, data, first) {
-  const sample = sampleOf(crawl(data), data), page = data.pages.find(p => p.id === strays[first]);
-  const { example, shared } = classify(page, sample, s.labels), fate = s.labels[first] === 'in' ? 'kept' : 'discarded';
-  const guess = s.blame && sample.find(p => p.id === s.blame), common = guess ? [...terms(guess)].filter(word => terms(page).has(word)) : [];
-  if (guess === example) return { found: true, board: slip(`Your “${s.labels[first] === 'in' ? 'Keep' : 'Discard'}” label · ${title(example)}`,
-    `<p>${shown(example)}</p>${original(example)}<p>“${title(page)}” has ${shared.length} words in common with it: ${escape(shared.join(', '))}. No other example shares more, so the filter copied this label. One label decided about both pages.</p>`) };
-  return {
-    board: slip(`${title(page)} · ${fate === 'kept' ? 'Kept' : 'Discarded'}${language(page)}`, `<p>${shown(page)}</p>${original(page)}`) + '<p>Which of your examples did the filter copy?</p>' +
-      `<div class="row">${sample.map(p => choice('blame', p.id, title(p), { on: s.blame === p.id })).join('')}</div>`,
-    copy: guess ? `<p>“${title(guess)}” has ${common.length ? `${common.length} word${common.length === 1 ? '' : 's'} in common with this page: ${escape(common.join(', '))}` : 'no words in common with this page'}. Another example has more.</p>`
-      : '<p>For each new page the filter finds your example with the most words in common. Then it copies that label. Compare the words.</p>',
-    head: `You never labelled this page, and the filter ${fate} it.`,
-  };
-}
-
-// The file ends on the day it was collected. The reader finds out what that means for the model.
-const cutoff = s => (s.later ? '' : `<p><b>Next month the shop opens on Sundays, too.</b> Your model learns from this file. What will it know about Sundays?</p><div class="row">${choice('later', 'old', 'Only the old opening days')}${choice('later', 'new', 'That Sunday is open now')}</div>`);
-const dated = s => (s.later ? `<p>${s.later === 'old' ? 'That’s right.' : 'It can’t know that.'} The file stops on the day you collected it, and so does what the model can learn from it. That day is its <b>knowledge cutoff</b>.</p>` : '');
-function result(s, data, pickup) {
-  const rows = prepare(s, data), picked = retained(rows);
-  const report = inspect(picked, data);
-  const file = trainingFile(picked);
-  const ready = report.ready;
-  const download = `<a download="training.jsonl" href="data:application/x-ndjson;charset=utf-8,${encodeURIComponent(file)}">Download training.jsonl</a>`;
-  const preview = ready ? slip('training.jsonl · One page per line',
-    `<pre class="training-file" tabindex="0" aria-label="Contents of training.jsonl">${escape(file)}</pre>`, 'answer') : '';
-  const review = [];
-  const privateKept = report.issues.includes('private account details'), adsKept = report.issues.includes('adverts');
-  if (!report.days) review.push(slip('Opening days · Missing', '<p>The English-only rule dropped the French opening notice.</p>'));
-  if (!report.time || report.issues.includes('menu text')) review.push(slip('Pickup time · Needs cleanup', '<p>The pickup time is on the same page as a menu. Strip menu lines to keep the time on its own.</p>'));
-  if (report.issues.includes('repeated pages')) review.push(slip('Repeated news', `<p>The same market story appears ${picked.filter(r => r.page.id === 'paper').length} times.</p>`));
-  const fixLabels = privateKept || adsKept || (!report.days && s.labels.notice !== 'in');
-  const first = privateKept ? 'bank' : adsKept ? 'advert' : 'notice';
-  const remedy = privateKept ? 'Remove both fictional account pages' : adsKept ? 'Remove both adverts' : 'Keep the opening notice';
-  const trail = fixLabels ? suspect(s, data, first) : null, open = trail && !trail.found;
-  const fix = fixLabels ? go('repair', first, remedy) : go('resetRules', '', 'Restore cleanup rules and run again');
-  const labelList = more('Edit the sample labels', '<div class="page-labels">' + data.sample.map(id => {
-    const page = data.pages.find(p => p.id === id);
-    return `<div><span>${title(page)} · ${s.labels[id] === 'in' ? 'Keep' : 'Discard'}</span>${choice('relabel', id, 'Edit')}</div>`;
-  }).join('') + '</div>');
-  const checked = checks(report);
-  return {
-    ready,
-    goal: ready ? s.later ? 'Your training file is ready.' : 'Your training file is ready. Answer one question about it.' : open ? 'Something is wrong with your file. Find the label that caused it.' : 'Review your file. Fix the issue below, then check what changed.',
-    hint: `Fictional pages · ${counter(rows.length)} checked · ${picked.length} kept`,
-    head: ready ? 'Here’s what the model can learn from.' : open ? trail.head : privateKept ? 'A fictional statement slipped through.' : 'The training text needs a repair.',
-    board: (ready ? cutoff(s) : '') + look(preview + (trail ? trail.board : '') + (review.length && !trail ? roll('What needs attention', review) : '') +
-      compare(s, data, picked) + (open ? '' : ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
-      (ready ? tokenPreview(pickup) : '') + rules(s) + labelList).replaceAll('<details>', '<details name="collection-inspector">'),
-    copy: '<p><b>Automatic checks on your text</b></p>' + checked +
-      (ready ? `<p>The pages you kept are your <b>training data</b>. Such a collection of text is called a <b>corpus</b>.</p>${dated(s)}` :
-        open ? trail.copy : quiet(fixLabels ? `Change the “${escape(data.pages.find(p => p.id === first).title)}” label. The filter will check every page again using your new label.` : 'Change the cleanup rules to keep both facts without the clutter.')),
-    pages: ready && s.later ? picked.map(r => r.line) : undefined, actions: '', done: ready && Boolean(s.later),
-  };
-}
-
-const settings = s => ({ labels: s.labels, trim: s.trim, unique: s.unique, english: s.english });
-const cleanup = s => ({ ...s, at: 2, swept: 1, running: true, blame: '' });
+const scan = (s, labels, last) => ({ ...s, labels, last, at: 2, editing: false, running: true, scanned: 1 });
 export const library = {
-  needs: ['crawl', 'pickup'],
+  needs: ['crawl'],
   puzzle: { commit: ['file'], reveals: [{ text: 'The filter used your label for the whole page', invented: true }] },
-  start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, swept: 0, blame: '', later: '', ...defaults }),
+  start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, last: '', cutoff: dates[0], trim: false, unique: false, english: false }),
   act(s, name, value, which, { crawl: data }) {
     const sites = Object.keys(data.sites).length;
     if (name === 'fetch' && !s.pulled) return { ...s, pulled: 1, running: sites > 1 };
-    const pages = crawl(data), sample = sampleOf(pages, data);
+    const total = crawl(data, Infinity, s.cutoff).length;
     if (name === 'pause' && s.running) return { ...s, running: false };
     if (name === 'resume' && !s.running && (s.at === 0 && s.pulled && s.pulled < sites ||
-      s.at === 2 && (s.scanned < pages.length || s.swept > 0))) return { ...s, running: true };
+      s.at === 2 && s.scanned < total)) return { ...s, running: true };
     if ((name === 'tick' && s.running) || name === 'finish') {
       if (s.at === 0 && s.pulled && s.pulled < sites) {
         const pulled = name === 'finish' ? sites : s.pulled + 1;
         return { ...s, pulled, running: pulled < sites };
       }
-      if (s.at === 2) {
-        const key = s.swept ? 'swept' : 'scanned';
-        const n = name === 'finish' ? pages.length : Math.min(pages.length, s[key] + Math.ceil(pages.length / 10));
-        return { ...s, at: s.swept && n === pages.length ? 3 : 2, [key]: n, running: n < pages.length };
+      if (s.at === 2 && s.scanned < total) {
+        const scanned = name === 'finish' ? total : Math.min(total, s.scanned + Math.ceil(total / 10));
+        return { ...s, scanned, running: scanned < total };
       }
     }
     if (name === 'sample' && s.at === 0 && s.pulled === sites) return { ...s, at: 1 };
     if (name === 'file' && s.at === 1 && ['in','out'].includes(value)) {
-      const row = sample.find(p => !s.labels[p.id]);
-      if (row) {
-        const labels = { ...s.labels, [row.id]: value };
-        if (sample.every(p => labels[p.id])) return { ...s, labels, at: 2, running: true, scanned: 1, swept: 0 };
-        return { ...s, labels };
+      const last = data.sample.find(id => !s.labels[id]);
+      if (last) {
+        const labels = { ...s.labels, [last]: value };
+        return data.sample.every(id => labels[id]) ? scan(s, labels, last) : { ...s, labels, last };
       }
     }
-    if (name === 'clean' && s.at === 2 && !s.swept && s.scanned === pages.length) return cleanup(s);
-    if (name === 'later' && s.at === 3 && !s.later && ['old','new'].includes(value) && inspect(retained(prepare(s, data)), data).ready) return { ...s, later: value };
-    if (name === 'blame' && s.at === 3 && data.sample.includes(value)) return { ...s, blame: value };
-    if (name === 'repair' && s.at === 3 && s.blame === value && ['bank','advert','notice'].includes(value)) {
-      const replacement = value === 'notice' ? 'in' : 'out';
-      if (s.labels[value] === replacement) return s;
-      const labels = { ...s.labels, [value]: replacement };
-      return cleanup({ ...s, labels, before: settings(s) });
+    if (name === 'correct' && s.at >= 1 && s.at <= 3 && data.sample.includes(value) && s.labels[value] && s.labels[value] !== why[value][0]) {
+      const labels = { ...s.labels, [value]: why[value][0] };
+      return s.at === 2 ? scan(s, labels, value) : { ...s, labels, last: value };
     }
-    if (name === 'rule' && s.at === 3 && Object.hasOwn(options, value)) return cleanup({ ...s, before: settings(s), [value]: !s[value] });
-    if (name === 'resetRules' && s.at === 3) return cleanup({ ...s, before: settings(s), ...defaults });
-    if (name === 'relabel' && s.at === 3 && data.sample.includes(value)) {
+    if (name === 'clean' && s.at === 2 && s.scanned === total) return { ...s, at: 3 };
+    if (name === 'rule' && s.at === 3 && Object.hasOwn(options, value)) return { ...s, [value]: !s[value] };
+    if (name === 'relabel' && (s.at === 3 || (s.at === 2 && s.scanned === total)) && data.sample.includes(value)) {
       const labels = { ...s.labels };
       delete labels[value];
-      return { ...s, at: 1, labels, before: settings(s), scanned: 0, swept: 0 };
+      return { ...s, at: 1, labels, last: '', editing: true, scanned: 0 };
     }
+    if (name === 'review' && s.at === 3 && !problem(s, data, retain(prepare(s, data)))) return { ...s, at: 4 };
+    if (name === 'cutoff' && s.at === 4 && dates.includes(value) && s.cutoff !== value) return { ...s, cutoff: value };
     return s;
   },
-  draw(s, { crawl: data, pickup }) {
-    const view = [delivery, sorting, s.swept ? scrubbing : audit, result][s.at];
-    const step = view(s, data, pickup);
+  draw(s, { crawl: data }) {
+    const step = [delivery, sorting, audit, cleanup, result][s.at](s, data);
     const controls = step.actions ? `<div class="row collect-run">${step.actions}</div>` : '';
     return { path, at: s.at, ...step, board: step.board + controls, actions: '' };
   },
   tell(s, data) {
     const view = this.draw(s, data);
-    const page = s.at === 1 && sampleOf(crawl(data.crawl), data.crawl).find(p => !s.labels[p.id]);
-    return [view.hint, view.head, page && (page.en || page.text), view.copy.split('<details>')[0].replace(/<[^>]*>/g, ' ')].filter(Boolean).join(' ');
+    const page = s.at === 1 && sampleOf(data.crawl).find(p => !s.labels[p.id]);
+    return [view.hint, view.head, page && (page.en || page.text), s.last && s.at <= 2 && feedback(s, data.crawl),
+      s.at === 3 && view.board.split('<details>')[0], view.copy].filter(Boolean).join(' ').replace(/<[^>]*>/g, ' ');
   },
 };

@@ -1,12 +1,12 @@
 # /// script
 # dependencies = ["transformers==5.27.1"]
 # ///
-"""Turn the file from lesson 5 into model inputs, one page at a time.
+"""Turn JSON Lines from lesson 1 into model inputs, one page at a time.
 
     uv run prepare.py training.jsonl > inputs.jsonl
 
 The first run downloads Qwen's tokenizer. No model weights or GPU are needed.
-For the course preview run from the checkout root:
+To reproduce the earlier pickup example from the checkout root:
 
     uv run tools/prepare.py --example > data/pickup.json
 """
@@ -36,9 +36,8 @@ def main():
     args = parser.parse_args()
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     if args.example:
-        data = Path(__file__).resolve().parents[1] / 'data' / 'crawl.json'
-        notice = next(p for p in json.loads(data.read_text(encoding='utf-8'))['pages'] if p['id'] == 'pickup')
-        text = '\n'.join(line for line in notice['text'].splitlines() if '|' not in line)
+        # The original cleaned notice from the retired shop sample.
+        text = 'Last pickup is at 4 pm.'
         ids = tokenizer.encode(text, add_special_tokens=False)
         pieces = [tokenizer.decode([i]) for i in ids]
         assert ''.join(pieces) == text

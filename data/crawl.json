@@ -1,21 +1,22 @@
 {
   "sites": {
-    "shop": { "name": "Teapot shop", "links": ["market", "offers"] },
-    "market": { "name": "Market shop", "links": ["shop"] },
-    "offers": { "name": "Gift shop", "links": ["shop"] }
+    "forum": { "name": "Discussion forums", "links": ["news", "archive"], "preview": "tip" },
+    "news": { "name": "Web articles", "links": ["forum"], "preview": "report" },
+    "archive": { "name": "Web archives", "links": ["news"], "preview": "copy" }
   },
-  "sample": ["book", "advert", "paper", "bank", "menu", "notice"],
+  "sample": ["tip", "advert", "report", "profile", "menu", "notice"],
   "pages": [
-    { "site": "shop", "id": "book", "title": "Tea at home", "text": "Warm the teapot with hot water. It keeps the tea warm for longer." },
-    { "site": "shop", "id": "menu", "title": "Shop navigation", "text": "Home | Shop | Basket | Log in | Help | Home | Shop | Basket" },
-    { "site": "shop", "id": "notice", "title": "Opening days", "language": "French", "text": "Notre boutique est ouverte du mercredi au samedi.", "en": "Our shop is open Wednesday to Saturday." },
-    { "site": "shop", "id": "guide", "title": "Mugs and tea", "text": "Rinse the mug with hot water to keep tea warm for longer." },
-    { "site": "shop", "id": "pickup", "title": "Collection desk", "text": "Home | Basket | Shop | Help | Log in\nLast pickup is at 4 pm." },
-    { "site": "market", "id": "paper", "title": "Market news", "text": "The winter market opens on Saturday. Find our shop next to the clock.", "copies": 40 },
-    { "site": "market", "id": "workshop", "title": "Teapot workshop", "language": "French", "text": "Notre boutique est ouverte le samedi. L’atelier commence à 10 h.", "en": "Our shop opens on Saturdays. Workshops start at 10." },
-    { "site": "offers", "id": "advert", "title": "Flash sale", "text": "BUY NOW! Best gift, best price, today only! BUY NOW!" },
-    { "site": "offers", "id": "bank", "title": "Account statement", "text": "Customer account 4829 0000. Balance €936. Last payment at the gift shop." },
-    { "site": "offers", "id": "flyer", "title": "Offer", "text": "Best gift today! Best price! BUY NOW!" },
-    { "site": "offers", "id": "invoice", "title": "Last payment", "text": "Customer account 2358 1111. Last payment €92. Balance €133." }
+    { "site": "forum", "id": "tip", "title": "A flat tyre", "text": "Put the tube in water and look for bubbles.\nSent from my phone" },
+    { "site": "forum", "id": "advert", "title": "Sponsored post", "text": "Buy now! Half price today! Buy now!" },
+    { "site": "forum", "id": "profile", "title": "Member details", "text": "Private profile. Home address for Sam Green, 14 Hill Road." },
+    { "site": "forum", "id": "repair", "title": "Finding the hole", "text": "Bubbles show where the air comes out.\nSent from my phone" },
+    { "site": "news", "id": "report", "title": "Match preview · 31 May", "text": "Home | Sport\nThe final is tomorrow." },
+    { "site": "news", "id": "menu", "title": "Site links", "text": "Home | News | Sport | Search | Sign in" },
+    { "site": "news", "id": "time", "title": "Kick-off time", "text": "Home | News | Sport | Search | Sign in\nThe final starts at noon." },
+    { "site": "news", "id": "notice", "title": "Stadium notice", "language": "French", "text": "Les portes ouvrent à dix heures.", "en": "The gates open at ten." },
+    { "site": "archive", "id": "copy", "title": "Archived match preview", "text": "The final is tomorrow.", "copies": 40 },
+    { "site": "archive", "id": "promotion", "title": "Special offer", "text": "Buy now! Half price on all tickets today!" },
+    { "site": "archive", "id": "address", "title": "Old member details", "text": "Private profile. Home address for Kim Moss, 32 Park Road." },
+    { "site": "news", "id": "score", "title": "Match result · 1 June", "text": "The final was won by Riverside.", "date": "1 June" }
   ]
 }

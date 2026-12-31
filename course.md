@@ -46,7 +46,7 @@ The table describes the lessons, including their pictures, datasets and recordin
 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
-| 1 | Build the first training file. Label six pages, let a filter copy the labels, remove menus and repeated copies, and check that the opening days and the pickup time survive. Then decide what the model can know about a change that comes after the file. The pages are fictional. The same file trains the reader’s model. |
+| 1 | Start building the language model we will train and use. Collect forum posts, web articles and archived pages. Decide which whole pages to keep. A filter copies those labels and loses the kick-off time under a menu. On the cleanup screen, removing the menu recovers the time and reveals a copy of the archived text. Change the collection date to see whether the result of the match reaches the file. Train the model on the exact text that remains. |
 | 2 | Train a tiny model on the lines the reader kept. Two weights start at 0. Training changes them, and each word pushes towards a drink. One extra line makes a push stronger. Another message uses the same weights and gets the other answer. The reader’s own model practises the same lines. |
 | 3 | Write a recorded reply one word at a time. A bar shows the chance the model gave each next word. Every word that is added changes the bars. Compare the number of weights in the reader’s model with a large one. Put “No” and “Yes” at the start and read what fits. |
 | 4 | A model reads numbers from a list of words. Add a word that isn’t on the list and see that it has no number. A longer list never ends, and single letters make every text long. Build the new word from pieces that are on the list, and give a name to the tokens and the tokenizer that makes them. |
@@ -185,7 +185,7 @@ Write down the first point where the learner draws a conclusion the evidence doe
 
 Choose examples, make a first guess and see what practice changes.
 
-1. Prepare a training file. Decide which pages a model should learn from. Meet labels, deduplication and the knowledge cutoff by using them.
+1. Prepare a training file. Use a sample to filter whole pages, clean the text and check which facts survived. Set the knowledge cutoff and train on the resulting collection. The optional Python cell shows why cleanup comes before deduplication. Keep the experiment with the whole file in the Jupyter export, separate from the task.
 2. Train on your examples. See two weights change from 0, add one more line, and get a different answer from the same weights.
 3. Ask for the next word. Write a reply as a language model does. Read the text, give each next word a chance, add one, and start again.
 4. Turn your text into pieces. See why a model that only knows whole words gets stuck on a new one.

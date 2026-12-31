@@ -2,8 +2,8 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""Collect, label and clean the shop's pages.
-Try --keep-menu to see what happens when menu-only pages are not stripped.
+"""Filter and clean the sample web pages.
+Try --keep-menu to see which fact the filter loses.
 """
 import argparse
 from collections import Counter, deque
@@ -17,15 +17,15 @@ parser.add_argument('--keep-menu', action='store_true')
 args = parser.parse_args()
 root = Path(os.environ.get('LEARN_AI_DATA', Path(__file__).resolve().parents[1] / 'data'))
 data = json.loads((root / 'crawl.json').read_text())
-labels = {'book': False, 'advert': False, 'paper': True, 'bank': False, 'menu': False, 'notice': True}
-queue, seen_sites, pages = deque(['shop']), set(), []
+labels = {'tip': True, 'advert': False, 'report': True, 'profile': False, 'menu': False, 'notice': True}
+queue, seen_sites, pages = deque(['forum']), set(), []
 while queue:
     site = queue.popleft()
     if site in seen_sites:
         continue
     seen_sites.add(site)
     for page in data['pages']:
-        if page['site'] == site:
+        if page['site'] == site and 'date' not in page:
             pages.extend([page] * page.get('copies', 1))
     queue.extend(data['sites'][site]['links'])
 sample = [next(p for p in pages if p['id'] == key) for key in data['sample']]
@@ -38,10 +38,12 @@ for page in pages:
     exemplar = example_for(page)
     line = page['text']
     reason = ''
-    if not args.keep_menu and exemplar['id'] == 'menu':
-        line = '\n'.join(row for row in line.split('\n') if '|' not in row)
-        if not line:
-            reason = 'menu only'
+    if not args.keep_menu:
+        line = '\n'.join(row for row in line.splitlines() if '|' not in row and row != 'Sent from my phone')
+        if line and line != page['text'] and exemplar['id'] == 'menu':
+            exemplar = example_for({'text': line})
+    if not line:
+        reason = 'menu only'
     elif not labels[exemplar['id']]:
         reason = 'sample label'
     if not reason and line in seen_lines:
@@ -49,8 +51,8 @@ for page in pages:
     if not reason:
         seen_lines.add(line)
     reasons[reason or 'kept'] += 1
-    if page['id'] == 'pickup':
-        print('Pickup notice matched:', exemplar['title'], '→', reason or 'kept', '; remaining text:', line or '(empty)')
+    if page['id'] == 'time':
+        print('Kick-off time matched:', exemplar['title'], '→', reason or 'kept', '; remaining text:', line or '(empty)')
 print(f'Collected {len(pages)} pages from {len(seen_sites)} connected sites.')
 print('Results:', dict(reasons))
-print('This is the lesson’s word-overlap filter, not a model that understands a page.')
+print('The filter copies the label with the most words in common.')

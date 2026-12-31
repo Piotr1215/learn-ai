@@ -1,8 +1,8 @@
 // Why this job matters and what the reader can do on the first screen of
 // the full activity. Later screens supply their own instructions.
 const jobs = {
-  library: ['Decide which pages a model should learn from. Check that the file contains useful examples and leaves out private details.',
-    'Press “Simulate collecting the pages”. Then decide which examples to keep. Look for opening days and the last pickup time.'],
+  library: ['Prepare a file of facts and advice for your first training run.',
+    'Collect the sample pages. Then choose which ones your model should learn from.'],
   model: ['See what a model learns. Train two weights and watch them change its answer.',
     'Keep the two drinks or type your own, then train. Watch the two weights.'],
   transformer: ['Find out why a model has to look back at earlier words.',

@@ -58,7 +58,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 
 ## Sizes and costs (lessons 1, 4, 19 and 23)
 
-- One JSON record per line, https://huggingface.co/docs/datasets/loading. Turning the text into model inputs, https://huggingface.co/docs/course/chapter7/6. The pickup example in `data/pickup.json` comes from the Qwen3 0.6B tokenizer run by `tools/prepare.py` on the cleaned text in `data/crawl.json`.
+- One JSON record per line, https://huggingface.co/docs/datasets/loading. Turning the text into model inputs, https://huggingface.co/docs/course/chapter7/6. The invented forum posts, articles and archive copies in `data/crawl.json` stay in the browser. The optional Jupyter experiment uses Qwen3 0.6B’s tokenizer on the texts retained in lesson 1.
 - The [FineWeb paper](https://arxiv.org/abs/2406.17557) reports 15 trillion tokens. The [project description](https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1) gives the file size. The imaginary book holds 100,000 tokens and is 3 cm thick. That gives 150 million books, or 4,500 km. [NASA](https://science.nasa.gov/moon/facts/) gives the mean distance to the Moon as 384,400 km. About 85 such stacks would reach it.
 - DeepSeek-V3, 671 billion weights, 14.8 trillion tokens, 2.788 million GPU hours, 5.576 million dollars at an assumed 2 dollars per hour, without earlier experiments: https://arxiv.org/abs/2412.19437
 - Olmo 3 32B, up to 5.9 trillion tokens, about 56 days on 1,024 H100, 2.75 million dollars at 2 dollars per hour: https://arxiv.org/abs/2512.13961
@@ -90,7 +90,7 @@ Each abstract was compared with the sentence that links to it.
 - Google Search uses BERT: https://blog.google/products/search/search-language-understanding-bert/
 - Texts learned by heart, more often when there are many copies: https://arxiv.org/abs/2202.07646
 - To see it drawn: https://www.3blue1brown.com/topics/neural-networks and https://jalammar.github.io/illustrated-transformer/
-- The public collection of web pages: https://commoncrawl.org/
+- Common Crawl collected 2.64 billion web pages from 1 to 15 December 2024. At one page per second, 2,640,000,000 / (60 × 60 × 24 × 365.25) is about 84 years. https://commoncrawl.org/blog/december-2024-crawl-archive-now-available
 - The models of this course: https://huggingface.co/Qwen/Qwen3-0.6B and https://huggingface.co/Qwen/Qwen3-0.6B-Base. Programs to run one at home: https://lmstudio.ai/ and https://ollama.com/
 
 ## Behaviour (lessons 25 to 33)

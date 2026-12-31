@@ -3,12 +3,14 @@
 import { turning } from '../js/play/history.js';
 import { history as timeline } from '../js/lessons/history.js';
 
-// Collect, label the pages, clean the file, then answer the question about next month.
+// Collect the pages, sort whole documents, then clean only the text that belongs in the file.
 function library(s) {
   if (s.at === 0) return !s.pulled ? ['fetch', ''] : s.running ? ['finish', ''] : ['sample', ''];
   if (s.at === 1) return ['file', ['in', 'out', 'in', 'out', 'out', 'in'][Object.keys(s.labels).length]];
   if (s.at === 2) return s.running ? ['finish', ''] : ['clean', ''];
-  return ['later', 'old'];
+  if (!s.trim) return ['rule', 'trim'];
+  if (!s.unique) return ['rule', 'unique'];
+  return ['review', ''];
 }
 // Fill three gaps, read the library, help the kitten, then the opposites and the bat.
 function rows(s) {

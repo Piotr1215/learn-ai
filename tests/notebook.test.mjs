@@ -33,12 +33,20 @@ test('each lesson has a runnable experiment, a deliberate edit and a portable no
     const full = readFileSync(new URL(`../python/${slug}.py`, import.meta.url), 'utf8');
     assert.ok(full.includes(example.full.title) && full.includes(example.full.try));
     assert.match(full, /# \/\/\/ script/);
-    assert.ok(page.includes(`href="python/${slug}.py"`));
-    assert.ok(page.includes(`uv run python/${slug}.py`));
+    if (slug === 'library') {
+      assert.doesNotMatch(page, /full-python|\.py"|uv run|training\.jsonl/);
+      assert.match(page, /<details class="file-notebook">.*Optional/);
+    } else {
+      assert.ok(page.includes(`href="python/${slug}.py"`));
+      assert.ok(page.includes(`uv run python/${slug}.py`));
+    }
     assert.match(page, /MicroPython/);
     const notes = book.cells[(number - 1) * 3 + 2].source;
-    assert.ok(notes.includes(`python/${slug}.py`));
-    assert.ok(notes.includes(example.full.try));
+    if (slug === 'library') assert.doesNotMatch(notes, /library\.py/);
+    else {
+      assert.ok(notes.includes(`python/${slug}.py`));
+      assert.ok(notes.includes(example.full.try));
+    }
     assert.ok(index.includes('href="#' + slug + '-code"'));
     assert.match(page, /<textarea/);
     assert.match(page, /Python · browser example/);
@@ -76,7 +84,7 @@ test('lesson slugs keep the same examples when the curriculum is reordered', () 
   assert.equal(book.cells.length, course.length * 3);
   for (const [i, lesson] of shuffled.entries()) {
     assert.equal(book.cells[i*3+1].source, examples[lesson.slug].code);
-    assert.ok(book.cells[i*3+2].source.includes(`python/${lesson.slug}.py`));
+    assert.ok(book.cells[i*3+2].source.includes(examples[lesson.slug].why));
   }
 });
 
