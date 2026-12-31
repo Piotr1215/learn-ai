@@ -10,10 +10,10 @@ const SECONDS = 5; // the training would be over in a blink, so it gets time to 
 
 // Each part shows one thing that this model really does. Heads and layers have none, because more of them did not help it.
 export const parts = { model: 'Where does it keep what it learned?', library: 'What does it learn from your choice?', counting: 'Is the last word enough?', rows: 'What does it learn about a word?', attention: 'How does it know which bank you mean?' };
-// These lessons open the model inside their own exercise, from its result. `why` stands above the button there.
+// These lessons open the model inside their own exercise, from its result. `button` says what happens there, `why` stands above it and `soon` is the reason while it is grey.
 export const labs = {
-  model: { why: 'You used two weights. What does a model with many more keep from your lines?', back: 'My messages' },
-  library: { why: 'Your file is ready for lesson 7. What does a choice like yours do to a model? Try it with three other, very short websites.', back: 'My file' },
+  model: { title: 'Your lines, a bigger model', button: 'Train a bigger model on my lines', soon: 'After the last step, a bigger model can learn your lines too.', why: 'Your model had two weights. What does a model with many more keep from the same lines?' },
+  library: { title: 'What a model learns from websites', button: 'Train a small model', soon: 'After the last step, you can train a small model and see what your choice of websites does to it.', why: 'Your file is ready for lesson 7. What does a choice like yours do to a model? Try it with three other, very short websites.' },
 };
 export const begin = (seed = 1, kind = 'page', input = null) => ({ kind, input, step: 'new', seed, place: 'river', mood: 'quiet', who: LAST, bet: null, cuts: [], tried: [], pile: Object.keys(sites), runs: 0, log: [], before: '' });
 const link = (from, to) => `${from}-${to}`;

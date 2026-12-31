@@ -72,6 +72,20 @@ test('one additional example changes only its own weight. The same text now gets
   }
 });
 
+test('two ready messages answer the question, and nobody has to find out what to type', () => {
+  for (const [i,name] of keyboard.clues.entries()) {
+    const trained = act(tie,'teach',name), wrong = act(trained,'ask',name), right = act(trained,'ask',keyboard.clues[1-i]);
+    for (const text of keyboard.asks) assert.ok(draw(trained).board.replace(/<\/?mark>/g,'').includes(text));
+    assert.equal(suggest(wrong.weights,wrong.message).pick,i);
+    assert.match(draw(wrong).board,/Still .*Try the other message/);
+    assert.doesNotMatch(draw(wrong).board,/data-act="finish"/);
+    assert.equal(suggest(right.weights,right.message).pick,1-i);
+    assert.match(draw(right).board,/data-act="finish"/);
+    assert.ok(draw(act(right,'finish','now')).done);
+    assert.equal(act(trained,'ask','sun'),trained);
+  }
+});
+
 test('an absent clue goes quiet without being unlearned. Free text is rendered as text', () => {
   const a=act(first,'morning','<b>juice</b>');
   const b=act(act(a,'train','now'),'teach','morning');

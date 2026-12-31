@@ -140,10 +140,10 @@ check('lesson 3: what it learned is in the weights, not in the lines', () => {
   for (const trained of [0, 1]) {
     const input = yours(trained, ['gin & tonic', '<i>tea</i>']), name = ['gin & tonic', '<i>tea</i>'], shown = name.map(escape);
     const m = practised(input), start = drinks.fresh(input), begun = begin(1, 'model', input), has = (s, w, sign) => assert.match(plain(draw(s, w)), sign);
-    has(begun, start, /a second model.*Train it on my three lines/);
+    has(begun, start, /hasn’t learned anything yet.*had two weights.*says “morning”.*Train it on my three lines/);
     assert.doesNotMatch(plain(draw(begun, start)), /still suggests|forgotten/);
     const done = change(change(begun, 'train'), 'trained', drinks.guess(m, input));
-    has(done, m, new RegExp(`It suggests “${shown[trained]}”.*Will it still suggest`));
+    has(done, m, new RegExp(`Before training After training On a cold morning I drink … morning ${shown[trained]} .*It suggests “${shown[trained]}”.*2,400 readings.*Will it still suggest`));
     assert.doesNotMatch(plain(draw(done, m)), /still suggests “/);
     m.cards = [];
     has(change(done, 'erase', 'yes'), m, new RegExp(`Taken away.*It still suggests “${shown[trained]}”\\. You saw that coming`));
@@ -158,7 +158,7 @@ check('lesson 3: what it learned is in the weights, not in the lines', () => {
     assert.doesNotMatch(draw(asked, m), new RegExp(`<mark[^>]*>${shown[1 - trained]}`), 'the new line hides its answer until the bet');
     has(asked, m, /What will it suggest now/);
     has(change(asked, 'drink', String(1 - trained)), m, new RegExp(`It suggests “${shown[1 - trained]}”\\. You saw that coming`));
-    has(change(asked, 'drink', String(trained)), m, new RegExp(`On a cold morning ${shown[trained]} .*Related lesson`));
+    has(change(asked, 'drink', String(trained)), m, new RegExp(`On a cold morning I drink … morning ${shown[trained]} .* I drink … (this|morning) ${shown[1 - trained]} .*Before the training it said “(this|morning)” here.*Related lesson`));
     has(change(asked, 'drink', String(trained)), m, new RegExp(`You said “${shown[trained]}”`));
     for (const s of [begun, done, wiped, back, asked]) assert.doesNotMatch(draw(s, m), /NaN|undefined|<i>tea/);
   }
@@ -174,4 +174,4 @@ check('lesson 5: an earlier run stays on the page under its own name', () => {
   s = change(change(s, 'train'), 'trained', run(clean, s.pile));
   assert.match(plain(draw(s, clean)), /Every test sentence is right.*Run 1 read all three websites.*Run 2 .*fish/);
 });
-check('the model opens inside the exercise in lessons 3 and 5 only', () => { assert.deepEqual(Object.keys(labs), ['model', 'library']); for (const { why, back } of Object.values(labs)) assert.ok(why && back); });
+check('the model opens inside the exercise in lessons 3 and 5 only', () => { assert.deepEqual(Object.keys(labs), ['model', 'library']); for (const x of Object.values(labs)) assert.ok(x.title && x.button && x.soon && x.why); });

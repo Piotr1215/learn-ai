@@ -114,6 +114,7 @@ async function playAt(browser, width, height, colorScheme) {
         here = `${slug} screen ${i + 1}${move ? ' before ' + move.join(' ') : ''}`;
         const issues = await page.evaluate(inspect, { first: i === 0, stage });
         assert.deepEqual([...errors, ...issues], []);
+        if (!stage && !view.done && ['model', 'library'].includes(slug)) assert(await page.locator('[data-go=model]:disabled').isVisible(), 'The model is announced before it opens');
         if (move) await press(page, move, touch);
         else {
           assert.equal(text(await page.locator('.task h3').innerText()), text(view.head));

@@ -78,9 +78,9 @@ stacked.addEventListener('change', () => {
 // In two lessons the tiny model opens in the place of the exercise. The exercise only steps aside, so its result is still there afterwards.
 let stopModel = null;
 function openModel() {
-  const { back } = tlm.labs[open.slug], box = document.createElement('div');
+  const { title } = tlm.labs[open.slug], box = document.createElement('div');
   box.className = 'lab';
-  box.innerHTML = `<div class="top"><h2 tabindex="-1">Your model</h2><button type="button" data-go="exercise">← ${back}</button></div><div class="tlm"></div>`;
+  box.innerHTML = `<div class="top"><h2 tabindex="-1">${title}</h2><button type="button" data-go="exercise">← Back to the exercise</button></div><div class="tlm"></div>`;
   const card = $('.stage').closest('.paper');
   card.append(box);
   card.classList.add('testing');
@@ -140,9 +140,11 @@ function drawActivity() {
     ? 'Completion saved here. Reloading clears your examples.'
     : 'Come back in this tab to resume. Reloading clears your examples.';
   const note = open.slug === 'model' ? `<p class="sub save-note">${saving}</p>` : '';
-  const lab = view.done && tlm.labs[open.slug], below = view.done && tlm.parts[open.slug] && !lab;
+  const lab = tlm.labs[open.slug], below = view.done && tlm.parts[open.slug] && !lab;
+  // The button is there from the first step, so that nobody has to know it will come.
+  const opener = lab ? `<p${view.done ? '' : ' class="sub"'} id="lab-why">${view.done ? lab.why : lab.soon}</p><button type="button" class="primary" data-go="model" aria-describedby="lab-why"${view.done ? '' : ' disabled'}>${lab.button}</button>` : '';
   const after = !stage && (next || view.done)
-    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}${lab ? `<p>${lab.why}</p><button type="button" class="primary" data-go="model">Open your model</button>` : ''}<a class="${!lab && (view.done || view.review) ? 'primary' : 'choice'}" ${below ? 'href="#yours" data-go="read">Train your own model ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}` : '';
+    ? `${progress ? `<b class="yes">✓ ${progress}</b>` : ''}${view.done ? opener : ''}<a class="${!lab && (view.done || view.review) ? 'primary' : 'choice'}" ${below ? 'href="#yours" data-go="read">Train your own model ↓' : 'href="#read" data-go="read">Read what happened ↓'}</a>${onward}${note}${view.done ? '' : opener}` : '';
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint" tabindex="-1">${view.hint}</p>`;
   morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>${view.below ? `<div class="below">${view.below}</div>` : ''}`);

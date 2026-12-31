@@ -72,6 +72,7 @@ export const keyboard = {
   examples: ['In the morning I drink', 'When it’s cold I drink'],
   extra: ['Every morning I make', 'On cold days I make'],
   line: 'On a cold morning I drink',
+  asks: ['Every warm morning I drink', 'On a cold evening I drink'],
 };
 
 // Invented pages and captions for a short weather film. The small model
