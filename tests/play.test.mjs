@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const files = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6', 'part7'].filter((f) => existsSync(new URL(`../js/play/${f}.js`, import.meta.url)));
-const data = Object.fromEntries(['crawl', 'cards', 'voices', 'pickup', 'first-word', 'your-turn', 'look-back', 'stop-early', 'which-side', 'clues', 'more-text', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'mailtest', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'window', 'positions', 'second', 'folders', 'desk', 'tram', 'muted', 'gap', 'gifts', 'sure'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
+const data = Object.fromEntries(['crawl', 'cards', 'voices', 'pickup', 'first-word', 'your-turn', 'look-back', 'stop-early', 'which-side', 'clues', 'more-text', 'reply', 'wordweights', 'joins', 'inside', 'growing', 'answers', 'labels', 'mailtest', 'file', 'words', 'looks', 'draws', 'letters', 'sheets', 'receipts', 'inbox', 'window', 'positions', 'second', 'folders', 'desk', 'tram', 'muted', 'gap', 'gifts', 'sure', 'spelled'].map((n) => [n, JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)))]));
 // Load the same training pages as the browser.
 const text = readFileSync(new URL('../tools/library.txt', import.meta.url), 'utf8').split(/\r?\n/);
 data.pages = JSON.parse(readFileSync(new URL('../data/pages.json', import.meta.url))).map(k => text[k]);

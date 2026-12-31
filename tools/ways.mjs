@@ -3,27 +3,6 @@
 import { turning } from '../js/play/history.js';
 import { history as timeline } from '../js/lessons/history.js';
 
-// Make up a story, look at it from both sides, then put a note and the last stop into the frame.
-function memory(s) {
-  if (s.at === 0) return !s.hat ? ['hat', 'red'] : !s.friend ? ['friend', 'snail'] : s.places.length < 3 ? ['place', ['sea', 'cave', 'camp'][s.places.length]] : s.shown ? ['step', '1'] : ['ask', 'last'];
-  if (s.at === 1) return s.sides.length < 2 ? ['side', 'theirs'] : ['step', '2'];
-  if (s.at === 3) return s.fetched ? null : ['fetch', 'scene0'];
-  if (s.result) return ['step','3'];
-  for (const id of ['hat', 'friend']) if (!s.card.includes(id)) return ['jot', id];
-  return s.frame.length < 2 ? ['put', ['scene2', 'card'][s.frame.length]] : ['ask', 'again'];
-}
-
-// Print three stamps, guess three words, then look closely at one stamp and turn over two.
-function uneven(s) {
-  if (s.at === 0) return s.sent ? ['step', '1'] : s.card.length < 3 ? ['print', ['rain', 'umbrella', 'house'][s.card.length]] : ['send', 'card'];
-  if (s.at === 1) return s.turned ? ['step', '2'] : s.marks.length < 3 ? ['mark', ['rain', 'umbrella', 'boat'][s.marks.length]] : ['turn', 'all'];
-  if (s.at === 3) return ['circle', ['1','3','5'].find(i => !s.checked.includes(i))];
-  if (s.done) return ['step','3'];
-  if (!s.last.length) return ['use', 'bird'];
-  if (s.tool === 'near') return ['tool', 'over'];
-  return !s.open.length ? ['use', 'sun'] : s.open.includes('bird') ? ['fit', 'bird'] : ['use', 'bird'];
-}
-
 // Walk the note, try both kinds of extra boots, then the better memory and the new post.
 function counting(s) {
   if (s.at === 0) return s.others ? ['step', '1'] : s.step < 3 ? ['post', ['cat', 'drinks', 'milk'][s.step]] : ['others', 'bus'];
@@ -71,7 +50,6 @@ function history(s) {
   return s.date === at ? ['pick', String(timeline.stops[at].options.findIndex(([, , right]) => right))] : ['date', String(at)];
 }
 
-// Pick the cake with everything, build until it falls, hide a box in it, then give the judge a knife and look for the next gap.
 // Pick a plan, set the strips that the marked weights need, guess, then swap the add-ons.
 function lora(s) {
   if (s.at === 0) return s.plan ? ['step', '1'] : ['plan', 'copies'];
@@ -80,4 +58,4 @@ function lora(s) {
   return next ?? ['step', '2'];
 }
 
-export const ways = { library, history, lora, memory, uneven, counting, rows, reading, whole };
+export const ways = { library, history, lora, counting, rows, reading, whole };

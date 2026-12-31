@@ -575,7 +575,7 @@ for step in range(2):
     full: {"title": "Choose what the model can see in its context window.", "try": "Try --pack maya to remove the opening hours and inspect the recorded reply.", "dependencies": []},
     title: "Pack the context window",
     try: "Replace the 102 pieces of the shop story with 19 for its summary. Does the opening day fit? Then keep the full story and remove the last two messages instead. Which of Maya’s two facts still fits?",
-    from: "The frame in the exercise had three places. Here `room` is the frame, and each message takes as many places as it has pieces.",
+    from: "In the exercise the app left out the oldest message. Here `room` is what is left of the context window, and each message takes up as much as it has tokens.",
     swap: ["(\"story\", 102)", "(\"story\", 19)"],
     code: `# The question uses 19 pieces. The reply has its own reserve.
 room = 140 - 19
@@ -595,7 +595,7 @@ print("pieces free:", room)`,
     full: {"title": "Check a model's letter count with a small program.", "try": "Try --word strawberry to check another recorded word.", "dependencies": []},
     title: "Count letters across pieces",
     try: "Change the letter to b, then to r again. Can you split the same word into other pieces without changing the total?",
-    from: "The stamps in the exercise hid their letters. Here the `pieces` lie open, so the program can count.",
+    from: "In the exercise the model got a number for each piece. The program gets the `pieces` as text, so it can count their letters.",
     swap: ["letter = \"r\"", "letter = \"b\""],
     code: `pieces = ["str", "aw", "berry"]
 letter = "r"

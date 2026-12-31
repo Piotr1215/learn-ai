@@ -82,8 +82,8 @@ export const chapters = [
     before: [["tokens", "pieces"], ["fine-tuning", "replies"]],
     jobs: [
       ["sure", "Find out where a made-up detail comes from"],
-      ["memory", "Draw a comic through a small frame"],
-      ["uneven", "Write with wooden stamps"],
+      ["memory", "Find the message that the model never got"],
+      ["uneven", "Find out why it can’t count letters"],
       ["tools", "Check whether a tool ran"],
       ["attacks", "Protect private information"],
     ],
