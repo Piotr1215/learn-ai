@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Refuses a commit that breaks a lesson. The hooks of this machine run first.
+# The hooks of this machine run first. The tests run on GitHub, because they kept a laptop loud for hours.
 set -euo pipefail
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 machine=$(git config --global --includes --type=path --get core.hooksPath || true)
 if [[ -x "$machine/pre-commit" ]]; then "$machine/pre-commit" "$@"; fi
-"$here/check-tree" "$(git write-tree)" HEAD

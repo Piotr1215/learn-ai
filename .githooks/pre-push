@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# main is published within minutes, so every commit on its way there is tested first. The hooks of this machine run first.
+# main is published within minutes, so it only takes a commit that already passed every check on GitHub.
+# The hooks of this machine run first. `make ship` does the whole way.
 set -euo pipefail
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 refs=$(cat)
 machine=$(git config --global --includes --type=path --get core.hooksPath || true)
 if [[ -x "$machine/pre-push" ]]; then "$machine/pre-push" "$@" <<<"$refs"; fi
-while read -r _ new ref old; do
+while read -r _ new ref _; do
     if [[ "$ref" != refs/heads/main || "$new" =~ ^0+$ ]]; then continue; fi
-    "$here/check-tree" "$new" "$old"
+    passed=$(gh run list --workflow check --commit "$new" --json conclusion --jq 'any(.[]; .conclusion == "success")' || true)
+    if [[ "$passed" != true ]]; then
+        echo "GitHub hasn't passed ${new:0:7} yet. Run: make ship" >&2
+        exit 1
+    fi
 done <<<"$refs"
