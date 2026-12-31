@@ -1486,67 +1486,7 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .reply-folder strong{font-size:var(--sm)}
 .reply-folder:hover,.reply-folder.landing{border-color:var(--act);border-style:solid;background:var(--wash);text-decoration:none}
 
-/* A request, the app's record and the model's answer travel separately. */
-.reason-options,.chat-post,.lookup-routes{display:grid;gap:.55em}
-.chat-post>div{display:grid;grid-template-columns:2em auto 1fr;gap:.65em;align-items:center;padding:.5em .8em;border:1px solid var(--edge);background:var(--slip);border-radius:.5em .5em .5em 0}
-.chat-post svg{width:100%}
-.lookup-labels,.lookup-routes section{display:grid;grid-template-columns:1.04fr .36fr 1.2fr .36fr 1.32fr;align-items:center;text-align:center;min-width:0}
-.lookup-labels{font-size:var(--sm);color:var(--muted)}
-.lookup-labels b:nth-child(2){grid-column:3}
-.lookup-labels b:last-child{grid-column:5}
-.lookup-routes section>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.24em;line-height:1.22;border:1px solid var(--edge);padding:.5em .32em;min-height:4em;height:100%;border-radius:.32em;font-size:.86em;background:var(--slip)}
-.lookup-routes section .lookup-box{background:var(--wash)}
-.lookup-box b{display:block}
-.lookup-routes section>div:first-child b{color:var(--act);font-size:1.1em}
-.lookup-tube{display:block;position:relative;background:linear-gradient(to bottom,#8eb2b1,#eefbfe 35%,#9fb5b8 72%,#71918e);height:1.1em;border-block:1.5px solid var(--ink);overflow:hidden}
-.lookup-tube svg{position:absolute;width:.95em;top:50%;left:50%;transform:translate(-50%,-50%)}
-.lookup-tube.tube-blocked{background:repeating-linear-gradient(45deg,#d9d3b7 0 5px,#be572b 5px 9px)}
-.lookup-tube.tube-blocked svg{visibility:hidden}
-.lookup-calendar{display:flex;gap:.65em;align-items:center;justify-content:center}
-.lookup-calendar>span,.date-page{display:grid;flex:1;align-items:center;justify-items:stretch;border-radius:.32em;background:#fff9df;color:var(--ink);padding:0 0 .3em;text-align:center;gap:.22em;border:2px solid #142f36;box-shadow:0 3px #ab985f;overflow:hidden;font:700 .96em/1.26 var(--serif)}
-.lookup-calendar b,.date-page b{background:#356aca;color:white;padding:.3em .16em;font:700 var(--sm)/1.15 Lato,sans-serif}
-.lookup-calendar>span b{background:#a34021}
-.lookup-calendar>span{margin-right:.52em}
-.date-page{touch-action:none;cursor:grab}
-.lookup-calendar .landing,.date-page:hover{outline:2px dashed var(--act);outline-offset:.15em}
-.platform-board{padding:.52em .96em;background:#132931;color:#fff4d7;border:3px solid #4e6f73;border-radius:.44em;box-shadow:0 .2em #08161a}
-.platform-board>div{display:flex;align-items:center;gap:.65em}
-.platform-board>div:first-child{margin-bottom:.5em;border-bottom:1px solid #61787c;padding-bottom:.4em;font-size:.95em}
-.platform-board svg{height:1.65em}
-.flap-reader{position:absolute;overflow:hidden;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px}
-.flap-letters{display:flex;gap:.11em}
-.flap-letters i{display:grid;place-items:center;min-width:1em;line-height:1.15;height:1.36em;font:900 clamp(1.4rem,3.8vw,3rem)/1 Lato,sans-serif;background:linear-gradient(to bottom,#385057 0 49%,#101f26 49% 53%,#263d43 53%);border-radius:.09em;border:1px solid #526568;color:#ffdd86;box-shadow:0 .05em .07em #071a20}
-.platform-log{border-left:.25em solid var(--act);background:var(--slip);padding:.48em .65em;line-height:1.25}
-.platform-schedule .row{margin-top:.5em}
-.onstage .artboard:has(.lookup-routes,.platform-board,.chat-post){gap:.44em}
-.onstage .artboard:has(.lookup-routes,.platform-board,.chat-post) .reason-options{margin-top:.13em}
-.onstage .artboard:has(.lookup-routes,.platform-board) .look{gap:.42em}
-.onstage .lookup-routes section>div{min-height:3.35em;padding:.35em}
-@media(max-width:680px){
- .chat-post>div{grid-template-columns:1.7em 1fr;gap:.33em .6em;padding:.48em}
- .chat-post q{grid-column:1/3}
- .lookup-routes section,.lookup-labels{grid-template-columns:.79fr .13fr 1fr .13fr 1.07fr}
- .lookup-routes section>div,.lookup-labels{font-size:.82em;line-height:1.25}
- .lookup-routes section>div{padding:.36em .15em;gap:.16em}
- .lookup-tube{height:.64em}
- .lookup-tube svg{width:.56em}
- .lookup-calendar{gap:.34em}
- .lookup-calendar b,.lookup-calendar>span,.date-page,.date-page b{font-size:.9em}
- .lookup-calendar>span{margin-right:0}
- .platform-board{padding:.55em}
- .platform-board>div{gap:.34em}
- .flap-letters i{font-size:clamp(1.02em,6.6vw,1.3em)}
-}
-@media(prefers-reduced-motion:no-preference){
- .lookup-play .lookup-tube svg{animation:roll-request .64s cubic-bezier(.58,.14,.24,.99) both}
- .lookup-play .lookup-tube.tube-back svg{animation-delay:.72s}
- .lookup-play .lookup-box{animation:show-record .26s .57s both}
- .lookup-play section>div:last-child{animation:show-record .26s 1.3s both}
- .flap-letters i{animation:station-flip .37s calc(var(--flap)*55ms) ease-out both}
-}
-@keyframes roll-request{0%{left:-36%}68%{left:137%}69%{opacity:0}70%{left:50%;opacity:0}100%{left:50%;opacity:1}}
-@keyframes show-record{from{opacity:0;transform:translateY(.32em)}}
-@keyframes station-flip{0%{opacity:0;transform:perspective(4em) rotateX(-90deg)}65%{transform:perspective(4em) rotateX(12deg)}}
+.reason-options{display:grid}
 .reason-options{margin-top:.65em;justify-items:stretch;gap:.38em}
 .reason-options .choice{text-align:left;justify-content:start;padding:.55em .85em}
 /* Letters remain readable inside their envelopes when the mail slot closes. */
@@ -2159,6 +2099,9 @@ main>[role=status]{animation:show-late .01s 2s both}
 .chat-pick{display:grid;gap:.4em}
 .chat-pick .choice{display:block;width:100%;padding:.5em .85em;text-align:left;font-weight:400;line-height:1.35}
 .verdict{margin-left:.5em;white-space:nowrap}
+.chat-log code{overflow-wrap:anywhere;font:.88em/1.45 ui-monospace,"DejaVu Sans Mono",monospace}
+.letter-tiles>b{align-self:center;margin-left:.4em;font-size:1.2em}
+.guess-panel>.offer{min-height:0;font-weight:400}
 .verdict.good{color:var(--good)}
 .verdict.bad{color:var(--bad)}
 .letter-tiles{display:flex;flex-wrap:wrap;gap:.25em}

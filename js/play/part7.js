@@ -1,7 +1,7 @@
 // Inference and tool use.
 export { uneven } from './spelling.js';
 
-export { tools } from './tool-use.js';
+export { tools } from './counter.js';
 
 export { attacks, mailDemo } from './permissions.js';
 

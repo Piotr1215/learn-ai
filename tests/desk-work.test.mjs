@@ -1,49 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tools as toolLesson } from '../js/lessons/part7.js';
-import { tools, attacks, mailDemo } from '../js/play/part7.js';
+import { attacks, mailDemo } from '../js/play/part7.js';
 const click = (p, state, name, value) => p.act(state, name, value, undefined, {});
 
 test('a chat claim cannot establish that a search ran or was requested', () => {
   const { options } = toolLesson.check;
   assert.deepEqual(options.filter(x=>x.right).map(x=>x.say),['The chat claimed to have searched.']);
-});
-
-test('identical claims can hide a refused call, a stale reply and a reply that follows the result', () => {
-  const start = tools.start(), first = tools.draw(start);
-  assert.equal(first.board.match(/It’s due Friday/g).length,3);
-  assert.doesNotMatch(first.board,/refused|returned/);
-  assert.equal(click(tools,start,'move','Monday'),start);
-  for (const infer of ['all','none','unknown']) {
-    const open = click(tools,start,'infer',infer);
-    assert.equal(tools.draw(open).board.match(/Carrier returned/g).length,2);
-    assert.match(tools.draw(open).board,/App refused/);
-    assert.equal(tools.draw(open).board.match(/lookup-tube tube-back/g).length,2);
-    assert.equal(tools.draw(open).board.match(/lookup-tube tube-blocked/g).length,1);
-    for (const day of ['Monday','Thursday']) {
-      const moved = click(tools,open,'move',day);
-      const screen = tools.draw(moved);
-      assert.equal(screen.board.match(/It’s due Friday/g).length,2);
-      assert.equal(screen.board.split('It’s due ' + day).length,2);
-      assert.equal(screen.board.split('Carrier returned <b>' + day).length,3);
-      assert.equal(click(tools,moved,'station','check'),moved);
-      let s = click(tools,moved,'judge','ran');
-      assert.match(tools.draw(s).copy,/did return/);
-      assert.equal(click(tools,s,'station','check'),s);
-      s = click(tools,click(tools,s,'judge','changed'),'station','check');
-      assert.match(tools.draw(s).board,/Train 71 · North gate.*Train 17 · <b>North gate/s);
-      s = click(tools,s,'fetch','17');
-      assert.match(tools.draw(s).head,/wrong train again/);
-      assert.equal(click(tools,s,'announce','evidence'),s);
-      s = click(tools,s,'fetch','71');
-      assert.match(tools.draw(s).board,/Train 71 · North gate.*Train 71 · <b>South gate/s);
-      for (const bet of ['guess','claim']) assert.equal(tools.draw(click(tools,s,'announce',bet)).done,false);
-      const finished = tools.draw(click(tools,s,'announce','evidence'));
-      assert.ok(finished.done);
-      assert.match(finished.board,/Your announcement.*South gate/s);
-    }
-  }
-  assert.deepEqual(start,tools.start());
 });
 
 test('forecasts precede the setting, all access choices have consequences and the festival pass needs a test', () => {

@@ -84,7 +84,7 @@ export const chapters = [
       ["sure", "Find out where a made-up detail comes from"],
       ["memory", "Find the message that the model never got"],
       ["uneven", "Find out why it can’t count letters"],
-      ["tools", "Check whether a tool ran"],
+      ["tools", "Give the model a counting program"],
       ["attacks", "Protect private information"],
     ],
   },

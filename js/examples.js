@@ -612,7 +612,7 @@ print("total:", sum(counts))`,
     full: {"title": "Route a parcel lookup and hold a reply for approval.", "try": "Try --parcel 5832 to inspect Jon's teapot instead of Maya's mug.", "dependencies": []},
     title: "Run a tool for the assistant",
     try: "Change the parcel number to 4712. What information can the program give the assistant before it drafts a reply?",
-    from: "In the exercise you opened the app’s records to see which chat had checked. Here `look_up` does the checking.",
+    from: "In the exercise the app ran a program that counts letters. Here the app runs `look_up`, which finds a parcel.",
     swap: ["\"parcel\": 4711}", "\"parcel\": 4712}"],
     code: `parcels = {4711: "Left on Tuesday", 4712: "Still packing"}
 def look_up(parcel):
