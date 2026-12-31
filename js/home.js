@@ -17,7 +17,7 @@ export const home = ({ last, done, lost, rounds = 0, hasFile = false }) => {
   const note = empty ? 'Your place was saved. This tab has no model yet. Start at lesson 1 to train one, or return to your place.' :
     'No account or coding needed. Your model and its training examples stay in this tab.';
   return `<div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
-      <p>Build a tiny language model from scratch. Give it two examples, see its first guess and help it improve. Each lesson starts with a problem you just ran into.</p>
+      <p>Build a tiny language model from scratch. Choose what it reads, teach it with your own examples and find out where it goes wrong. In every lesson you make a choice and see what it does.</p>
       <div class="row">${!at || empty ? first : ''}${resume}</div>
       <p class="sub">${note}${lost ? ' This browser could not save your place.' : ''}</p>
       <nav class="learn-more" aria-label="Course resources"><a href="#tlm">Your model${rounds ? ' · Round ' + rounds : ''}</a><a href="#python">Python experiments</a><a href="#facts">Facts and sources</a><a href="#whole-quiz">Final quiz</a></nav></div>
@@ -32,7 +32,7 @@ export const home = ({ last, done, lost, rounds = 0, hasFile = false }) => {
       <p>The course was hugely inspired by Andrej Karpathy’s videos: the series <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ">Neural Networks: Zero to Hero</a> and the talk <a href="https://www.youtube.com/watch?v=7xTGNNLPyMI">Deep Dive into LLMs</a>.</p></section>
 
     <section class="groups"><h2>Course curriculum</h2>
-      <p>Your tiny model runs in this browser. Where we need a larger model, we use recordings from Qwen3 0.6B and others. You can also try the full exercises or open Python in any lesson.</p><ol>${parts.map((part, p) => {
+      <p>Your tiny model runs in this browser. Where we need a larger model, we use recordings from Qwen3 0.6B and others. You can also open Python in any lesson.</p><ol>${parts.map((part, p) => {
     const list = course.filter((x) => x.part === p);
     const ready = list.filter((x) => done.includes(x.slug)).length;
     return `<li><a href="#${list[0].slug}"><span><span class="kicker">Part ${p + 1}</span><b>${part.title}</b><span>${part.brief}</span><span class="sub">${list.length > 1 ? `Lessons ${list[0].number} to ${list.at(-1).number}` : `Lesson ${list[0].number}`}${ready ? `, ${ready} done` : ''}</span></span></a></li>`;
@@ -48,14 +48,14 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
       <p>Prepare your examples in <a href="#library">lesson 1</a>. Then train one model in this tab. <a href="#tlm">Look inside</a> to compare its guesses and its numbers across rounds. Reloading keeps your model. Closing the tab ends that training session. The course remembers your place and quiz separately.</p>
-      <p>In <a href="#preference-try">lesson ${numberOf('preference')}</a> you teach a tiny judge your taste in cakes. See if you can win its contest with something that nobody can eat.</p>
+      <p>In <a href="#preference">lesson ${numberOf('preference')}</a> you teach a tiny judge your taste in cakes. See if you can win its contest with something that nobody can eat.</p>
       <p>The judge is a separate calculation. Your model practises the example the judge picked.</p></section>
     <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. Each lesson also links to a full Python program to run from a local copy of the course. <a href="#python">Browse the experiments</a>.</p></section>
     <section><h3>Course structure</h3>
       <p>The course has ${course.length} lessons in ${parts.length} parts. If you start in the middle, the glossary explains the words from earlier lessons.</p>
-      <p>Every guided lesson follows the same model. Practice changes its numbers. Testing it leaves them alone. Some lessons also show recorded replies from larger models. You can open any lesson on its own.</p>
-      <ol class="how"><li><b>Your goal</b> explains which problem you’ll solve.</li><li><b>What to do</b> shows how to try it. If you get stuck, open Help me understand for a hint.</li><li><b>What happened</b> shows the result of your choice. When you train, compare the same line before and after.</li><li><b>Why it matters</b> connects the result to the next problem.</li></ol>
-      <p>Each lesson also has a full exercise and a longer explanation. You can look up an idea in <a href="#facts">Facts and sources</a> and try a fresh example in the <a href="#whole-quiz">final quiz</a>.</p></section>
+      <p>One small model stays with you through the course. When an exercise ends with examples it can practise, you can train it on them. Training changes its numbers. Testing leaves them alone. Some lessons also show recorded replies from larger models. You can open any lesson on its own.</p>
+      <ol class="how"><li><b>Your goal</b> explains which problem you’ll solve.</li><li><b>What to do</b> shows how to try it. If you get stuck, open Help me understand for a hint.</li><li><b>What happened</b> explains the idea behind the exercise. When you train, compare the same line before and after.</li><li><b>In a real model</b> gives facts about large models, with the sources.</li></ol>
+      <p>You can look up an idea in <a href="#facts">Facts and sources</a> and try a fresh example in the <a href="#whole-quiz">final quiz</a>.</p></section>
     <section><h3>What we recorded</h3>
       <p>We recorded the answers and numbers from larger models in advance. These include Qwen3 0.6B, its base model, BERT and a language model we trained on shop notes for this course. The customers and their messages are invented.</p></section>
     <section><h3>AI tools disclaimer</h3>

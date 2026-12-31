@@ -164,7 +164,7 @@ async function playAt(browser, width, height, colorScheme) {
   } finally { await page.context().close(); }
 }
 
-// Play the guided course in one tab. A new route must not start a second
+// Play the short version (#slug-short) in one tab. A new route must not start a second
 // model, skip a decision, or repeat a completed training step.
 async function guidedAt(browser, width, height, colorScheme) {
   const {page,errors,touch} = await surface(browser,width,height,colorScheme);
@@ -179,6 +179,13 @@ async function guidedAt(browser, width, height, colorScheme) {
   try {
     await page.goto(`${origin}/#home`);
     await tap('.hero .primary');
+    // A visitor lands on the full lesson, with its exercise and sources on the page.
+    await page.locator('.lesson .stage .task').waitFor();
+    assert.equal(await page.evaluate(()=>location.hash),'#library');
+    assert(await page.locator('.lesson .real .sources').isVisible());
+    assert.equal(await page.locator('.foot .primary').getAttribute('href'),'#model');
+    assert.equal(await page.locator('a[href$="-short"]').count(),0,'A lesson has one version to follow');
+    await page.goto(`${origin}/#library-short`);
     let rounds = 0;
     for (const {slug,number} of course) {
       here = `${slug} instructions`;
@@ -273,7 +280,7 @@ async function guidedAt(browser, width, height, colorScheme) {
         assert.equal(await result.locator('.measure').count()>=2,true,'Show a before and an after');
       }
       assert.equal((await snapshots()).length,rounds);
-      assert.equal(await page.locator('[data-next]').getAttribute('href'),number===course.length?'#whole-quiz':`#${course[number].slug}`);
+      assert.equal(await page.locator('[data-next]').getAttribute('href'),number===course.length?'#whole-quiz':`#${course[number].slug}-short`);
       if(slug!=='whole') await tap('[data-next]');
     }
     assert.equal(rounds,13);
@@ -288,9 +295,9 @@ async function guidedAt(browser, width, height, colorScheme) {
     await tap('.progress-view .choice');
     assert.equal(await page.locator('.rounds-chart button').count(),rounds);
     await clean();
-    const example=await page.locator('.model-answer .model-line').innerText();
+    const example=await page.locator('.model-answer .comparison').getAttribute('data-line');
     await tap('.rounds-chart [data-compare="1"]');
-    assert.equal(await page.locator('.model-answer .model-line').innerText(),example);
+    assert.equal(await page.locator('.model-answer .comparison').getAttribute('data-line'),example);
     assert.equal(await page.locator('[data-view=end]').inputValue(),'1');
     await page.locator('[data-view=end]').selectOption('1');
     await page.locator('[data-view=start]').selectOption('0');
@@ -339,7 +346,7 @@ async function guidedAt(browser, width, height, colorScheme) {
     await page.reload();
     await page.locator('.hint').filter({hasText:'Question 2 of 25'}).waitFor();
     assert.deepEqual(await snapshots(),learned,'A quiz never changes the model');
-    console.log(`${width}×${height} ${colorScheme}: ${course.length} guided lessons, ${rounds} rounds and model history`);
+    console.log(`${width}×${height} ${colorScheme}: ${course.length} short lessons, ${rounds} rounds and model history`);
   } catch(e) {throw new Error(`${width}×${height} ${colorScheme} · ${here}: ${e.message} ${errors}`,{cause:e});}
   finally {await page.context().close();}
 }
@@ -402,13 +409,13 @@ async function helpAndUndo(browser) {
     assert.deepEqual(await saved(),cold);
     // The very first download can fail before the app can offer Try again.
     await page.goto(`${origin}/#next`);
-    await page.locator('.guided[data-lesson=next]').waitFor();
+    await page.locator('.lesson .stage .task').waitFor();
     await page.route('**/js/boot.js*',route=>route.fulfill({status:429,body:''}),{times:1});
     await page.reload();
     const recovery=page.locator('main > [role=status]');
     assert.match(await recovery.innerText(),/reload this tab/i);
     await page.reload();
-    await page.locator('.guided[data-lesson=next]').waitFor();
+    await page.locator('.lesson .stage .task').waitFor();
     assert.equal(await recovery.count(),0);
     assert.match(await page.locator('.model-bar').innerText(),/Round 2/);
     assert.deepEqual(await saved(),cold);

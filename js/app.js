@@ -239,8 +239,7 @@ function drawActivity() {
   }
   const after = stage || state.quiz ? '' : `${report}${ready ? '<b class="yes">✓ Exercise complete</b>' : ''}
     ${ready && next ? `<p class="next-issue">${escape(questions[next.slug])}</p>${onward}` : ''}
-    ${recipe ? '' : `<a class="choice" data-go="read" href="#read">Read what happened ↓</a>`}
-    <a class="sub" href="#${open.slug}">Back to the guided lesson</a>`;
+    ${recipe ? '' : `<a class="choice" data-go="read" href="#read">Read what happened ↓</a>`}`;
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint" tabindex="-1">${view.hint}</p>`;
   morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>${view.below ? `<div class="below">${view.below}</div>` : ''}`);
@@ -370,12 +369,13 @@ function route() {
   leaveInspector?.();
   book.cancel();
   // #descent opens the lesson, #descent-try opens it at the task, and #descent-stage shows only the question and the task, for a talk.
-  const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code|read|quiz))?$/) ?? [null, ''];
+  // #descent-short is the one-button version. No lesson links to it.
+  const [, slug, view] = location.hash.match(/^#(.*?)(?:-(try|stage|code|read|quiz|short))?$/) ?? [null, ''];
   leaveCell();
   if (panel.open) panel.close();
   open = course.find((x) => x.slug === slug) ?? null;
   stage = Boolean(open) && view === 'stage';
-  guided = Boolean(open) && !view;
+  guided = Boolean(open) && view === 'short';
   const back = returning && inspectBack.href === location.hash;
   returning = slug === 'tlm';
   visits.delete('stage');

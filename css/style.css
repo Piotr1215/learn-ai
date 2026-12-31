@@ -2706,6 +2706,10 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .observation :is(span,small,strong){display:block}
 .observation span,.observation small{font-size:.84em;line-height:1.35}
 .observation strong{font:700 1.2em/1.25 var(--serif);margin:.14em 0}
+.finish-line,.finished p,.comparison>.measure-caption{margin:0}
+.finished .model-line{margin:.15em 0 .5em}
+.finished.then .model-line{border-left-color:var(--line)}
+.finished.then mark{background:var(--line);color:var(--fg)}
 .measure{display:grid;grid-template-columns:minmax(4em,auto) minmax(1.5em,1fr) minmax(4.5em,auto);align-items:center;gap:.1em .55em;font:700 var(--sm)/1.35 Lato,Arial,sans-serif;margin:.65em 0}
 .measure b{font-variant-numeric:tabular-nums;text-align:right}
 .measure small{grid-column:1/-1;font-weight:400;font-size:.93em;color:var(--muted)}
@@ -2794,3 +2798,6 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
   .goal{margin-bottom:.75em}
   .narrow .model-bar span{font-size:.87rem}
 }
+/* The recovery line in index.html waits, so that a normal visit never flashes it. */
+main>[role=status]{animation:show-late .01s 2s both}
+@keyframes show-late{from{opacity:0}}

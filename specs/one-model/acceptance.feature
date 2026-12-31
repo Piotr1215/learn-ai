@@ -1,6 +1,17 @@
 Feature: Learn how a model changes by training the same model across lessons
 
-  Scenario: Prepare a file before training
+  Scenario: Start the course from the first page
+    When I start with lesson 1
+    Then I see the exercise with its choices
+    And the explanation, facts and sources are on the same page
+    And no link leads to a second version of the lesson
+
+  Scenario: Read what training changed
+    Given I have trained my model for the first time
+    Then I see the same line finished before and after training
+    And I read that the first word was a guess
+
+  Scenario: Prepare a file before training in the short version
     Given the first file includes a copy and an advert
     When I change both drinks and remove the two extra lines
     Then the saved file contains just my two lines

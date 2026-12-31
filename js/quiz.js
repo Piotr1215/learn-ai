@@ -100,7 +100,7 @@ export const earlierQuestions = [
     right: 0, why: "A review can include an instruction aimed at the assistant. The shop can require approval even when the assistant is fooled." },
 ];
 
-// A new quiz tests what the short path taught. The answer indices stay
+// A new quiz tests ideas that every version of a lesson teaches. The answer indices stay
 // stable, including when a reader practises just the questions they missed.
 const revised = {
   next: {

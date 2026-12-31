@@ -1,4 +1,4 @@
-// The guided path and the longer exercises share a model. Each task gets a
+// The short version (#slug-short) and the lessons share a model. Each task gets a
 // question, an action, a visible result and the question that result leaves.
 import { escape as e } from './html.js';
 import { keyboard } from './data.js';
@@ -53,7 +53,7 @@ export function modelBar(book, mode = '', round) {
   return `<div class="model-bar"><a href="#tlm" data-inside="${round ?? ''}"><span>Your model · ${status}</span> <b>Look inside →</b></a>
       ${mode ? `<span class="model-mode">${e(mode)}</span>` : ''}<button type="button" data-go="help">Help me understand</button></div>`;
 }
-const extras = l => `<nav class="learn-more" aria-label="More on this idea"><a href="#${l.slug}-try">Full exercise</a>
+const extras = l => `<nav class="learn-more" aria-label="More on this idea"><a href="#${l.slug}">Full lesson</a>
   <a href="#${l.slug}-read">Read the explanation</a><a href="#facts-${l.slug}">Facts and sources</a></nav>`;
 const intro = (book, l, mode, round) => `<div class="lesson-count"><p class="kicker">Lesson ${l.number} of ${course.length} · ${e(l.name)}</p></div>
   <h1 tabindex="-1">${e(questions[l.slug])}</h1>${modelBar(book,mode,round)}`;
@@ -106,7 +106,7 @@ function onward(l, phase, round) {
       ${press('extra','Give it one more example →')}</div>`;
   }
   return next ? `<div class="next-question"><p class="sub">${e(openProblem[l.slug])}</p><h3>${e(questions[next.slug])}</h3>
-      <a class="primary" data-next href="#${next.slug}">Lesson ${next.number} · ${e(next.name)} →</a></div>` :
+      <a class="primary" data-next href="#${next.slug}-short">Lesson ${next.number} · ${e(next.name)} →</a></div>` :
       '<div class="next-question"><h3>Can you use these ideas in a new situation?</h3><a class="primary" data-next href="#whole-quiz">Take the final quiz →</a></div>';
 }
 

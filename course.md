@@ -32,9 +32,9 @@ Build movement into the explanation. Let the reader see which part was kept, whi
 
 A person understands, wants something and remembers yesterday. A model calculates. Show the written training input, which part a learner can change, what the model does with it and how to tell if it worked. Separate what the browser calculates, what a recording shows and what an illustration stands for. Keep the mathematics and advanced reading in What happened, with code optional. Never make clicking through the explanation the job.
 
-## Guided lessons and full exercises
+## The lesson and its short version
 
-The short path below starts from a question about the reader’s own model. The table also describes the longer exercises, including their separate pictures, datasets and recordings. The section “One model through the course” specifies what carries forward.
+The table describes the lessons, including their pictures, datasets and recordings. The short version (`#slug-short`) asks a question about the reader’s own model and offers one action. No lesson links to it. The section “One model through the course” specifies what carries forward.
 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
@@ -83,7 +83,7 @@ The browser remembers a reader’s place separately from the training in a tab. 
 
 ### The way through a lesson
 
-Give the reader a short guided exercise first. Show an example they can use straight away and one action with a clear outcome. Keep their place after they ask for help or open the model. The action leads to the result and the next lesson. Nobody has to guess a right answer to go on. Keep the longer puzzles, diagrams, editable Python, detailed explanations and recorded evidence available as extra practice and reading. A reader can still open the full exercise at its usual link or show it in a talk. Training from either view changes the same model. Keep a single list of key ideas with links to the evidence and end the course with the quiz.
+A lesson opens on its full page: the problem, the concepts, the exercise, the explanation, facts about real models and their sources. There is one version to follow. The reader makes choices in the exercise and sees what each choice did. A lesson that only asks for one press, shows a result and links onwards teaches nothing, however well it works. Keep their place after they ask for help or open the model. When the exercise ends with examples the model can practise, let the reader train their model on them and show the same line finished before and after training, as two whole sentences. The chances come after that. Training from any view changes the same model. Keep a single list of key ideas with links to the evidence and end the course with the quiz.
 
 Use the same pattern throughout. Name the lesson. Under “Your goal” state a real difficulty in building a language model. Under “What to do” explain the immediate action. Let the reader try it and see the evidence in their own model. Show the remaining problem. The next lesson begins with that problem, carrying forward the actual example and the model. Keep the mechanics in the instructions. Never require the reader to invent a reason to do a puzzle.
 
@@ -131,7 +131,7 @@ Offer a short explanation of the current task and the next action. Use what is v
 2. Each lesson answers a question that the one before left open.
 3. Give one clear job at a time. Every activity shows “Your goal” and “What to do” before the controls. Explain what the reader will find out and name the action to take now. A picture can help, but readers should not have to work out what a prop means to get started. Show the first move on the material. Distinct phases get named steps. Carry the work forward, let the learner revisit it and try a fresh case with less help.
 4. The explanation is on the page, not behind a button. Optional arithmetic and Python examples fold away. The whole course works without opening either.
-5. After the guided example, offer the full exercise and reading with these parts:
+5. A lesson has these parts, all on one page:
    - The concept and the problem it solves.
    - An analogy or a picture of the puzzle. Hide the result until the learner has made a prediction.
    - Concepts you will learn. Give each concept an everyday meaning immediately above the activity, including on direct exercise links. Give it a moment the learner can recognise in the activity. Keep terms used only in the reading beside What happened and in the glossary. The final exercise brings back inference, context and tool use.
@@ -237,7 +237,7 @@ Find the limits of a model’s knowledge and give it the right evidence, tools a
 
 ## Part 7. Putting it together
 
-Trace a prediction from the original file through the reader’s own weights. The final quiz uses new examples of ideas the guided lessons taught. Each answer gets its verdict and explanation before the next question. The review link returns to the idea the question tested. Keep a saved attempt attached to the questions the reader answered, even when the new course changes a question. The writing machine is separate extra practice.
+Trace a prediction from the original file through the reader’s own weights. The final quiz uses new examples of ideas the lessons taught. Each answer gets its verdict and explanation before the next question. The review link returns to the idea the question tested. Keep a saved attempt attached to the questions the reader answered, even when the new course changes a question. The writing machine is separate extra practice.
 
 34. Build a writing machine. From your message to an answer. The parts are the pictures of the earlier lessons, and the reader’s own words connect them. The route is real, and the answers are ours, which the page says. The exercise is complete when the reader has picked the explanation that fits a new case. The final quiz behind it has examples from every part of the course and a sale announcement to check against a plan. It saves the visitor’s place in this browser, also from before the machine existed, and they can practise just what they missed. The typed message is not saved.
 

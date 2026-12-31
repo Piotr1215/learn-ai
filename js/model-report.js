@@ -22,19 +22,23 @@ export const moreNumbers = (summary, content) => `<details class="model-detail">
 export function meter(name, value, note = '') {
   return `<div class="measure"><span>${e(name)}</span><span class="meter" aria-hidden="true"><i style="width:${value == null ? 0 : 100 * value}%"></i></span><b>${e(pct(value))}</b>${note ? `<small>${e(note)}</small>` : ''}</div>`;
 }
-const moved = (a,b) => a == null || b == null ? '' : b === a ? 'stayed the same' : b > a ? 'went up' : 'went down';
+const moved = (a,b) => b === a ? 'is as likely as before' : b > a ? 'became more likely' : 'became less likely';
 
-export function compareView(before, after, probe, from = 'Before', to = 'After') {
+// The two finished sentences come first, because they show what happened. The
+// chance of the intended word is the detail underneath.
+export function compareView(before, after, probe, from = 'Before training', to = 'After training') {
   const a = prediction(before, probe), b = prediction(after, probe), target = display(after, probe.target);
   const pa = a?.target, pb = b?.target;
-  const why = pa == null || pb == null ? 'A missing word has no chance to compare in that version.' :
-    (a.word === b.word ? `It still suggests “${top(after, b)}”.` : `Its suggestion changed from “${top(before, a)}” to “${top(after, b)}”.`) +
-    ` The chance of “${target}” ${moved(pa, pb)}.`;
-  return `<div class="comparison">${sample(probe.text, '…')}
-    <div class="measure-caption">Chance of “${e(target)}”</div>
-    ${meter(from, pa, a ? `First choice · ${top(before, a)}` : 'The line contains unfamiliar words')}
-    ${meter(to, pb, b ? `First choice · ${top(after, b)}` : 'The line contains unfamiliar words')}
-    <p class="finding">${e(why)}</p>
+  const written = (name, model, x, then = '') => `<div class="finished${then}"><p class="measure-caption">${e(name)}</p>${x ? sample(probe.text, top(model, x)) : `${sample(probe.text, '?')}<p class="sub">The line contains unfamiliar words, so this version can’t finish it.</p>`}</div>`;
+  const change = !a || !b ? '' : a.word === b.word ? `Your model picks “${top(after, b)}” both times.` : `Its next word changed from “${top(before, a)}” to “${top(after, b)}”.`;
+  const chances = pa == null || pb == null ? 'A missing word has no chance to compare in that version.' : `“${target}” ${moved(pa, pb)}.`;
+  const untrained = a && before.round === 0 ? 'The first word was a guess. Your model hadn’t practised anything yet.' : '';
+  return `<div class="comparison" data-line="${e(probe.text)}"><p class="finish-line">Your model finishes the same line twice.</p>
+    ${written(from, before, a, ' then')}${written(to, after, b)}
+    <p class="finding">${e([change, untrained].filter(Boolean).join(' '))}</p>
+    <p class="measure-caption">How likely was “${e(target)}”?</p>
+    ${meter(from, pa)}${meter(to, pb)}
+    <p class="sub">${e(chances)}</p>
     ${b?.skipped ? `<p class="sub">This model can read only the last ${LONGEST - 1} pieces of text. It read “${e(asLine(after,b.tokens))}”.</p>` : ''}</div>`;
 }
 

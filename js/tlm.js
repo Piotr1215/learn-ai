@@ -139,7 +139,7 @@ export function inspector(book, state, back) {
   const choices = rounds.map((r,i)=>[i,roundName(r)]);
   const overview = `<section class="investigation"><h2>What changed?</h2>
     <p class="kicker">${e(roundName(round))}</p>
-    <div class="model-answer" tabindex="-1" aria-live="polite">${problem ? `<p class="no">${e(problem)}</p>` : compareView(before,after,probe,start<0?'Before':`Round ${start+1}`,`Round ${index+1}`)}</div>
+    <div class="model-answer" tabindex="-1" aria-live="polite">${problem ? `<p class="no">${e(problem)}</p>` : compareView(before,after,probe,start<0?'Before training':`Round ${start+1}`,`Round ${index+1}`)}</div>
     ${howMany(before,after)}
     ${!problem && rounds.length>1 ? trajectory(rounds,probe,index) : ''}
     <div class="model-selects">
@@ -161,6 +161,7 @@ export function inspector(book, state, back) {
     </section>`;
   return `<article class="inside narrow">${home}<p class="kicker">${model.round} training round${model.round===1?'':'s'} · ${model.words.length} entries · ${pretty(count(model))} weights</p>
     <h1 tabindex="-1">Inside your model</h1>
+    <p>This is the model you train in the lessons. Here you can compare its training rounds, try a sentence and look at its numbers. You don’t need this page to finish a lesson.</p>
     ${overview}
     ${b ? `<section class="investigation">${connections(after,b,probe,state.pos)}</section>
       <section class="investigation">${numbersView(before,after,probe,a,b,state)}</section>` : ''}
