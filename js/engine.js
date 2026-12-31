@@ -1,0 +1,104 @@
+// Trains a wide model with the WebAssembly in js/kernel.js, on the page or in a worker. Both give the same weights to the last bit.
+// `network` and `drive` also travel to the worker as text: a worker doesn't see the page's import map and could load an old file.
+// So they may use nothing from outside but their arguments.
+import { bytes } from './kernel.js';
+import { dice } from './tiny.js';
+
+// One model in the memory of the kernel. `job` has plain numbers only: the width S, the number of words V and the tables.
+export function network(module, { S, V, weights, speed, size, fade }, BATCH = 8, LONGEST = 11) {
+  const k = new WebAssembly.Instance(module, {}).exports, N = BATCH * (LONGEST - 1), base = k.__heap_base.value;
+  const vp = (V + 7) & ~7, P = V * S + LONGEST * S + 3 * S * S + S * vp, need = base + 4 * (4 * P + 5 * N + 10 * N * S + 2 * N * vp + N * LONGEST) + 4096;
+  const missing = Math.ceil((need - k.memory.buffer.byteLength) / 65536);
+  if (missing > 0) k.memory.grow(missing);
+  k.setup(base, S, V, N);
+  const real = (i, n) => new Float32Array(k.memory.buffer, k.at(i), n), whole = (i) => new Int32Array(k.memory.buffer, k.at(i), N);
+  const parts = { weights: real(0, P), slope: real(1, P), speed: real(2, P), size: real(3, P) };
+  const ids = whole(4), goal = whole(5), pos = whole(6), line = whole(7), part = real(8, N), out = real(9, N * vp);
+  const say = P - S * vp, at = { word: 0, place: V * S, ask: (V + LONGEST) * S, offer: (V + LONGEST) * S + S * S, give: (V + LONGEST) * S + 2 * S * S };
+  // The kernel keeps the output table in rows of a multiple of eight.
+  const put = (to, tables) => { for (const name in at) to.set(tables[name], at[name]); for (let s = 0; s < S; s++) to.set(tables.say.subarray(s * V, (s + 1) * V), say + s * vp); };
+  const get = (from) => {
+    const tables = {};
+    for (const name in at) tables[name] = from.slice(at[name], at[name] + (name === 'word' ? V : name === 'place' ? LONGEST : S) * S);
+    tables.say = new Float32Array(S * V);
+    for (let s = 0; s < S; s++) tables.say.set(from.subarray(say + s * vp, say + s * vp + V), s * V);
+    return tables;
+  };
+  put(parts.weights, weights);
+  if (speed) { put(parts.speed, speed); put(parts.size, size); }
+  const scale = 4 / S, inner = 16 / S;
+  let fades = [...(fade ?? [1, 1])];
+  const load = (cards) => {
+    let n = 0;
+    for (const { words, from } of cards) { const first = n; for (let i = 0; i + 1 < words.length; i++, n++) { ids[n] = words[i]; pos[n] = i; line[n] = first; goal[n] = i >= from - 1 ? words[i + 1] : -1; part[n] = 1 / (words.length - from); } }
+    return n;
+  };
+  return {
+    step(cards, rate) {
+      k.slopes(load(cards), scale); fades = [fades[0] * 0.9, fades[1] * 0.99];
+      k.adjust(cards.length, fades[0], fades[1], rate, rate * inner, rate * inner / 10, rate * inner);
+    },
+    // For the add-on: the slopes of the output table alone, and a new output table.
+    slopes(cards) { parts.slope.fill(0); k.slopes(load(cards), scale); const g = new Float32Array(S * V); for (let s = 0; s < S; s++) g.set(parts.slope.subarray(say + s * vp, say + s * vp + V), s * V); parts.slope.fill(0); return g; },
+    say(table) { for (let s = 0; s < S; s++) parts.weights.set(table.subarray(s * V, (s + 1) * V), say + s * vp); },
+    // The chance of the last word of each line, or 0 when another word comes first.
+    last(cards) {
+      const found = [];
+      for (let c = 0; c < cards.length; c += BATCH) {
+        const some = cards.slice(c, c + BATCH); k.read(load(some), scale);
+        let n = 0;
+        for (const { words } of some) { n += words.length - 1; const row = out.subarray((n - 1) * vp, (n - 1) * vp + V), want = row[words[words.length - 1]]; let first = true; for (let j = 0; j < V; j++) if (row[j] > want) first = false; found.push(first ? want : 0); }
+      }
+      return found;
+    },
+    take: () => ({ weights: get(parts.weights), speed: get(parts.speed), size: get(parts.size), fade: fades }),
+  };
+}
+
+// Picks the lines for each step and decides when to stop. `until`: 'learned' waits for the new lines, 'held' also for the older ones.
+// `ends` and `older` have a list for each line, with everything it has to get right there: every word of a reply, or the end of a sentence.
+export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, older, roll }, dice, BATCH = 8) {
+  const r = dice(roll), pick = (deck) => deck[Math.floor(r() * deck.length)], next = () => pick(again.length && r() < rehearse ? again : fresh);
+  // The weakest answer of each line. 0 means that another word came first somewhere.
+  const weakest = (lines) => { const all = net.last(lines.flat()); let n = 0; return lines.map((line) => line.reduce((low, _) => { const x = all[n]; n += 1; return x < low ? x : low; }, 1)); };
+  const was = until ? weakest(older) : [], kept = was.map((x, i) => (x ? i : -1)).filter((i) => i >= 0);
+  const lost = () => { const now = weakest(kept.map((i) => older[i])); return kept.filter((_, i) => !now[i]); };
+  let at = 0, ready = false;
+  return {
+    next(n = 1) {
+      for (; n > 0 && at < steps && !ready; n--) {
+        net.step(Array.from({ length: BATCH }, next), rate); at += 1;
+        if (until && at % 5 === 0) ready = weakest(ends).every((x) => x > 0.9) && (until !== 'held' || !lost().length);
+      }
+    },
+    get at() { return at; }, get done() { return ready || at >= steps; }, get roll() { return r.at(); }, kept: kept.length, lost: () => (until ? lost() : []),
+  };
+}
+
+let ready;
+// The compiled kernel, or null in a browser that has no WebAssembly SIMD or has it switched off.
+export function kernel() {
+  if (ready === undefined) { try { ready = new WebAssembly.Module(bytes()); } catch { ready = null; } }
+  return ready;
+}
+
+function work() {
+  onmessage = ({ data: { module, job } }) => {
+    const net = network(module, job), run = drive(net, job, dice);
+    let shown = performance.now();
+    while (!run.done) { run.next(); if (performance.now() - shown > 50) { shown = performance.now(); postMessage({ at: run.at }); } }
+    const done = { ...net.take(), at: run.at, roll: run.roll, kept: run.kept, lost: run.lost() };
+    postMessage({ done }, ['weights', 'speed', 'size'].flatMap((p) => Object.values(done[p]).map((t) => t.buffer)));
+  };
+}
+// Trains in a worker. Gives null when it was cancelled, and throws when the browser can't start the worker.
+export function away(module, job, { current, onProgress }) {
+  const url = URL.createObjectURL(new Blob([`const dice = ${dice};\nconst network = ${network};\nconst drive = ${drive};\n(${work})();`], { type: 'text/javascript' }));
+  return new Promise((yes, no) => {
+    const worker = new Worker(url), watch = setInterval(() => { if (!current()) finish(yes, null); }, 50);
+    const finish = (tell, x) => { clearInterval(watch); worker.terminate(); URL.revokeObjectURL(url); tell(x); };
+    worker.onmessage = ({ data }) => { if (!current()) finish(yes, null); else if (data.done) finish(yes, data.done); else onProgress(data.at, job.steps); };
+    worker.onerror = (e) => { e.preventDefault?.(); finish(no, Error(e.message || 'The worker stopped.')); };
+    worker.postMessage({ module, job });
+  });
+}

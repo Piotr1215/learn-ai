@@ -227,5 +227,5 @@ test('an addition of rank one learns while the base stays frozen', () => {
 
 test('it only uses sums that every browser rounds alike', () => {
   const code = readFileSync(new URL('../js/shared-model.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.floor', 'Math.max', 'Math.min', 'Math.sqrt']);
+  assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.max', 'Math.min', 'Math.sqrt']);
 });
