@@ -314,6 +314,8 @@ function drawActivity() {
       'Try the numbers for “cat” and “bus”. Does the same line still get the same answer?' :
       'Select “View my model” to compare its answers before and after training.';
     $('.model-now').textContent = current === book.last() ? 'You’ve trained it on these examples.' : 'This result is saved. Your latest model has had more training.';
+  } else if (!stage && open.slug==='attention' && data.model.learned.some(r=>r.id==='banks')) {
+    $('.model-now').textContent = 'You’ve trained it on the place sentences. Testing a link leaves its weights alone.';
   } else if (!stage) $('.model-now').textContent = view.setup ? 'You’ll train it on the dog sentence first.' : modelNow(open.slug);
   if (ready && !stage && !open.optional) complete(open.slug);
   showModel();

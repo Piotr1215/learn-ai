@@ -105,9 +105,9 @@ test('the third step compares the same message, the same weights and then two tr
   assert.match(transformer.draw(s).head,/same weights/);
   s=transformer.act(s,'around','yes');
   assert.equal(transformer.draw(s).head,`The lid still broke. It sends a ${writes(1,1,{around:true}).word}.`);
-  assert.match(transformer.draw(s).board,/takes most from <b>the/);
+  assert.match(transformer.draw(s).board,/takes most from <b>“the”/);
   s=transformer.act(s,'train','both');
-  assert.match(transformer.draw(s).board,/takes most from <b>lid/);
+  assert.match(transformer.draw(s).board,/takes most from <b>“lid”/);
   assert.ok(transformer.draw(s).done);
   assert.ok(!transformer.usesModel, 'the reader’s own model takes no part');
 });

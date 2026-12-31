@@ -53,13 +53,16 @@ const said = (word) => (word === '.' ? 'the full stop' : `“${escape(word)}”`
 const twice = (i) => (lines[0].indexOf(lines[0][i]) < i ? 'the second ' : lines[0].lastIndexOf(lines[0][i]) > i ? 'the first ' : '');
 const at = (i) => (i === PLACE ? '“river” or “city”' : twice(i) + said(lines[0][i]));
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
-const tidy = (i) => `The <mark>${pair[i]}</mark> was calm. The bank was full of`;
+const tidy = (i, cut = -1) => lines[i].map((w,j) => {
+  const word = j===0 || j===5 ? capital(w) : w;
+  return j===cut ? `<del>${word}</del>` : j===PLACE ? `<mark>${word}</mark>` : word;
+}).join(' ').replace(' .','.');
 const strip = (label, row, top) => `<div class="wr-rows"><b>${label}</b><span aria-hidden="true">${row.map((v) => `<i class="${v < 0 ? 'wr-below' : ''}" style="--v:${(Math.abs(v) / top).toFixed(2)}"></i>`).join('')}</span></div>`;
 const top = (rows) => Math.max(...rows.flat().map(Math.abs));
 // The two sentences next to each other, each with the numbers of its last word.
-function cards(now, { mix = false } = {}) {
+function cards(now, { mix = false, cut = -1 } = {}) {
   const rows = now.map((x) => (mix ? x.mix : x.alone)), high = top(rows);
-  return `<div class="look-pair">${now.map((x, i) => `<div><p class="mail-line">${tidy(i)}${mix ? ` <b>${escape(x.word)}</b>` : ' …'}</p>${strip(mix ? '“of” after the mix' : '“of” by itself', rows[i], high)}
+  return `<div class="look-pair">${now.map((x, i) => `<div><p class="mail-line">${tidy(i,cut)}${mix ? ` <b>${escape(x.word)}</b>` : ' …'}</p>${strip(mix ? '“of” after the mix' : '“of” by itself', rows[i], high)}
     ${mix ? ['fish', 'money'].map((w) => `<div class="word-chance"><span>${w}</span><span class="chance-bar" aria-hidden="true"><i style="width:${(100 * x.chance(w)).toFixed(1)}%"></i></span></div>`).join('') : ''}</div>`).join('')}</div>`;
 }
 const bar = (share, tone = '') => `<span class="chance-bar ${tone}" aria-hidden="true"><i style="width:${(100 * share).toFixed(1)}%"></i></span>`;
@@ -72,14 +75,14 @@ function table([river, city]) {
     i === PLACE ? row('river', m, river.shares[i], null) + row('city', city.match[i], null, city.shares[i]) : row(river.words[i], m, river.shares[i], city.shares[i])).join('')}</tbody></table>`;
 }
 function links(now, s) {
-  return `<div class="look-words" role="group" aria-label="Links from “of” to the earlier words">${lines[0].slice(0, LAST).map((w, i) => `<div><button type="button" class="choice${i === s.cut ? ' cut' : ''}" data-act="cut" data-value="${i}" aria-pressed="${i === s.cut}"${!s.back && i !== PLACE ? ' disabled' : ''}>${i === PLACE ? 'river / city' : escape(w)}${twice(i) ? `<span class="sr">, ${twice(i).trim()}</span>` : ''}</button>${bar(now[0].shares[i])}${bar(now[1].shares[i], 'second')}</div>`).join('')}</div>
-    <p class="sub">Bars: how much “of” takes from each word. <b class="look-key">River above</b>, <b class="look-key second">city below</b>.</p>`;
+  return `<div class="look-words" role="group" aria-label="Links from “of” to the earlier words">${lines[0].slice(0, LAST).map((w, i) => `<div><button type="button" class="choice${i === s.cut ? ' cut' : ''}" data-act="cut" data-value="${i}" aria-pressed="${i === s.cut}">${i === PLACE ? 'place' : escape(w)}${twice(i) ? `<span class="sr">, ${twice(i).trim()}</span>` : ''}</button>${bar(now[0].shares[i])}${bar(now[1].shares[i], 'second')}</div>`).join('')}</div>
+    <p class="sub">“Place” stands for river or city. The bars show how much “of” takes from each word. <b class="look-key">River above</b>, <b class="look-key second">city below</b>.</p>`;
 }
 
 function first(s, model, own) {
   const now = both(model), tops = now.map((x) => most(x.shares.slice(0, LAST)));
   if (s.bet < 0) return {
-    goal: 'Guess which earlier word “of” takes the most from.',
+    goal: 'Pick the word you think “of” will use most.',
     board: look(cards(now)) + `<p>“of” can look back at every word before it. Which one will count most?</p><div class="row">${choices('bet', bets.map(([i, name]) => [String(i), name]))}</div>`,
     head: 'What can “of” tell us on its own?',
     copy: '<p>It’s the same word in the same place, so both sentences give “of” the same row of numbers. Yet the model has to end one with “fish” and the other with “money”.</p><p>“of” needs something from an earlier word.</p>' };
@@ -98,13 +101,14 @@ function second(s, model) {
     head: 'Now the two rows differ.',
     copy: '<p>What a word hands over is its <b>value</b>. “of” takes a large part of one value and a small part of another, and adds them to its own numbers.</p><p>That mix is all the model has when it chooses the next word.</p>' };
   const now = both(model, s.cut), { same, kept } = findings(model), other = s.other, moved = now.findIndex((x, i) => x.word !== whole[i].word);
-  const board = look(links(now, s) + cards(now, { mix: true })) + (other ? go('step', '2', 'What does a link prove?') : '');
+  const board = look((s.back ? links(now, s) : '') + cards(now, { mix: true, cut: s.cut })) +
+    (!s.back ? `<div data-after-reading>${go('cut',String(PLACE),'Let it see the place again')}</div>` : other ? go('step', '2', 'What does a link prove?') : '');
   if (s.cut === PLACE) return { board,
-    goal: s.back ? 'Give the link back or cut another word.' : 'Compare the two rows of numbers. Then select “river / city” again to give the link back.',
+    goal: s.back ? 'Select “place” again to restore the link, or try a different word.' : 'Compare the endings without “river” and “city”. Then let the model see those words again.',
     head: `Now both say ${said(same)}.`,
     copy: `<p>${s.back ? '' : s.guess === 'same' ? 'You expected the same answer. ' : 'You expected two answers. '}Without the place, “of” collects exactly the same from both sentences. The same numbers give the same answer.</p><p>${kept < 0 ? 'Neither sentence keeps its ending.' : `The ${pair[1 - kept]} sentence lost its ending. The ${pair[kept]} sentence kept it, although its link is cut too.`}</p>` };
   if (s.cut < 0) return { board,
-    goal: other ? 'Try another word, or go on.' : 'Now cut a different word. Does either ending change?',
+    goal: other ? 'Try another word, or go on.' : 'Block a different word. Does either ending change?',
     head: 'The link is back, and so are both endings.',
     copy: '<p>No weight changed. You only decided what “of” could look at in these two sentences.</p><p>Was it the place, or does any cut break the answer?</p>' };
   return { board,

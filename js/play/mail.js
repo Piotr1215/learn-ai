@@ -229,11 +229,12 @@ function peek({ seen, looks }) {
     if (!/\p{L}/u.test(word)) return `<li class="sign">${name}</li>`;
     const hint = i===strongest ? '<span class="sr">, most attention</span>' : '';
     return `<li${i===seen.length-1 ? ' class="end"' : ''}><b>${name}</b>${hint}<i aria-hidden="true" style="--look:${Math.round(100 * looks[i])}%"></i></li>`;
-  }).join('')}</ul><p class="sub">The bars show how much “a” takes from each word. It takes most from <b>${escape(seen[strongest])}</b>.</p>`;
+  }).join('')}</ul><p class="sub">The bars show how much “a” takes from each word. It takes most from <b>“${escape(seen[strongest])}”</b>.</p>`;
 }
 // What went in, which weights read it, and what came out. The part that changed since the row above is marked.
-const trail = rows => `<table class="trail"><thead><tr><th scope="col">Message</th><th scope="col">Weights</th><th scope="col">It writes</th></tr></thead><tbody>${rows.map((row, i) =>
+const trail = rows => `<table class="trail"><thead><tr><th scope="col">Message</th><th scope="col">Practice</th><th scope="col">Guess</th></tr></thead><tbody>${rows.map((row, i) =>
   `<tr>${row.map((cell, k) => `<td>${i && k < 2 && cell !== rows[i - 1][k] ? `<mark>${cell}</mark>` : k === 2 ? `<b>${cell}</b>` : cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const afterText = (...args) => `<div data-after-reading>${go(...args)}</div>`;
 const quoted = word => `“${escape(word)}”`;
 
 function train(s, common) {
@@ -245,7 +246,7 @@ function train(s, common) {
       board: look(trail([[tidy(0), 'Before training', quoted(writes(0, 0).word)]]) +
         `<p>Two of the ten practice messages</p><ul class="drill">${examples[0]}${examples.at(-1)}</ul>
         <details><summary><b>See the other eight</b></summary><ul class="drill">${examples.slice(1,-1).join('')}</ul></details>`) +
-        go('train', 'ten', 'Train on ten messages'),
+        afterText('train', 'ten', 'Train on ten messages'),
       head: 'Can it learn where to look?',
       copy: '<p>Each example ends with the item to send. Nobody marks which word to look at. We’ve kept every message that pairs a mug with a lid out of training.</p>' };
   }
@@ -255,7 +256,7 @@ function train(s, common) {
       [[tidy(0), 'Before training', quoted(writes(0, 0).word)], [tidy(0), 'After training', quoted(writes(1, 0).word)]];
     return { ...common, hint,
       goal: s.other ? 'Keep the lid broken. Change the order of the words and see if it still sends a lid.' : 'Swap the mug and the lid. What will the same model send?',
-      board: look(trail(rows)+peek(writes(1,i))) + (s.other ? go('around', 'yes', 'Try “Not the mug, the lid broke”') : go('send', '1', 'Swap the mug and lid')),
+      board: look(trail(rows)+peek(writes(1,i))) + (s.other ? afterText('around', 'yes', 'Try “Not the mug, the lid broke”') : afterText('send', '1', 'Swap the mug and lid')),
       head: s.other ? 'It sends a lid with the same weights.' : 'Training changed the answer.',
       copy: s.other ? '<p>It got both right. But in all ten practice messages, the broken thing came second. What if it just learned to look at the second word?</p>' :
         '<p>The model now sends a mug. To write the next word, it can use earlier words in the message. Here it looks back from “a” to “mug”.</p>' };
@@ -265,7 +266,7 @@ function train(s, common) {
     [[tidy(1), 'One order', quoted(writes(1,1).word)], [tidy(1,true), 'One order', quoted(wrong.word)]];
   return { ...common, done, hint,
     goal: done ? 'Compare which word gets the longest bar with the item the model sends.' : 'Train from the same start, this time with every example written both ways.',
-    board: look(trail(rows)+peek(now)) + (done ? '' : go('train', 'both', 'Train on both word orders')),
+    board: look(trail(rows)+peek(now)) + (done ? '' : afterText('train', 'both', 'Train on both word orders')),
     head: done ? 'Now it finds the lid in either position.' : `The lid still broke. It sends a ${escape(wrong.word)}.`,
     copy: done ? '<p>A <b>transformer</b> learns which other words to use for a prediction. With both orders in its examples, it can use the word “lid” even when it comes later.</p><p>We tested the same message both times. Training changed where the model looked.</p>' :
       '<p>It still looks most at the second word. Now that word is “the”. The shortcut worked for every example it saw. Can different practice help it find the broken thing?</p>' };

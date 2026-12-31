@@ -168,6 +168,14 @@ async function playAt(browser, width, height, colorScheme) {
           const line = page.locator(selector);
           assert(await line.isVisible() && (await line.innerText()).trim(), `Missing instructions at ${selector}`);
         }
+        if(slug==='attention' && await page.locator('.look-words').count()) {
+          const widths=await page.locator('.look-words .chance-bar').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().width));
+          assert(widths.length===18 && Math.max(...widths)-Math.min(...widths)<1,'Every word uses the same scale for both attention bars');
+        }
+        if(slug==='transformer' && await page.locator('.trail').count()) {
+          const whole=await page.locator('.trail th').evaluateAll(nodes=>nodes.every(el=>el.clientHeight<parseFloat(getComputedStyle(el).lineHeight)*2));
+          assert(whole,'Headers fit on one line');
+        }
         if (slug==='exam' && await page.locator('.exam-options').count()) {
           const order = width<=980 ? '.task .copy + .exam-options' : '.artboard > .exam-options';
           assert(await page.locator(order).isVisible(), 'The learner sees the explanation before the next choice on a phone');
