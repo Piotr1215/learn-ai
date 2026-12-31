@@ -8,10 +8,10 @@ export const rows = {
   job: 'arrange a night sky of words',
   name: 'Embeddings',
   title: 'Embeddings: a place for every word',
-  question: 'Can a kitten borrow a cat’s path?',
-  where: [`In lesson ${numberOf('counting')}, a kitten stood beside the path of a cat and couldn’t use it. “The cat drinks milk” left tracks. “The kitten drinks” led nowhere. How could a model use what it learnt about cats to predict what kittens drink?`],
+  question: 'Can a kitten borrow what we learned about cats?',
+  where: [`In lesson ${numberOf('counting')}, we had counts for “cat is” and none for “kitten is”. How could a model use what it learnt about cats to help with kittens?`],
   idea: ['Imagine a sky in which every word is a star. At first the stars hang anywhere. What would have to happen so that “kitten” moves to “cat”, if nobody may tell the sky what the words mean?'],
-  task: 'Put words on a map by finding pairs that fit the same sentence. Can the kitten borrow a path from the cat?',
+  task: 'Put words on a map by finding pairs that fit the same sentence. Can the model use what it learned about cats?',
   done: 'You arranged a sky by filling gaps. It helped the kitten, it put opposites side by side, and it had only one place for a word with two meanings.',
   short: 'Every piece has its own row of numbers. Pieces that are used in a similar way have similar rows.',
   happened: [

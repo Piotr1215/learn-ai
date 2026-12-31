@@ -129,24 +129,27 @@ print(len(text), "pieces:", text)`,
     why: "This version learns its joins from one sentence. A tokenizer such as Qwen’s learns from a large collection, then applies the same joins to new text.",
   },
   counting: {
-    full: {"title": "Build a next-word table from the shop's notes.", "try": "Try --copies 4 --width 2 to separate the cat from the pickup message.", "dependencies": []},
-    title: "A sheet that counts",
-    try: "Add the note \"the kitten drinks milk\". Which rows change? Does the row for “cat” learn anything from it?",
-    from: "In the exercise you trod paths through the snow. Here `counts` holds how deep each path is.",
-    swap: ["\"the bus drinks diesel\"]", "\"the bus drinks diesel\",\n         \"the kitten drinks milk\"]"],
-    code: `notes = ["the cat drinks milk", "the bus drinks diesel",
-         "the bus drinks diesel"]
+    full: {"title": "Count the endings in the five animal lines.", "try": "Try --width 2 to separate the cat and dog counts.", "dependencies": []},
+    title: "Which words get their own count?",
+    try: "Change width from 1 to 2. Compare the count for each animal and see what happens to the kitten.",
+    from: "The counter reads the last `width` words before the ending. The file here has two cat lines and three dog lines.",
+    swap: ["width = 1", "width = 2"],
+    code: `width = 1
+lines = ["the cat is purring"] * 2
+lines += ["the dog is barking"] * 3
 counts = {}
-for note in notes:
-    words = note.split()
-    for word, following in zip(words, words[1:]):
-        row = counts.setdefault(word, {})
-        row[following] = row.get(following, 0) + 1
+for line in lines:
+    words = line.split()
+    key = " ".join(words[-width-1:-1])
+    row = counts.setdefault(key, {})
+    ending = words[-1]
+    row[ending] = row.get(ending, 0) + 1
 
-for word in ["drinks", "cat", "kitten"]:
-    row = counts.get(word, {})
-    print(word, sorted(row.items()) if row else "no idea")`,
-    why: "The sheet looks back one word. Real counting models used longer groups of words and saved a little chance for pairs they had never seen. Neither tells them that a kitten is like a cat.",
+for animal in ["cat", "dog", "kitten"]:
+    words = ["the", animal, "is"]
+    key = " ".join(words[-width:])
+    print(animal, key, counts.get(key, "no count"))`,
+    why: "With one word, all three animals use the same row for “is”. Two words separate the cat and dog but leave the kitten without a count.",
   },
   neuron: {
     full: {"title": "Train a neuron on customer mail and watch the weights.", "try": "Try --drop cracked to see what a neuron makes of a word it has never practised.", "dependencies": []},

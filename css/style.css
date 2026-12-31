@@ -916,31 +916,35 @@ button.wordstar:hover{border-color:#F3D266}
 @keyframes glide{from{left:var(--u);top:var(--v)}}
 @keyframes knot{from{opacity:0}}
 }
-/* Footpaths in the snow, seen from above. A path gets wider with every walk, and a figure follows it. */
-.snowfield{position:relative;width:100%;max-width:34em;aspect-ratio:100/70;margin:0 auto;background:#EAF1F7;border:1px solid #C3D2DF;border-radius:.6em;overflow:hidden}
-.onstage .snowfield{max-width:22em}
-.figure>*{translate:0 -4px}
-.snowfield>svg{position:absolute;inset:0;width:100%;height:100%}
-.trodden{fill:none;stroke:#A9BED0;stroke-linecap:round}
-.footprints{fill:none;stroke:#6F8AA3;stroke-dasharray:.9 1.5;stroke-linecap:butt}
-.unseen{fill:#C7D5E1}
-.hiker{offset-path:var(--way);offset-rotate:0deg;offset-distance:100%}
-.signpost{position:absolute;transform:translate(-50%,-50%);min-height:0;padding:.3em .55em;background:#8A5F3C;border:2px solid #5E3E26;border-radius:.25em;color:#FFF8EA;font:600 .95em/1.15 var(--sans,inherit);text-align:center;white-space:nowrap}
-button.signpost{cursor:pointer;min-height:2.6em}
-button.signpost:hover{background:#74502F}
-.signpost small{display:block;font-size:.72em;font-weight:400;opacity:.9}
-.signpost.here{box-shadow:0 0 0 .3em #F3D266}
-.signpost.bare{background:#FBF6E9;color:#4A311E;border-style:dashed}
-.walknote{margin:0 auto .7em;font-size:1.15em;text-align:center}
-.walked{display:flex;flex-wrap:wrap;gap:.3em 1.4em;justify-content:center;margin-top:.7em}
-.walked p{margin:0;padding-left:.7em;border-left:.3em solid var(--who)}
-@media(max-width:36rem){.figure>*{translate:0 -6px}
-.signpost{font-size:.8em;padding:.25em .4em}}
+/* Each small mark is one occurrence in the file. The columns don't move. */
+.count-file{background:var(--slip);padding:.75em 1em;border:1px solid var(--edge);border-radius:.5em}
+.count-file p{font:700 1.2em/1.6 var(--serif)}
+.count-file b{color:var(--act)}
+.count-options{display:flex;flex-wrap:wrap;gap:.55em}
+.task>.count-options{margin-top:1em}
+.count-options button{flex:auto}
+.count-totals,.count-results{border-collapse:collapse;table-layout:fixed;width:100%;font-size:var(--sm)}
+:is(.count-totals,.count-results) :is(td,th){text-align:center;line-height:1.35;overflow-wrap:anywhere;padding:.6em .2em}
+:is(.count-totals,.count-results) th:first-child{text-align:left}
+:is(.count-totals,.count-results) :is(tbody,tr+tr){border-top:1px solid var(--edge)}
+.count-totals th:first-child{width:26%}
+.count-marks{display:inline-flex;vertical-align:middle;justify-content:flex-end;gap:.14em;padding:0 .45em .2em 0;min-width:2.5em}
+.count-marks i{display:block;width:.53em;height:1.15em;background:var(--act);border-radius:.14em}
+.count-totals tbody th{font-family:var(--serif);font-size:1.1em}
+.count-results tbody th{font-family:var(--serif)}
+.count-results .hit{font-weight:bold;color:var(--good)}
+.count-results .miss{font-weight:bold;color:var(--bad)}
+@media(max-width:600px){
+  .count-marks{gap:.15em;min-width:2em;padding-right:.3em}
+  .count-marks i{width:.42em}
+  .count-file p{font-size:1.08em}
+}
+.onstage .artboard:has(.count-totals) .look{gap:.5em}
 @media(prefers-reduced-motion:no-preference){
-.hiker{animation:hike var(--long) linear both}
-.trodden.fresh{animation:tread .9s ease-out}
-@keyframes hike{from{offset-distance:0%}to{offset-distance:100%}}
-@keyframes tread{from{stroke-width:0}}
+  .count-marks i{transform-origin:bottom;animation:tally .35s ease-out both}
+  .count-marks i:nth-child(2){animation-delay:.11s}
+  .count-marks i:nth-child(3){animation-delay:.22s}
+  @keyframes tally{from{transform:scaleY(0)}}
 }
 /* A table of weight changes with a strip of numbers along two edges */
 .strip-table{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;max-width:17em;margin:0 auto}

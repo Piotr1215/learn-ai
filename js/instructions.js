@@ -27,8 +27,8 @@ const jobs = {
     'Choose a weight to test. Two extra guesses will tell you which way it should move.'],
   exam: ['Find out whether the model can finish a question after practising sentences.',
     'Choose which pair of lines will tell you something new.'],
-  counting: ['Find out why a phone might suggest diesel for a cat.',
-    'Read “The cat drinks milk.” Starting at “the”, select each next word in order. Watch the route the phone can learn.'],
+  counting: ['Find out why counting the most common next word can still give a wrong answer.',
+    'Choose one line to repeat. The counter will use the most common ending after “is”.'],
   rows: ['See how a model might suggest a drink for a kitten after reading mostly about cats.',
     'Pick two words that fit “The … sleeps on the sofa.” Watch what happens to their distance in the picture.'],
   attention: ['Find the earlier word that helps a model decide who gets what.',
@@ -89,6 +89,7 @@ export const background = {
 };
 export const modelNow = slug => background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
   slug === 'rows' || slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :
+  slug === 'counting' ? 'You train it on the same lines as the counter.' :
   slug === 'exam' ? 'You test it, then train it on more examples.' :
   slug === 'loss' ? 'You train it on the dog sentence, then correct its guess for the cat.' :
   slug === 'model' ? 'You train it in this exercise.' : 'You train it at the end of this exercise.';

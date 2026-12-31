@@ -59,7 +59,7 @@ export const openProblem = {
   backpropagation: 'The cat sentence and the dog sentence share weights. A big correction for the cat might spoil the dog’s answer.',
   stride: 'We keep checking the same lines we train on. A good score there can hide a problem.',
   exam: '“The cat is” and “The dog is” both end in “is”. How did our model know to give them different endings?',
-  counting: 'Counting treats every word as a separate sign. A model needs a way to see that “cat” and “kitten” are alike.',
+  counting: 'There is a count for “cat is” and none for “kitten is”. Can a model use the cat examples to help with a kitten?',
   rows: 'Each word has its own numbers. The model still needs to decide which earlier words to use here.',
   attention: 'Our model shares out its attention in just one way at a time.',
   heads: 'Several heads can collect clues at once. The model can also work on those clues in stages.',
@@ -250,7 +250,8 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
       probes: (slug === 'neuron' ? [rows[0], rows[4]] : [rows[1], rows[3], rows[0], rows[2]]).map(probe) };
   }
   if (slug === 'exam') return animalTest();
-  if (['counting','rows','attention'].includes(slug)) return needsBanks(model) ? recipes.banks() : null;
+  if (slug === 'counting') return animalRecipe(slug,model,state?.first);
+  if (['rows','attention'].includes(slug)) return needsBanks(model) ? recipes.banks() : null;
   if (slug === 'stride') return animalRecipe(slug,model,state?.kept);
   if (Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;
   return null;

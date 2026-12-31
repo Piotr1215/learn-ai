@@ -7,6 +7,11 @@ const catProbe = () => ({ text: 'The cat is', target: 'purring' });
 
 export const rates={tiny:0.001,middle:0.1,large:1.5};
 export function animalRecipe(slug,model,selection) {
+  if (slug === 'counting') {
+    const prior=animalRecipe('stride');
+    const cards=prior.cards.flatMap((card,i)=>Array.from({length:i===Number(selection==='dog')?2:3},()=>({...card,words:[...card.words]})));
+    return {...prior,id:slug,rate:0.2,cards,words:['kitten']};
+  }
   if (slug === 'stride') {
     const dog=animalRecipe('dog');
     return {id:slug,method:'gradient',steps:20,rate:selection==='tiny'?rates.tiny:rates.middle,

@@ -1,4 +1,4 @@
 // Part 3. Sort the library, cut a sentence into pieces, count what follows. Each activity has its own file.
 export { library } from './collection.js';
 export { pieces } from './tokens.js';
-export { counting } from './footpaths.js';
+export { counting } from './counting.js';

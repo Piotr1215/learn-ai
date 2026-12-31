@@ -3,13 +3,6 @@
 import { turning } from '../js/play/history.js';
 import { history as timeline } from '../js/lessons/history.js';
 
-// Walk the note, try both kinds of extra boots, then the better memory and the new post.
-function counting(s) {
-  if (s.at === 0) return s.others ? ['step', '1'] : s.step < 3 ? ['post', ['cat', 'drinks', 'milk'][s.step]] : ['others', 'bus'];
-  if (s.at === 1) return !s.bet ? ['bet', 'milk'] : !s.sent.cat ? ['send', 'cat'] : s.sent.bus < 2 ? ['send', 'bus'] : ['step', '2'];
-  return s.at === 2 ? ['step', '3'] : ['guess', 'milk'];
-}
-
 // Collect, label the pages, clean the file, then answer the question about next month.
 function library(s) {
   if (s.at === 0) return !s.pulled ? ['fetch', ''] : s.running ? ['finish', ''] : ['sample', ''];
@@ -58,4 +51,4 @@ function lora(s) {
   return next ?? ['step', '2'];
 }
 
-export const ways = { library, history, lora, counting, rows, reading, whole };
+export const ways = { library, history, lora, rows, reading, whole };

@@ -62,7 +62,7 @@ function fill(s) {
 
 function borrow(s) {
   const board = (end) => look(night(s, { lit: ['cat', 'kitten'], ties: [pair(0)] }) + notes(['A note from the library', 'The cat drinks milk.'], ['Nobody has written this yet', `The kitten drinks ${end}`]));
-  const goal = 'In the snow, the kitten had no path of its own. Here it has a place beside the cat.';
+  const goal = 'The counter had no row for “kitten is”. Can we use the cat’s examples to help?';
   if (!s.guess) return { goal, board: board('…') + `<div class="row">${choice('guess', 'milk', 'milk')}${choice('guess', 'diesel', 'diesel')}${choice('guess', 'none', 'nothing, no note says it')}</div>`,
     hint: 'No note says what kittens drink', head: 'What will a model with this sky write?', copy: '<p>It learns from the note about the cat. Then it has to go on from “kitten”.</p>' };
   return { goal, board: board('<mark>milk</mark>.') + go('step', '2', 'Read the next note'), hint: 'What’s learned for one star helps its neighbour', head: 'The kitten drinks milk.',
