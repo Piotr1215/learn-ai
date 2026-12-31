@@ -1,0 +1,39 @@
+name: bench
+# Times the wide model in real browsers. Only on bench/ branches.
+on:
+  push:
+    branches: ['bench/*']
+permissions:
+  contents: read
+jobs:
+  browsers:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        browser: [chrome, firefox, webkit]
+        part: [speed, lessons]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      BROWSER: ${{ matrix.browser }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: matrix.browser != 'chrome'
+        run: npx playwright-core install --with-deps "$BROWSER"
+      - if: matrix.browser == 'chrome' && matrix.part == 'speed'
+        run: for w in 16 80 168 272; do node bench/run.mjs $w; done
+      - run: node bench/browser.mjs "$BROWSER" "$PART"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bench-${{ matrix.os }}-${{ matrix.browser }}-${{ matrix.part }}
+          path: bench-result.txt
+          retention-days: 5

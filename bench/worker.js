@@ -1,0 +1,10 @@
+import { chain } from './chain.js'; import { wide } from './simd.js'; import { lessons, sentence, ending, vocab } from '../js/tiny.js';
+const get = async (n) => (await fetch(`../data/${n}.json`)).json();
+export async function speed(bytes, S, room = 256) { // eight whole sentences a step, 80 guesses
+  const words = [...vocab, ...Array.from({ length: 130 }, (_, i) => 'w' + i)], cards = lessons.map((x) => ({ words: [...sentence(x.place, x.mood), ending(x.place)].map((w) => words.indexOf(w)) })), t0 = performance.now(), m = await wide(bytes, { S, words, room }), made = performance.now() - t0;
+  const batch = (i) => Array.from({ length: 8 }, (_, b) => cards[(i * 8 + b) % 24]); for (let i = 0; i < 3; i++) m.step(batch(i)); const times = []; const t = performance.now(); let i = 3; while (i < 203 && (performance.now() - t < 2500 || i < 8)) { const s = performance.now(); m.step(batch(i++)); times.push(performance.now() - s); } const each = (performance.now() - t) / times.length;
+  const q = performance.now(); for (let k = 0; k < 10; k++) m.ask(cards[k].words.slice(0, 10)); const ask = (performance.now() - q) / 10;
+  while (m.steps < 210 && S <= 272) m.step(batch(m.steps)); let hash = 2166136261; const bits = new Uint32Array(m.weights.buffer, m.weights.byteOffset, m.weights.length); for (let k = 0; k < bits.length; k++) { hash ^= bits[k]; hash = Math.imul(hash, 16777619); }
+  return { S, weights: m.count(), step: each, ask, made, memory: m.memory.buffer.byteLength, hash: S <= 272 ? (hash >>> 0).toString(16) : null }; }
+export async function work({ kind, S, ...rest }) { const bytes = await (await fetch('./kernel.wasm')).arrayBuffer(); if (kind === 'speed') return speed(bytes, S); return chain(bytes, { S, ...rest, data: { voices: await get('voices'), tram: await get('tram'), inbox: await get('inbox') } }); }
+if (typeof document === 'undefined') onmessage = async ({ data }) => { try { postMessage({ ok: await work(data) }); } catch (e) { postMessage({ error: String(e?.stack ?? e) }); } };

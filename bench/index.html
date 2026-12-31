@@ -1,0 +1,6 @@
+<!doctype html><title>bench</title><p id=p>bench</p><script type="module">
+import { work } from './worker.js';
+window.here = work;
+window.away = (job) => new Promise((yes, no) => { const w = new Worker('./worker.js', { type: 'module' }); let gap = 0, was = performance.now(), on = true; const f = (t) => { gap = Math.max(gap, performance.now() - was); was = performance.now(); p.textContent = t; if (on) requestAnimationFrame(f); }; requestAnimationFrame(f); w.onmessage = ({ data }) => { on = false; w.terminate(); data.error ? no(Error(data.error)) : yes({ ...data.ok, frame: gap }); }; w.onerror = (e) => { on = false; no(Error(e.message)); }; w.postMessage(job); });
+window.ready = true;
+</script>

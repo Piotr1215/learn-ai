@@ -47,7 +47,7 @@ export const dice = (seed) => {
 };
 const chance = (roll) => (roll() + roll() + roll() + roll() - 2) * 0.3;
 
-export const SIZE = 16; // how many numbers stand for one word
+export const SIZE = globalThis.WIDTH ?? 16; // how many numbers stand for one word
 export const LONGEST = 11;
 
 // word: what a word means. place: where it stands. ask, offer and give: looking back. say: from meaning to the next word.

@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs'; import * as T from '../js/tiny.js'; import * as X from './exact.js'; import { wide } from './simd.js';
+const V = T.vocab.length, a = T.create(5), b = T.create(5), one = (m) => ({ words: m.cards[Math.floor(m.roll() * m.cards.length)], from: 1 + Math.floor(m.roll() * 3) });
+const t0 = performance.now(); for (let i = 0; i < 60; i++) T.step(a, 8, 0.01, one); const t1 = performance.now(); for (let i = 0; i < 60; i++) X.step(b, 8, 0.01, one); const t2 = performance.now();
+let same = true; for (const p of ['weights', 'speed', 'size']) for (const n of Object.keys(a[p])) for (let i = 0; i < a[p][n].length; i++) if (!Object.is(a[p][n][i], b[p][n][i])) same = false;
+console.log(`width ${T.SIZE}, ${T.count(a)} weights: now ${((t1 - t0) / 60).toFixed(2)} ms a step, exact.js ${((t2 - t1) / 60).toFixed(2)} ms, same to the last bit: ${same}`);
+const bytes = readFileSync(new URL('./kernel.wasm', import.meta.url)), S = T.SIZE; if (S % 8 === 0) {
+  const c = T.create(5), k = await wide(bytes, { S, words: T.vocab, room: V, plain: true }), vp = k.vp; for (const n of ['word', 'place', 'ask', 'offer', 'give']) k.weights.set(c.weights[n], k.from[n]); for (let s = 0; s < S; s++) for (let j = 0; j < V; j++) k.weights[k.from.say + s * vp + j] = c.weights.say[s * V + j];
+  const deck = Array.from({ length: 20 }, () => Array.from({ length: 8 }, () => one(c))); for (const cards of deck) { let i = 0; T.step(c, 8, 0.01, () => cards[i++]); k.step(cards.map(({ words, from }) => ({ words: T.numbers(words), from }))); }
+  let worst = 0; for (const n of ['word', 'place', 'ask', 'offer', 'give']) for (let i = 0; i < c.weights[n].length; i++) worst = Math.max(worst, Math.abs(c.weights[n][i] - k.weights[k.from[n] + i])); for (let s = 0; s < S; s++) for (let j = 0; j < V; j++) worst = Math.max(worst, Math.abs(c.weights.say[s * V + j] - k.weights[k.from.say + s * vp + j]));
+  console.log(`  WebAssembly after 20 steps, biggest difference from the page's own sums: ${worst.toExponential(1)}`); }
