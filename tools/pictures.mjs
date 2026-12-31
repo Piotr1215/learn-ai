@@ -69,6 +69,13 @@ try {
       await page.locator('.exercise-progress progress').waitFor({state:'detached'});
       await save();
     }
+    if (!view && slug==='model') {
+      if (!await page.locator('.model-section').evaluate(el=>el.open)) await page.locator('.model-section > summary').click();
+      await page.locator('.try-line').waitFor();
+      await save('.try-line');
+      await page.locator('.gap-trial > summary').click();
+      await save('.gap-trial');
+    }
     const train = page.locator('[data-go=teach]');
     if (!view && await train.count()) {
       await train.click();
@@ -80,6 +87,8 @@ try {
       }
       await save('.model-section');
       if(slug==='rows') {
+        await page.locator('[data-show-map]').click();
+        await page.screenshot({path:join(folder,`${width}-map.png`)});
         await save('.try-line');
         await page.locator('[data-twinkle="1-1"]').click();
         await save('.try-line');

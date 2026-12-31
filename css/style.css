@@ -2132,7 +2132,7 @@ main>[role=status]{animation:show-late .01s 2s both}
    bars below measure the chance of the ending before and after practice. */
 .try-line .other-words,.try-line .gap-trial,.train-size{margin:.65em 0;max-width:100%;border-top:1px solid var(--line)}
 .train-size label,.gap-trial label,.teach-choices label{display:flex;flex-direction:column;min-width:0;font:700 var(--sm)/1.3 Lato,Arial,sans-serif}
-.train-size select,.gap-trial select,.teach-choices select{max-width:100%;width:100%;min-height:48px;color:var(--fg);background:var(--bg);border:1.5px solid var(--edge);border-radius:10px;font:400 1.05rem/1.3 Lato,Arial,sans-serif;padding:.5em .7em}
+.train-size select,.gap-trial select,.teach-choices select,.word-maps select{max-width:100%;width:100%;min-height:48px;color:var(--fg);background:var(--bg);border:1.5px solid var(--edge);border-radius:10px;font:400 1.05rem/1.3 Lato,Arial,sans-serif;padding:.5em .7em}
 .train-size label,.gap-trial label{max-width:19em;margin:.55em 0}
 .gap-line{padding:.5em .75em;background:var(--slip);border-radius:10px}
 .gap-line strong{display:inline-block;margin-left:.5em;font-size:var(--sm);color:var(--good)}
@@ -2157,7 +2157,12 @@ main>[role=status]{animation:show-late .01s 2s both}
 .star-list .test-star[aria-pressed=true]::before{color:inherit}
 .star-list .test-star:focus-visible{outline-color:white}
 .star-network>strong{position:relative;place-self:center;background:#aee5d0;color:#102134;border-color:#aee5d0;font-family:var(--serif)}
+.star-network>strong:has(small){flex-direction:column;gap:0;line-height:1.15;padding:.5em .4em}
+.star-network>strong small{font:400 .85rem/1.2 Lato,Arial,sans-serif}
+.star-network>strong span{margin:.12em 0;line-height:1}
 .try-line .practice-guess .model-line{margin:.55em 0}
+.try-line .word-maps{display:block;max-width:23em;margin:0 0 .75em}
+.try-line .word-maps select{width:100%;margin-top:.25em}
 .try-line .practice-source{margin:.55em 0 .8em;max-width:100%}
 .changed-example{padding:.75em 1em;border-left:4px solid var(--act);margin-bottom:1em;border-radius:4px;background:var(--card)}
 .changed-example .choice{margin:.4em 0 .4em .25em}

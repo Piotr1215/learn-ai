@@ -12,8 +12,8 @@ import { morph } from './morph.js';
 import { ModelHistory } from './model-history.js';
 import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path.js';
 import { roundResult, rowResult, practiceLines } from './model-report.js';
-import { sizePicker, missedExamples } from './practice.js';
-import { prepare, packBytes, unpackBytes } from './shared-model.js';
+import { sizePicker, missedExamples, pathsFor } from './practice.js';
+import { prepare, packBytes, unpackBytes, encode } from './shared-model.js';
 import { mountInspector, modelSection, working, showProgress } from './tlm.js';
 import { purpose, instruction, background, modelNow } from './instructions.js';
 import { factsPage, findFacts, helpContext, helpPage, connectHelp } from './learning-help.js';
@@ -156,9 +156,11 @@ function sessionReport(view, round, recipe) {
     const earlier = round.recipe.id === 'extra' && book.rounds.slice(0,book.rounds.indexOf(round)).findLast(r=>!r.recipe.personal);
     const since = earlier && earlier.slug === slug ? earlier.before : undefined;
     const latest=book.last(), selected=latest.slug===slug && latest.recipe.personal ? latest : round;
+    const map=selected===latest && !missedExamples(book.rounds).length && pathsFor(slug,selected.after,
+      selected.recipe.probes[0].tokens ?? encode(selected.recipe.probes[0].text));
     return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
       ${selected===latest && missedExamples(book.rounds).length?'<p>An answer you taught has changed. You can try it again below.</p>':''}
-      <button type="button" class="primary view-model" data-go="model" data-inside="${selected.after.round}">View my model <span aria-hidden="true">↓</span></button>
+      <button type="button" class="primary view-model" data-go="model" data-inside="${selected.after.round}"${map?' data-show-map':''}>View my model${map?' on the word map':''} <span aria-hidden="true">↓</span></button>
       ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo this training</button>` :
         `<p class="sub">This is an earlier result. New training continues from your latest model.</p>`}</section>`;
   }
@@ -275,10 +277,9 @@ function showModel(end) {
     body.textContent = 'You haven’t trained your model in this lesson yet. Finish the exercise, then train on its examples.';
     return;
   }
-  if (!body.childElementCount) leaveInspector = mountInspector(body,book,null,say,erase=>{ forget(erase); drawActivity(); });
-  else if (end === undefined && shownRound === book.rounds[target]) return;
+  if (!body.childElementCount) leaveInspector = mountInspector(body,book,null,say,erase=>{ forget(erase); drawActivity(); },target);
+  else if (end !== undefined || shownRound !== book.rounds[target]) leaveInspector.show(target);
   shownRound = book.rounds[target];
-  leaveInspector.show(target);
 }
 
 // A play file can inspect a detached copy. Give it the same starting
@@ -645,8 +646,9 @@ document.addEventListener('click', (event) => {
   } else if (go === 'model') {
     showModel(Number(button.dataset.inside)-1);
     const bar = $('.model-section');
-    $('summary',bar).focus({preventScroll:true});
-    bar.scrollIntoView();
+    const map=button.hasAttribute('data-show-map') && $('.star-network',bar) && $('.try-line h2',bar);
+    (map || $('summary',bar)).focus({preventScroll:true});
+    (map || bar).scrollIntoView({block:'start'});
   } else if ('cancelTraining' in button.dataset) book.cancel();
   else if (['undo', 'redo', 'previous', 'forward', 'visit', 'restart'].includes(go)) {
     if (book.busy) return;

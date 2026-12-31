@@ -9,7 +9,7 @@ import { ask, encode, pack, start, teach, widthOf, sizes } from '../js/shared-mo
 import { count } from '../js/tiny.js';
 import { fullRecipe, exerciseRecipe } from '../js/model-path.js';
 import { feedbackRecipe, compareGap, complete, equal } from '../js/personal.js';
-import { pathsFor, practiceView, targets, gapView, missedExamples } from '../js/practice.js';
+import { pathsFor, practiceView, targets, gapView, missedExamples, wordMaps } from '../js/practice.js';
 import { inspector } from '../js/tlm.js';
 import { promptText } from '../js/word-picker.js';
 import { network, layer, pairs } from '../js/play/mail.js';
@@ -86,6 +86,13 @@ test('a learner can make a new line on the map, change the answer and restore th
   assert.match(report,/A line it never practised/);
   assert.match(report,/transfer-test[^]*The kitten drinks/);
   assert.match(report,/Its answer changed from “milk” to “water”/);
+  assert.match(report,/class="star-network"[^]*?<small>Was milk<[/]small>[^]*?water<[/]strong>/);
+  assert(report.indexOf('A line it never practised')<report.indexOf('Chance of “water”'));
+  let open;
+  const light=inspector(again,{},null,draw=>{open=draw;return '';});
+  assert.match(light,/data-view="end"/);
+  assert.doesNotMatch(light,/Which numbers changed/);
+  assert.match(open(),/Which numbers changed/);
   assert.match(report,/Chance of “water”/);
   assert.match(report,/data-undo-example/);
   assert.match(report,/kitten in the car drinks <mark>water/);
@@ -171,6 +178,44 @@ test('an unfinished personal example cannot replace the last saved answer',async
   const stored=new ModelHistory(tab,cache);
   await stored.ready;
   assert.deepEqual(pack(stored.model),kept);
+});
+
+test('the TLM page uses the latest weights when testing an older map',async()=>{
+  const book=new ModelHistory(store(),arrays()), back={href:'#neuron-try',label:'Back to the lesson'};
+  await book.train('rows','Embeddings',rowRecipe(book.model));
+  await book.train('neuron','Artificial neuron',fullRecipe('neuron',{model:book.model}));
+  const current=pack(book.model);
+  const maps=wordMaps(book.rounds);
+  assert.deepEqual([...maps.keys()],['rows','neuron']);
+  assert.deepEqual(maps.get('rows').map.tokens,encode('The kitten drinks'));
+  const tokens=encode(unseen);
+  const view=inspector(book,{map:'rows',text:unseen,tokens},back);
+  assert.match(view,/data-word-map[^]*value="rows" selected>Animals and places/);
+  assert.match(view,/Latest model · after Artificial neuron/);
+  assert(view.includes(`${unseen} <mark>${ask(book.model,tokens).word}</mark>`));
+  assert.doesNotMatch(view,/value="\d+"[^>]*>send a mug/);
+  assert.deepEqual(pack(book.model),current);
+  assert(!inspector(book,{}).includes('data-word-map'),'a lesson stays on its own example');
+  assert(!inspector(book,{end:0},back).includes('data-word-map'),'a saved version is read-only');
+  assert.match(inspector(book,{end:0},back),/data-latest/);
+  const a=await book.train('rows','Your example',feedbackRecipe(book.model,tokens,['water']));
+  assert.equal(a.slug,'rows');
+  assert.equal(ask(a.after,tokens).word,'water');
+  const mail='My mug is snapped and broken.';
+  const reply=inspector(book,{map:'neuron',tokens:encode(mail),text:mail},back);
+  assert.match(reply,/data-word-map[^]*value="neuron" selected>Damage to a mug/);
+  assert.match(reply,/data-ending[^]*>send a mug<[/]option>/);
+  assert.deepEqual(targets(book.rounds,true,undefined,'neuron'),[encode('send a mug'),encode('no mug')]);
+  assert(await book.undo());
+  assert.deepEqual(pack(book.model),current);
+});
+
+test('older sessions get a fresh tab with no copy of their training in it',async()=>{
+  const book=new ModelHistory(store(),arrays());
+  book.initial=start(undefined,{width:16});
+  await book.train('model','Model weights',exerciseRecipe(book.model,'train',{drinks,at:1}));
+  assert.match(inspector(book,{}),/earlier, smaller model[^]*href="#model-try" target="_blank" rel="noopener"/);
+  assert.equal(widthOf(book.model),16);
 });
 
 test('the gap comparison scores every word from the gap through the end, with no change to the model',()=>{
