@@ -50,6 +50,19 @@ function inspect({ first, stage, exercise = true }) {
     if (q('#terms')?.textContent !== 'Concepts you will learn' || !q('.new-words dt') || !q('.new-words + .paper')) problems.push('Missing concepts above the exercise');
     if (q('.new-words')?.getBoundingClientRect().top < q('header').getBoundingClientRect().bottom - 1) problems.push('Header covers the concepts');
   }
+  // Check real line starts, including the text node after the concept.
+  // Comparing span boxes alone can miss a line wrapping under its label.
+  if (exercise && q('#try .concept')) {
+    const rows = [q('#try').lastChild, ...document.querySelectorAll('.goal p > span')];
+    const starts = rows.map(node => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].filter(r => r.width > 0).map(r => r.left);
+    });
+    const across = !stage || innerWidth < 981;
+    if (starts.some(line => !line.length || line.some(x => Math.abs(x - (across ? starts[0][0] : line[0])) > 1)))
+      problems.push('Exercise text does not align with the title or wraps under a label');
+  }
   // Compare ordinary text and symbols with their nearest solid surface. Pictures,
   // overlays and mixed backgrounds still need a visual check.
   function luminance(rgb) {
