@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { start, teach, pack } from '../js/shared-model.js';
-import { exerciseRecipe } from '../js/model-path.js';
+import { exerciseRecipe, openProblem } from '../js/model-path.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { background } from '../js/instructions.js';
@@ -217,6 +217,17 @@ async function playAt(browser, width, height, colorScheme) {
               }
             }
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
+            if (lesson.optional) {
+              assert.equal(await page.locator('.next-problem p').nth(1).textContent(),openProblem[slug],slug+' continues from this experiment');
+              if (lesson.part !== course[number].part)
+                assert.match(await page.locator('.next-problem .measure-caption').innerText(),/Next stage/);
+            }
+            if (slug==='scale') {
+              const lines=page.locator('.exercise-model .training-check');
+              assert.match(await lines.innerText(),/red coat/);
+              assert.match(await lines.innerText(),/blue key/);
+              assert(await lines.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'training comparison fits');
+            }
             if(placeTraining) {
               assert.equal(await page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1')),placeTraining,'Blocking a link changes no weight');
               assert(await page.locator('.model-section').evaluate(el=>el.open));

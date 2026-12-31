@@ -5,6 +5,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { PLAN, bill, jobs, lossAt, scale, waiting } from '../js/play/plan.js';
 import { course } from '../js/course.js';
+import { fullRecipe } from '../js/model-path.js';
+import { roundResult } from '../js/model-report.js';
+import { start, teach, ask } from '../js/shared-model.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const data = { 'more-text': load('more-text') }, { sizes } = data['more-text'];
@@ -91,4 +94,20 @@ test('the run uses the same fixed-size model, training budget and pinned input f
     assert.equal(createHash('sha256').update(bytes).digest('hex'),hash);
   }
   assert.ok(d.sizes.every(size=>size.runs.length===3));
+});
+
+test('the recorded runs hand over to the reader’s actual notes and never invent an earlier animal lesson',()=>{
+  const ready=view(...two,['plan','notes']);
+  assert.match(ready.why,/red coat.*blue key/i);
+  const recipe=fullRecipe('scale',{model:start(),state:{plan:'notes'}});
+  const first=teach(start(),recipe);
+  const html=roundResult({slug:'scale',recipe,before:first.before,after:first.model});
+  assert.match(html,/The red coat goes on the/);
+  assert.match(html,/The blue key goes on the/);
+  assert.doesNotMatch(html,/The dog is|The cat is|earlier lines/i);
+  const wrong=roundResult({slug:'scale',recipe,before:first.before,after:first.before});
+  const mistakes=recipe.probes.filter(p=>ask(first.before,p.text).word!==p.target);
+  assert.ok(mistakes.length);
+  for(const probe of mistakes) assert.ok(wrong.includes('expected '+probe.target));
+  assert.doesNotMatch(wrong,/Both new endings fit/);
 });

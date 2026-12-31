@@ -28,6 +28,9 @@ test('the three drafts are recorded, and the steps stay hidden until they are in
 
 test('the late copy wins on its own notes and loses on new ones', () => {
   const [early, late] = copies;
+  assert.match(view(...two).copy,/loss/i);
+  assert.match(view(...two).copy,/lower|smaller/i);
+  assert.doesNotMatch(view(...two).board,/lower loss|higher loss/i);
   assert.ok(surprise(growing, late, 'practice') < surprise(growing, early, 'practice') / 5);
   assert.ok(surprise(growing, late, 'new') > surprise(growing, early, 'new'));
   assert.equal(surprise(growing, early, 'new'), Math.min(...growing.moments.map((m) => m.loss)));

@@ -306,9 +306,9 @@ function drawActivity() {
   const onward = next ? `<a class="choice" href="#${next.slug}">Next lesson →</a>` : '';
   const report = sessionReport(view,current,recipe);
   const ready = view.done && !recipe;
-  const endStage = open.last && next;
+  const endStage = next && next.part !== open.part;
   const heading = endStage ? `Next stage · ${parts[next.part].title}` : 'The next problem';
-  const problem = endStage ? parts[open.part].transition : openProblem[open.parent ?? open.slug];
+  const problem = endStage && !open.optional ? parts[open.part].transition : openProblem[open.slug];
   if (current && ready) {
     $('.instructions-now').textContent = open.slug==='rows' ?
       'Try the numbers for “cat” and “bus”. Does the same line still get the same answer?' :

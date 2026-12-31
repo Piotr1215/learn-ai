@@ -1771,6 +1771,15 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
 .exercise-model .view-model{gap:.5em;margin-inline-end:.65em;margin-top:.7em}
 @media(max-width:540px){.exercise-model .view-model{width:100%;margin-inline-end:0}.exercise-model .view-model+.text-button{display:flex;margin-inline:auto}}
 .exercise-model .practice-list{font-size:.86em}
+.training-check{border-collapse:collapse;table-layout:fixed;width:100%;margin-block:.65em}
+.training-check :is(th,td){text-align:left;overflow-wrap:anywhere;padding:.48em .32em .48em 0;vertical-align:baseline;border-bottom:1px solid var(--line)}
+.training-check th[scope=col]:first-child{width:46%}
+.training-check :is(thead th,th[scope=rowgroup]){color:var(--muted);font-size:var(--sm)}
+.training-check th[scope=rowgroup]{padding-top:1em}
+.training-check th[scope=row]{font-family:var(--serif)}
+.training-check td:last-child{padding-right:0}
+.training-check mark{background:var(--mint);color:var(--ink);font-weight:700}
+.training-check small{display:block;color:var(--muted)}
 .row-trial{margin:.75em 0;gap:.45em}
 .row-trial button{flex:1;padding-inline:.55em}
 .row-trial button[aria-pressed=true]{background:var(--act);color:var(--on)}

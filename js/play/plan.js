@@ -91,6 +91,7 @@ function trust(s, { 'more-text': { sizes } }) {
   const top = lossAt(first, 'other');
   const learn = s.plan === 'notes';
   return { goal: 'Use the evidence to choose a follow-up run.', done:learn,
+    why: learn ? 'Now give your model ten notes about where things belong. It will see coats and keys in green and white. Can it place a red coat and a blue key?' : '',
     board: look(`<h3>Loss on new notes after repeating familiar ones</h3>${bars([['At its best', lossAt(full)], ['After more rounds', lossAt(full, 'last')]], top)}<h3>Loss on the course plan</h3>${bars([['Fewest notes', lossAt(first, 'other')], ['Most notes', lossAt(full, 'other')]], top)}`)
       + (learn ? '' : row(choices('plan', Object.entries(cases).filter(([id]) => id !== s.plan)))),
     hint: 'Same scale · shorter is better', head: learn ? 'A forecast needs comparable runs.' : 'What changed about the test?',

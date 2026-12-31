@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { library } from '../js/play/collection.js';
 import { practised, write, writer } from '../js/play/whole.js';
 import { exerciseRecipe, fullRecipe } from '../js/model-path.js';
+import { roundResult } from '../js/model-report.js';
 import { ModelHistory } from '../js/model-history.js';
 import { ask, encode, label, pack, remember, start, teach } from '../js/shared-model.js';
 import { keyboard } from '../js/data.js';
@@ -67,7 +68,19 @@ for(const [date,trained] of [['31 May',1],['1 June',0]]) test(`From the ${date} 
   }
   for(const slug of ['scale','replies','preference','practice','lora']) {
     const recipe=fullRecipe(slug,{model,state:{},data});
+    const before=model;
     train(recipe);
+    if (slug==='scale') {
+      const shown=roundResult({slug,recipe,before,after:model});
+      assert.match(shown,/Both new endings fit/);
+      assert.match(shown,/Earlier lines/);
+      for (const [text,target] of [['The cat is','purring'],['The dog is','barking']]) {
+        const row=shown.split('<tr>').find(r=>r.includes(text))?.split('</tr>')[0];
+        assert.ok(row?.includes(ask(before,text).word),text);
+        assert.equal(guess(text),target);
+        assert.ok(row.includes('<mark>'+target+'</mark>'),text);
+      }
+    }
     for(const {text,target} of recipe.probes) assert.equal(guess(text),target,slug+' '+text);
   }
   assert.equal(guess('The cat is'),'purring');

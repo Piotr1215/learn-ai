@@ -182,8 +182,34 @@ function embeddingResult(round) {
     ${moreNumbers('Compare the three embeddings',`<div class="row-values">${values}</div><p class="sub">The same ${SIZE} positions in each row, rounded to two decimal places. Your saved model keeps all the digits.</p>`)}`;
 }
 
+// The first long run after the backward pass. Read both snapshots for the
+// same prompts, including earlier sentences only if they were actually taught.
+function longerRun({ before, after, recipe }) {
+  const animals = [{ text: 'The cat is', target: 'purring' }, { text: 'The dog is', target: 'barking' }];
+  const earlier = animals.filter(({ text, target }) =>
+    before.learned.some(r => r.cards.some(c => same(c.words ?? c, [...encode(text), target]))));
+  const results = recipe.probes.map(p => prediction(after,p));
+  const both = results.every((a,i) => a?.word === recipe.probes[i].target);
+  const hasNotes = recipe.cards.length > 2;
+  const outcome = both ? 'Both new endings fit.' : 'Check the endings against the notes.';
+  const reason = hasNotes ? 'The notes paired coats with hooks and keys with nails, in other colours.' : 'These notes mentioned neither coats nor keys.';
+  const row = p => {
+    const a=prediction(before,p), b=prediction(after,p);
+    const answer=e(top(after,b));
+    const result=b?.word===p.target ? `<mark>${answer}</mark>` : `${answer}<small>expected ${e(display(after,p.target))}</small>`;
+    return `<tr><th scope="row">${e(p.text)} …</th><td>${e(top(before,a))}</td><td>${result}</td></tr>`;
+  };
+  return `<p class="kicker">Your own model · after ${num(recipe.steps)} steps</p>
+    <p>${outcome} ${reason}</p>
+    <table class="training-check"><thead><tr><th scope="col">New lines</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+      <tbody>${recipe.probes.map(row).join('')}</tbody>
+      ${earlier.length ? `<tbody><tr><th scope="rowgroup" colspan="3">Earlier lines</th></tr>${earlier.map(row).join('')}</tbody>` : ''}</table>
+    ${earlier.length && recipe.rehearse ? '<p class="sub">Your model also practised earlier examples during this run. Both sets of answers come from the same model.</p>' : ''}`;
+}
+
 export function roundResult(round, { second = false, since } = {}) {
   const { recipe, after } = round, before = since ?? round.before, [probe, other] = recipe.probes;
+  if (recipe.id==='scale') return `<div class="training-result" data-round="${after.round}">${longerRun(round)}</div>`;
   if (recipe.id==='embeddings') return `<div class="training-result" data-round="${after.round}">
     <p class="kicker">Your own model · test a different embedding</p>${embeddingResult(round)}</div>`;
   const { changed, all } = changedWeights(before,after);

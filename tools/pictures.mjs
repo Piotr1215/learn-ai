@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { allActivities as course } from '../js/course.js';
 import { start } from '../js/shared-model.js';
+import { ModelHistory } from '../js/model-history.js';
+import { animalRecipe } from '../js/model-animals.js';
 import { along, recordings } from './teaching.mjs';
 import { walk } from './storyboard.mjs';
 import { ways } from './ways.mjs';
@@ -27,6 +29,16 @@ try {
       const { pathname } = new URL(route.request().url()), file = join(root, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
       return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
     });
+    // Show the actual comparison a learner gets after the three earlier lessons.
+    if (slug==='scale' && !view) {
+      const storage={};
+      const book=new ModelHistory({getItem:key=>storage[key]??null,setItem:(key,value)=>storage[key]=value,removeItem:key=>delete storage[key]});
+      for (const id of ['dog','loss','descent','backpropagation']) {
+        const previous=course.find(l=>l.slug===(id==='dog'?'loss':id));
+        await book.train(previous.slug,previous.name,animalRecipe(id,book.model));
+      }
+      await page.addInitScript(saved=>{for(const [key,value] of Object.entries(saved)) sessionStorage.setItem(key,value);}, storage);
+    }
     if (slug==='rows' && !view) {
       await page.goto('http://learn.test/#home');
       await page.locator('.course-route').waitFor();
