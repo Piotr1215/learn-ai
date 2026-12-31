@@ -98,10 +98,11 @@ function byHand(m, only) {
 
 // One plain correction: weight - rate * slope, for every weight and with one rate for all. The slope is the average over the cards.
 // Nothing is drawn by lot, and the running averages of the usual steps stay as they are. `slope` keeps the numbers of the last step for the page.
-function plainly(m, cards, onlySay) {
+function plainly(m, cards, onlySay, steps) {
+  if (isWide(m) && steps > 1 && onlySay === undefined && kernel()) return quickly(m, cards);
   m.slope ??= slopes(m);
   const job = { slope: null, step(rate) {
-    for (const { words, from } of cards) learn(m, numbers(words, m.words), from);
+    for (const { words, from } of cards) learn(m, words, from);
     job.slope = Object.fromEntries(tablesOf(m).map((name) => [name, m.slope[name].map((x) => x / cards.length)]));
     for (const name of tablesOf(m)) {
       const w = m.weights[name], g = job.slope[name];
@@ -114,14 +115,27 @@ function plainly(m, cards, onlySay) {
   return job;
 }
 
+// The same in the kernel, for a wide model that makes several of these steps. A single step stays in 64 bits above, because the lessons
+// take that one apart number by number. The weights and slopes come back when somebody looks.
+function quickly(m, cards) {
+  let net, slope = null, stale = false;
+  return {
+    step(rate) { net ??= network(kernel(), { S: widthOf(m), V: m.words.length, H: neuronsOf(m), weights: m.weights }); net.plain(cards, rate); m.read += cards.length; m.steps += 1; stale = true; slope = null; },
+    sync() { if (stale) m.weights = net.weights(); stale = false; },
+    get slope() { return net ? slope ??= net.average(cards.length) : null; },
+  };
+}
+
 // Preview the same plain steps as training, even from a read-only record.
 // Only the predictions leave this function. No snapshot becomes trainable.
 export function previewRate(model, recipe) {
   const {method, cards, steps, rate, probes}=recipe;
   if (method!=='gradient' || Object.hasOwn(recipe,'onlySay') || recipe.adapter ||
       !Number.isSafeInteger(steps) || steps<1 || !Number.isFinite(rate) || rate<=0) throw new Error('Expected plain gradient steps.');
-  const copy=prepare(model,recipe), job=plainly(copy,cards.flatMap(cut));
+  // The averages of the usual steps have no part in it, so they aren't copied.
+  const copy=prepare(slim(model),recipe), job=plainly(copy,cards.flatMap(cut).map(({words,from})=>({words:numbers(words,copy.words),from})),undefined,steps);
   for (let i=0;i<steps;i++) job.step(rate);
+  job.sync?.();
   return probes.map(({text,tokens,target})=>{
     const guess=ask(copy,tokens??text);
     return {word:guess.word, target:guess.shares[copy.words.indexOf(target)]};
@@ -183,11 +197,20 @@ export function teachSteps(model, input) {
   if (restricted && onlySay >= before.weights.say.length) throw new Error('Invalid output weight.');
   const fresh = cards.flatMap(cut), learned = remember(model.learned, recipe);
   // A wide model doesn't practise an older line that a newer lesson has corrected. The small one did, and its saved rounds have to stay as they are.
-  const packs = [...learned.slice(0, -1).map((x) => x.cards), cards];
+  // The reader can change one example and ask the model to keep its
+  // predictions on other topics. Reuse those here, never as new labels
+  // in the permanent practice file.
+  const packs = [...learned.slice(0, -1).map((x) => x.cards)];
+  if (input.recall?.length) packs.push(input.recall);
+  packs.push(cards);
   const older = distinct(packs.slice(0, -1).flatMap((pack, i) => (isWide(m) ? pack.filter((old) => !packs.slice(i + 1).some((later) => later.some((card) => disagree(old, card)))) : pack)));
   const again = distinct(older.flatMap(cut)), number = (list) => list.map(({ words: line, from }) => ({ words: numbers(line, m.words), from }));
-  const simple = method ? plainly(m, fresh, onlySay) : null, module = isWide(m) && !simple ? kernel() : null;
+  const simple = method ? plainly(m, number(fresh), onlySay, steps) : null, module = isWide(m) && !simple ? kernel() : null;
   const plan = { fresh: number(fresh), again: number(again), rehearse, rate, steps, until, balanced, ends: until ? cards.map((card) => ends(card, m.words)) : [], older: until ? older.map((card) => ends(card, m.words)) : [], roll: null };
+  if (input.recall?.length) {
+    const seen=new Set(learned.slice(0,-1).flatMap(x=>x.cards).map(c=>JSON.stringify(c)));
+    plan.scored=older.map(c=>seen.has(JSON.stringify(c)));
+  }
   const numbersOf = () => ({ S: widthOf(m), V: m.words.length, H: neuronsOf(m), only, weights: m.weights, speed: m.speed, size: m.size, fade: m.fade });
   let net, small, run, plain = 0, synced = 0, elsewhere = null;
   // Nothing is set up before the first step, because the worker does it on its own side.
@@ -201,7 +224,7 @@ export function teachSteps(model, input) {
   const adopt = ({ weights, speed, size, fade }, at) => { Object.assign(m, { weights, speed, size, fade: [...fade] }); m.read += (at - synced) * (balanced === undefined ? BATCH : plan.fresh.length + (plan.again.length ? balanced : 0)); m.steps += at - synced; synced = at; };
   const at = () => (simple ? plain : elsewhere ? elsewhere.at : run ? run.at : 0), done = () => (simple ? plain >= steps : elsewhere ? true : run ? run.done : steps <= 0);
   // The kernel keeps the numbers while it works. They come back when somebody looks.
-  const sync = () => { if (module && run && !small && synced < run.at) adopt(net.take(), run.at); return m; };
+  const sync = () => { simple?.sync?.(); if (module && run && !small && synced < run.at) adopt(net.take(), run.at); return m; };
   const finish = () => { if (done() && m.round === before.round) { m.round += 1; m.learned = learned; } };
   const job = {
     get model() { return sync(); }, before, steps, get adapter() { return small ?? null; }, get slope() { return simple?.slope ?? null; }, get at() { return at(); }, get done() { return done(); },

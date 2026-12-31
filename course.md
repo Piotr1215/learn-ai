@@ -142,6 +142,10 @@ The stars show the example the reader builds. They are not measurements of the m
 
 Keep the words the reader picked, including when a guess makes little sense. Knowing the words does not mean the model has seen their combination. Show which line it actually practised. Choose a new ending, train and test again in place. A reply can have several words. Keep the whole reply together, including wrong guesses. Asking alone never trains the model. Let readers undo a correction and keep their work on reload.
 
+A correction can also change the ending of another sentence. Give the model some practice keeping its own predictions about other subjects. Label these as its own guesses and keep them separate from the reader’s examples. For the animal you are teaching, test another place without giving the model the answer. Show both predictions for that second sentence so the reader can tell what carried over. A changed answer can still be wrong. Check the reader’s own examples after each lesson. If one slips, show what the model said and let the reader teach it again.
+
+Keep the rest of the course readable while a saved model opens. When the browser loses its copy of the numbers, tell readers which training is being replayed and let them pause it. Keep the text of examples in this tab.
+
 Use the same transformer for the lesson and the reader’s corrections. Start with about a hundred thousand weights. Give the reader a way to try a larger model from the start. Show the real number of weights and the time a correction took on this device. More weights alone cannot supply missing examples. Vary the practice sentences, then keep complete sentences back to test what carries over. Let people try the words together in combinations that make sense. Put the full vocabulary in a separate experiment that explains why a strange sentence can give a strange answer. Show how a next-word model can compare two ways to fill a gap by reading both possible sentences one word at a time.
 
 ### Help at the point of difficulty

@@ -42,6 +42,14 @@ export function network(module, { S, V, H = 0, only, weights, speed, size, fade 
     },
     // For the add-on: the slopes of the output table alone, and a new output table.
     slopes(cards) { parts.slope.fill(0); k.slopes(load(cards), scale); const g = new Float32Array(S * V); for (let s = 0; s < S; s++) g.set(parts.slope.subarray(say + s * vp, say + s * vp + V), s * V); parts.slope.fill(0); return g; },
+    // One plain correction: weight - rate * slope, with the average slope of the lines. `average` gives the slopes of the last one.
+    plain(cards, rate) {
+      const w = parts.weights, g = parts.slope, n = cards.length; g.fill(0);
+      for (let c = 0; c < n; c += BATCH) k.slopes(load(cards.slice(c, c + BATCH)), scale);
+      for (let i = 0; i < P; i++) w[i] -= rate * (g[i] / n);
+    },
+    average(n) { const tables = get(parts.slope); for (const name in tables) for (let i = 0, t = tables[name]; i < t.length; i++) t[i] /= n; return tables; },
+    weights: () => get(parts.weights),
     say(table) { for (let s = 0; s < S; s++) parts.weights.set(table.subarray(s * V, (s + 1) * V), say + s * vp); },
     // The chance of the last word of each line, or 0 when another word comes first.
     last(cards) {
@@ -60,12 +68,15 @@ export function network(module, { S, V, H = 0, only, weights, speed, size, fade 
 // Picks the lines for each step and decides when to stop. `until`: 'learned' waits for the new lines, 'held' also for the older ones.
 // `ends` and `older` have a list for each line, with everything it has to get right there: every word of a reply, or the end of a sentence.
 // With `balanced: 8` every step has all the new lines and 8 older ones. Then no new line has to wait for its turn.
-export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, older, balanced, roll }, dice, BATCH = 8) {
+export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, older, balanced, roll, scored }, dice, BATCH = 8) {
   const r = dice(roll), pick = (deck) => deck[Math.floor(r() * deck.length)], next = () => pick(again.length && r() < rehearse ? again : fresh);
   // The weakest answer of each line. 0 means that another word came first somewhere.
   const weakest = (lines) => { const all = net.last(lines.flat()); let n = 0; return lines.map((line) => line.reduce((low, _) => { const x = all[n]; n += 1; return x < low ? x : low; }, 1)); };
   const was = until ? weakest(older) : [], kept = was.map((x, i) => (x ? i : -1)).filter((i) => i >= 0);
   const lost = () => { const now = weakest(kept.map((i) => older[i])); return kept.filter((_, i) => !now[i]); };
+  // A prediction the model rehearses for itself can delay stopping. It
+  // does not count towards how many earlier examples the reader taught.
+  const counted = i => !scored || scored[i];
   let at = 0, ready = false;
   return {
     next(n = 1) {
@@ -74,7 +85,7 @@ export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, o
         if (until && at % 5 === 0) ready = weakest(ends).every((x) => x > 0.9) && (until !== 'held' || !lost().length);
       }
     },
-    get at() { return at; }, get done() { return ready || at >= steps; }, get roll() { return r.at(); }, kept: kept.length, lost: () => (until ? lost() : []),
+    get at() { return at; }, get done() { return ready || at >= steps; }, get roll() { return r.at(); }, kept: kept.filter(counted).length, lost: () => (until ? lost().filter(counted) : []),
   };
 }
 

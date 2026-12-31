@@ -8,7 +8,7 @@ import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, 
 import { prediction } from './model-history.js';
 import { connectPicker, promptText, wordPicker } from './word-picker.js';
 import { feedbackRecipe } from './personal.js';
-import { pathsFor, practiceKind, targets, practiceView, gapView, sizePicker } from './practice.js';
+import { pathsFor, practiceKind, targets, practiceView, gapView, sizePicker, reviewExamples, missedExamples } from './practice.js';
 import { allActivities as course } from './course.js';
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
@@ -169,6 +169,7 @@ export function inspector(book, state, back) {
     <div class="model-answer" tabindex="-1">${compareView(before,after,shown,round.recipe,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`)}</div>
     ${round.recipe.cards.length>8 ? moreNumbers(`The ${round.recipe.cards.length} lines it practised`,lines) : `<h3>${round.recipe.cards.length===1?'The line it practised':'The lines it practised'}</h3>${lines}`}
     </section>
+    ${index===rounds.length-1 ? reviewExamples(history) : ''}
     <section class="investigation try-line"><h2>Try your own line</h2>
       <p class="measure-caption">${index===rounds.length-1 ? 'Latest model' : 'Earlier model'} · after ${e(lessonName(round))}</p>
       ${mapped ? `<details class="other-words"><summary>Try other words</summary>${free}</details>` :
@@ -199,7 +200,7 @@ export function inspector(book, state, back) {
   return `<article class="inside narrow">${home}${title}
     ${overview}
     ${deeper}
-    <section class="model-storage"><h3>Your saved model</h3><p class="sub">${e(book.note)} Looking at an earlier training never replaces your current model. We chose the starting numbers for the lessons.</p>
+    <section class="model-storage"><h3>Your saved model</h3><p class="sub">${e(book.note)} To try a different size and keep this model, <a href="#tlm" target="_blank" rel="noopener">open a fresh tab</a>. Looking at an earlier training never replaces your current model. We chose the starting numbers for the lessons.</p>
       <div class="row"><button type="button" class="choice" data-rewind>Undo the last training</button><button type="button" data-erase>Start a new model</button></div>
       <p data-history-status role="status"></p></section></article>`;
 }
@@ -217,6 +218,7 @@ export function mountInspector(root, book, back, say, reset, initial) {
       const current=active().after;
       connectPicker(form,current,state.draft ?? state.tokens,(words,asked)=>{
         state.free=true;
+        state.earlier=undefined;
         state.ending=undefined;
         state.draft=words;
         state.tokens=asked ? words : undefined;
@@ -265,7 +267,7 @@ export function mountInspector(root, book, back, say, reset, initial) {
     if (current!==book.last() || (undo && !current.recipe.personal)) return;
     const tokens=visibleLine(), mapped=!!root.querySelector('.star-network');
     const chosen=Number(root.querySelector('[data-ending]').value);
-    const answer=targets(book.rounds,mapped)[chosen];
+    const answer=targets(book.rounds,mapped,state.earlier)[chosen];
     const anchor=root.querySelector('[data-train-again]').getBoundingClientRect().top;
     const started=performance.now();
     const status=root.querySelector('[data-training-status]');
@@ -305,6 +307,14 @@ export function mountInspector(root, book, back, say, reset, initial) {
     if (!button || book.busy) return;
     if (button.matches('[data-train-again],[data-undo-example]')) {
       await correct(button,button.hasAttribute('data-undo-example'));
+    } else if (button.matches('[data-review-line]')) {
+      const row=missedExamples(book.rounds).find(x=>x.i===Number(button.dataset.reviewLine));
+      if(!row || active()!==book.last()) return;
+      const {tokens,expected}=row;
+      state={end:book.rounds.length-1,draft:tokens,tokens,text:promptText(book.model,tokens),earlier:expected,ending:0};
+      render('[data-ending]');
+      root.querySelector('.practice-guess')?.scrollIntoView({block:'center'});
+      say('Check the ending, then train again if you want to teach it this line.');
     } else if (button.matches('[data-map],[data-twinkle]')) {
       const {after,slug}=active();
       const which=button.dataset.twinkle;
@@ -312,7 +322,7 @@ export function mountInspector(root, book, back, say, reset, initial) {
       if(!map) return;
       const [group,i]=which?.split('-') ?? [];
       const tokens=which ? map.controls[group][i].tokens : map.tokens;
-      Object.assign(state,{draft:tokens,tokens,text:promptText(after,tokens),free:false,pos:null,ending:undefined});
+      Object.assign(state,{draft:tokens,tokens,text:promptText(after,tokens),free:false,pos:null,ending:undefined,earlier:undefined});
       render(which ? `[data-twinkle="${which}"]` : '.practice-guess',which ? button.getBoundingClientRect().top : undefined);
       say(root.querySelector('.practice-guess').innerText);
     } else if (button.hasAttribute('data-cut')) {

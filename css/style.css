@@ -809,7 +809,7 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .artboard>.drawing:has(+.key+.look .slip){max-height:29vh}
 .top .tools{display:flex;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:850px){.work-path:not([hidden]){flex-wrap:wrap;gap:.1em .75em;margin-bottom:.75em}.work-path .rail{flex:1 0 100%;max-width:none}.work-path p{flex:1 1 11em}.work-path b{display:block;margin-left:0}.tools button{padding-inline:.4em}.top{flex-wrap:wrap;gap:.1em .75em}.top h2{flex:1 1 17em;min-width:0}.top .tools{margin-left:auto}}
-@media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]){display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
+@media(max-width:700px){.top h2 .concept{display:block;border:0;margin:0 0 .22em;padding:0}}@media(max-width:460px){.top{align-items:flex-start;gap:0 .4em}.top h2{margin-block:.4em;font-size:1.18em}.top .tools:has([data-go=undo]:disabled):has([data-go=redo][hidden]) button:disabled{display:none}.top .tools button{padding-inline:.28em;min-height:44px}.work-path p{font-size:1rem}}
 /* A reply, word by word: the five parts in a row, what the newest one has made, and the text that goes in. */
 .wr-parts{display:flex;flex-wrap:wrap;gap:.45em;margin:.8em 0;padding:0;list-style:none}
 .wr-parts li{flex:1 1 5.6em;display:grid;place-items:center;min-height:2.6em;margin:0;padding:.3em .5em;background:var(--wash);border:2px solid var(--act);border-radius:.45em;font-weight:700;font-size:var(--sm);text-align:center}
@@ -2159,6 +2159,9 @@ main>[role=status]{animation:show-late .01s 2s both}
 .star-network>strong{position:relative;place-self:center;background:#aee5d0;color:#102134;border-color:#aee5d0;font-family:var(--serif)}
 .try-line .practice-guess .model-line{margin:.55em 0}
 .try-line .practice-source{margin:.55em 0 .8em;max-width:100%}
+.changed-example{padding:.75em 1em;border-left:4px solid var(--act);margin-bottom:1em;border-radius:4px;background:var(--card)}
+.changed-example .choice{margin:.4em 0 .4em .25em}
+.changed-example p,.changed-example h3{margin:.45em 0}
 .try-line .teach-controls{margin-top:.7em}
 .teach-choices{display:flex;flex-wrap:wrap;gap:.72em;align-items:end}
 .teach-choices label{flex:1 1 11em;max-width:20em}

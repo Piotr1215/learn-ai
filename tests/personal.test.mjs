@@ -9,7 +9,7 @@ import { ask, encode, pack, start, teach, widthOf, sizes } from '../js/shared-mo
 import { count } from '../js/tiny.js';
 import { fullRecipe, exerciseRecipe } from '../js/model-path.js';
 import { feedbackRecipe, compareGap, complete, equal } from '../js/personal.js';
-import { pathsFor, practiceView, targets, gapView } from '../js/practice.js';
+import { pathsFor, practiceView, targets, gapView, missedExamples } from '../js/practice.js';
 import { inspector } from '../js/tlm.js';
 import { promptText } from '../js/word-picker.js';
 import { network, layer, pairs } from '../js/play/mail.js';
@@ -58,8 +58,19 @@ test('a learner can make a new line on the map, change the answer and restore th
   assert.deepEqual(pack(book.model),before);
   learned(book.model,unseen,'milk');
   const r=feedbackRecipe(book.model,tokens,['water']);
+  // Keep the other subjects stable, using only the model's current
+  // answers. A kitten elsewhere stays a genuine transfer test.
+  assert(r.recall.length>0);
+  assert(!r.recall.some(line=>line[1]==='kitten'));
+  for(const line of r.recall) assert.equal(ask(book.model,line.slice(0,-1)).word,line.at(-1));
   const b=await book.train('rows','Your example',r);
+  for(const line of r.recall) assert.equal(ask(book.model,line.slice(0,-1)).word,line.at(-1));
+  assert.deepEqual(book.model.learned.map(r=>r.id),['embeddings',r.id]);
   assert(b.at>0 && b.at<=r.steps);
+  assert(b.checked<=a.recipe.cards.length,'self-rehearsal must not inflate the reported total');
+  const evicted=arrays(), replay=new ModelHistory(disk,evicted);
+  await replay.ready;
+  assert.deepEqual(pack(replay.model),pack(book.model),'even a lost checkpoint must replay the self-rehearsal');
   learned(book.model,unseen,'water');
   const current=pack(book.model);
   assert.notDeepEqual(before.weights,current.weights);
@@ -71,6 +82,7 @@ test('a learner can make a new line on the map, change the answer and restore th
   assert.deepEqual(pack(again.model),current);
   const report=inspector(again,{});
   assert.match(report,/weights changed/);
+  assert.match(report,/own answers on other subjects/);
   assert.match(report,/A line it never practised/);
   assert.match(report,/transfer-test[^]*The kitten drinks/);
   assert.match(report,/Its answer changed from “milk” to “water”/);
@@ -82,6 +94,10 @@ test('a learner can make a new line on the map, change the answer and restore th
   assert(tested.includes(`<mark>${ask(again.model,switched).word}</mark>`));
   assert.deepEqual(pack(again.model),current);
   assert(!inspector(again,{end:0}).includes('data-train-again'));
+  const long=encode('the cat in the car in the street on the bus drinks');
+  const longHtml=inspector(again,{tokens:long,text:promptText(again.model,long)});
+  assert.match(longHtml,/shorten this line/);
+  assert.doesNotMatch(longHtml,/data-train-again/);
   assert(await again.undo());
   assert.deepEqual(pack(again.model),before);
   assert.equal(cache.data.size,1);
@@ -108,6 +124,19 @@ test('a question never trains the model, even on an odd sentence, and an intenti
   assert.throws(()=>feedbackRecipe(book.model,unseen,'unseen drink'));
   assert.throws(()=>feedbackRecipe(book.model,Array(11).fill('cat'),'milk'));
   assert.deepEqual(pack(book.model),last);
+  assert.deepEqual(missedExamples(book.rounds),[],'a corrected example replaces an older answer');
+  const extra={...feedbackRecipe(book.model,tokens,['water']),id:'new-lesson'};
+  delete extra.personal;
+  delete extra.recall;
+  await book.train('model','A later lesson',extra);
+  const misses=missedExamples(book.rounds);
+  assert.equal(misses.length,1);
+  assert.deepEqual(misses[0].expected,['milk']);
+  assert.deepEqual(misses[0].actual,['water']);
+  assert.match(inspector(book,{}),/data-review-line/);
+  assert.deepEqual(targets(book.rounds,false,misses[0].expected)[0],['milk']);
+  assert(await book.undo());
+  assert.deepEqual(missedExamples(book.rounds),[]);
 });
 
 test('a new size is chosen before practice and kept through a reload. Switching it cannot erase a trained model',async()=>{
@@ -305,4 +334,49 @@ test('the 64 bars change with “not” and survive reload, including the new ta
   assert(await restored.undo());
   assert(!restored.model.weights.up);
   assert.equal(ask(restored.model,'My mug is broken.').word,'send');
+});
+
+test('replaying a missing save can pause, and a new lesson cannot replace a half-opened model',async()=>{
+  const disk=store(), off={...arrays(),async put(){throw Error('No space');}};
+  const book=new ModelHistory(disk,off);
+  await book.train('rows','Embeddings',{...rowRecipe(book.model),steps:4});
+  const first=pack(book.model);
+  const retry=new ModelHistory(disk,off);
+  assert(retry.restoring.replay);
+  retry.pauseRestore();
+  assert(retry.restoring.paused);
+  assert.equal(retry.chooseWidth(312),false);
+  assert.equal(await retry.train('rows','Another lesson',rowRecipe(retry.model)),null);
+  const progress=[];
+  retry.onRestore=info=>progress.push(info.fraction);
+  retry.pauseRestore();
+  await retry.ready;
+  assert.equal(retry.restoring,null);
+  assert(progress.some(x=>x>0));
+  assert.deepEqual(pack(retry.model),first);
+});
+
+test('a large model keeps the last three optimisers and can still undo further back',async()=>{
+  const disk=store(), cache=arrays(), book=new ModelHistory(disk,cache);
+  book.chooseWidth(568);
+  const example={id:'compare',cards:[['cat','drinks','milk']],probes:[{text:'Cat drinks',target:'milk'}],steps:1};
+  await book.train('rows','Embeddings',example);
+  const first=book.model.weights.say.slice();
+  for(let n=0;n<3;n++) await book.train('rows','Practice',example);
+  const saved=()=>JSON.parse(disk.getItem('learn-ai-model-v1'));
+  assert.deepEqual(saved().map(r=>r.state.learning),[false,true,true,true]);
+  assert.equal(cache.data.size,4);
+  const again=new ModelHistory(disk,cache);
+  await again.ready;
+  assert(!again.invalid);
+  assert.deepEqual(again.rounds[0].after.weights.say,first);
+  for(let n=0;n<3;n++) assert(await again.undo());
+  assert.deepEqual(again.model.weights.say,first);
+  assert(again.model.speed);
+  assert(saved()[0].state.learning);
+  assert.equal(cache.data.size,1);
+  const last=new ModelHistory(disk,cache);
+  await last.ready;
+  assert.deepEqual(last.model.weights.say,first);
+  assert(last.model.speed);
 });

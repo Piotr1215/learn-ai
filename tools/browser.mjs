@@ -150,6 +150,7 @@ async function playAt(browser, width, height, colorScheme) {
       if (!stage) {
         assert.equal(await page.locator('.steps summary').innerText(), `Stage ${lesson.part+1} of ${parts.length} · ${parts[lesson.part].title}`);
         assert(await page.locator('header .model-link').isVisible());
+        assert(await page.locator('.tools [data-go=help]').isVisible(), 'Help must be available before the first choice');
       }
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark');

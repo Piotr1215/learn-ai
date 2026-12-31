@@ -260,7 +260,7 @@ test('the sky predicts an unseen kitten line, then a different embedding can cha
     assert.equal(tryRow(round,'bus').word,'diesel');
     assert.equal(tryRow(round,'bogus'),undefined);
     assert.match(rowResult(round,'bus'),/The kitten drinks <mark>diesel/);
-    assert.match(roundResult(round),/row of 16 numbers/);
+    assert.match(roundResult(round),new RegExp('row of '+after.weights.word.length/after.words.length+' numbers'));
     assert.doesNotMatch(roundResult(round),/river|bank|cove/);
     assert.deepEqual(pack(after),saved);
     if (!model.round) continue;

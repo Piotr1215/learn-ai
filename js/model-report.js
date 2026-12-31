@@ -171,7 +171,8 @@ export function rowResult(round,noun) {
   const {after,recipe:{probes:[probe]}}=round;
   const result=sample(probe.text,display(after,answer.word));
   const other=top(after,ask(after,probe.text));
-  const note = noun==='kitten' ? 'This is your trained model’s own guess. It never practised this line.' :
+  const known=after.learned.some(r=>r.cards.some(c=>same((c.words??c).slice(0,3),['the','kitten','drinks'])));
+  const note = noun==='kitten' ? 'This is your trained model’s own guess.'+(known?'':' The lesson kept this line out of practice.') :
     (answer.word===ask(after,probe.text).word ? `It still chose “${other}”. More than one word contributes to a guess.` :
       `Only the row of numbers for “kitten” changed. That was enough to change the guess.`);
   return `${result}<p class="sub">${e(note)}</p>`;

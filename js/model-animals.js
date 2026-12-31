@@ -17,7 +17,9 @@ export function animalRecipe(slug,model,selection) {
   if (slug === 'counting') {
     const prior=animalRecipe('stride',model);
     const cards=prior.cards.flatMap((card,i)=>Array.from({length:i===Number(selection==='dog')?2:3},()=>({...card,words:[...card.words]})));
-    return {...prior,id:slug,rate:legacy?0.2:pace.middle,cards,words:['kitten']};
+    // A fresh model has to separate two endings after the same word.
+    // Twenty smaller steps left it repeating the majority ending.
+    return {...prior,id:slug,steps:legacy?20:40,rate:legacy?0.2:pace.middle,cards,words:['kitten']};
   }
   if (slug === 'stride') {
     const dog=animalRecipe('dog',model);
@@ -37,9 +39,11 @@ export function animalRecipe(slug,model,selection) {
     id:slug, method:'gradient', reviewLater:true, cards:[{words:['the','dog','is','barking'],from:3}],
     initialWords:[...words], probes:[{text:'The dog is',target:'barking'}], steps:50, rate:legacy?0.11:0.011
   };
+  // The added layer gives a correction two routes to the answer. Keep
+  // the smaller first step there so the dog can keep its own ending.
   if (slug === 'loss' || slug === 'backpropagation') return {
     id: slug, method: 'gradient', reviewLater: true, cards: [cat()],
-    initialWords: [...words], probes: [catProbe()], steps: 1, rate: legacy || (slug==='loss' && !model?.weights?.up) ? 0.01 : pace.middle
+    initialWords: [...words], probes: [catProbe()], steps: 1, rate: legacy || slug==='loss' || model?.weights?.up ? 0.01 : pace.middle
   };
   return null;
 }
