@@ -434,7 +434,7 @@ for step in range(6):
     full: {"title": "Share a training budget among graphics cards.", "try": "Try --cards 512 to see the time change while the total rental stays fixed.", "dependencies": []},
     title: "Share a fixed amount of work",
     try: "Halve the number of cards, then double the hourly price. Which change affects the deadline, and which affects the bill?",
-    from: "In the exercise a second press halved the time for the same work. Here `cards` are the presses.",
+    from: "In the exercise a second graphics card halved the time for the same work. Here `cards` is the number of cards.",
     swap: ["cards = 1024\n", "cards = 512\n"],
     code: `cards = 1024
 hourly_price = 2

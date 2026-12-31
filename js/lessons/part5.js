@@ -52,15 +52,15 @@ export const reading = {
 
 export const scale = {
   slug: 'scale',
-  job: 'split the work and predict what improves',
+  job: 'spend a training budget',
   name: 'Training costs and scaling laws',
   title: 'The cost of training a model',
   question: 'Can you buy a better model?',
   where: ['You need a model sooner. A colleague wants to rent twice as many graphics cards. Another wants twice as many training examples. What would each change buy you?'],
-  idea: ['Two presses can print different pages at the same time. If they share one ink supply, they may have to wait. Either way, the invoice tells you little about how good the book will be.'],
-  picture: [['A deadline', 'Finish the same work sooner.'], ['A training goal', 'Make fewer mistakes on new text.'], ['Before you spend', 'Which one can you work out from a rental price?']],
-  task: 'A picture book has to be ready by noon. Fit the pages into the morning by sharing them between two printing presses.',
-  done: 'You made a schedule and tested a forecast. A bill follows from the hours you rent. A forecast about learning needs results from similar runs.',
+  idea: ['Money buys two different things here. More cards finish the same training sooner. More text can teach the model more. Only one of them makes it a better model.'],
+  picture: [['More graphics cards', 'The same training, finished sooner'], ['More text', 'Fewer mistakes on new writing, if the runs so far are a guide'], ['Before you spend', 'Which one can you work out from a rental price?']],
+  task: 'A model has to be trained by noon. Share the text between two graphics cards, then predict what more text would teach the model.',
+  done: 'You planned a training run and tested a forecast. A bill follows from the hours you rent. A forecast about learning needs results from similar runs.',
   short: 'Rental hours let you calculate a bill. Estimating what a model will learn takes evidence from comparable runs.',
   happened: [
     '## A shared load',

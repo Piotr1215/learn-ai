@@ -13,7 +13,7 @@ const view = (...steps) => scale.draw(after(...steps), data);
 const share = [['move','1'],['move','3']];
 const one = [...share,['bill', 'double'], ['assume', 'learn'], ['step', '1']], two = [...one, ['next', 'half'], ['step', '2']];
 
-test('a picture can be moved to either press, but it can’t be printed twice or disappear', () => {
+test('a block of text can be moved to either card, but it can’t be read twice or disappear', () => {
   for (let mask=0;mask<16;mask++) {
     const moves = [0,1,2,3].filter(i => mask & (1<<i)).map(i => ['move',String(i)]);
     const s = after(...moves), lines = jobs(s.placed);

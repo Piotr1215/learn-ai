@@ -1,4 +1,4 @@
-// Halve a deadline and name the assumption behind the bill, forecast a loss from small runs, then find out where the forecast stops.
+// Share training text between two graphics cards and name the assumption behind the bill, forecast a loss from small runs, then find out where the forecast stops.
 import { choices, count, go, look, more, table } from '../kit.js';
 
 const path = ['Half the time', 'Twice the text', 'Where the forecast ends'];
@@ -11,33 +11,27 @@ const plan = (cards, days) => [count(cards), Number.isInteger(days) ? count(days
 // If every card loses a tenth of its time waiting, the same work takes longer.
 export const waiting = () => PLAN.days / 2 / 0.9;
 
-// The pictures are quarters of one working day. Their total area is paid time.
-const pictures = [
-  ['Sunrise','<circle cx="27" cy="21" r="13" fill="#ffb63f"/><path d="M0 29L15 21 32 29 44 24 60 33V42H0" fill="#387a70"/>'],
-  ['Mountains','<path d="M0 35L19 9 30 26 40 4 60 35V42H0" fill="#346985"/><path d="M12 19L19 9 25 18 18 16ZM34 16L40 4 48 16 40 13" fill="white"/>'],
-  ['Pines','<path d="M12 37V27M30 37V27M48 37V27" stroke="#573927" stroke-width="3"/><path fill="#196256" d="M2 32L12 8 22 32ZM18 30L30 2 42 30ZM40 32L48 14 56 32Z"/>'],
-  ['Sailboat','<path d="M0 31Q15 27 30 31T60 31V42H0" fill="#356ACA"/><path d="M10 26H50L43 34H17Z" fill="#193742"/><path d="M29 3V24H12Z" fill="#dd572c"/><path d="M31 7L48 24H31Z" fill="#fffdf3"/>'],
-];
-export const jobs = placed => pictures.reduce((queues, _, i) => {
+// Four blocks of training text, each worth a quarter of a day on one card. Their total area is paid time.
+const blocks = ['Text 1', 'Text 2', 'Text 3', 'Text 4'];
+export const jobs = placed => blocks.reduce((queues, _, i) => {
   queues[placed.includes(String(i)) ? 1 : 0].push(i);
   return queues;
 }, [[],[]]);
-function page(i, press, fixed) {
-  const [name, drawing] = pictures[i];
-  const art = `<svg viewBox="0 0 60 42" aria-hidden="true"><rect width="60" height="42" fill="#d8efe8"/>${drawing}</svg>`;
-  if (fixed) return `<span class="book-plate" role="img" aria-label="${name}">${art}</span>`;
-  return `<button type="button" class="book-plate" data-act="move" data-value="${i}" data-carry="press-${1-press}" aria-label="Move ${name} to press ${press ? 'A' : 'B'}">${art}</button>`;
+function block(i, card, fixed) {
+  const body = `<svg viewBox="0 0 60 26" aria-hidden="true"><path d="M8 7H52M8 13H46M8 19H50" stroke="#356ACA" stroke-width="3" stroke-linecap="round"/></svg><small>${blocks[i]}</small>`;
+  if (fixed) return `<span class="text-block">${body}</span>`;
+  return `<button type="button" class="text-block" data-act="move" data-value="${i}" data-carry="card-${1 - card}" aria-label="Move ${blocks[i]} to card ${card ? 'A' : 'B'}">${body}</button>`;
 }
-function presses(s) {
+function cards(s) {
   const fixed = !!s.bill, pause = !!s.assume;
-  return `<div class="printing-day ${fixed ? 'print-book' : ''} ${pause ? 'wait-ink' : ''}">
-    <div class="print-clock"><b>Morning</b><b>Afternoon</b></div>
-    ${jobs(s.placed).map((queue, i) => `<div class="print-slot">
-      <b>${i ? 'B' : 'A'}</b><div class="print-lane"${fixed ? '' : ` data-drop="press-${i}"`}>
-        ${queue.map((id,j) => (pause ? '<i aria-hidden="true"></i>' : '') + page(id,i,fixed)).join('')}
+  return `<div class="card-day ${fixed ? 'ran' : ''} ${pause ? 'waits' : ''}">
+    <div class="card-clock"><b>Morning</b><b>Afternoon</b></div>
+    ${jobs(s.placed).map((queue, i) => `<div class="card-slot">
+      <b>GPU ${i ? 'B' : 'A'}</b><div class="card-lane"${fixed ? '' : ` data-drop="card-${i}"`}>
+        ${queue.map((id,j) => (pause ? '<i aria-hidden="true"></i>' : '') + block(id,i,fixed)).join('')}
         ${!queue.length ? '<small>Idle</small>' : ''}
       </div></div>`).join('')}
-    <div class="print-noon">${pause ? 'Stripes show paid waiting time' : 'Finish by noon'}</div></div>`;
+    <div class="card-noon">${pause ? 'Past noon' : 'Finish by noon'}</div></div>`;
 }
 function invoice(pause) {
   const first = ['Published estimate', ...plan(PLAN.cards, PLAN.days)], half = ['Twice the cards', ...plan(PLAN.cards * 2, PLAN.days / 2)], head = ['Plan', 'Cards', 'Days', 'Rent'];
@@ -49,20 +43,20 @@ function invoice(pause) {
 function deadline(s) {
   const ready = s.placed.length === 2;
   if (!s.bill) return {
-    goal: ready ? 'All four pictures fit before noon. Each block on the timetable costs the same.' : 'The book is due at noon. Move a picture to the other press by dragging or tapping it. Each takes the same time.',
-    board: presses(s) + (ready ?
-      '<p>Both presses now run for half a day. Compared with hiring one all day, what happens to the bill?</p>' + row(choices('bill', [['double', 'It doubles'], ['same', 'It stays the same'], ['half', 'It halves']])) :
-      `<p>${!s.placed ? 'One press would take the whole day.' : `Press ${s.placed.length < 2 ? 'A' : 'B'} is still working after noon.`} The dotted line marks the deadline.</p>`),
-    hint: 'A paper schedule · no real rental', head: ready ? 'You’ve saved time. Have you saved money?' : 'Can both presses finish before lunch?',
-    copy: ready ? 'Think of the coloured blocks as the hours you’re paying for. Count the blocks on both rows.' : 'We pay for each press by the hour. The two presses work side by side, just as graphics cards can share the work of training a model. People call these cards <b>GPUs</b>.' };
-  if (!s.assume) return { goal: 'Your timetable fits perfectly. Now both presses have to share an ink supply.',
-    board: look(presses(s)) + '<p>What could make your plan run late?</p>' + row(choices('assume', [['share','One press waits for ink'], ['learn','The pictures are unpopular'], ['price','The hourly rate goes up']])) + invoice(false),
-    hint: 'The same pictures, rearranged', head: 'Half the wait, the same bill.',
-    copy: `${s.bill === 'same' ? 'Your bill adds up.' : `You expected the rent to ${s.bill === 'double' ? 'double' : 'halve'}.`} The same four blocks of work are spread over two presses. So far, neither has spent a moment waiting.` };
-  return { goal: 'Look where the last picture ends. Even a short wait puts the book past its deadline.',
-    board: look(presses(s)) + go('step', '1', 'Can more training text help?') + invoice(true),
-    hint: 'From presses to graphics cards', head: 'The rent keeps running during a wait.',
-    copy: `<p>${s.assume === 'share' ? 'You spotted the shared ink supply.' : s.assume === 'learn' ? 'A picture’s popularity won’t slow the press. Waiting for ink will.' : 'A higher rate would change the price. Waiting for ink changes the time too.'}</p><p>Graphics cards do parts of a training step in parallel. We assumed the extra cards brought no extra waiting. They also need to share their results, and we pay for that time too.</p>` };
+    goal: ready ? 'Both cards finish by noon. Guess what that does to the bill.' : 'Move blocks of text until both cards finish by noon.',
+    board: cards(s) + (ready ?
+      '<p>Two cards for half a day, compared with one card for a whole day. What happens to the bill?</p>' + row(choices('bill', [['double', 'It doubles'], ['same', 'It stays the same'], ['half', 'It halves']])) :
+      `<p>${!s.placed ? 'One card would take the whole day.' : `Card ${s.placed.length < 2 ? 'A' : 'B'} is still working after noon.`} The dotted line is noon.</p>`),
+    hint: 'A small plan · no real rental', head: ready ? 'You’ve saved time. Have you saved money?' : 'The model has to read all four texts.',
+    copy: ready ? '<p>You rent each card by the hour. Count the blocks of work on both rows.</p>' : '<p>Training is a huge number of multiplications. A graphics card, or <b>GPU</b>, does thousands of them at the same time. Two cards can work side by side, each on its own part of the text.</p>' };
+  if (!s.assume) return { goal: 'Think about what this plan leaves out.',
+    board: look(cards(s)) + '<p>What could make the training finish late?</p>' + row(choices('assume', [['share', 'The cards wait for each other'], ['learn', 'The texts are boring'], ['price', 'The hourly rate goes up']])) + invoice(false),
+    hint: 'The same work on two cards', head: 'Half the time, the same bill.',
+    copy: `<p>${s.bill === 'same' ? 'Your bill adds up.' : `You expected the rent to ${s.bill === 'double' ? 'double' : 'halve'}.`} It’s the same four blocks of work, spread over two cards.</p><p>But both cards train the same model.</p>` };
+  return { goal: 'Look where the last block ends now.',
+    board: look(cards(s)) + go('step', '1', 'Can more training text help?') + invoice(true),
+    hint: 'The stripes are paid waiting time', head: 'The cards have to share what they found.',
+    copy: `<p>${s.assume === 'share' ? 'You spotted it.' : s.assume === 'learn' ? 'A boring text takes as long as an exciting one.' : 'A higher rate would change the price. The time would stay the same.'} Each card finds corrections from its own text. Before the weights can change, the cards put their corrections together, and they wait while they do.</p><p>You pay for that time, too. So twice the cards never quite halve the time, and they don’t make the model any better.</p>` };
 }
 
 const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
@@ -74,9 +68,9 @@ function pile(i) {
 }
 function text(s, { 'more-text': { sizes } }) {
   const top = lossAt(sizes[0]), last = sizes.at(-1), known = sizes.slice(0, -1).map((x,i) => [pile(i),lossAt(x)]);
-  const title = '<h3>Practice pages → surprise on fresh writing</h3><span class="sr">At each doubling the model was a little less surprised.</span>';
-  if (!s.next) return { goal: 'Predict the effect of a larger library. Keep the model size and number of training steps fixed.',
-    board: look(title + bars([...known, [pile(4), null]], top)) + `<p>If the next pile has twice as much text again, what would you expect?</p>${row(choices('next', [['step', 'A similar small drop'], ['half', 'Half the surprise'], ['none', 'No change']]))}`,
+  const title = '<h3>More text to practise on → loss on new text</h3><span class="sr">At each doubling the loss was a little lower.</span>';
+  if (!s.next) return { goal: 'Predict what the largest pile of text does for the model.',
+    board: look(title + bars([...known, [pile(4), null]], top)) + `<p>If the next pile has twice as much text again, what would you expect?</p>${row(choices('next', [['step', 'A similar small drop'], ['half', 'Half the loss'], ['none', 'No change']]))}`,
     hint: 'Our small model · recorded training runs', head: 'Each time, twice as many notes.',
     copy: '<p>Each gold block stands for a bundle of practice notes. For each bigger collection we trained fresh copies of the same model for just as many steps. A shorter blue strip means lower loss on notes kept out of training.</p>' };
   const previous = lossAt(sizes.at(-2));
@@ -84,7 +78,7 @@ function text(s, { 'more-text': { sizes } }) {
   return { goal: 'Compare your forecast with the result from a larger library.',
     board: look(title + bars([...known, ['Your forecast', predicted[s.next], 'forecast'], [pile(4), lossAt(last), 'on']], top)) + go('step', '2', 'So can we rely on it?'),
     hint: 'Dashed line · your forecast', head: 'One more step, a little smaller.',
-    copy: `<p>${s.next === 'step' ? 'Your forecast was close.' : s.next === 'half' ? 'You expected half the surprise. The change was much smaller.' : 'You expected no change. Even this last bundle helped.'} The steps look alike, but <b>every step takes twice as many notes as the one before</b>.</p><p>We gave each run the same number of steps. A larger library meant fewer repeats. These bars measure the benefit of variety in this experiment.</p>` };
+    copy: `<p>${s.next === 'step' ? 'Your forecast was close.' : s.next === 'half' ? 'You expected half the loss. The change was much smaller.' : 'You expected no change. Even this last bundle helped.'} The steps look alike, but <b>every step takes twice as many notes as the one before</b>.</p><p>We gave each run the same number of steps. A larger library meant fewer repeats. These bars measure the benefit of variety in this experiment.</p>` };
 }
 
 const cases = { again: 'Read the same notes again and again', other: 'Use the model on another kind of text', notes: 'Read more notes of the same kind' };
@@ -106,8 +100,8 @@ function trust(s, { 'more-text': { sizes } }) {
 export const scale = {
   needs: ['more-text'],
   puzzle: [
-    { commit: ['bill'], reveals: [{ text: 'Half the wait, the same bill', invented: true }] },
-    { commit: ['assume'], reveals: [{ text: 'We assumed the extra cards brought no extra waiting', invented: true }] },
+    { commit: ['bill'], reveals: [{ text: 'Half the time, the same bill', invented: true }] },
+    { commit: ['assume'], reveals: [{ text: 'The cards have to share what they found', invented: true }] },
     { commit: ['next'], reveals: [{ text: 'One more step, a little smaller', invented: true }] },
     { commit: ['plan'], reveals: [{ text: 'still surprised the model more than twice as much', invented: true }] },
   ],

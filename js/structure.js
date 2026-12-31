@@ -59,7 +59,7 @@ export const chapters = [
       ["chances", "Spin a word wheel"],
       ["bert", "Give a writer both sides of a gap"],
       ["reading", "Turn a sentence into training examples"],
-      ["scale", "Estimate a training bill and predict what the model will learn"],
+      ["scale", "Spend a training budget"],
       ["base", "Steer a base model with examples in the prompt"],
     ],
   },
