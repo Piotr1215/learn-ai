@@ -2077,8 +2077,9 @@ main>[role=status]{animation:show-late .01s 2s both}
 .added-text{padding:.5em .85em;border:2px dashed var(--act);border-radius:.3em;line-height:1.4}
 .guess-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;align-items:start}
 .guess-panel{min-width:0}
-.guess-panel>p{min-height:2.8em;margin-bottom:.4em;font-weight:700;line-height:1.4}
-@media(max-width:600px){.guess-pair{grid-template-columns:1fr}.guess-panel>p{min-height:0}}
+.guess-pair .guess-panel>p{min-height:2.8em}
+.guess-panel>p{margin-bottom:.4em;font-weight:700;line-height:1.4}
+@media(max-width:600px){.guess-pair{grid-template-columns:1fr}.guess-pair .guess-panel>p{min-height:0}}
 .guess-rows li{display:grid;grid-template-columns:minmax(5.2em,auto) minmax(0,1fr);gap:.7em}
 .guess-rows .chance-bar{width:100%}
 .mail-line:has(mark){line-height:1.6}
@@ -2101,7 +2102,7 @@ main>[role=status]{animation:show-late .01s 2s both}
 .verdict{margin-left:.5em;white-space:nowrap}
 .chat-log code{overflow-wrap:anywhere;font:.88em/1.45 ui-monospace,"DejaVu Sans Mono",monospace}
 .letter-tiles>b{align-self:center;margin-left:.4em;font-size:1.2em}
-.guess-panel>.offer{min-height:0;font-weight:400}
+.guess-panel>.offer{font-weight:400}
 .verdict.good{color:var(--good)}
 .verdict.bad{color:var(--bad)}
 .letter-tiles{display:flex;flex-wrap:wrap;gap:.25em}
