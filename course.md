@@ -32,15 +32,15 @@ Build movement into the explanation. Let the reader see which part was kept, whi
 
 A person understands, wants something and remembers yesterday. A model calculates. Show the written training input, which part a learner can change, what the model does with it and how to tell if it worked. Separate what the browser calculates, what a recording shows and what an illustration stands for. Keep the mathematics and advanced reading in What happened, with code optional. Never make clicking through the explanation the job.
 
-## The lesson and its short version
+## The lessons
 
-The table describes the lessons, including their pictures, datasets and recordings. The short version (`#slug-short`) asks a question about the reader’s own model and offers one action. No lesson links to it. The section “One model through the course” specifies what carries forward.
+The table describes the lessons, including their pictures, datasets and recordings. Each lesson exists once. The section “One model through the course” specifies what carries forward.
 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
-| 1 | Build the first training file. Keep useful examples and remove a duplicate and unrelated text. Show what remains. The optional full exercise applies the same idea to a larger set of fictional pages. Preserve the actual file for the next lesson. |
-| 2 | Train a tiny model on the lines the reader kept. Compare its first suggestion with the one after practice. Keep the numbers. Give it one extra line to resolve a conflict and see whether the guess or just its chance changes. |
-| 3 | Ask the trained model to continue a new sentence. Compare its favourite and the chance of the drink with the original example. In the full exercise try recorded replies to the same question. |
+| 1 | Build the first training file. Keep useful examples and remove a duplicate and unrelated text. Show what remains. The pages are fictional. Preserve the actual file for the next lesson. |
+| 2 | Train a tiny model on the lines the reader kept. Two weights start at 0. Training changes them, and each word pushes towards a drink. One extra line makes a push stronger. Another message uses the same weights and gets the other answer. The reader’s own model practises the same lines. |
+| 3 | Write a recorded reply one word at a time. A bar shows the chance the model gave each next word. Every word that is added changes the bars. Compare the number of weights in the reader’s model with a large one. Put “No” and “Yes” at the start and read what fits. |
 | 4 | See why a new word can stop our model. Give the parts of a word their own entries. Try the full exercise to see how models build a list of reusable pieces. |
 | 5 | An exact word search follows a written rule. The reader can inspect the model they brought with them and see that the search left it alone. |
 | 6 | Thread the same scarf note through a short history of language models. A last-word table can’t tell two wearers apart. Look back at the note, teach a helpful reply and test what happens after a scarf changes hands. Each new idea answers a limit of the previous picture. All fourteen dates and their sources remain available from the timeline. |
@@ -93,7 +93,7 @@ Lessons 10 to 13 follow the same unfinished line and intended drink. Compare two
 
 Work out what a word list leaves out. Compare the entries the model knows with a small example of how to split an unknown spelling. Reuse the two drinks to show a single weighted signal, then combine the signals to see how the prediction is made. In a recorded example, let the learner change the pattern on the page and see how that changes the answer without training.
 
-Keep the guided experiment about the model. Counting, embedding rows, a view that can look at earlier words, several independent views and successive layers each have to solve a problem a reader can point to. Show which experiments run on this tiny model and which need the recorded larger one. Never claim our single head gained another just because we showed a recording. When a lesson is opened directly, give the reader a starting example and say where it came from.
+Counting, embedding rows, a view that can look at earlier words, several independent views and successive layers each have to solve a problem a reader can point to. Show which experiments run on this tiny model and which need the recorded larger one. Never claim our single head gained another just because we showed a recording. When a lesson is opened directly, give the reader a starting example and say where it came from.
 
 ### What changes
 
@@ -177,8 +177,8 @@ Write down the first point where the learner draws a conclusion the evidence doe
 Choose examples, make a first guess and see what practice changes.
 
 1. Prepare a training file. Decide which lines should get practice. An extra copy can give one answer more practice than another.
-2. Train on your examples. Look at a suggestion from the starting numbers, teach the model, then teach one more line and compare the results.
-3. Ask for the next word. Keep the model still and change the words of the question.
+2. Train on your examples. See two weights change from 0, add one more line, and get a different answer from the same weights.
+3. Ask for the next word. Write a reply as a language model does. Read the text, give each next word a chance, add one, and start again.
 4. Turn your text into pieces. See why a model that only knows whole words gets stuck on a new one.
 
 ## Part 2. How models learn from mistakes

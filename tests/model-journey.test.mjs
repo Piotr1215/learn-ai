@@ -10,9 +10,9 @@ import { ask, encode, prepare, recipes, start, teach, pack, SIZE } from '../js/s
 import { ModelHistory, prediction, inTab } from '../js/model-history.js';
 import { stepFor, defaultSheet, questions, openProblem, needs, sheetRecipe, sheetLines, fullRecipe, typedLine } from '../js/model-path.js';
 import { movements, valueAt, backwards, trial, lossPair, contributions, blocked, omitWeight } from '../js/model-evidence.js';
-import { readingReport, trainingReport, gradientReport, stepPreview } from '../js/model-report.js';
+import { trainingReport, roundResult } from '../js/model-report.js';
 import { inspector } from '../js/tlm.js';
-import { helpPage, promptFor, factsPage, hints } from '../js/learning-help.js';
+import { helpPage, promptFor, factsPage } from '../js/learning-help.js';
 import { recordings } from '../tools/teaching.mjs';
 
 const names = ['iced coffee', 'gin & tonic'];
@@ -212,7 +212,7 @@ test('a read failure for one saved item does not prevent restoring the other',as
 
 test('a saved visit cannot supply model data and a damaged optimiser is detected on reload',async()=>{
   const storage=tab(), book=new ModelHistory(storage);
-  const visit={guided:true,sheet,choice:'cold'};
+  const visit={sheet,choice:'cold'};
   await book.train('model','Drinks',sheetRecipe(sheet,book.model),undefined,visit);
   const key='learn-ai-model-v1', data=JSON.parse(storage.getItem(key));
   data[0].visit.model={round:99};
@@ -284,8 +284,6 @@ test('trials, backpropagation, the committed step and the inspector use exactly 
     const result=teach(model,back.recipe);
     assert.equal(result.model.weights.say[x.index],x.weight-back.recipe.rate*t);
     assert.deepEqual(gradient.slope,result.slope);
-    noHoles(gradientReport(back.preview,back.probe,true,result.model,back.recipe.rate));
-    noHoles(stepPreview(stage));
     assert.deepEqual(pack(model),original);
   }
 });
@@ -312,19 +310,13 @@ test('looking inside respects vocabulary growth, adds real contributions and onl
   assert.deepEqual(pack(m),before);
 });
 
-test('a direct lesson link has a goal, an action and evidence, even before the first training round',()=>{
+test('every lesson has a goal, a first move and a problem that leads to the next lesson',()=>{
   for(const {slug} of course){
-    const model=start(), data=dataFor(slug);
-    const guide=stepFor(slug,{model,sheet,data});
     assert.match(questions[slug],/\?$/);
     if(slug!=='whole') assert(openProblem[slug]?.length>20,slug);
-    for(const phrase of [purpose(slug),firstMove(slug),guide.lead,guide.action,guide.why,hints[slug]]) assert(phrase?.length>5,slug);
-    assert.notEqual(hints[slug],guide.lead);
-    if(!guide.recipe) noHoles(readingReport(slug,{model,sheet,data,guide}));
-    else {
-      const prepared=prepare(model,guide.recipe);
-      for(const p of guide.recipe.probes) assert(prediction(prepared,p),slug);
-    }
+    for(const phrase of [purpose(slug),firstMove(slug)]) assert(phrase?.length>5,slug);
+    const model=start(), {recipe}=stepFor(slug,{model,sheet,data:dataFor(slug)});
+    if(recipe) for(const p of recipe.probes) assert(prediction(prepare(model,recipe),p),slug);
     assert.equal(model.round,0);
   }
 });
@@ -345,59 +337,32 @@ test('a learner can remove the strongest contribution to either drink on a copy'
   }
 });
 
-test('each new choice changes the evidence and leaves the current model intact',()=>{
-  const model=teach(start(),sheetRecipe(sheet,start())).model, original=pack(model);
-  for(const slug of ['pieces','rules','neuron','layer','tools','base','chances']) {
-    const data=dataFor(slug);
-    const choices=stepFor(slug,{model,sheet,data}).options;
-    const answers=choices.map(({id:choice})=>{
-      const guide=stepFor(slug,{model,sheet,data,choice});
-      const html=readingReport(slug,{model,sheet,data,guide,choice});
-      noHoles(html);
-      if(slug==='base') assert(html.includes({0:'nest',1:'gray',2:'hoot'}[choice]));
-      if(slug==='tools') assert.equal((html.match(/<mark>/g) ?? []).length,[...choice].filter(c=>c===guide.letter).length);
-      if(slug==='chances' && choice==='zero') {
-        assert.match(html,/The same ending ten times/);
-        assert.doesNotMatch(html,/odd answers|other lessons/);
-      }
-      if(slug==='pieces') assert.match(html,/No entry/);
-      if(slug==='rules') assert.equal(html.includes('No matching line'),choice==='new');
-      return html;
-    });
-    assert.equal(new Set(answers).size,choices.length,slug);
-    assert.deepEqual(pack(model),original);
-  }
-});
-
-test('the guided course continues on the same weights and every result is a real observation',async()=>{
+test('training continues on the same weights, and the exercise says what changed without a score',async()=>{
   const storage=tab();
   let book=new ModelHistory(storage), selected;
-  book.keepExamples(sheet);
   const trained=[];
-  for(const {slug,name} of course){
-    for(const phase of slug==='model'?['','extra']:['']){
-      const model=book.model, original=pack(model), data=dataFor(slug);
-      const guide=stepFor(slug,{model,sheet,data,selected,phase,choice:slug==='stride'?'medium':undefined});
-      assert(!guide.previewOnly);
-      let proof;
-      if(guide.recipe){
-        const r=await book.train(slug,name,guide.recipe);
-        trained.push(guide.recipe.id);
-        for (const table of Object.keys(model.weights)) assert.equal(movements(model,r.before,table).changed,0,table);
-        proof=trainingReport(book.rounds,r);
-        assert.match(proof,/Before/);
-        assert.match(proof,/After/);
-        assert.equal(r.after.round,trained.length);
-        book=new ModelHistory(storage);
-        assert.deepEqual(pack(book.model),pack(r.after));
-      }else proof=readingReport(slug,{model,sheet,data,guide,selected});
-      if(slug==='loss') selected=guide.probe.target;
-      assert.deepEqual(pack(model),original);
-      noHoles(proof);
-    }
+  for(const {slug,name} of course) for(const phase of slug==='model'?['','extra']:['']){
+    const model=book.model, original=pack(model);
+    const guide=stepFor(slug,{model,sheet,data:dataFor(slug),selected,phase,choice:slug==='stride'?'medium':undefined});
+    if(slug==='loss') selected=guide.probe.target;
+    if(!guide.recipe) continue;
+    const r=await book.train(slug,name,guide.recipe);
+    trained.push(guide.recipe.id);
+    for (const table of Object.keys(model.weights)) assert.equal(movements(model,r.before,table).changed,0,table);
+    const detail=trainingReport(book.rounds,r), result=roundResult(r);
+    assert.match(detail,/Before[^]*After/);
+    noHoles(detail);noHoles(result);
+    assert.doesNotMatch(result,/%/,'a chance is a detail for the bar under the exercise');
+    assert.match(result,/<mark>|test-answer/,slug);
+    assert.equal(r.after.round,trained.length);
+    assert.deepEqual(pack(model),original);
+    book=new ModelHistory(storage);
+    assert.deepEqual(pack(book.model),pack(r.after));
   }
   assert.deepEqual(trained,['drinks','extra','reply','correction','correction','test','banks','reading','scale','replies','preference','practice','lora']);
   noHoles(inspect(book,{end:12,start:0,table:'word',row:null,col:null}));
+  assert.doesNotMatch(inspector(book,{},null),/<h1|model-back/,'inside a lesson the view has no page title and no way back');
+  assert.match(inspector(new ModelHistory(tab()),{},null),/hasn’t practised anything yet/);
 });
 
 test('a learner can inspect or copy a question without a service, a secret, or a revealed answer',()=>{
@@ -494,16 +459,4 @@ test('the two places lose their distinction when the model cannot use the only d
   assert.deepEqual(blocked(model,river,1).shares,blocked(model,city,1).shares);
   const guide=stepFor('attention',{model,sheet});
   assert.equal(guide.recipe,undefined,'the current model already knows the place words');
-  const text=readingReport('attention',{model,sheet,guide});
-  for(const clue of ['river','city','With the place','Without the place']) assert(text.includes(clue));
-});
-
-test('test results name distinct readings and the repeated answer from the actual recordings',()=>{
-  for(const [slug,expected] of [['bert',['closed','open']],['layers',['number','mug']],['heads',['teapot','a full stop']],['base',['hoot','owl']]]){
-    const model=start(), data=dataFor(slug), guide=stepFor(slug,{model,sheet,data});
-    assert(guide.recorded);
-    const proof=readingReport(slug,{model,sheet,data,guide});
-    for(const word of expected) assert(proof.includes(word),word);
-    assert.equal(model.round,0);
-  }
 });

@@ -1336,15 +1336,6 @@ mark.turn-rest{background:var(--sky)}
 .onstage .artboard:has(.passing-page){gap:.58em}
 .onstage .passing-page{padding:.52em .85em}
 .onstage .passing-page p{line-height:1.28;margin-top:.18em}
-.stairs{display:block;width:100%;max-height:13em}
-.onstage .stairs{max-height:10em}
-.onstage .artboard:has(.stairs){gap:.58em}
-.onstage .stairs-key{margin:0}
-.stairs .ask-part,.stairs-key .ask-part:before{fill:var(--blue);background:var(--blue)}
-.stairs .reply-part,.stairs-key .reply-part:before{fill:var(--gold);background:var(--gold)}
-.stairs-key{display:flex;flex-wrap:wrap;gap:.2em 1.2em;font-size:var(--sm)}
-.stairs-key span:before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.4em;vertical-align:-.05em}
-.stairs+.stairs-key{justify-content:center}
 .turn-lunch{font-size:var(--sm);color:var(--muted);display:flex;align-items:center;gap:.6em}
 .turn-lunch:before,.turn-lunch:after{content:"";flex:1;border-top:1px dashed var(--edge)}
 .turn-proof{border-left:.35em solid var(--edge);background:var(--slip);padding:.55em .9em;line-height:1.35;border-radius:.3em}
@@ -1368,7 +1359,6 @@ mark.turn-rest{background:var(--sky)}
  .turn-sheet .pass-0{animation:sheet-arrive .47s ease-out}
  .turn-sheet .pass-1{animation:sheet-return .47s ease-out}
  .turn-door.landing .turn-space{animation:slot-bounce .25s ease-out}
- .stairs rect{transform-box:fill-box;transform-origin:left;animation:draw-stair .2s ease-out calc(var(--turn)*.07s) both}
  .turn-print{animation:reveal-reply .7s steps(28,end) both}
  .turn-proof+.turn-proof .turn-print{animation-delay:.7s}
  .page-loop li{animation:page-again .72s ease-in-out 1.45s}
@@ -2600,82 +2590,38 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 }
 
 .stage>.below{grid-column:1/-1}
+/* A column that stays in place would slide over the full-width part below it. */
+.stage:has(>.below)>.task{position:static}
 .after-work p{flex-basis:100%;margin:0}
 
 /* The guided lesson. The last question feeds directly into the next page. */
 .narrow{max-width:55em;margin:clamp(20px,4.2vw,64px) auto 4em;overflow-wrap:anywhere}
 .narrow h1{max-width:26ch;font:700 clamp(1.95rem,3.8vw,3.4rem)/1.16 var(--serif);letter-spacing:-.025em;text-wrap:balance;margin:.25em 0 .58em}
-.guided{margin-top:clamp(12px,1.8vw,32px)}
-.guided h1{max-width:39ch;font-size:clamp(1.85rem,3.15vw,3rem);margin:.1em 0 .5em}
-.guided .lesson-count{min-height:1.75em}
 .narrow :is(h2,h3){text-wrap:balance}
-.narrow :is(p,ol,ul,div,section,fieldset,form),.exercise-model,.model-bar{min-width:0}
+.narrow :is(p,ol,ul,div,section,fieldset,form),.exercise-model{min-width:0}
 .narrow p,.explain p,.exercise-model p{max-width:64ch}
 .narrow :is(a,button),.exercise-model :is(button,a){overflow-wrap:anywhere}
-.lesson-count,.model-bar,.model-back,.learn-more,.do-step,.model-selects,.exercise-status,.addon-demo{display:flex;align-items:center;gap:.45em 1.1em;flex-wrap:wrap}
-.lesson-count,.model-bar,.model-back{justify-content:space-between}
-.lesson-count .kicker{margin:0}
-.model-bar{width:100%;padding:.28em 0;font-size:var(--sm);color:var(--muted);border-top:1px solid var(--line);line-height:1.28}
-.model-bar a,.model-back a,.learn-more a,.guide-why a,.text-button{display:inline-flex;align-items:center;gap:.15em .7em;min-height:44px;font:700 var(--sm)/1.3 Lato,Arial,sans-serif;flex-wrap:wrap}
-.model-bar a{color:var(--act);text-decoration:none}
-.model-bar a span{color:var(--fg)}
-.model-bar a:hover b{text-decoration:underline}
-.model-mode{margin-right:auto}
-.model-bar button{margin-left:auto;padding-inline:0}
-.guide-task,.investigation,.fact-entry{background:var(--card);border:1.5px solid var(--edge);border-radius:18px;box-shadow:0 5px var(--lift);padding:clamp(18px,2.4vw,36px)}
-.guide-task{display:grid;grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);gap:1em 2em;align-items:start}
-.guide-task>:is(.storage,.next-question,h2),.guide-example:only-child{grid-column:1/-1}
-.guide-task .goal-label,.goal b,.measure-caption{font:900 var(--sm)/1.4 Lato,Arial,sans-serif;color:var(--act)}
-.guide-task .goal-label{margin:0 0 .35em}
-.guide-task .guide-goal{font-size:1.12em;line-height:1.35;font-weight:700;margin:0 0 1.25em;text-wrap:pretty}
-.guide-move{margin:0;line-height:1.48}
-.guide-task .storage{margin:0;font-size:.81em}
-.guide-example>p:first-child,.guide-proof p:first-child,.guide-why p,.training-result .kicker{margin-top:0}
-.guide-task .primary{padding-inline:1.15em}
-.do-step{margin-top:1em}
+.model-back,.learn-more,.model-selects{display:flex;align-items:center;gap:.45em 1.1em;flex-wrap:wrap}
+.model-back{justify-content:space-between}
+.model-back a,.learn-more a,.text-button{display:inline-flex;align-items:center;gap:.15em .7em;min-height:44px;font:700 var(--sm)/1.3 Lato,Arial,sans-serif;flex-wrap:wrap}
+.investigation,.fact-entry{background:var(--card);border:1.5px solid var(--edge);border-radius:18px;box-shadow:0 5px var(--lift);padding:clamp(18px,2.4vw,36px)}
+.goal b,.measure-caption{font:900 var(--sm)/1.4 Lato,Arial,sans-serif;color:var(--act)}
+.training-result .kicker{margin-top:0}
 [data-problem]:empty,.exercise-progress:empty{display:none}
 [data-problem]{color:var(--bad);font-size:var(--sm)}
-.training-source{border:0;padding:0;margin:0}
-.training-source legend{font-weight:700;font-size:var(--sm);color:var(--muted);padding:0 0 .4em}
-.training-source+.training-source{margin-top:1em}
-.file-line,.file-option{display:flex;align-items:center;gap:.4em;font-size:var(--sm);line-height:1.32;padding:.28em 0}
-.file-line span{flex:1}
-.file-line input,.narrow :is(input[type=text],select),.explain textarea{border:1.5px solid var(--edge);background:var(--bg);color:var(--fg);font:inherit;border-radius:8px;min-height:46px;min-width:0;max-width:100%;padding:.45em .55em}
-.file-line input{width:39%;background:var(--bg)}
-.file-option{cursor:pointer;min-height:48px;gap:.7em}
-.file-option input{width:1.22em;height:1.22em;margin:0;flex-shrink:0;accent-color:var(--act)}
-.file-option small{font-size:.87em;color:var(--muted);display:block;text-decoration:none}
-.file-option:has(input:not(:checked))>span{color:var(--muted)}
-.file-option:has(input:not(:checked))>span>span{text-decoration:line-through}
-.file-total{font-weight:700;color:var(--good);font-size:var(--sm);margin:.3em 0}
-.training-source .sub{font-size:.82em;margin:.4em 0}
-.prompt-options{gap:9px;margin:0 0 .65em}
-.prompt-options .choice{font-size:var(--sm);padding:.4em .8em;min-height:48px}
-.prompt-options .choice[aria-pressed=true]:before{content:'✓';margin-right:.4em}
-.guide-example>.kicker{margin-bottom:.35em}
+.narrow :is(input[type=text],select),.explain textarea{border:1.5px solid var(--edge);background:var(--bg);color:var(--fg);font:inherit;border-radius:8px;min-height:46px;min-width:0;max-width:100%;padding:.45em .55em}
 .model-line,.practice-list{background:var(--slip);color:var(--fg);border-left:5px solid var(--gold);border-radius:4px 10px 10px 4px;padding:.8em 1em;margin:.35em 0 .85em;font:700 1.08em/1.5 var(--serif);overflow-wrap:anywhere}
 .model-line mark,.practice-list mark{background:#B2E9D1;color:var(--ink);padding:.05em .24em;border-radius:5px}
 .practice-list{padding-left:2em;max-height:14em;overflow:auto;line-height:1.48;font-size:1em}
 .practice-list li::marker{font:700 .83em/1.35 Lato,Arial,sans-serif;color:#465D64}
 .practice-list li+li{margin-top:.45em}
-.guide-result{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
-.guide-result h2,.investigation h2,.investigation h3,.guide-why h3,.next-question h3{margin:0 0 .35em}
-.guide-result h2{margin-bottom:0}
-.next-question .sub{margin:0 0 .45em}
-.guide-why{border-left:3px solid var(--gold);padding-left:1.1em}
-.guide-why h3,.investigation h4{font-size:1em}
-.guide-why .row{align-items:center}
-.guide-why .next-question{margin:.75em 0;padding-top:.7em}
-.guide-why .next-question p{margin-bottom:.4em}
-.next-question{border-top:1px solid var(--line);padding-top:1em}
-.next-question h3{margin:.25em 0 .7em}
+.investigation h2,.investigation h3{margin:0 0 .35em}
+.investigation h4{font-size:1em}
 .learn-more{margin-top:1.15em;font-size:var(--sm)}
-.own-python{margin:0}
-.guide-task+.learn-more+.notebook,.guided .notebook{margin:1em auto 0}
-.guide-result .training-result .kicker,.comparison .finding{margin:0 0 .65em}
+.comparison .finding{margin:0 0 .65em}
 .earlier,.discovery{border-top:1px solid var(--line);padding-top:.75em;margin-top:.85em}
 .earlier .sub{margin-top:.3em}
-.guide-proof .sub,.training-result .sub{font-size:.82em}
+.training-result .sub{font-size:.82em}
 .learning-progress{display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1em;width:100%;margin:.5em 0}
 .learning-progress label{flex:1 0 58%;font-weight:700}
 .learning-progress progress{display:block;width:100%;height:.65em;margin-top:.4em;accent-color:var(--act)}
@@ -2688,12 +2634,8 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
   .onstage .goal p{max-width:none;line-height:1.3;margin:0}
   .onstage .goal b{min-width:0;margin-right:.3em}
 }
-.paper .goal:has(+.exercise-status){margin-bottom:.2em}
-.exercise-status .model-bar{border:0;margin:0 0 .65em;padding:0}
-.exercise-status .model-mode{font-size:.9em}
 .exercise-model{flex:1 1 100%;max-width:100%;overflow-wrap:anywhere;border-block:1px solid var(--line);padding-block:1em;margin-block:.6em}
 .exercise-model .model-line{margin-top:.45em}
-.after-work .next-issue{flex-basis:100%;margin:0;font-weight:700}
 .exercise-model .practice-list{font-size:.86em}
 .model-detail>summary{display:flex;align-items:center;list-style:none;padding-inline:0;gap:.5em}
 .model-detail>summary:before{content:'+'}
@@ -2759,45 +2701,62 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
   .backtrace li:nth-child(2){animation-delay:.2s}
   .backtrace li:nth-child(3){animation-delay:.4s}
   @keyframes trace-arrive{from{transform:translateY(-.55em);opacity:.15}}
-  .guide-result .meter i{animation:measure-in .4s ease-out;transform-origin:left}
   @keyframes measure-in{from{transform:scaleX(0)}}
 }
 .fact-entry .sources h3{font-size:1em}
 .fact-entry .kicker{margin:0}
 @media(max-width:850px){
-  .guide-task{grid-template-columns:1fr;gap:1em}
-  .guide-why{padding-left:.8em}
-  .guide-task .guide-goal{margin-bottom:.75em}
-  .guide-instructions{border-bottom:1px solid var(--line);padding-bottom:.8em}
-  .model-bar{gap:.15em .8em}
-  .model-bar .model-mode{order:3;flex:0 0 100%;margin:0 0 .55em}
   .narrow h1{font-size:clamp(1.75rem,5.5vw,2.45rem)}
   .learn-more{gap:0 1em}
   .timeline li{display:block}
   .timeline .measure{margin-top:0}
 }
 @media(max-width:540px){
-  .model-bar a,.model-bar button{font-size:.94rem;line-height:1.2}
-  .model-bar button{margin:0 0 0 auto}
-  .model-bar a{display:grid;gap:0;line-height:1.3}
-  .model-bar button{max-width:8.5em;text-align:right}
-  .lesson-count button{display:none}
-  .model-bar a{gap:.4em}
-  .guide-task,.investigation,.fact-entry{padding:15px;border-radius:13px}
-  .model-bar{padding:.25em 0 .45em}
+  .investigation,.fact-entry{padding:15px;border-radius:13px}
   .narrow .primary{width:100%;font-size:1.03rem}
-  .narrow .guide-goal{font-size:1.04em}
   .model-selects{gap:.55em}
   .observation{padding:.55em}
   .observation strong{font-size:1.05em}
   .measure{grid-template-columns:auto minmax(1em,1fr) auto;font-size:.94rem}
   .model-line{padding:.65em .7em}
-  .guide-example .row .choice{font-size:.95rem}
   .goal b{display:block}
   .goal p+p{margin-top:.65em}
   .goal{margin-bottom:.75em}
-  .narrow .model-bar span{font-size:.87rem}
 }
 /* The recovery line in index.html waits, so that a normal visit never flashes it. */
 main>[role=status]{animation:show-late .01s 2s both}
 @keyframes show-late{from{opacity:0}}
+.deeper>summary{font:700 1.05em/1.4 Lato,Arial,sans-serif;color:var(--act);cursor:pointer}
+.deeper[open]>summary{margin-bottom:1em}
+.deeper-part{border-top:1px solid var(--line);margin-top:1.4em;padding-top:1.2em}
+
+/* The weight stands on its horn, so training visibly changes a number. */
+.voice .weight{color:var(--fg);font-size:1.25em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.voice .weight s{color:var(--muted);font-weight:400;text-decoration:none}
+.voice strong small{display:block;font-weight:400}
+.voice:not(.heard) .weight{color:inherit}
+.next-problem{flex-basis:100%;border-top:1px solid var(--line);padding-top:.8em}
+.next-problem p+p{margin-top:.3em}
+.model-inside{padding:.4em 0 .2em}
+.model-inside .inside{max-width:none}
+.model-section>summary .sub{margin-left:.7em;font-weight:400}
+
+/* A bar for each word the model could add next. */
+.word-chances{display:grid;gap:.45em}
+.word-chances .measure-caption{margin:0}
+.word-chance{display:grid;grid-template-columns:minmax(7.5em,auto) 1fr 7.5em;align-items:center;gap:.8em}
+.word-chance .choice{width:100%}
+.word-chance>span:first-child{text-align:center;color:var(--muted);font-size:var(--sm)}
+.chance-bar{height:1em;border-radius:.5em;background:var(--line);overflow:hidden}
+.chance-bar i{display:block;height:100%;border-radius:.5em;background:var(--gold);transition:width .5s ease-out}
+.chance-bar.rest i{background:var(--muted)}
+@media(max-width:540px){.word-chance{grid-template-columns:6.6em 1fr;gap:.2em .6em}.word-chance .sub{display:none}}
+@media(prefers-reduced-motion:reduce){.chance-bar i{transition:none}}
+.after-work .exercise-model{border-top:0;padding-top:0;margin-top:0}
+.after-work :is(.exercise-model,.next-problem){text-align:left}
+.model-section>summary{justify-content:flex-start;flex-wrap:wrap}
+.model-inside .narrow{max-width:none;margin:0}
+.model-inside :is(.investigation,.deeper){background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:1em 0 0}
+.model-inside .inside>.investigation:first-of-type{border-top:0;padding-top:0}
+.input-pieces .unknown{border-style:dashed;border-color:var(--bad)}
+.input-pieces .unknown b{color:var(--bad)}

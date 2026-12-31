@@ -9,6 +9,7 @@ const act = (s, name, value = '') => model.act(Object.freeze(s), name, value, ''
 const draw = s => model.draw(s, data);
 const first = model.start();
 const tie = act(first, 'train', 'now');
+const plain = html => html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
 
 test('training is a deliberate action on two different examples and changes a local copy', () => {
   const personal = act(act(first,'morning','water'),'cold','cocoa');
@@ -54,7 +55,7 @@ test('one additional example changes only its own weight. The same text now gets
     assert.equal(trained.weights[1-i],tie.weights[1-i]);
     assert.ok(Math.abs(trained.weights[i]) > Math.abs(tie.weights[i]));
     assert.equal(suggest(trained.weights,keyboard.line).pick,i);
-    assert.match(draw(trained).board,/Stronger voice/);
+    assert.match(draw(trained).board,/<s>1<\/s> → 1\.5<\/b>/);
     assert.equal(act(trained,'finish','now'),trained);
     const missing = act(trained,'message','I am drinking something colder');
     assert.match(draw(missing).board,/No clue recognised/);
@@ -95,5 +96,17 @@ test('an absent clue goes quiet without being unlearned. Free text is rendered a
   assert.deepEqual(inputs('morningstar, coldest'),[0,0]);
   assert.equal(suggest(c.weights, c.message).pick,1);
   assert.equal(suggest(c.weights, b.message).pick,0);
-  assert.match(draw(c).board,/Silent/);
+  assert.match(draw(c).board,/Not in this message/);
+});
+
+test('the weights stand in the exercise at every step, with the drink each one pushes towards', () => {
+  assert.equal(plain(draw(first).board).match(/Weight 0/g).length,2);
+  assert.equal(plain(draw(tie).board).match(/Weight 0 → 1/g).length,2);
+  for (const [i,name] of keyboard.clues.entries()) {
+    const finished = act(act(act(tie,'teach',name),'ask',keyboard.clues[1-i]),'finish','now'), board = plain(draw(finished).board);
+    assert.ok(board.includes(`${name} 0 1.5 ${keyboard.drinks[i]}`), board);
+    assert.ok(board.includes(`${keyboard.clues[1-i]} 0 1 ${keyboard.drinks[1-i]}`), board);
+    assert.match(board, /The stronger push wins/);
+    assert.doesNotMatch(board, /[+−]\d/, 'a sign would read as good or bad');
+  }
 });

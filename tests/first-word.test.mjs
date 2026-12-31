@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { QUESTION, next, offered, pages, reading, written } from '../js/play/first-word.js';
+import { TURNS, next, offered, written } from '../js/play/first-word.js';
 import { course } from '../js/course.js';
 import { CHECKED, about, home } from '../js/home.js';
 
@@ -11,7 +11,8 @@ const data = { 'first-word': load('first-word'), 'your-turn': load('your-turn') 
 const after = (...steps) => steps.reduce((s, [act, value = '']) => Object.freeze(next.act(s, act, value, undefined, data)), Object.freeze(next.start()));
 const view = (...steps) => next.draw(after(...steps), data);
 const add = (path) => [...path].map((n) => ['add', n]);
-const every = ['0', '1', '2'].flatMap((a) => ['0', '1', '2'].flatMap((b) => ['0', '1', '2'].flatMap((c) => ['0', '1', '2'].map((d) => a + b + c + d))));
+const every = ['0', '1', '2'].flatMap((a) => ['0', '1', '2'].flatMap((b) => ['0', '1', '2'].map((c) => a + b + c)));
+const QUESTION = 9; // “Is a teapot a good present for my brother?”
 const plain = (html) => html.replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)).replace(/\s+/g, ' ');
 
 test('the first exercise names the training-file goal without the retired chat puzzle', () => {
@@ -33,75 +34,45 @@ test('both recordings come from the same model and the same question', () => {
   assert.equal(Object.keys(teapot.endings).length, 27);
 });
 
-test('each word tile belongs to one sheet and the slot acknowledges the previous chat', () => {
-  for (const path of every) {
-    for (let i=0; i<4; i++) {
-      const shown = view(...add(path.slice(0,i))).board;
-      assert.equal((shown.match(/data-carry="word"/g) || []).length,3);
-      assert.equal((shown.match(/data-drop="word"/g) || []).length,1);
-      if (i > 0) {
-        const previous = pages[i-1];
-        const picked = offered(data,previous,[...path.slice(0,i-1)])[path[i-1]];
-        assert.ok(shown.includes(`Added “${picked}” to chat ${previous === 'kitchen' ? 'B' : 'A'}`));
-      }
-    }
+test('every word on offer stands beside a bar as long as its recorded chance', () => {
+  for (const path of every) for (let i=0; i<TURNS; i++) {
+    const picks = [...path.slice(0,i)], shown = view(...add(path.slice(0,i)));
+    const recorded = data['your-turn'].chats[0].pages[picks.join('')].map(x => x.chance);
+    const bars = [...shown.board.matchAll(/<i style="width:([\d.e-]+)%"/g)].map(m => Number(m[1]) / 100);
+    assert.equal(bars.length, 4);
+    recorded.forEach((chance, n) => assert.ok(Math.abs(bars[n] - chance) < 1e-9));
+    assert.ok(Math.abs(bars.reduce((a, b) => a + b) - 1) < 1e-9, 'the last bar holds all the other words');
+    assert.equal((shown.board.match(/data-carry="word"/g) || []).length,3);
+    assert.equal((shown.board.match(/data-drop="word"/g) || []).length,1);
+    assert.equal(new Set(offered(data, picks)).size, 3);
   }
 });
 
-test('both lunch replies use exactly the same new message and are hidden until the forecast', () => {
-  const {history,message,alone,together} = data['your-turn'].lunch;
-  const teapot = data['first-word'].asks.find(a=>a.key==='teapot');
-  assert.equal(history[0].content,teapot.ask);
-  assert.ok(teapot.replies.find(r=>r.given===null).text.startsWith(history[1].content));
-  assert.doesNotMatch(alone,/teapot/);
-  assert.match(together,/teapot/);
-  const steps = [...add('0201'),['step','1'],['grow','more'],['step','2'],['notice','on'],['step','3']];
-  for (const answer of [alone,together]) {
-    assert.ok(!plain(view(...steps).board).includes(answer));
-    for (const choice of ['idle','mull','kept']) {
-      const after = view(...steps,['lunch',choice]);
-      assert.equal(plain(after.board).split(message).length,3);
-      assert.ok(plain(after.board).includes(answer));
-      assert.ok(after.done);
-    }
-  }
+test('the exercise shows all three concepts that the lesson promises', () => {
+  const copy = view().copy + view(...add('000')).copy;
+  assert.match(copy, /<b>language model<\/b>/);
+  assert.match(copy, /<b>chance<\/b>/);
+  assert.match(copy, /<b>LLM<\/b>, a large language model/);
 });
 
-test('every page keeps the reader’s words, whichever they add, and the model finishes that page', () => {
+test('the page keeps the reader’s words, whichever they add, and the model finishes it', () => {
   for (const path of every) {
-    const picks = [...path], end = plain(view(...add(path)).board), { opening, added } = written(data, 'teapot', picks);
-    assert.equal(added.length, 3);
-    assert.ok(end.includes(plain(`${opening}${added.join('')}`)), path);
-    const kitchen = written(data,'kitchen',picks);
-    assert.ok(end.includes(plain(kitchen.opening+kitchen.added.join(''))));
-    assert.ok(end.includes(plain(data['your-turn'].chats[1].endings['0'+path[1]].trim())));
-    assert.match(end, /[.!?]\s*Your words/, 'both sentences are finished');
-    const board = view(...add(path)).board;
+    const picks = [...path], { board } = view(...add(path)), { opening, added } = written(data, picks);
+    assert.equal(added.length, TURNS);
+    assert.ok(plain(board).includes(plain(`${opening}${added.join('')}`)), path);
     const marks = name => [...board.matchAll(new RegExp(`<mark class="turn-${name}">([^<]+)</mark>`, 'g'))].map(m => plain(m[1]));
-    assert.deepEqual(marks('picked'), [...added, ...kitchen.added].map(w => plain(w.trim())).concat('Your words'));
-    const [a, b] = data['your-turn'].chats;
-    const ending = text => plain(text.replaceAll('**', '').trim());
-    assert.deepEqual(marks('rest'), [ending(a.endings[path[0] + path.slice(2)]), ending(b.endings['0' + path[1]]), 'Model’s ending']);
-    assert.equal(board.match(/aria-label="How the model continued"/g).length, 2);
-    assert.doesNotMatch(end, /\*\*|undefined/);
+    const ending = data['your-turn'].chats[0].endings[path];
+    assert.deepEqual(marks('picked'), [...added.map(w => plain(w.trim())), 'Your words']);
+    assert.equal(marks('rest')[0], plain(ending.replaceAll('**', '').trim()));
+    assert.doesNotMatch(plain(board), /\*\*|undefined/);
   }
-  for (const n of [0, 1, 2, 3]) assert.equal(new Set(offered(data, pages[n], ['0', '0', '0', '0'].slice(0, n))).size, 3);
 });
 
-test('the kitchen page comes in between, and the teapot page comes back with its word', () => {
-  assert.match(view(...add('1')).board, /kitchen/);
-  assert.doesNotMatch(view(...add('1')).board, /teapot\?/);
-  assert.match(view(...add('10')).board, /<mark class="turn-picked">great<\/mark>/);
-});
-
-test('the reading is counted row by row', () => {
+test('the lesson about context counts what is read again for each word', () => {
+  const reading = words => words * QUESTION + (words * (words - 1)) / 2;
   for (const n of [1, 2, 3, 10, 20, 200]) assert.equal(reading(n), Array.from({ length: n }, (_, i) => QUESTION + i).reduce((a, b) => a + b));
-  assert.deepEqual([1, 2, 3, 10, 20, 200].map((n) => reading(n)), [9, 19, 30, 135, 370, 21700]);
-  const again = (n) => reading(n) - n * QUESTION;
-  assert.ok(again(20) / again(10) > 4 && again(20) / again(10) < 4.3 && again(400) / again(200) < 4.02, 'about four times');
-  for (const words of ['135', '370', '21,700']) assert.ok(JSON.stringify(course.find(l => l.slug === 'next').happened).includes(words));
-  const board = view(...add('0000'), ['step', '1'], ['grow', 'twice']).board;
-  assert.equal(board.match(/class="ask-part" x/g).length, 30);
+  const text = JSON.stringify(course.find(l => l.slug === 'memory').happened);
+  for (const n of [3, 10, 20, 200]) assert.ok(text.includes(reading(n).toLocaleString('en-US')));
 });
 
 test('what the text says about “No” and about Paris is in the recording', () => {
@@ -109,16 +80,13 @@ test('what the text says about “No” and about Paris is in the recording', ()
   assert.ok(said('teapot', null).same_without_memory && said('paris', 'No').same_without_memory);
   assert.ok(said('paris', 'No').text.replaceAll('**', '').startsWith('No, Paris is not the capital of France. The capital of France is Paris, France.'));
   assert.match(said('paris', null).text.replaceAll('**', ''), /Paris is.*the capital of France/);
-  assert.match(view(...add('0000'), ['step', '1'], ['grow', 'more'], ['step', '2'], ['notice', 'fix']).board, /not a good present.*great present/s);
+  assert.match(view(...add('000'), ['step', '1'], ['notice', 'fix']).board, /not a good present.*great present/s);
 });
 
 test('every answer is taken up on the next screen, right or wrong', () => {
-  const to = { 1: add('0000'), 2: [...add('0000'), ['step', '1'], ['grow', 'more']], 3: [...add('0000'), ['step', '1'], ['grow', 'more'], ['step', '2'], ['notice', 'on']] };
-  for (const [at, act, values] of [[1, 'grow', ['twice', 'more']], [2, 'notice', ['fix', 'on']], [3, 'lunch', ['kept', 'idle', 'mull']]]) {
-    const answers = values.map((value) => view(...to[at], ['step', String(at)], [act, value]).copy);
-    assert.equal(new Set(answers).size, values.length);
-    for (const copy of answers) assert.match(copy, /^<p>You (said|expected) /);
-  }
+  const answers = ['fix', 'on'].map(value => view(...add('000'), ['step', '1'], ['notice', value]));
+  assert.equal(new Set(answers.map(v => v.copy)).size, 2);
+  for (const v of answers) { assert.match(v.copy, /^<p>You expected /); assert.ok(v.done); }
 });
 
 test('the start page says why the course exists and what produced the examples, and About says how it was made', () => {

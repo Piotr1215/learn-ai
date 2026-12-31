@@ -17,10 +17,10 @@ const validFile = file => safeWords(file?.names) && file.names.length===2 &&
 // The saved visit is just a bookmark. A broken bookmark must not replace
 // the actual model, a recording or a reader's file when reopening a lesson.
 function bookmark(visit,slug) {
-  if(visit?.guided!==true || (slug==='model' && !validFile(visit.sheet))) return;
+  if(!visit || (slug==='model' && !validFile(visit.sheet))) return;
   const {phase,choice,selected}=visit;
   if (![phase,choice,selected].every(value=>value==null || typeof value==='string')) return;
-  return {guided:true,phase,choice,selected,...(slug==='model'?{sheet:visit.sheet}:{})};
+  return {phase,choice,selected,...(slug==='model'?{sheet:visit.sheet}:{})};
 }
 function valid(recipe) {
   return recipe && typeof recipe.id === 'string' && Number.isSafeInteger(recipe.steps) && recipe.steps > 0 &&

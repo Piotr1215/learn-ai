@@ -11,13 +11,18 @@ Feature: Learn how a model changes by training the same model across lessons
     Then I see the same line finished before and after training
     And I read that the first word was a guess
 
-  Scenario: Prepare a file before training in the short version
-    Given the first file includes a copy and an advert
-    When I change both drinks and remove the two extra lines
-    Then the saved file contains just my two lines
-    And my model has not practised either line
-    When I train it
-    Then the first round compares the same unfinished line before and after practice
+  Scenario: See the weights change
+    Given both weights are 0
+    When I train on two lines
+    Then each word shows its weight and the drink it pushes towards
+    When I train on one more line
+    Then only the weight of its word grows
+    And another message gets the other drink with the same weights
+
+  Scenario: Look at my model without leaving the lesson
+    Given I have trained my model in an exercise
+    When I choose to see how it changed
+    Then the bar under the Python bar opens at that round
 
   Scenario: Try another example from the same starting point
     Given I have trained on my two drinks

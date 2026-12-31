@@ -15,7 +15,7 @@ npm test
 
 ## Python experiments
 
-Download a correction with your own model’s numbers in the lessons on gradient descent, backpropagation and learning rate. Run and debug the short examples in your browser or [download the notebook](https://learn-ai.cloudrumble.net/#python). Each lesson also links to a [longer Python program](python/README.md) using the shop data, model recordings or a training library. From a checkout, try `uv run python/next.py`.
+Under the exercise on backpropagation, open “See how your model changed” to download the correction as a Python program with your own model’s numbers. Run and debug the short examples in your browser or [download the notebook](https://learn-ai.cloudrumble.net/#python). Each lesson also links to a [longer Python program](python/README.md) using the shop data, model recordings or a training library. From a checkout, try `uv run python/next.py`.
 
 ## Licence
 

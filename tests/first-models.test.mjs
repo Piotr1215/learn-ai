@@ -69,13 +69,13 @@ test('feedback on fog changes a trainable preference and transfers to both rain 
 });
 
 test('nothing to press on the right, the work happens on the things on the left', () => {
-  for (const [play, steps] of [[route, [...snow,['cut','examples']]], [pieces, [['pair', 'te'], ['step','list'], ['bet','cup'], ['step','new']]]]) {
+  for (const [play, steps] of [[route, [...snow,['cut','examples']]], [pieces, [['fix','words'], ['step','key'], ['pair', 'te'], ['step','new']]]]) {
     for (let i = 0; i <= steps.length; i += 1) assert.equal(view(play, ...steps.slice(0, i)).actions, '');
   }
 });
 
-const savedList = [['pair','te'], ['step','list']];
-const newWord = [...savedList, ['bet','cup'], ['step','new']];
+const keys = [['fix','letters'], ['step','key']];
+const newWord = [...keys, ['pair','te'], ['step','new']];
 const assembled = [...newWord, ['key',' tea'], ['key','c'], ['key','up']];
 
 test('the first key saves strokes but every letter comes back', () => {
@@ -83,11 +83,11 @@ test('the first key saves strokes but every letter comes back', () => {
   assert.equal(pairs.get(' t'), first[2]);
   assert.equal(Math.max(...pairs.values()), first[2]);
   for (const [pair,n] of [['te',3], ['po',1]]) {
-    const trial = view(pieces,['pair',pair]);
+    const trial = view(pieces,...keys,['pair',pair]);
     assert.equal(trial.board.match(/class="stamp-key united"/g).length,n);
     assert.ok(trial.copy.includes('text stayed the same'));
   }
-  assert.equal(run(pieces,['pair','zz'],['step','list']).at,0);
+  assert.equal(run(pieces,...keys,['pair','zz'],['step','new']).at,1);
 });
 
 test('same length, different token budgets, with a record of every piece and ID', () => {
@@ -101,10 +101,19 @@ test('same length, different token budgets, with a record of every piece and ID'
     assert.equal(recording.ids.length,recording.pieces.length);
   }
   assert.deepEqual(trail(' mug',joins),[[' ','m'],[' m','u'],[' mu','g']]);
-  assert.equal(run(pieces,...savedList,['step','new']).at,1);
-  const responses = ['cup','mug','both'].map(v=>view(pieces,...savedList,['bet',v]));
-  assert.equal(new Set(responses.map(r=>r.copy)).size,3);
-  assert.ok(responses.every(r=>r.board.includes('5 tokens')&&r.board.includes('6 tokens')));
+});
+
+test('a missing word is the problem, both simple fixes fall short, and pieces with numbers solve it', () => {
+  const plain = html => html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+  assert.equal(run(pieces,['step','key']).at,0);
+  assert.match(plain(view(pieces).board), /teacup \?/);
+  const words = view(pieces,['fix','words']), letters = view(pieces,['fix','letters']);
+  assert.match(words.head,/never be finished/);
+  assert.ok(letters.copy.includes(`takes ${[...'Your teacup is ready'].length} numbers instead of 4`));
+  const end = view(pieces,...assembled), board = plain(end.board);
+  for (const [i,piece] of [' tea','c','up'].entries()) assert.ok(board.includes(`${piece.replace(' ','␣')} ${data.joins.demo[' teacup'].ids[i]}`), board);
+  assert.doesNotMatch(end.board,/class="unknown"/);
+  for (const word of ['token','tokenizer']) assert.ok(end.copy.includes(`<b>${word}</b>`));
 });
 
 test('6: the illustrated pieces preserve the input, including outside the recorded alphabet', () => {

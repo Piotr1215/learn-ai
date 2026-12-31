@@ -4,14 +4,33 @@ import { encode, prepare, LONGEST, SIZE } from './shared-model.js';
 import { count } from './tiny.js';
 import { roles, contributions, movements, valueAt, weightName, width, blocked, chance } from './model-evidence.js';
 import { display, sheetLines, sheetRecipe, typedLine } from './model-path.js';
-import { compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, trainingNotes } from './model-report.js';
+import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, trainingNotes } from './model-report.js';
 import { prediction } from './model-history.js';
+import { pythonStep } from './model-python.js';
+
+// One correction for one line can be repeated exactly in Python.
+const oneStep = ({ method, cards, probes }) => method === 'gradient' && cards.length === 1 && probes.length > 0;
+function download({ before, recipe }) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([pythonStep(before, recipe.probes[0], recipe.rate)], { type: 'text/x-python' }));
+  link.download = 'my-training-step.py';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
   `<option value="${e(value)}"${String(value) === String(selected) ? ' selected' : ''}>${e(name)}</option>`).join('')}</select></label>`;
 const list = (n, name) => Array.from({length:n}, (_,i) => [i,name(i)]);
 const pretty = n => n.toLocaleString('en-US');
 const roundName = r => `${r.after.round} · ${r.name}`;
+export const working = name => `<div class="learning-progress"><label>${e(name)}<progress max="100" value="0"></progress></label>
+  <button type="button" data-cancel-training>Cancel training</button><span class="sub" role="status">Earlier rounds stay safe.</span></div>`;
+export function showProgress(root) {
+  const progress = root.querySelector('progress');
+  return (n,t)=>{ if (progress?.isConnected) progress.value = 100*n/t; };
+}
+// The bar under the Python cell of a lesson. It opens in place.
+export const modelSection = () => `<details class="notebook model-section"><summary><b>See how your model changed</b><span class="sub" data-model-round></span></summary><div class="model-inside"></div></details>`;
 
 function trajectory(rounds, probe, current) {
   const m=rounds[current].after, word=display(m,probe.target);
@@ -31,8 +50,7 @@ function trajectory(rounds, probe, current) {
 }
 
 function howMany(before,after) {
-  const totals=Object.keys(roles).map(t=>movements(before,after,t));
-  const changed=totals.reduce((sum,x)=>sum+x.changed,0), added=totals.reduce((sum,x)=>sum+x.added,0);
+  const { changed, added } = changedWeights(before,after);
   return `<p class="weight-count">${pretty(changed)} of ${pretty(count(before))} weights changed.${added?` ${pretty(added)} new weights were added for new words.`:''}</p>`;
 }
 function waitingForPractice(book) {
@@ -118,7 +136,9 @@ function allProbes(rounds) {
 }
 export function inspector(book, state, back) {
   const {rounds,model} = book;
-  const home = `<div class="model-back"><a href="${e(back.href)}">← ${e(back.label)}</a><button type="button" data-go="help">Help me understand</button></div>`;
+  // Without a way back this is the bar in a lesson. The lesson has its own title.
+  const home = !back ? '' : `<div class="model-back"><a href="${e(back.href)}">← ${e(back.label)}</a><button type="button" data-go="help">Help me understand</button></div>`;
+  if (!rounds.length && !back) return '<p>Your model hasn’t practised anything yet. When an exercise ends with lines to practise, train on them. The result appears here.</p>';
   if (!rounds.length) return `<article class="inside narrow">${home}<p class="kicker">Your tiny language model</p><h1 tabindex="-1">No training yet</h1>
     ${waitingForPractice(book)}
     <p class="sub">${e(book.note)}</p><a class="primary" href="#${book.sheet ? 'model' : 'library'}">${book.sheet ? 'Train on my examples' : 'Prepare my first examples'} →</a>
@@ -137,9 +157,20 @@ export function inspector(book, state, back) {
   const probe = {text, tokens, target:after.words[state.target] ?? original.target};
   const b = prediction(after,probe), a = prediction(before,probe);
   const choices = rounds.map((r,i)=>[i,roundName(r)]);
-  const overview = `<section class="investigation"><h2>What changed?</h2>
-    <p class="kicker">${e(roundName(round))}</p>
-    <div class="model-answer" tabindex="-1" aria-live="polite">${problem ? `<p class="no">${e(problem)}</p>` : compareView(before,after,probe,start<0?'Before training':`Round ${start+1}`,`Round ${index+1}`)}</div>
+  // One result and one thing to try. Every other control waits in a closed
+  // section, because a page full of menus says nothing about what happened.
+  const lines = `${practiceLines(round.recipe,after)}`;
+  const overview = `<section class="investigation"><h2>${start<0 ? `What round ${index+1} taught your model` : `Round ${start+1} and round ${index+1}`}</h2>
+    <p class="kicker">Lesson · ${e(round.name)}</p>
+    <div class="model-answer" tabindex="-1" aria-live="polite">${problem ? `<p class="no">${e(problem)}</p>` : compareView(before,after,probe,start<0?'Before training':`After round ${start+1}`,`After round ${index+1}`)}</div>
+    ${round.recipe.cards.length>8 ? moreNumbers(`The ${round.recipe.cards.length} lines it practised`,lines) : `<h3>${round.recipe.cards.length===1?'The line it practised':'The lines it practised'}</h3>${lines}`}
+    ${oneStep(round.recipe) ? '<p><button type="button" class="choice" data-python-step>Download this training step as Python</button></p><p class="sub">The file holds your model’s own numbers and word list. It runs with Python 3.</p>' : ''}</section>
+    <section class="investigation"><h2>Try your own line</h2><form data-ask>
+      <label>Start a sentence and your model adds the next word<input name="question" type="text" maxlength="160" autocomplete="off" value="${e(text)}" aria-describedby="probe-help"></label>
+      <p class="sub" id="probe-help">Use words it knows. It reads up to ${LONGEST-1} pieces at a time. Asking leaves the weights alone.${Object.keys(after.labels).length?' Put a drink in quotes to make sure it counts as one drink, even if its name is also an ordinary word.':''}</p>
+      <button class="primary" type="submit">Ask my model</button></form>
+      ${moreNumbers('Words it knows',`<p class="sub">${after.words.map(w=>e(display(after,w))).join(' · ')}</p>`)}</section>`;
+  const deeper = `<details class="investigation deeper"><summary>Compare rounds and look at the numbers</summary>
     ${howMany(before,after)}
     ${!problem && rounds.length>1 ? trajectory(rounds,probe,index) : ''}
     <div class="model-selects">
@@ -148,23 +179,19 @@ export function inspector(book, state, back) {
     <div class="model-selects">
       ${select('probe','Test the same line',probes.map((p,i)=>[i,`${p.text} → ${display(after,p.target)}`]),probes.findIndex(p=>p.text===original.text&&p.target===original.target))}
       ${select('target','Watch this ending',after.words.map((w,i)=>[i,display(after,w)]),after.words.indexOf(probe.target))}</div>
-    <details class="model-detail"${state.text != null ? ' open' : ''}><summary>Try my own line</summary><form data-ask>
-      <label>Start a sentence<input name="question" type="text" maxlength="160" autocomplete="off" value="${e(text)}" aria-describedby="probe-help"></label>
-      <p class="sub" id="probe-help">Use words it knows. It reads up to ${LONGEST-1} pieces at a time. Asking leaves the weights alone.${Object.keys(after.labels).length?' Put a drink in quotes to make sure it counts as one drink, even if its name is also an ordinary word.':''}</p>
-      <button class="choice" type="submit">Test this line</button></form>
-      <p class="sub">${after.words.map(w=>e(display(after,w))).join(' · ')}</p></details>
-    ${moreNumbers('What did it practise?',`${rounds.slice(start<0?index:start+1,index+1).map(r=>`<h4>${e(roundName(r))}</h4>
+    <p class="sub">${start < 0 ? 'Both sides use the same word list, including any new entries added just before the round.' : 'When a word is missing in an earlier round, there is no prediction to compare.'}</p>
+    ${moreNumbers('How was it trained?',`${rounds.slice(start<0?index:start+1,index+1).map(r=>`<h4>${e(roundName(r))}</h4>
       ${practiceLines(r.recipe,r.after)}${trainingNotes(r)}<p class="sub">${r.recipe.steps} training step${r.recipe.steps===1?'':'s'} · ${r.after.words.length} word entries · ${pretty(count(r.after))} weights</p>`).join('')}
       <p>Highlighted words were targets. Each drink name is one entry, even with spaces. A name and an ordinary word can share a spelling.</p>`)}
     ${b ? moreNumbers('Can it answer without the training file?',withoutFile(after,probe)) : ''}
-    <p class="sub">${start < 0 ? 'Both sides use the same word list, including any new entries added just before the round.' : 'When a word is missing in an earlier round, there is no prediction to compare.'}</p>
-    </section>`;
-  return `<article class="inside narrow">${home}<p class="kicker">${model.round} training round${model.round===1?'':'s'} · ${model.words.length} entries · ${pretty(count(model))} weights</p>
+    ${b ? `<section class="deeper-part">${connections(after,b,probe,state.pos)}</section>
+      <section class="deeper-part">${numbersView(before,after,probe,a,b,state)}</section>` : ''}</details>`;
+  const title = !back ? '' : `<p class="kicker">${model.round} training round${model.round===1?'':'s'} · ${model.words.length} words</p>
     <h1 tabindex="-1">Inside your model</h1>
-    <p>This is the model you train in the lessons. Here you can compare its training rounds, try a sentence and look at its numbers. You don’t need this page to finish a lesson.</p>
+    <p>This is the model you train in the lessons. You don’t need this page to finish a lesson.</p>`;
+  return `<article class="inside narrow">${home}${title}
     ${overview}
-    ${b ? `<section class="investigation">${connections(after,b,probe,state.pos)}</section>
-      <section class="investigation">${numbersView(before,after,probe,a,b,state)}</section>` : ''}
+    ${deeper}
     <section class="model-storage"><h3>Your saved rounds</h3><p class="sub">${e(book.note)} Viewing a round never replaces your current model. We chose the starting numbers for the lessons.</p>
       <div class="row"><button type="button" class="choice" data-rewind>Undo round ${model.round}</button><button type="button" data-erase>Start a new model</button></div>
       <p data-history-status role="status"></p></section></article>`;
@@ -173,10 +200,11 @@ export function inspector(book, state, back) {
 export function mountInspector(root, book, back, say, reset, initial) {
   let state = { end: initial };
   function render(selector) {
-    const expanded = [...root.querySelectorAll('details')].map(d=>d.open);
+    const title = d => d.querySelector('summary').textContent;
+    const expanded = new Set([...root.querySelectorAll('details[open]')].map(title));
     root.innerHTML = inspector(book,state,back);
     if (!selector) return;
-    [...root.querySelectorAll('details')].forEach((el,i) => { if(expanded[i]) el.open = true; });
+    for (const el of root.querySelectorAll('details')) if (expanded.has(title(el))) el.open = true;
     const target = root.querySelector(selector);
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block:'nearest'});
@@ -208,6 +236,8 @@ export function mountInspector(root, book, back, say, reset, initial) {
       state.pos = Number(button.dataset.cut);
       render(`[data-cut="${state.pos}"]`);
       say(root.querySelector('.token-links + p + .observations').textContent);
+    } else if (button.hasAttribute('data-python-step')) {
+      download(book.rounds[state.end ?? book.rounds.length-1]);
     } else if (button.hasAttribute('data-largest')) {
       const r = book.rounds[state.end ?? book.rounds.length-1];
       const earlier = state.start >= 0 ? book.rounds[state.start].after : r.before;
@@ -230,9 +260,9 @@ export function mountInspector(root, book, back, say, reset, initial) {
       reset(erase);
       state = {};
       render();
-      root.querySelector('h1').focus();
+      (root.querySelector('h1') ?? root.closest('details')?.querySelector('summary'))?.focus();
       say(erase?'Cleared model and training examples.':'Last training round removed.');
     }
   },options);
-  return ()=>controller.abort();
+  return Object.assign(()=>controller.abort(),{ show(end) { state = { end }; render(); } });
 }

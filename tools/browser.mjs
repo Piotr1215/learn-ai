@@ -16,7 +16,8 @@ import { ways } from './ways.mjs';
 const origin = 'https://course.test';
 const root = new URL('../', import.meta.url);
 const python = new WebAssembly.Module(readFileSync(new URL(runtime, new URL('js/', root))));
-const picked = process.argv.slice(2);
+const shared = process.argv[2] === 'shared';
+const picked = shared ? ['library'] : process.argv.slice(2);
 const lessons = course.filter(l => !picked.length || picked.includes(l.slug));
 for (const slug of picked) assert(lessons.some(l => l.slug === slug), `Unknown lesson: ${slug}`);
 const paths = lessons.map(({ play, slug, number }) => {
@@ -39,10 +40,10 @@ async function press(page, [action, value, name], touch) {
 
 // Read actual laid-out boxes. An intentionally wide drawing inside a small viewport
 // must stay inside the control the learner can reach.
-function inspect({ first, stage, guided }) {
+function inspect({ first, stage, exercise = true }) {
   const q = s => document.querySelector(s), problems = [];
   const source = matchMedia('(max-width:980px)').matches ? '.artboard' : '.task';
-  if (!guided && (!q(`${source} > .hint:first-child`) || document.querySelectorAll('.stage .hint').length !== 1)) problems.push('Missing or misplaced lesson hint');
+  if (exercise && (!q(`${source} > .hint:first-child`) || document.querySelectorAll('.stage .hint').length !== 1)) problems.push('Missing or misplaced lesson hint');
   if (first && !stage) {
     if (q('#terms')?.textContent !== 'Concepts you will learn' || !q('.new-words dt') || !q('.new-words + .paper')) problems.push('Missing concepts above the exercise');
     if (q('.new-words')?.getBoundingClientRect().top < q('header').getBoundingClientRect().bottom - 1) problems.push('Header covers the concepts');
@@ -65,7 +66,7 @@ function inspect({ first, stage, guided }) {
     }
     return null;
   }
-  for (const el of document.querySelectorAll(':is(.paper,.guided,.inside,.explain,.facts) *')) {
+  for (const el of document.querySelectorAll(':is(.paper,.inside,.explain,.facts) *')) {
     if (!(el instanceof HTMLElement) || el.closest(':disabled, .sr, [aria-hidden=true]') || !el.getClientRects().length) continue;
     const words = [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.data.trim());
     if (!words) continue;
@@ -77,7 +78,7 @@ function inspect({ first, stage, guided }) {
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('Page scrolls sideways');
   if (stage && document.documentElement.scrollHeight > innerHeight) problems.push('Presentation needs scrolling');
-  for (const el of document.querySelectorAll(':is(.paper,.guided,.inside,.explain,.facts) :is(button,input,select,.slip,.label,.task,.artboard,mark,.row,.sub,svg,.choice,.primary)')) {
+  for (const el of document.querySelectorAll(':is(.paper,.inside,.explain,.facts) :is(button,input,select,.slip,.label,.task,.artboard,mark,.row,.sub,svg,.choice,.primary)')) {
     const rect = el.getBoundingClientRect();
     if (!rect.width) continue;
     const clipped = el.clientWidth && el.scrollWidth > el.clientWidth + 2 && !el.matches('input,.sr');
@@ -121,7 +122,7 @@ async function playAt(browser, width, height, colorScheme) {
         here = `${slug} screen ${i + 1}${move ? ' before ' + move.join(' ') : ''}`;
         const issues = await page.evaluate(inspect, { first: i === 0, stage });
         assert.deepEqual([...errors, ...issues], []);
-        if (!stage) assert(await page.locator('.model-bar a[href="#tlm"]').isVisible(), 'Open the model at any step');
+        if (!stage) assert(await page.locator('.model-section > summary').isVisible(), 'Open the model at any step');
         for (const selector of ['.goal-purpose','.instructions-now']) {
           const line = page.locator(selector);
           assert(await line.isVisible() && (await line.innerText()).trim(), `Missing instructions at ${selector}`);
@@ -141,17 +142,25 @@ async function playAt(browser, width, height, colorScheme) {
             }
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
             if (['library','model'].includes(slug)) {
-              here = `${slug} opens a training round and returns to the exercise`;
-              const opener = page.locator('.exercise-model a[data-inside]');
+              here = `${slug} opens the training round under the exercise`;
+              const opener = page.locator('.exercise-model [data-inside]');
               const round = Number(await opener.getAttribute('data-inside'));
               assert(round>0);
               await (touch ? opener.tap() : opener.press('Enter'));
+              const bar = page.locator('.model-section');
+              assert(await bar.evaluate(el => el.open && el.contains(document.activeElement)), 'The bar opens and takes the focus');
               assert.equal(await page.locator('[data-view=end]').inputValue(),String(round-1));
-              const back = page.locator('.model-back a');
-              await (touch ? back.tap() : back.press('Enter'));
-              await opener.waitFor();
-              assert.equal(text(await page.locator('.task h3').innerText()),text(view.head));
-              assert.equal(await opener.evaluate(el=>el === document.activeElement),true,'Focus returns to the result');
+              assert(await bar.locator('.comparison').isVisible());
+              assert(!await page.locator('[data-view=end]').isVisible(),'The menus stay closed');
+              assert.deepEqual([...errors,...await page.evaluate(inspect,{stage,first:false})],[]);
+              await bar.locator(':scope > summary').click();
+            }
+            if (slug==='backpropagation') {
+              here = `${slug} downloads the reader’s own training step`;
+              await page.locator('.exercise-model [data-inside]').click();
+              const [file] = await Promise.all([page.waitForEvent('download'),page.locator('[data-python-step]').click()]);
+              assert.match(readFileSync(await file.path(),'utf8'),/import math/);
+              await page.locator('.model-section > summary').click();
             }
             if (number < course.length) assert(await page.locator(`.after-work a[href="#${course[number].slug}"]`).isVisible());
           }
@@ -164,143 +173,56 @@ async function playAt(browser, width, height, colorScheme) {
   } finally { await page.context().close(); }
 }
 
-// Play the short version (#slug-short) in one tab. A new route must not start a second
-// model, skip a decision, or repeat a completed training step.
-async function guidedAt(browser, width, height, colorScheme) {
+// One tab from the start page through two trainings, the model page, help,
+// facts and the quiz. Only training may change the model.
+async function modelAt(browser, width, height, colorScheme) {
   const {page,errors,touch} = await surface(browser,width,height,colorScheme);
   const names = ['iced coffee','gin & tonic'];
   const tap = async selector => {
     const button = page.locator(selector).first();
     await (touch ? button.tap() : button.press('Enter'));
   };
-  const clean = async () => assert.deepEqual([...errors,...await page.evaluate(inspect,{guided:true})],[]);
+  const clean = async () => assert.deepEqual([...errors,...await page.evaluate(inspect,{exercise:false})],[]);
   const snapshots = () => page.evaluate(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')||'[]'));
   let here = 'entry';
   try {
     await page.goto(`${origin}/#home`);
     await tap('.hero .primary');
-    // A visitor lands on the full lesson, with its exercise and sources on the page.
     await page.locator('.lesson .stage .task').waitFor();
     assert.equal(await page.evaluate(()=>location.hash),'#library');
     assert(await page.locator('.lesson .real .sources').isVisible());
     assert.equal(await page.locator('.foot .primary').getAttribute('href'),'#model');
-    assert.equal(await page.locator('a[href$="-short"]').count(),0,'A lesson has one version to follow');
-    await page.goto(`${origin}/#library-short`);
-    let rounds = 0;
-    for (const {slug,number} of course) {
-      here = `${slug} instructions`;
-      await page.locator(`.guided[data-lesson="${slug}"]`).waitFor();
-      await page.evaluate(()=>document.fonts.ready);
-      assert(await page.locator('.guide-goal').innerText());
-      assert(await page.locator('.guide-move').innerText());
-      await clean();
-      if(slug==='library') {
-        for(const extra of ['repeat','advert']) {
-          const field = page.locator(`[name=${extra}]`);
-          assert(await field.isChecked());
-          await field.uncheck();
-        }
-        for(const [i,name] of names.entries()) await page.locator(`[name=drink${i}]`).fill(name);
-        assert.match(await page.locator('.file-total').innerText(),/2 of 4/);
-      }
-      if(slug==='model') assert.match(await page.locator('.guide-example').innerText(), /gin & tonic/);
-      if(slug==='stride') {
-        const saved=await snapshots();
-        assert.equal(await page.locator('[data-option=large]').getAttribute('aria-pressed'),'true');
-        assert.equal(await page.locator('[data-guide=go]').count(),0,'A deliberately destructive step is a preview only');
-        assert.match(await page.locator('.guide-example').innerText(),/Lost this answer/);
-        for(const clue of ['In the morning I drink','When it’s cold I drink']) assert((await page.locator('.guide-example').innerText()).includes(clue));
-        await tap('[data-guide=smaller]');
-        assert.equal(await page.locator('[data-option=medium]').getAttribute('aria-pressed'),'true');
-        assert.doesNotMatch(await page.locator('.guide-example').innerText(),/Lost this answer/);
-        assert.deepEqual(await snapshots(),saved,'Previewing steps never changes the model');
-        await clean();
-      }
-      if(await page.locator('[data-guide=trace]').count()){
-        await tap('[data-guide=trace]');
-        await clean();
-        assert.equal((await snapshots()).length,rounds);
-      }
-      here = `${slug} result`;
-      await tap('[data-guide=go]');
-      await page.locator('[data-answer]').waitFor();
-      await clean();
-      assert(await page.locator('.guide-why').evaluate(el=>{
-        const next=el.querySelector('[data-next], [data-guide=extra]');
-        return next && next.getBoundingClientRect().bottom<=el.querySelector('[data-guide=retry]').getBoundingClientRect().top;
-      }),'The next step should come before the retry controls');
-      if(slug==='counting') assert.match(await page.locator('.guide-proof').innerText(),/“fish” 12 times and “money” 12 times/);
-      if (slug==='model') {
-        const first = teach(start(),recipes.drinks(names)).model;
-        assert.deepEqual((await snapshots())[0].state.weights,pack(first).weights,'Chrome and Node must learn the same weights');
-        // A refresh should offer round two without practising the first file again.
-        await page.reload();
-        await page.locator('[data-guide=extra]').waitFor();
-        const conflict=await page.locator('.next-question').innerText();
-        for(const phrase of [...names,'On a cold morning I drink']) assert(conflict.includes(phrase));
-        assert.equal((await snapshots()).length,1);
-        await tap('[data-guide=extra]');
-        await clean();
-        await tap('[data-guide=go]');
-        await page.locator('[data-answer]').waitFor();
-        const second = teach(first,recipes.extra(names,0,first)).model;
-        assert.deepEqual((await snapshots())[1].state.weights,pack(second).weights);
-        await clean();
-        rounds++;
-      }
-      if(slug==='backpropagation'){
-        const saved=await snapshots();
-        await tap('.notebook summary');
-        const code = await page.locator('.notebook textarea').inputValue();
-        assert(code.includes(names[0]) && code.includes(names[1]),'The experiment uses this reader’s words');
-        await tap('[data-cell=swap]');
-        await page.locator('.out-first').waitFor();
-        assert.match(await page.locator('.out-now pre').innerText(),/After: chance/);
-        assert.match(await page.locator('.out-first pre').innerText(),/slope, worked out backwards/);
-        assert.deepEqual(await snapshots(),saved,'Python has its own copy');
-        await tap('.notebook summary');
-      }
-      if (slug==='exam') {
-        const first=await snapshots();
-        assert.match(await page.locator('.guide-proof').innerText(),/7 of 7/);
-        await tap('[data-guide=undo]');
-        await page.locator('[data-guide=go]').waitFor();
-        assert.equal((await snapshots()).length,rounds);
-        await tap('[data-option=correct]');
-        await tap('[data-guide=go]');
-        await page.locator('[data-answer]').waitFor();
-        const second=await snapshots();
-        assert.deepEqual(second.at(-2),first.at(-2),'Trying another choice keeps earlier rounds unchanged');
-        assert.notDeepEqual(second.at(-1).state.weights,first.at(-1).state.weights);
-      }
-      const result = page.locator('.guide-result .training-result');
-      if(await result.count()) {
-        rounds++;
-        assert.equal(await result.getAttribute('data-round'),String(rounds));
-        assert.equal(await result.locator('.measure').count()>=2,true,'Show a before and an after');
-      }
-      assert.equal((await snapshots()).length,rounds);
-      assert.equal(await page.locator('[data-next]').getAttribute('href'),number===course.length?'#whole-quiz':`#${course[number].slug}-short`);
-      if(slug!=='whole') await tap('[data-next]');
-    }
-    assert.equal(rounds,13);
-    const learned = await snapshots();
+    await tap('.model-section > summary');
+    await page.locator('.model-inside').filter({hasText:'hasn’t practised anything yet'}).waitFor();
+    here='weights';
+    await page.goto(`${origin}/#model`);
+    for(const [i,clue] of ['morning','cold'].entries()) await page.locator(`#f-${clue}`).fill(names[i]);
+    await tap('[data-act=train]');
+    await page.locator('[data-act=teach]').first().waitFor();
+    const first = teach(start(),recipes.drinks(names)).model;
+    assert.deepEqual((await snapshots())[0].state.weights,pack(first).weights,'Chrome and Node must learn the same weights');
+    await tap('[data-act=teach]');
+    await page.locator('[data-act=ask]').first().waitFor();
+    const second = teach(first,recipes.extra(names,0,first)).model;
+    assert.deepEqual((await snapshots())[1].state.weights,pack(second).weights);
+    assert.match(await page.locator('.voice-map').innerText(),/1\s*→\s*1\.5/);
+    assert.match(await page.locator('[data-model-round]').innerText(),/Round 2/);
+    await page.locator('[data-act=ask]').nth(1).click();
+    await tap('[data-act=finish]');
+    await tap('[data-go=revert]');
+    await page.locator('[data-model-round]').filter({hasText:'Round 1'}).waitFor();
+    assert.equal((await snapshots()).length,1);
+    const rounds = 1, learned = await snapshots();
+    await page.goto(`${origin}/#tlm`);
     here='model history';
-    await tap('.model-bar a');
     await page.locator('.inside .model-answer').waitFor();
     await page.reload();
     await page.locator('.inside .model-answer').waitFor();
     await clean();
     assert.equal(await page.locator('[data-view=end]').inputValue(),String(rounds-1));
-    await tap('.progress-view .choice');
-    assert.equal(await page.locator('.rounds-chart button').count(),rounds);
+    assert(!await page.locator('[data-view=end]').isVisible(),'The page opens on the result, with the menus closed');
+    await tap('.deeper > summary');
     await clean();
-    const example=await page.locator('.model-answer .comparison').getAttribute('data-line');
-    await tap('.rounds-chart [data-compare="1"]');
-    assert.equal(await page.locator('.model-answer .comparison').getAttribute('data-line'),example);
-    assert.equal(await page.locator('[data-view=end]').inputValue(),'1');
-    await page.locator('[data-view=end]').selectOption('1');
-    await page.locator('[data-view=start]').selectOption('0');
     await tap('[data-cut="2"]');
     assert.equal(await page.locator('[data-cut="2"]').getAttribute('aria-pressed'),'true');
     for(const table of ['word','place','ask','offer','give','say']) {
@@ -308,7 +230,6 @@ async function guidedAt(browser, width, height, colorScheme) {
       await tap('[data-largest]');
       await clean();
     }
-    await tap('details:has([data-ask]) summary');
     await page.locator('[name=question]').fill('not-in-the-vocabulary');
     await tap('[data-ask] button');
     assert.match(await page.locator('.model-answer').innerText(),/no entry/);
@@ -346,7 +267,7 @@ async function guidedAt(browser, width, height, colorScheme) {
     await page.reload();
     await page.locator('.hint').filter({hasText:'Question 2 of 25'}).waitFor();
     assert.deepEqual(await snapshots(),learned,'A quiz never changes the model');
-    console.log(`${width}×${height} ${colorScheme}: ${course.length} short lessons, ${rounds} rounds and model history`);
+    console.log(`${width}×${height} ${colorScheme}: the reader’s model, help, facts and quiz`);
   } catch(e) {throw new Error(`${width}×${height} ${colorScheme} · ${here}: ${e.message} ${errors}`,{cause:e});}
   finally {await page.context().close();}
 }
@@ -396,6 +317,8 @@ async function helpAndUndo(browser) {
     assert.equal(first.length,1);
     await press(page,['teach','morning'],false);
     assert.equal((await saved()).length,2);
+    await press(page,['ask','cold'],false);
+    await press(page,['finish','now'],false);
     await page.locator('[data-go=revert]').click();
     await page.locator('[data-act=teach]').first().waitFor();
     assert.deepEqual(await saved(),first);
@@ -417,7 +340,7 @@ async function helpAndUndo(browser) {
     await page.reload();
     await page.locator('.lesson .stage .task').waitFor();
     assert.equal(await recovery.count(),0);
-    assert.match(await page.locator('.model-bar').innerText(),/Round 2/);
+    assert.match(await page.locator('[data-model-round]').innerText(),/Round 2/);
     assert.deepEqual(await saved(),cold);
     assert.deepEqual(errors,[]);
     console.log('Optional help, exercise undo, training undo and startup recovery passed');
@@ -460,9 +383,9 @@ async function cellsAt(browser, width, height, colorScheme) {
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  if (!picked.length) await Promise.all([helpAndUndo(browser), guidedAt(browser, 360, 740, 'dark'), guidedAt(browser, 1440, 900, 'light')]);
-  await Promise.all([cellsAt(browser, 360, 760, 'dark'), cellsAt(browser, 1440, 900, 'light')]);
-  for (const [w, h] of [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
+  if (!picked.length || shared) await Promise.all([helpAndUndo(browser), modelAt(browser, 360, 740, 'dark'), modelAt(browser, 1440, 900, 'light')]);
+  if (!shared) await Promise.all([cellsAt(browser, 360, 760, 'dark'), cellsAt(browser, 1440, 900, 'light')]);
+  for (const [w, h] of shared ? [] : [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
     const themes = w === 768 || w === 1024 ? ['dark'] : ['light', 'dark'];
     await Promise.all(themes.map(theme => playAt(browser, w, h, theme)));
   }

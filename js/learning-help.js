@@ -7,43 +7,6 @@ import { plain } from './text.js';
 
 // Offer a different explanation, even offline. Start with something visible
 // on this screen and avoid disclosing a result the learner has yet to test.
-export const hints = {
-  library: 'Imagine a phone suggesting a word after “I drink”. Every line you keep gives it something to practise, even an advert. The ticked lines stay in the file.',
-  model: 'Read the words just before the gap. Remember what the model puts there now. After training, check the exact same gap.',
-  next: 'Look for a word that the new sentence shares with a practice sentence. Does the same drink still come first?',
-  pieces: 'You recognise the letters in a new word. This model looks for a whole entry on its list. Check which piece has no number.',
-  rules: 'Imagine pressing Find on the file. A single extra word can stop a match. Try asking the model for the same text.',
-  history: 'Cover everything before “drink”. Could you tell which of your two sentences you were reading?',
-  route: 'Find the question mark in the example. Read just the word after it. That is the first word the model is learning to suggest.',
-  neuron: 'A weight works like a volume control for a signal. Zero silences it. Watch how the chance of your chosen word changes when that signal is gone.',
-  layer: 'Find the word that tells the two situations apart. A later calculation can only use that clue if the earlier calculation passes it along.',
-  loss: 'A favourite can stay in first place while another word catches up. Watch the chance of the intended word, even if it is still second.',
-  descent: 'Imagine a dial. A small turn in one direction can lower the loss. Two test turns let you check which direction helps before keeping a change.',
-  backpropagation: 'A signal may pass through several connections before it affects the answer. Starting with the error, each connection works out how much its own input mattered and passes that information on. Nothing has to move while we do that.',
-  stride: 'Changing a weight can affect more than one sentence. Look at an old example too before deciding how big a change to keep.',
-  exam: 'Someone who memorised a list of answers could pass a test made from that list. Check a name and a colour that never appeared together.',
-  counting: 'Compare the word just before the gap in both sentences. Is there enough information there to choose between money and fish?',
-  rows: 'Each word has its own row of numbers. Instead of trying to interpret them one by one, change the place and watch what happens to “fish”.',
-  attention: 'Keep both sentences on screen. Check whether their guesses still differ when the model cannot use the place.',
-  heads: '“Blicket” is made up. Look for its earlier appearance and read the word after it. You only need the pattern.',
-  layers: 'Each layer gets what the previous layer worked out. Compare the next word at two stopping points in the same model.',
-  chances: 'The model gives each possible word a share of the chances. Picking a word can involve a draw even when those shares never change.',
-  bert: 'Read the sentence up to the gap, then read the whole thing. Which information becomes available only on the second reading?',
-  reading: 'Put a finger over the last word. The text before your finger is the question. Lift it to find the answer a model could practise.',
-  scale: 'Look at the objects in the practice notes. Which ones never appear if you repeat the short list?',
-  base: 'An arrow could mean a home, a colour or a sound. Read the examples above the owl to see what the arrow means here.',
-  replies: 'A training example includes a question and a reply. The words of the reply are the part the model is asked to imitate.',
-  preference: 'Your choice teaches a judge. The language model then practises the winning description. Those are two separate jobs.',
-  practice: 'A route can end in the right place and still leave out a stop. See which part the rule actually checks.',
-  lora: 'Compare what happens with and without the add-on. The original weights stay available underneath it.',
-  sure: 'The file records what someone wrote down. That may be different from what is true now.',
-  memory: 'The full sentence stays on your screen. The model only gets the part that fits into its window.',
-  uneven: 'A word can have just one entry in a model’s list even when the spelling contains several letters.',
-  tools: 'A tool is a program the app can run. Check whether this answer came from a prediction or from counting the characters.',
-  attacks: 'Read the request, then check what the app actually lets the tool do. Those are separate decisions.',
-  whole: 'Follow a single missing word. What supplies the text, what calculates the chances, and what chooses a word?'
-};
-
 export function factsPage(slug, sources) {
   const match = course.find(l=>l.slug===slug);
   return `<article class="facts narrow"><p class="kicker">Learn AI · Reference</p><h1 tabindex="-1">Facts and sources</h1>
@@ -82,13 +45,13 @@ export function helpContext(main, lesson) {
   const read = sel => clean(main.querySelector(sel));
   const inside = !lesson;
   const title = inside ? 'Inside your model' : `Lesson ${lesson.number} · ${lesson.name}`;
-  const goal = read('.guide-goal') || read('.goal-purpose') || (inside ? 'How did my model’s prediction change?' : questions[lesson.slug]);
-  const result = !!main.querySelector('.guide-result, .after-work .yes, .model-answer');
-  const instructions = read('.guide-move') || read('.instructions-now') || (inside ?
+  const goal = read('.goal-purpose') || (inside ? 'How did my model’s prediction change?' : questions[lesson.slug]);
+  const result = !!main.querySelector(inside ? '.model-answer' : '.after-work .yes');
+  const instructions = read('.instructions-now') || (inside ?
     'Choose a training round, then look at the same line before and after it.' : 'Compare your result with the training example.');
-  const visible = read('.guide-proof') || read('.model-answer') || read('.guide-example') || read('.exercise-model') || read('.stage .task h3');
+  const visible = read(inside ? '.model-answer' : '.exercise-model') || read('.stage .task h3');
   const simple = inside ? 'Start with the first choice on each side. Even if it stayed the same, check whether the chance of your word moved.' :
-    main.querySelector('.guided') ? hints[lesson.slug] : read('.stage .task .copy p') || instructions;
+    read('.stage .task .copy p') || instructions;
   return {title,goal,instructions,visible:visible.slice(0,800),simple,result};
 }
 export function helpPage(context, support) {

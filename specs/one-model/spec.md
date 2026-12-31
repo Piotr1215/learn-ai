@@ -14,7 +14,7 @@ The first file contains two different drink names of up to 24 characters, an opt
 
 ## Outputs
 
-Each of the 34 lessons opens with a question, on one page with its exercise, explanation, facts and sources. The reader makes at least one choice before a result. Give a goal and instructions before the action. Explain what happened, whether training changed any weights and what is still unresolved. The next lesson answers that problem. Keep the presenter view and Python. The short version stays at its own address, and no lesson links to it.
+Each of the 34 lessons opens with a question, on one page with its exercise, explanation, facts and sources. The reader makes at least one choice before a result. Give a goal and instructions before the action. Explain what happened, whether training changed any weights and what is still unresolved. The next lesson answers that problem. Keep the presenter view and Python. Each lesson exists once. A bar in the lesson shows how the reader’s model changed.
 
 For a training round show the same line as the model finished it before and after training, then the chance of the intended word, the favourite and an earlier answer where available. In the inspector compare rounds, try a different line and inspect actual weights and their changes. Name a missing word when comparison is impossible. Keep recordings clearly labelled. Provide searchable facts with sources, an optional local hint, a question the learner can edit and copy to their own chat, and a final quiz.
 

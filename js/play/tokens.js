@@ -1,14 +1,18 @@
+// A new word stops a model that knows only whole words. The reader compares two fixes, then builds pieces.
 // The first key is an experiment on three words. The saved list comes from tools/joins.py.
 import { escape } from '../html.js';
-import { choice, choices, field, go, look, more, quiet, slip } from '../kit.js';
+import { choice, field, go, look, more, quiet, slip } from '../kit.js';
 import { join, letters } from '../lab.js';
 
-const path = ['Make a key', 'Use a saved list', 'Spell a new word'];
+const path = ['A word it can’t read', 'Make a key', 'Read the new word'];
 const sample = 'tea tea teapot';
-const notices = ['Your mug is ready.', 'Your cup is ready.'];
+const message = 'Your teacup is ready';
+// An example list of whole words. The number is the place on the list.
+const wholeWords = { Your: 1, is: 2, ready: 3 };
 const target = ' teacup';
 const sign = piece => piece.replaceAll(' ', '␣');
 const row = html => `<div class="row">${html}</div>`;
+const numbered = (name, items) => slip(name, `<div class="input-pieces">${items.map(([piece, id]) => `<span${id ? '' : ' class="unknown"'}>${escape(sign(piece))}<b>${id ?? '?'}</b></span>`).join('')}</div>`);
 const faces = [' teapot', 'c', ' tea', 'up', ' mug'];
 
 // How often two letters stand side by side in all the notes, counted here.
@@ -70,14 +74,14 @@ function keyboard(s) {
   const options = `<div class="key-bed">${['te','po'].map(p=>metal('pair',p,p,'Make a “'+p+'” key',s.pair===p)).join('')}</div>`;
   const replaced = after && after.flat().filter(p => p === s.pair).length;
   return {
-    goal: 'Make a new key that prints two letters at a time. Leave the words on the paper exactly as they are.',
-    hint: 'A pretend printing machine · one box per key',
+    goal: 'Give two letters that often stand together one key.',
+    hint: 'A pretend printing machine · one key per piece',
     board: look(printer(sample,(after||keys).flat(),s.pair) + quiet('␣ prints a space. The sheet stays the same as the keys change.')) +
       `<p>${after ? 'Compare the other key or keep this one.' : 'Which pair could you reuse more often on this line?'}</p>` + options +
-      (after ? go('step','list','Try a keyboard built from real notes') : ''),
+      (after ? go('step','new','Read “teacup” with a longer list') : ''),
     head: !after ? 'What if a key could print two letters?' : s.pair === 'te' ? 'One key helped three times.' : 'Your new key helped once.',
-    copy: !after ? '<p>Look at “tea” and “teapot”. You have room for one shortcut on the keyboard. It will work everywhere that pair appears.</p>' :
-      `<p>Your “${s.pair}” key saved ${replaced===1 ? 'one keystroke. “te” would save three because it also starts both copies of “tea”.' : 'three keystrokes. “po” would save just one, inside “teapot”.'}</p><p><b>The text stayed the same.</b> Only the pieces changed. A tokenizer can build a list of useful pieces this way. Each piece on the list is a token.</p>`
+    copy: !after ? '<p>Start with single letters, so nothing is missing. Then join a pair that often stands together. The text gets shorter to read.</p>' :
+      `<p>Your “${s.pair}” key saved ${replaced===1 ? 'one number. “te” would save three because it also starts both copies of “tea”.' : 'three numbers. “po” would save just one, inside “teapot”.'}</p><p><b>The text stayed the same.</b> Join the next pair, and the next, and whole words like “tea” become one piece.</p>`
   };
 }
 
@@ -95,73 +99,69 @@ export function trail(line, joins) {
 const joinLog = joins => more('How did “␣mug” get its own key?',
   '<p>The builder kept joining the most common neighbours in the notes. These are the joins that made this key.</p>' +
   trail(' mug',joins).map(([a,b])=>`<p>${escape(sign(a))} + ${escape(sign(b))} → <b>${escape(sign(a+b))}</b></p>`).join(''));
-const known = (line, demo) => demo[line].pieces.map((p,i) => `<span>${escape(sign(p))}<b>${demo[line].ids[i]}</b></span>`).join('');
-function compare(s,{joins:{joins,demo}}) {
-  const base = { hint: 'A real tokenizer built from sample notes', goal: 'Two messages have exactly the same number of letters. Do they take up the same room in a chat?' };
-  if (!s.bet) return { ...base,
-    board: slip('Two messages', notices.map(line=>`<p>${line}</p>`).join('')) +
-      slip('Saved keys for these messages', boxes([['Your',' mug',' c','up',' is',' ready','.']]) + space) +
-      '<p>Imagine five token spaces left in this chat. Which message fits?</p>' +
-      row(choices('bet',[['both','Both fit'],['mug','Only the mug'],['cup','Only the cup']])) + joinLog(joins),
-    head: 'A whole word can fit on one key.',
-    copy: `<p>We built this list once from thousands of notes. It joined frequent pairs, then looked for pairs again. Now its list is fixed.</p><p>Trace each message with the keys shown. The full stop needs a key too. Five spaces is our example. Actual models have different limits.</p>`
-  };
-  const display = notices.map((line,i) => {
-    const words = cut(line,joins);
-    return slip(`${line} · ${size(words)} tokens`,boxes(words,'',5) + quiet(i ? 'One extra place for the full stop.' : 'Fits in five places.'));
-  }).join('');
-  return { ...base, board: look(display + space) +
-    more('See the numbers the model gets',notices.map(line=>`<div class="input-pieces">${known(line,demo)}</div>`).join('') +
-      quiet('The number is the address of a piece on this tokenizer’s list. A larger number takes no more places.')) +
-    go('step','new','Try a word missing from the notes'),
-    head: '“Mug” fits. “Cup” needs one more place.',
-    copy: `<p>${s.bet==='both'?'You expected a tie. Both words have three letters, but the tokenizer counts pieces.':s.bet==='cup'?'You picked the cup. Look at where “cup” splits.':'You picked the mug. Its whole name has a key.'} “␣mug” is one token. “␣c” and “up” are two.</p><p>The model can take a limited number of tokens at once. A longer list uses more of that room, even when the words look equally long.</p>`
+function stuck(s) {
+  const list = message.split(' ').map(w => [w, wholeWords[w]]);
+  const spelled = cut(message, []), many = size(spelled);
+  const options = `<p>${s.fix ? 'Try the other idea or go on.' : 'How would you fix it?'}</p>` +
+    row([['words', 'Put every word on the list'], ['letters', 'Use single letters']].map(([id, words]) => choice('fix', id, words, { on: s.fix === id })).join(''));
+  const seen = s.fix === 'letters' ? slip('The message in single letters', boxes(spelled) + space) :
+    s.fix === 'words' ? slip('Still missing from the list', '<div class="cut"><span class="word"><i class="over">teacups</i></span><span class="word"><i class="over">Teaccup</i></span><span class="word"><i class="over">Zoë</i></span><span class="word"><i class="over">brrr</i></span></div>') : '';
+  return {
+    goal: 'The model has no number for “teacup”. Choose how you would fix that.',
+    hint: 'A list of whole words, like the one your own model has',
+    board: numbered('What the model gets', list) + (seen && look(seen)) + options + (s.fix ? go('step', 'key', 'Look for something in between') : ''),
+    head: !s.fix ? 'It can’t read “teacup”.' : s.fix === 'words' ? 'The list would never be finished.' : 'Now it can read anything, slowly.',
+    copy: !s.fix ? '<p>A model works with numbers. Each word on its list has one.</p><p>“teacup” isn’t on the list, so the model gets nothing for it.</p>' :
+      s.fix === 'words' ? '<p>People make typos, use names and invent words. However long the list is, the next message can bring a word that isn’t on it.</p>' :
+        `<p>There are only a few letters, so nothing is missing. But this short message now takes ${many} numbers instead of ${list.length}. Every text would be that much longer to read.</p>`
   };
 }
 
-function invent(s,{joins:{joins}}) {
+function invent(s,{joins:{joins,demo}}) {
   const printed = s.parts.join(''), result = printed === target;
   if (!result) return {
-    goal: 'Build “␣teacup” with keys the tokenizer already has. It never saw that word in its notes.',
-    board: slip('Word to print, including its space', '␣teacup') +
-      look(slip('What you have printed', s.parts.length ? boxes([s.parts]) : 'Nothing yet') +
+    goal: 'Build “␣teacup” from pieces that are on the list.',
+    board: slip('The word it couldn’t read, with its space', '␣teacup') +
+      look(slip('Your pieces so far', s.parts.length ? boxes([s.parts]) : 'Nothing yet') +
         (s.miss ? `<p>“${escape(sign(printed+s.miss))}” would take you away from “␣teacup”. Try a key that matches the next letters.</p>` : '')) +
-      '<p>Which key prints the next part?</p>' + `<div class="key-bed">${faces.map(part => metal('key',part,sign(part),'Print '+part.replace(' ','space then '))).join('')}</div>` + space +
-      choice('example','show','Show how these keys spell the word'),
-    hint: 'The same saved list · no new keys',
-    head: 'How can it read a word it never saw?',
-    copy: '<p>The list has a key for “␣teapot”. There’s no key for “␣teacup”. Can you spell it by combining smaller pieces?</p>'
+      '<p>Which piece comes next?</p>' + `<div class="key-bed">${faces.map(part => metal('key',part,sign(part),'Print '+part.replace(' ','space then '))).join('')}</div>` + space +
+      choice('example','show','Show me') + joinLog(joins),
+    hint: 'A real list, built from thousands of notes',
+    head: '“teacup” isn’t on this list either.',
+    copy: '<p>We joined pairs about a thousand times, as you just did. The list has common words, parts of words and single letters.</p>'
   };
   const own = cut(s.line,joins);
+  // The recorded pieces and numbers of the message from the first step.
+  const [ready] = Object.values(demo), at = (item, i) => [item.pieces[i], item.ids[i]];
+  const sentence = [at(ready,0), ...demo[target].pieces.map((_,i) => at(demo[target],i)), at(ready,2), at(ready,3)];
   return {
-    goal: 'The word was new. Every piece was already on the list.',
-    board: look(slip(s.worked ? 'A worked example' : 'You used three existing keys', boxes([s.parts]) +
-      '<p>Put them together → <b>teacup</b></p>') +
-      slip('Try the same list on your own text',field('line','Text to split into tokens',s.line) +
-        (s.line ? boxes(own) + `<p class="round-trip">Back together → ${escape(own.flat().join(''))}</p>` : quiet('Type a word to see its pieces.')))) +
+    goal: 'Compare this with the first step. Every piece has a number now.',
+    board: look(numbered('What the model gets now', sentence)) +
+      slip('Try your own text',field('line','Text to split into tokens',s.line) +
+        (s.line ? boxes(own) + `<p class="round-trip">Back together → ${escape(own.flat().join(''))}</p>` : quiet('Type a word to see its pieces.'))) +
       more('What happens to letters outside these notes?',quiet('This illustration keeps every letter. A small number under a symbol counts its bytes. The original tokenizer had a limited alphabet. See What happened for the difference.')),
-    hint: 'Fixed vocabulary · calculated here',
-    head: 'New word, same keyboard.',
-    copy: `<p>${s.worked?'The example uses':'You used'} a key for “␣tea”, one for “c” and one for “up”. The tokenizer can use the same pieces every time “␣teacup” appears.</p><p><b>Training the tokenizer made the keys. Using it splits your text.</b> The chat can then send one number per piece to the model. The wording survives unchanged.</p>`, done:true,
+    hint: 'The same list of pieces',
+    head: 'Now it can read “teacup”.',
+    copy: `<p>The word still isn’t on the list, but its pieces are. ${s.worked ? '' : 'You found all three. '}The model gets their numbers.</p><p>A piece with its number is a <b>token</b>. The program that cuts text into tokens is a <b>tokenizer</b>. With one, no word can stop the model.</p>`, done:true,
   };
 }
 
 export const pieces = {
   needs: ['joins','pages'],
   puzzle: [
+    {commit:['fix'], reveals:[{text:'The list would never be finished', invented:true}]},
     {commit:['pair'], reveals:[{text:'The text stayed the same', invented:true}]},
-    {commit:['bet'], reveals:[{text:'“Mug” fits', invented:true}]},
-    {commit:['key','example'], reveals:[{text:'New word, same keyboard', invented:true}]}
+    {commit:['key','example'], reveals:[{text:'Now it can read “teacup”', invented:true}]}
   ],
-  start: () => ({ at:0, pair:'', bet:'', parts:[], miss:'', worked:false, line:'Your teacup is ready.' }),
+  start: () => ({ at:0, fix:'', pair:'', parts:[], miss:'', worked:false, line:'Your teacup is ready.' }),
   act(s,name,value,which,data) {
     if (s.at===0) {
-      if (name==='pair' && ['po','te'].includes(value) && value!==s.pair) return {...s,pair:value};
-      if (name==='step' && value==='list' && s.pair) return {...s,at:1};
+      if (name==='fix' && ['words','letters'].includes(value) && value!==s.fix) return {...s,fix:value};
+      if (name==='step' && value==='key' && s.fix) return {...s,at:1};
     }
     if (s.at===1) {
-      if (!s.bet && name==='bet' && ['mug','cup','both'].includes(value)) return {...s,bet:value};
-      if (s.bet && name==='step' && value==='new') return {...s,at:2};
+      if (name==='pair' && ['po','te'].includes(value) && value!==s.pair) return {...s,pair:value};
+      if (name==='step' && value==='new' && s.pair) return {...s,at:2};
     }
     if (s.at===2 && s.parts.join('')!==target) {
       if (name==='key' && faces.includes(value)) {
@@ -174,7 +174,7 @@ export const pieces = {
     return s;
   },
   draw(s,data) {
-    return {path,at:s.at,actions:'',done:false,...[keyboard,compare,invent][s.at](s,data)};
+    return {path,at:s.at,actions:'',done:false,...[stuck,keyboard,invent][s.at](s,data)};
   },
   tell(s,data) {
     const v=pieces.draw(s,data);

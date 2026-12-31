@@ -278,7 +278,7 @@ function result(s, data, pickup) {
       compare(s, data, picked) + (open ? '' : ready ? `<p>${download}</p>` : `<div class="row collect-run">${fix}</div>`) + removed(rows) +
       (ready ? tokenPreview(pickup) : '') + rules(s) + labelList).replaceAll('<details>', '<details name="collection-inspector">'),
     copy: '<p><b>Automatic checks on your text</b></p>' + checked +
-      (ready ? '<p>Each line holds one page. The filter chose what to keep. Training is a separate step.</p>' + quiet('The word counter in the full exercise for <a href="#route-try">lesson ' + numberOf('route') + '</a> can use the same file while this tab stays open.') :
+      (ready ? '<p>Each line holds one page. The filter chose what to keep. Training is a separate step.</p>' + quiet('Train on this file and <a href="#route">lesson ' + numberOf('route') + '</a> can use it too.') :
         open ? trail.copy : quiet(fixLabels ? `Change the “${escape(data.pages.find(p => p.id === first).title)}” label. The filter will check every page again using your new label.` : 'Change the cleanup rules to keep both facts without the clutter.')),
     pages: ready ? picked.map(r => r.line) : undefined, actions: '', done: ready,
   };
