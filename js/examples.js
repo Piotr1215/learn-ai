@@ -449,7 +449,7 @@ print("within 60 days:", days <= 60)`,
     full: {"title": "Change examples on a base model's page.", "try": "Try --labels 111 --repair charged to compare a billing example with no extra example.", "dependencies": []},
     title: "Change the examples in the prompt",
     try: "Switch the first 0 to 1. Which part of the prompt changes? Does the answer name a department?",
-    from: "In the exercise three cards above a scrap changed what the model wrote. Here `bits` decides which three cards lie there.",
+    from: "In the exercise an example above the question changed what the model wrote. Here `bits` decides which three examples stand there.",
     swap: ["bits = \"011\"", "bits = \"111\""],
     code: `# Each bit chooses a topic (0) or a department (1).
 bits = "011"
@@ -487,7 +487,7 @@ for role, text in turns:
     full: {"title": "Check a reply against the shop's papers.", "try": "Try --papers 001 --split to give current hours and ask the questions separately.", "dependencies": []},
     title: "A confident guess and its source",
     try: "Replace the opening hour on the sign with 9 AM, then remove the sign. Does the answer become supported, wrong or unverified?",
-    from: "In the exercise an old drawing showed what belonged in a hole. Here the `sign` is that drawing.",
+    from: "In the exercise a notice from the door told the model the day. Here the `sign` is that notice.",
     swap: ["\"10 AM\"}", "\"9 AM\"}"],
     code: `guess = "9 AM"
 confidence = 0.98

@@ -60,7 +60,7 @@ export const chapters = [
       ["bert", "Give a writer both sides of a gap"],
       ["reading", "Turn a sentence into training examples"],
       ["scale", "Spend a training budget"],
-      ["base", "Steer a base model with examples in the prompt"],
+      ["base", "Get an answer out of a base model"],
     ],
   },
   {
@@ -81,7 +81,7 @@ export const chapters = [
     gain: "when to supply evidence, use a tool or require a person’s approval",
     before: [["tokens", "pieces"], ["fine-tuning", "replies"]],
     jobs: [
-      ["sure", "Fill the holes in an old floor"],
+      ["sure", "Find out where a made-up detail comes from"],
       ["memory", "Draw a comic through a small frame"],
       ["uneven", "Write with wooden stamps"],
       ["tools", "Check whether a tool ran"],

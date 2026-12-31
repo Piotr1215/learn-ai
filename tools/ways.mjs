@@ -2,27 +2,6 @@
 // Given a state, a way names the next control to use: [action, value, name]. The checks press it like a reader.
 import { turning } from '../js/play/history.js';
 import { history as timeline } from '../js/lessons/history.js';
-import { original, parts, pieces, right } from '../js/play/mosaic.js';
-
-// Carry on the patterns, then put a cream cross on a golden ground and a blue flag on the mast.
-function sure(s) {
-  if (s.at === 0) {
-    const id = ['border', 'sea'].find((x) => !right(s, x));
-    if (!id) return ['step', '1'];
-    const fits = Object.keys(pieces).find((x) => pieces[x].of === id && parts[id].cells.every((cell, i) => original(...cell.split('-').map(Number)) === pieces[x].stones[i]));
-    return s.piece === fits ? ['fit', id] : ['piece', fits];
-  }
-  if (s.at === 1) {
-    if (!s.laid['4-4']) return ['lay', '4-4'];
-    const next = ['3-4', '4-3', '4-4', '4-5', '5-4'].find((cell) => s.laid[cell] !== 'c');
-    if (next) return s.stone === 'c' ? ['lay', next] : ['stone', 'c'];
-    if (!s.laid['1-5']) return s.stone === 'b' ? ['lay', '1-5'] : ['stone', 'b'];
-    return ['step', '2'];
-  }
-  if (s.at === 2) return s.found ? ['step', '3'] : s.sealed.includes('border') ? ['unroll', 'drawing'] : ['seal', 'border'];
-  if (!right(s, 'sail')) return ['mend', 'sail'];
-  return s.tool === 'plaster' ? ['mend', 'flag'] : ['tool', 'plaster'];
-}
 
 // Make up a story, look at it from both sides, then put a note and the last stop into the frame.
 function memory(s) {
@@ -93,19 +72,6 @@ function history(s) {
 }
 
 // Pick the cake with everything, build until it falls, hide a box in it, then give the judge a knife and look for the next gap.
-// Lay three cards about homes, then three about sounds, find the wrong sound, lift the page and find the page with answers.
-function base(s) {
-  if (s.at === 0) return !s.scrap ? ['scrap', 'fox'] : !s.bet ? ['bet', 'sound'] : ['step', '1'];
-  if (s.at === 1) {
-    if (s.asked) return s.got.length < 2 ? ['turn', 'again'] : ['step', '2'];
-    const want = s.got.length ? '2' : '0', i = s.faces.findIndex((x) => x !== want);
-    return i < 0 ? ['ask', 'now'] : ['face', want, String(i)];
-  }
-  if (s.at === 2) return !s.spot ? ['spot', 'fox'] : s.spot === 'sheep' ? ['step', '3'] : ['spot', 'sheep'];
-  if (s.at === 3) return s.guess ? ['step', '4'] : ['guess', 'same'];
-  return ['page', !s.page ? 'quiz' : s.page === 'quiz' ? 'play' : 'answers'];
-}
-
 // Pick a plan, set the strips that the marked weights need, guess, then swap the add-ons.
 function lora(s) {
   if (s.at === 0) return s.plan ? ['step', '1'] : ['plan', 'copies'];
@@ -114,4 +80,4 @@ function lora(s) {
   return next ?? ['step', '2'];
 }
 
-export const ways = { library, history, lora, sure, memory, uneven, counting, rows, reading, whole, base };
+export const ways = { library, history, lora, memory, uneven, counting, rows, reading, whole };
