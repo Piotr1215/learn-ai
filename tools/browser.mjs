@@ -173,6 +173,8 @@ async function playAt(browser, width, height, colorScheme) {
               assert.equal(await page.locator('[data-view=end]').inputValue(),String(round-1));
               assert(await bar.locator('.comparison').isVisible());
               assert(!await page.locator('[data-view=end]').isVisible(),'The menus stay closed');
+              const gap = await bar.evaluate(el => { const box = el.getBoundingClientRect(); return Math.min(...[...el.querySelectorAll('.model-inside :is(h2,h3,p,input,.said,.practice-list)')].map(x => x.getBoundingClientRect()).filter(r => r.width).flatMap(r => [r.left - box.left, box.right - r.right])); });
+              assert(gap >= 12, `The report touches the edge of its panel (${gap}px)`);
               assert.deepEqual([...errors,...await page.evaluate(inspect,{stage,first:false})],[]);
               await bar.locator(':scope > summary').click();
             }

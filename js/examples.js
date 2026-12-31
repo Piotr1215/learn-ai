@@ -538,7 +538,7 @@ print("total:", total / 100, "reward:", int(total == 3171))`,
     full: {"title": "Train a rank-one add-on on recorded inbox features.", "try": "Try --flip 1 to change one teaching label and compare the held-out inbox.", "dependencies": ["torch==2.16.0", "numpy"]},
     title: "Train a tiny priority filter",
     try: "Change first from 1 to 0 and run it again. Which scores stay fixed?",
-    from: "In the exercise the cloth stayed as it was, and a layer of threads lay on top. Here `base` is the cloth and `up` belongs to the layer.",
+    from: "In the exercise the original weights stayed fixed and two strips held the change. Here `base` holds the original scores, and `up` is one of the strips.",
     swap: ["first = 1  #", "first = 0  #"],
     code: `from math import exp
 first = 1  # 1 means answer first, 0 means it can wait

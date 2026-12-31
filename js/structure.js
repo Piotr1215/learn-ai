@@ -72,7 +72,7 @@ export const chapters = [
       ["preference", "Teach a model what a good reply is"],
       ["practice", "Teach a route planner with a ticket punch"],
       ["replies", "Teach a model your style"],
-      ["lora", "Change a finished cloth"],
+      ["lora", "Change a model with a small add-on"],
     ],
   },
   {

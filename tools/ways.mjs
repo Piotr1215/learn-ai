@@ -4,18 +4,6 @@ import { turning } from '../js/play/history.js';
 import { history as timeline } from '../js/lessons/history.js';
 import { original, parts, pieces, right } from '../js/play/mosaic.js';
 
-// The next thread that the cloth's pattern still needs, or the button that leads on.
-function lora(s) {
-  const goals = [[[[2], [3]]], [[[1, 3, 5], [1, 3, 5]]], null, [[[0, 1], [0, 1]], [[4, 5], [4, 5]]]][s.at];
-  if (!goals) return s.seen.includes('none') ? s.seen.includes('other') ? ['step', '3'] : ['view', 'other'] : ['view', 'none'];
-  const layer = s.layers[s.active], goal = goals[s.active];
-  for (const [k, kind] of [[0, 'rows'], [1, 'cols']]) {
-    const i = [0, 1, 2, 3, 4, 5].find((x) => goal[k].includes(x) !== layer[kind].includes(x));
-    if (i !== undefined) return ['lay', String(i), kind];
-  }
-  return s.at < 2 ? ['step', String(s.at + 1)] : s.layers.length === 1 ? ['add', 'layer'] : null;
-}
-
 // Carry on the patterns, then put a cream cross on a golden ground and a blue flag on the mast.
 function sure(s) {
   if (s.at === 0) {
@@ -116,6 +104,14 @@ function base(s) {
   if (s.at === 2) return !s.spot ? ['spot', 'fox'] : s.spot === 'sheep' ? ['step', '3'] : ['spot', 'sheep'];
   if (s.at === 3) return s.guess ? ['step', '4'] : ['guess', 'same'];
   return ['page', !s.page ? 'quiz' : s.page === 'quiz' ? 'play' : 'answers'];
+}
+
+// Pick a plan, set the strips that the marked weights need, guess, then swap the add-ons.
+function lora(s) {
+  if (s.at === 0) return s.plan ? ['step', '1'] : ['plan', 'copies'];
+  if (s.at === 2) return s.bet ? ['view', 'other'] : ['bet', 'back'];
+  const next = [['rows', [1, 4]], ['cols', [0, 2, 3, 5]]].flatMap(([kind, list]) => list.filter((i) => !s[kind].includes(i)).map((i) => ['set', String(i), kind]))[0];
+  return next ?? ['step', '2'];
 }
 
 export const ways = { library, history, lora, sure, memory, uneven, counting, rows, reading, whole, base };

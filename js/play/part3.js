@@ -11,7 +11,7 @@ export { stride, stroll } from './rates.js';
 export { blame } from './backwards.js';
 export { recall } from './hiring.js';
 export { exam } from './reef.js';
-export { lora } from './cloth.js';
+export { lora } from './strips.js';
 
 // Pictures for the reading part below an activity.
 export const figures = {

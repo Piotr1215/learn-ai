@@ -307,8 +307,6 @@ function act(name, value, which, { quiet, again } = {}) {
     push(now,next,again);
     const inputs = {...now.inputs.get(previous)};
     if (open.slug==='reading' && previous.own) inputs.own=previous.own;
-    if (open.slug==='lora' && ['mine','other'].includes(previous.view)) inputs.view=previous.view;
-    if (open.slug==='preference' && previous.fix) inputs.fix=previous.fix;
     now.inputs.set(next,inputs);
     if (open.slug==='model' && now.rounds.has(previous)) now.rounds.set(next,now.rounds.get(previous));
     saveQuiz(now);
