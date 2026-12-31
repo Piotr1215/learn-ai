@@ -15,7 +15,11 @@ npm test
 
 ## Python experiments
 
-Under the exercise on backpropagation, open “See how your model changed” to download the correction as a Python program with your own model’s numbers. Run and debug the short examples in your browser or [download the notebook](https://learn-ai.cloudrumble.net/#python). Each lesson also links to a [longer Python program](python/README.md) using the shop data, model recordings or a training library. From a checkout, try `uv run python/next.py`.
+Open “Run Python in your browser” under any exercise. Change a line, run it again and use Debug to see what happened at each step. The [Python experiments](https://learn-ai.cloudrumble.net/#python) run without installing anything.
+
+To repeat a correction with your model’s exact weights, train in [Backpropagation](https://learn-ai.cloudrumble.net/#backpropagation-try). In that lesson’s Python section, open “Optional · Try the code in Jupyter”. The notebook includes the words and weights from just before your correction.
+
+The [longer Python programs](python/README.md) run from a local checkout. For example, try `uv run python/next.py`.
 
 ## Licence
 

@@ -10,11 +10,11 @@ Open the static course with JavaScript in a browser. Training and questions work
 
 ## Inputs
 
-The first file contains two different drink names of up to 24 characters, an optional duplicate and an optional advert. Each name is a single entry, even with spaces. The name of a drink can also occur as an ordinary word. Quoting the name in the inspector selects the drink. Later inputs include an extra example, the actual lines saved in a full exercise, a choice of correction or practice material, and a sentence to test.
+The first file contains the pages the reader kept after filtering, cleanup and a choice of cutoff date. The weights exercise accepts two different drink names of up to 24 characters. Each name is a single entry, even with spaces. When a name is also an ordinary word the inspector offers both entries with separate labels. The reader builds a test line from the searchable list of words the model knows. Later training uses the chosen examples and corrections.
 
 ## Outputs
 
-Each of the 33 lessons opens with a question, on one page with its exercise, explanation, facts and sources. The reader makes at least one choice before a result. Give a goal and instructions before the action. Explain what happened, whether training changed any weights and what is still unresolved. The next lesson answers that problem. Keep the presenter view and Python. Each lesson exists once. A bar in the lesson shows how the reader’s model changed.
+The five stages have 29 lessons. Four optional experiments have their own links and do not advance the lesson count. Each lesson opens with a question, on one page with its exercise, explanation, facts and sources. The reader makes at least one choice before a result. Give a goal and instructions before the action. Explain what happened, whether training changed any weights and what is still unresolved. The next lesson answers that problem. Keep the presenter view and Python. Each lesson exists once. A training lesson shows the change in place. “View my model” takes the reader to the comparison. The header opens the latest model from any lesson.
 
 For a training round show the same line as the model finished it before and after training, then the chance of the intended word, the favourite and an earlier answer where available. In the inspector compare rounds, try a different line and inspect actual weights and their changes. Name a missing word when comparison is impossible. Keep recordings clearly labelled. Provide searchable facts with sources, an optional local hint, a question the learner can edit and copy to their own chat, and a final quiz.
 
@@ -27,7 +27,7 @@ For a training round show the same line as the model finished it before and afte
 
 ## Invariants
 
-Reading, opening Help, viewing earlier rounds, a Python experiment, testing a copy and replaying a recording cannot train the learner’s model. No partial round can replace a completed one. Work with the measured result even if the favourite stays the same. State that the starting numbers were chosen. Keep the exact downloadable Python correction separate from the rounded browser example.
+Reading, opening Help, viewing earlier rounds, a Python experiment, testing a copy and replaying a recording cannot train the learner’s model. No partial round can replace a completed one. Work with the measured result even if the favourite stays the same. State that the starting numbers were chosen. Keep the exact correction in the optional Jupyter notebook for that lesson. The browser runs a short example.
 
 Only a deliberate request can expose the reviewed question to a compatible browser assistant. Closing Help ends that access. Without that API the editable question and local hint still work. The course itself makes no request to a chat provider.
 
@@ -43,6 +43,6 @@ If the startup script cannot load, the HTML itself must explain how to recover. 
 
 - With the same start, examples and choices, training after a reload or undo gives the same weights and next prediction as an uninterrupted run.
 - Each input file choice reaches training. An exercise that collects pages keeps exactly the selected text. The same drink name keeps its identity. New names cannot appear in older snapshots.
-- The displayed correction, the change in each weight and the downloaded Python program agree. Compare the direction found by two trial predictions with the backward pass.
+- The displayed correction, the change in each weight and the exact correction in the Jupyter notebook agree. Compare the direction found by two trial predictions with the backward pass.
 - The place examples give identical predictions when only the common last word is available. Model tests, recorded examples and exact results from a tool are distinguishable.
 - Feedback precedes the next question. The retry includes only errors and keeps the first score. The full exercises show instructions even on the projector. All routes work with keyboard and touch.

@@ -20,9 +20,18 @@ Feature: Learn how a model changes by training the same model across lessons
     And another message gets the other drink with the same weights
 
   Scenario: Look at my model without leaving the lesson
-    Given I have trained my model in an exercise
-    When I choose to see how it changed
-    Then the bar under the Python bar opens at that round
+    Given I have finished training at the end of an exercise
+    Then the model panel opens below the Python section without moving me away from the result
+    When I select “View my model”
+    Then I see the change from that lesson
+
+  Scenario: Test a shorter line without changing the model
+    Given I have trained on my file, the embedding examples and my two drinks
+    When I remove “drink” from “On a cold morning I drink” and ask my model
+    Then I see the prediction under the button
+    When I add “drink” from the word list and ask again
+    Then I see the prediction for the longer line
+    And asking either question leaves my weights unchanged
 
   Scenario: Try another example from the same starting point
     Given I have trained on my two drinks
@@ -40,16 +49,17 @@ Feature: Learn how a model changes by training the same model across lessons
     And I can reproduce that correction in Python with the same starting numbers
 
   Scenario: Explore a step that spoils an earlier answer
-    Given the course has reached the learning rate lesson
+    Given I opened the optional learning rate experiment
     When I compare the largest step with a smaller one
     Then I can check both earlier answers on each copy
     And I cannot keep the largest step
 
   Scenario: Check an unseen example
-    Given the same model before the traffic light lesson
-    When I compare a mistaken example with its correction
-    Then I see scores for practice and unseen examples separately
-    And the model is tested on sentences that were never practised
+    Given my model has practised the cat and dog sentences
+    When I turn those sentences into questions in the optional overfitting experiment
+    Then I can compare its answers on familiar sentences and new questions
+    When I train on questions with “my” instead of “the”
+    Then I can check the same two questions without giving away the answers
 
   Scenario: Recover after a partial storage failure
     Given this tab can store only one of my file and my model
