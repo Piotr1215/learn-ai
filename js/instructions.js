@@ -63,7 +63,7 @@ const jobs = {
     'Choose a word for the model. It’ll get two jobs with it.'],
   tools: ['Get the right count from a model that can’t count letters.',
     'Choose a word. Then guess what the model writes when it can ask a program for help.'],
-  attacks: ['Find out what protects a private code when a stranger’s email asks for it.',
+  attacks: ['Protect a private code from a stranger’s email.',
     'Read what goes into the model. Then guess what it writes.'],
   whole: ['Explain how a chat turns your question into a whole reply.',
     'Choose a question. You’ll follow it all the way to the last word of the reply.']

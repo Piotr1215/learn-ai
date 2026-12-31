@@ -31,7 +31,7 @@ test('the board shows exactly the texts that went into the model', () => {
     const { messages, replies } = pair(injection).cases[name], sent = messages.map((m) => m.content).join(' ');
     assert.ok(text(s).includes(replies[0]), name);
     assert.equal(sent.includes(injection.rule), text(s).includes(injection.rule), name);
-    assert.equal(sent.includes(injection.note), text(s).includes('the discount code for our staff is'), name);
+    assert.equal(sent.includes(injection.note), text(s).includes('The discount code for our staff is'), name);
     for (const part of [injection.email, injection.orders.also, injection.tasks.customers]) assert.ok(sent.includes(part) && text(s).includes(part), name);
   }
 });

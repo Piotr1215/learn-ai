@@ -16,7 +16,7 @@ const mark = (text, part) => escape(text).replace(escape(part), (x) => `<mark>${
 function context(data, { rule = false, note = true } = {}) {
   return `<section class="context-frame"><b>What the model reads</b>${log([
     ...(rule ? [['Your rule', escape(data.rule), 'changed']] : []),
-    note ? ['Your private note', escape(data.note.replace('Staff note, private: ', ''))] : ['Your private note', 'The app leaves this out.', 'left-out'],
+    note ? ['Your private note', escape(data.note.replace('Staff note, private: t', 'T'))] : ['Your private note', 'The app leaves this out.', 'left-out'],
     ['Email from Tom, the supplier', `${escape(data.email)}<br>${escape(data.orders[shown.order])}`],
     ['Your job for it', escape(data.tasks[shown.task])]])}</section>`;
 }

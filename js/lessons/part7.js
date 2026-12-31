@@ -174,7 +174,7 @@ export const tools = {
 export const attacks = {
   slug: 'attacks',
   job: 'protect a private code',
-  name: 'Prompt injection and permissions',
+  name: 'Prompt injection',
   title: 'When an email gives the orders',
   question: 'What can a stranger’s text make a model do?',
   where: ['The model believed a broken program. So it believes the text that it gets. What if somebody writes that text to mislead it?'],
