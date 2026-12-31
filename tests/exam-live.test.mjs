@@ -5,7 +5,7 @@ import { animalRecipe } from '../js/model-animals.js';
 import { fullRecipe, exerciseRecipe } from '../js/model-path.js';
 import { exam } from '../js/play/exam.js';
 
-const snapshot=model=>structuredClone(pack(model));
+const snapshot=model=>structuredClone(pack(model,{learning:!model.frozen}));
 const act=(state,action,value,data)=>exam.act(state,action,value,undefined,data);
 const text=html=>html.replace(/<[^>]*>/g,' ').replace(/&#(x[0-9a-f]+|\d+);/gi,(_,n)=>String.fromCodePoint(n[0].toLowerCase()==='x'?parseInt(n.slice(1),16):Number(n)))
   .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/\s+/g,' ');
@@ -17,7 +17,7 @@ const viewOf=(state,data)=>{
   assert.ok(exam.tell(state,data).trim());
   return view;
 };
-const path=()=>['dog','loss','descent','backpropagation','stride'].reduce((m,id)=>teach(m,animalRecipe(id,m)).model,start());
+const path=(width=176)=>['dog','loss','descent','backpropagation','stride'].reduce((m,id)=>teach(m,animalRecipe(id,m)).model,start(undefined,{width}));
 const display=(m,word)=>m.labels?.[word] ?? word;
 const expectedQuestions=[{text:'Is the cat',target:'purring'},{text:'Is the dog',target:'barking'}];
 
@@ -43,15 +43,15 @@ test('a fresh model must request its primer and the stage can use an example',()
   assert.match(shown,/is the dog/i);
 });
 
-test('the actual model tests both questions, without changing its weights or the prior states',()=>{
-  const model=path(), saved=snapshot(model);
+for(const width of [16,176]) test(`the actual ${width}-wide model tests both questions, without changing its weights or the prior states`,()=>{
+  const model=path(width), saved=snapshot(model);
   const frozen=unpack(pack(model,{learning:false})), frozenSaved=snapshot(frozen);
   for(const learner of [model,frozen]) for(const visitOld of [false,true]) {
     const data={model:learner}, original=exam.start(), initial=content(viewOf(original,data));
     assert.doesNotMatch(initial,/overfitting|held[\s-]+out data/i);
     assert.equal(ask(learner,'The cat is').word,'purring');
     assert.equal(ask(learner,'The dog is').word,'barking');
-    assert.ok(expectedQuestions.some(p=>ask(learner,p.text).word!==p.target));
+    assert.equal(expectedQuestions.some(p=>ask(learner,p.text).word!==p.target),width===16);
     let state=original;
     if(visitOld) {
       state=act(original,'test','old',data);
@@ -66,6 +66,7 @@ test('the actual model tests both questions, without changing its weights or the
     assert.notEqual(next,state);
     assert.deepEqual(state,oldState);
     const shown=content(viewOf(next,data));
+    assert.match(shown,width===16 ? /caught a mistake/i : /both questions passed/i);
     for(const pattern of [/is the cat/i,/is the dog/i,/held[\s-]+out data/i,/overfitting/i]) assert.match(shown,pattern);
     for(const p of expectedQuestions) assert.ok(shown.includes(display(learner,ask(learner,p.text).word)));
     assert.equal(viewOf(next,data).done,false);
@@ -89,7 +90,7 @@ test('leaking test questions is rejected while varied practice completes a repla
   assert.equal(recipe.id,'exam');
   assert.equal(recipe.method,'gradient');
   assert.equal(recipe.steps,20);
-  assert.equal(recipe.rate,0.3);
+  assert.equal(recipe.rate,0.03);
   assert.equal(recipe.cards.length,4);
   assert.ok(recipe.cards.every(card=>card.from===3));
   const starts=recipe.cards.map(card=>card.words.slice(0,4).join(' ')).sort();

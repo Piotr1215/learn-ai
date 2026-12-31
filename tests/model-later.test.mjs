@@ -13,9 +13,9 @@ const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, i
 const data = Object.fromEntries(Object.values(laterNeeds).flat().map((name) => [name, read(name)])), slugs = Object.keys(laterNeeds);
 const lesson = (slug, more = {}) => laterLesson(slug, { data, ...more }), says = (m, text) => S.ask(m, text).word, names = ['coffee', 'tea'];
 const file = ['Last pickup is at 4 pm.', 'The winter market opens on Saturday. Find our shop next to the clock.'];
-// The order and the lines of the page: the file first, then both rounds about the drinks, then the places.
+// Older saved models practised the shop file, two drinks and the places. Exercise each choice on both sizes.
 const after = (seed, ...list) => [...list, (m) => exerciseRecipe(m, 'train', { at: 1, drinks: names }), (m) => exerciseRecipe(m, 'teach', { at: 2, drinks: names, trained: 1 }), S.recipes.banks()]
-  .reduce((m, recipe) => S.teach(m, typeof recipe === 'function' ? recipe(m) : recipe).model, S.start(seed));
+  .reduce((m, recipe) => S.teach(m, typeof recipe === 'function' ? recipe(m) : recipe).model, S.start(seed, {width:16}));
 // The start of the course, and the older one that the engine tests keep.
 const main = after(S.START), course = after(S.START, S.recipes.file(file)), older = [after(108), after(108, S.recipes.file(file))];
 const learned = (m, { cards }) => cards.every(({ words, from }) => says(m, words.slice(0, from)) === words[from]);
@@ -39,7 +39,7 @@ test('every lesson has one question, one easy choice and plain text', () => {
 });
 
 for (const slug of slugs) test(`${slug}: every choice is learned, on a new model and after the whole course`, () => {
-  for (const { id } of lesson(slug).options) for (const m of [S.start(), main, course, ...older]) {
+  for (const { id } of lesson(slug).options) for (const m of [S.start(), S.start(S.START,{width:16}), main, course, ...older]) {
     const { recipe } = lesson(slug, { choice: id }), done = S.teach(m, recipe);
     if (slug === 'scale' && id === 'same') continue; // these notes don't have the answer, see the next test
     for (const p of done.probes) assert.equal(p.after.word, p.target, `${slug} ${id}`);
@@ -56,7 +56,7 @@ test('the two old notes say nothing about a coat or a key, and the eight new one
     for (const r of [more, same]) assert.ok(!r.cards.some((card) => card.join(' ') === [...S.encode(text), target].join(' ')), 'the tested line is in neither set');
   }
   assert.deepEqual(same.probes, more.probes);
-  for (const m of [S.start(), main, course, ...older]) for (const p of S.teach(m, same).probes) assert.notEqual(p.after.word, p.target);
+  for (const m of [S.start(), S.start(S.START,{width:16}), main, course, ...older]) for (const p of S.teach(m, same).probes) assert.notEqual(p.after.word, p.target);
 });
 
 test('after all of them the model still knows the first lessons', () => {

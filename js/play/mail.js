@@ -44,7 +44,7 @@ export function learn(examples, hidden = 0) {
     last += miss;
   }
   const total = text => { const x = clues(text); return add(hidden ? read(x) : x); };
-  return { list, layer, weights, start: last, total, offers: text => total(text) > 0, signals: text => read(clues(text)) };
+  return { list, layer, lean, weights, start: last, total, offers: text => total(text) > 0, signals: text => read(clues(text)) };
 }
 const once = make => { let kept; return () => (kept ??= make()); };
 export const first = once(() => learn(sorted));
@@ -130,20 +130,27 @@ export const neuron = {
 neuron.tell = tell(neuron);
 
 // Which neurons light up for a message. A line is as thick as the push of that word.
+// Keep the two views of a word in the same row. Its contribution is the
+// weight itself because the input is 1 when that word occurs in the message.
 function wiring(text) {
-  const model = network(), seen = words(text), lit = model.signals(text).map(v => v > 0.5), offer = model.offers(text);
-  const rowY = i => 24 + i * (172 / Math.max(1, seen.length - 1)), midY = [58, 162], most = Math.max(...model.layer.flat().map(Math.abs));
-  const lines = seen.flatMap((word, i) => midY.map((y, k) => {
-    const w = model.layer[k][model.list.indexOf(word)];
-    return `<path class="${w > 0 ? 'push' : 'pull'}" stroke-width="${(1 + 7 * Math.abs(w) / most).toFixed(1)}" d="M92 ${rowY(i).toFixed(0)}L176 ${y}"/>`;
-  }));
-  const answer = lit.map((on, k) => `<path class="${on ? 'push' : 'quiet'}" stroke-width="${on ? 7 : 2}" d="M224 ${midY[k]}L292 110"/>`);
-  const name = lit.map((on, k) => `neuron ${k + 1} ${on ? 'lights up' : 'stays dark'}`).join(', ');
-  return `<svg class="wiring" viewBox="0 0 380 220" role="img" aria-label="${escape(text)} In the layer, ${name}. The last neuron says: ${send(offer).toLowerCase()}.">
-    ${lines.join('')}${answer.join('')}
-    ${seen.map((word, i) => `<text x="84" y="${(rowY(i) + 6).toFixed(0)}" text-anchor="end">${escape(word)}</text>`).join('')}
-    ${lit.map((on, k) => `<circle class="${on ? 'lit' : ''}" cx="200" cy="${midY[k]}" r="24"/><text class="${on ? 'on' : ''}" x="200" y="${midY[k] + 6}" text-anchor="middle">${k + 1}</text>`).join('')}
-    <circle class="${offer ? 'lit' : ''}" cx="328" cy="110" r="36"/><text class="${offer ? 'on' : ''}" x="328" y="107" text-anchor="middle">${offer ? 'New' : 'No'}</text><text class="${offer ? 'on' : ''}" x="328" y="125" text-anchor="middle">mug</text></svg>`;
+  const net=network(), seen=words(text), signals=net.signals(text);
+  const most=Math.max(...[...net.layer.flat(),...net.lean].map(Math.abs));
+  const strength=w=>`<td><span class="wire-scale ${w>0?'plus':'minus'}" aria-hidden="true"><i style="width:${(50*Math.abs(w)/most).toFixed(2)}%"></i></span>
+    <span class="sr">${w>0?'positive':'negative'} ${Math.abs(w).toFixed(2)}</span></td>`;
+  const row=(name,values)=>`<tr><th scope="row">${escape(name)}</th>${values.map(strength).join('')}</tr>`;
+  const lit=signals.map(v=>v>0.5);
+  return `<div class="wiring">
+    <p class="mail-line">${escape(text)}</p>
+    <table><thead><tr><th scope="col">Input</th><th scope="col">Neuron 1</th><th scope="col">Neuron 2</th></tr></thead>
+      <tbody>${row('Start',net.lean)}
+        ${seen.map(word=>row(word,net.layer.map(values=>values[net.list.indexOf(word)]))).join('')}
+        <tr><th scope="row">Signal</th>${lit.map(v=>`<td><b class="${v?'lit':''}">${v?'On':'Off'}</b></td>`).join('')}</tr>
+      </tbody>
+    </table>
+    <div class="wire-out" aria-hidden="true"><i></i><i></i></div>
+    <p class="wire-answer">Final neuron <strong>${send(net.offers(text))}</strong></p>
+    <p class="wire-key"><span>← Holds back</span><span>Pushes up →</span></p>
+  </div>`;
 }
 export const layer = {
   puzzle: [
@@ -190,9 +197,10 @@ export const layer = {
     const now = s.sent.at(-1), done = s.sent.includes(3);
     const heads = ['Neuron 2 lights up.', 'Both stay dark.', 'Both stay dark.', 'Neuron 1 lights up.'];
     return { ...common, done,
+      why: 'Now train your own language model on the four messages. Compare its replies with and without “not”.',
       goal: done ? 'Compare the messages. What does each neuron react to?' : 'Neuron 2 lit up for the broken mug. Find the message that wakes up neuron 1.',
       board: look(wiring(pairs[now][0])) + `<div class="row">${pairs.map(([text], i) => choice('send', String(i), escape(text), { on: i === now })).join('')}</div>`,
-      hint: 'The network you just trained · thick lines push harder, dashed ones hold back', head: heads[now],
+      hint: 'Each word has two weights. Longer bars have more effect.', head: heads[now],
       copy: done ? '<p>In these four messages neuron 2 lights up only for “broken” without “not”. Neuron 1 lights up only for “not” together with “whole”. If either one lights up, the last neuron sends a mug.</p><p>Nobody gave them these jobs. Training did. These two form a <b>layer</b>. They turn words into new clues for the next neuron.</p><p>Connected layers make a <b>neural network</b>. Learning with many layers is called <b>deep learning</b>.</p>' :
         `<p>${now === 0 ? '“Broken” switches neuron 2 on, and that’s enough for a new mug.' : now === 1 ? '“Not” holds neuron 2 back, so “broken” can’t switch it on. No mug.' : 'Nothing here switches a neuron on. No mug.'}</p><p>Try another message.</p>`,
     };
@@ -213,7 +221,7 @@ export const practice = goods.flatMap(x => goods.filter(y => y !== x).map(y => [
 const course = orders => ({ id: 'broke', steps: 200, rate: 0.01, words: goods,
   cards: orders.flatMap(order => practice.map(([x, y]) => { const seen = encode(order(x, y)); return { words: [...seen, x], from: seen.length }; })) });
 // 0: before training, 1: trained on ten messages, 2: trained again from the start on the same ten and the ten turned around.
-const copies = [once(() => prepare(start(), course([straight]))), once(() => teach(start(), course([straight])).model), once(() => teach(start(), course([straight, turned])).model)];
+const copies = [once(() => prepare(start(undefined,{width:16}), course([straight]))), once(() => teach(start(undefined,{width:16}), course([straight])).model), once(() => teach(start(undefined,{width:16}), course([straight, turned])).model)];
 // What the copy writes for one message. `blocked` cuts one link of the last word, for this message only. The weights stay as they are.
 export function writes(copy, i, { around = false, blocked = -1 } = {}) {
   const text = (around ? turned : straight)(...unseen[i]), seen = encode(text), last = seen.length - 1;

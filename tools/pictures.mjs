@@ -79,6 +79,19 @@ try {
         await save('.exercise-model');
       }
       await save('.model-section');
+      if(slug==='rows') {
+        await save('.try-line');
+        await page.locator('[data-twinkle="1-1"]').click();
+        await save('.try-line');
+        await page.locator('[data-ending]').selectOption({label:'water'});
+        await page.locator('[data-train-again]').click();
+        await page.locator('.teach-result').waitFor();
+        await save('.try-line');
+        await page.locator('[data-twinkle="0-0"]').click();
+        await save('.try-line');
+      }
+      const custom=page.locator('.other-words:not([open]) > summary');
+      if(await custom.count()) await custom.click();
       const picker = page.locator('.try-line .word-bank:not([hidden])');
       if (await picker.count()) {
         await picker.locator('summary').click();

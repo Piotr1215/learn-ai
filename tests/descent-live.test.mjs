@@ -8,7 +8,7 @@ import { descent } from '../js/play/gradient.js';
 import { ModelHistory, prediction } from '../js/model-history.js';
 
 const probe={text:'The cat is',target:'purring'};
-const snapshot=model=>structuredClone(pack(model));
+const snapshot=model=>structuredClone(pack(model,{learning:!model.frozen}));
 const makeRecipe=model=>fullRecipe('descent',{model,state:{}});
 const storage=()=>{
   const data=new Map();
@@ -35,10 +35,10 @@ const trained=()=>{
 test('descent chooses the live trial weight and changes only that output weight',()=>{
   for(const model of [start(),trained()]) {
     const saved=snapshot(model), prepared=animalStart(model);
-    const index=trial(prepared,probe,0.05).index, recipe=makeRecipe(model);
+    const {index,input}=trial(prepared,probe,0.05), recipe=makeRecipe(model);
     assert.equal(recipe.method,'gradient');
     assert.equal(recipe.onlySay,index);
-    assert.equal(recipe.rate,0.25);
+    assert.equal(recipe.rate,Math.min(2.5,1.6/(input*input)));
     assert.equal(recipe.steps,1);
     assert.equal(recipe.cards.length,1);
     const card=recipe.cards[0], words=Array.isArray(card)?card:card.words;
@@ -48,7 +48,7 @@ test('descent chooses the live trial weight and changes only that output weight'
     assert.deepEqual(restricted.slope,full.slope);
     for(const key of Object.keys(restricted.before.weights)) {
       restricted.before.weights[key].forEach((value,i)=>{
-        const expected=key==='say' && i===index ? value-recipe.rate*restricted.slope.say[i] : value;
+        const expected=key==='say' && i===index ? Math.fround(value-recipe.rate*restricted.slope.say[i]) : value;
         assert.equal(restricted.model.weights[key][i],expected,`${key}[${i}]`);
       });
     }
@@ -62,7 +62,7 @@ test('descent chooses the live trial weight and changes only that output weight'
 test('onlySay validates against the prepared model and accepts index zero',()=>{
   const model=start(), recipe=makeRecipe(model), size=animalStart(model).weights.say.length;
   const zero=teach(model,{...recipe,onlySay:0});
-  assert.equal(zero.model.weights.say[0],zero.before.weights.say[0]-recipe.rate*zero.slope.say[0]);
+  assert.equal(zero.model.weights.say[0],Math.fround(zero.before.weights.say[0]-recipe.rate*zero.slope.say[0]));
   for(const invalid of [-1,0.5,size,size+1,null,NaN,Infinity,'0']) {
     assert.throws(()=>teach(model,{...recipe,onlySay:invalid}),undefined,String(invalid));
   }
@@ -140,7 +140,9 @@ test('the single-weight recipe survives pack, reload, undo and replay',async()=>
   const reloaded=new ModelHistory(tab);
   assert.deepEqual(snapshot(reloaded.model),after);
   assert.equal(reloaded.rounds.at(-1).recipe.onlySay,recipe.onlySay);
-  const restored=unpack(JSON.parse(JSON.stringify(pack(round.before))));
+  assert.equal(round.before.frozen,true);
+  assert.throws(()=>teach(round.before,recipe));
+  const restored=unpack(JSON.parse(JSON.stringify(before)));
   assert.deepEqual(snapshot(teach(restored,recipe).model),after);
   assert.equal(await reloaded.undo(),true);
   assert.deepEqual(snapshot(reloaded.model),before);

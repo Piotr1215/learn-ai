@@ -6,7 +6,7 @@ import { animalRecipe, animalStart } from '../js/model-animals.js';
 import { lossPair } from '../js/model-evidence.js';
 
 const probe={text:'The cat is',target:'purring'};
-const snapshot=model=>structuredClone(pack(model));
+const snapshot=model=>structuredClone(pack(model,{learning:!model.frozen}));
 const act=(state,action,value,data)=>loss.act(state,action,value,undefined,data);
 const render=(state,data)=>{
   const view=loss.draw(state,data);

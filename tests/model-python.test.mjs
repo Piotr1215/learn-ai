@@ -7,9 +7,11 @@ import * as S from '../js/shared-model.js';
 import { pythonCell, pythonStep } from '../js/model-python.js';
 import { execute, inputLimit, runtime } from '../js/sandbox.js';
 
-const names = ['coffee', 'tea'], drinks = S.teach(S.start(), S.recipes.drinks(names)).model, model = S.teach(drinks, S.recipes.extra(names, 0, drinks)).model;
+// Keep the original in-browser MicroPython examples byte-for-byte compatible.
+const small=()=>S.start(S.START,{width:16});
+const names = ['coffee', 'tea'], drinks = S.teach(small(), S.recipes.drinks(names)).model, model = S.teach(drinks, S.recipes.extra(names, 0, drinks)).model;
 const cold = { text: S.lines.cold, target: S.DRINKS[1] }, mod = new WebAssembly.Module(readFileSync(new URL(runtime, import.meta.url)));
-const python = (code) => { const { status, stdout, stderr } = spawnSync('python3', ['-I', '-'], { input: code, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }); assert.equal(status, 0, stderr); return stdout; };
+const python = (code) => { const { status, stdout, stderr } = spawnSync('python3', ['-I', '-'], { input: code, encoding: 'utf8', maxBuffer:16*1024*1024, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } }); assert.equal(status, 0, stderr); return stdout; };
 const correct = (m, { text, target }, rate) => { const words = S.encode(text).slice(1 - S.LONGEST); return S.teach(m, { id: 'one', method: 'gradient', cards: [{ words: [...words, target], from: words.length }], steps: 1, rate, probes: [{ text, target }] }); };
 const close = (a, b, why) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${why}: ${a} and ${b}`);
 const dump = `
@@ -65,7 +67,7 @@ test('the short version fits in the cell on the page and says the same there', (
 
 test('a typed name stays a name, and bad input is refused', () => {
   for (const name of ['"); import os #', "it's \\ \n new", '☕ thé', '\ud800', '\u2028x']) {
-    const m = S.teach(S.start(), S.recipes.drinks([name, 'tea'])).model;
+    const m = S.teach(small(), S.recipes.drinks([name, 'tea'])).model;
     assert.match(python(pythonStep(m, { ...cold, target: S.DRINKS[0] })), /After: chance/);
   }
   const was = JSON.stringify(S.pack(model));
@@ -80,16 +82,49 @@ test('the chart download moves just the chosen output weight, on a fresh or trai
   const {animalRecipe}=await import('../js/model-animals.js');
   const dog=S.teach(model,animalRecipe('dog')).model;
   const cat=S.teach(dog,animalRecipe('loss')).model;
-  for (const net of [S.start(),cat]) {
+  for (const net of [small(),S.start(),cat]) {
     const recipe=animalRecipe('descent',net), {onlySay,rate,probes:[probe]}=recipe;
     const {before,model:after,probes:[expected]}=S.teach(net,recipe);
     const code=pythonStep(before,probe,rate,{onlySay});
     const [chance,,weights]=JSON.parse(python(code+dump).split('@')[1]);
     close(chance,expected.after.target,'one-weight prediction');
     for (const [name,rows] of Object.entries(weights)) {
-      const n=name==='say'?before.words.length:S.SIZE;
+      const n=name==='say'?before.words.length:S.widthOf(before);
       for(const [i,row] of Object.entries(rows)) row.forEach((v,j)=>close(v,after.weights[name][i*n+j],name));
     }
     for (const invalid of [-1,0.2,onlySay+1,Infinity]) assert.throws(()=>pythonStep(before,probe,rate,{onlySay:invalid}));
+  }
+});
+
+test('the notebook carries the full wide model and rounds its updates to the same float32 weights',()=>{
+  const ready=S.prepare(S.start(),S.recipes.drinks(names));
+  assert.equal(pythonCell(ready,cold,0.01),null);
+  const result=correct(ready,cold,0.01);
+  const [chance,theirs,weights]=JSON.parse(python(pythonStep(ready,cold)+dump).split('@')[1]);
+  close(chance,result.probes[0].after.target,'wide prediction');
+  let checked=0;
+  for (const [name,rows] of Object.entries(weights)) {
+    const n=name==='say'?ready.words.length:S.widthOf(ready);
+    for(const [i,row] of Object.entries(rows)) row.forEach((v,j)=>{
+      assert.equal(v,result.model.weights[name][i*n+j],name);
+      close(theirs[name][i][j],result.slope[name][i*n+j],name);
+      checked++;
+    });
+  }
+  assert(checked>95000);
+});
+
+test('the exact Python step also changes the neurons added by Neural network', () => {
+  const ready=S.teach(S.start(),{...S.recipes.drinks(names), neurons:64,steps:5}).model;
+  const result=correct(ready,cold,0.03), after=result.model;
+  const [chance,theirs,weights]=JSON.parse(python(pythonStep(ready,cold,0.03)+dump.replace('"say": SAY','"say": SAY, "up": UP, "down": DOWN')).split('@')[1]);
+  close(chance,result.probes[0].after.target,'prediction with a layer');
+  for(const name of Object.keys(ready.weights)) {
+    const n=name==='up'?S.neuronsOf(ready):name==='say'?ready.words.length:S.widthOf(ready);
+    assert(result.slope[name].some(x=>x!==0),name);
+    for(const [i,row] of Object.entries(weights[name])) row.forEach((v,j)=>{
+      assert.equal(v,after.weights[name][i*n+j],name);
+      close(theirs[name][i][j],result.slope[name][i*n+j],name);
+    });
   }
 });

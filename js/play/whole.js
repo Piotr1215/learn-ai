@@ -3,8 +3,9 @@
 import { escape } from '../html.js';
 import { choice, count, go, look } from '../kit.js';
 import { quiz } from '../final.js';
+import { lights, signals } from '../signals.js';
 import { display } from '../model-path.js';
-import { LONGEST, SIZE, ask, encode, start, teach } from '../shared-model.js';
+import { LONGEST, widthOf, ask, encode, start, teach } from '../shared-model.js';
 import { count as size } from '../tiny.js';
 
 const path = ['Choose a question', 'Put the parts in order', 'Write the reply', 'Explain a new case'];
@@ -57,13 +58,14 @@ const line = (label, text, added = '') => `<div class="wr-line"><p class="measur
 const made = {
   tokens: ({ model, first }) => `<ol class="wr-tokens">${first.tokens.map((w) => `<li>${escape(display(model, w))}</li>`).join('')}</ol>`,
   rows({ model, first }) {
-    const most = Math.max(...first.x.map(Math.abs));
-    return `<div class="wr-rows">${first.tokens.map((w, i) => `<b>${escape(display(model, w))}</b><span aria-hidden="true">${Array.from({ length: SIZE }, (_, k) => first.x[i * SIZE + k]).map((v) => `<i class="${v < 0 ? 'wr-below' : ''}" style="--v:${(Math.abs(v) / most).toFixed(2)}"></i>`).join('')}</span>`).join('')}</div>`;
+    const most = Math.max(...first.x.map(Math.abs)), SIZE=widthOf(model);
+    return `<div class="wr-rows">${first.tokens.map((w, i) => `<b>${escape(display(model, w))}</b><span aria-hidden="true">${Array.from({ length: Math.min(SIZE,16) }, (_, k) => first.x[i * SIZE + k]).map((v) => `<i class="${v < 0 ? 'wr-below' : ''}" style="--v:${(Math.abs(v) / most).toFixed(2)}"></i>`).join('')}</span>`).join('')}</div>`;
   },
   attention({ model, first }) {
+    const row=signals(model,first);
     const n = first.tokens.length, shares = first.looks.at(-1), mid = (i) => ((i + 0.5) * 100) / n;
     const lines = shares.slice(0, -1).map((v, i) => `<path d="M${mid(n - 1)} 30Q${(mid(i) + mid(n - 1)) / 2} ${-20 + i * 6} ${mid(i)} 30" style="stroke-width:${(1 + 9 * v).toFixed(1)}"/>`).join('');
-    return `<div class="wr-look" style="--n:${n}"><svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><ol>${first.tokens.map((w, i) => `<li class="${i === n - 1 ? 'wr-now' : ''}">${escape(display(model, w))}</li>`).join('')}</ol></div>`;
+    return `<div class="wr-look" style="--n:${n}"><svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${lines}</svg><ol>${first.tokens.map((w, i) => `<li class="${i === n - 1 ? 'wr-now' : ''}">${escape(display(model, w))}</li>`).join('')}</ol></div>${row.length?`<div class="reply-signals">Next, the layer of neurons${lights(row)}</div>`:''}`;
   },
   chances({ model, first }) {
     const top = first.shares.map((share, i) => ({ word: model.words[i], share })).sort((a, b) => b.share - a.share).slice(0, 3);
@@ -74,8 +76,8 @@ const made = {
 };
 const found = {
   tokens: ({ first }) => [`Your question is now ${first.tokens.length} tokens.`, '<p>This small model has whole words and signs as tokens. A large model also cuts words into pieces.</p>'],
-  rows: () => ['Each token has its row of numbers.', `<p>These are its <b>embeddings</b>, ${SIZE} numbers for each token. Blue is above zero and orange is below. Training set these numbers.</p>`],
-  attention: ({ model, first }) => ['The last token has looked back.', `<p>“${escape(display(model, first.tokens.at(-1)))}” took something from each earlier token. The thicker the line, the more it took. Now its row holds something about the whole question.</p>`],
+  rows: ({model}) => ['Each token has its row of numbers.', `<p>These are its <b>embeddings</b>, ${widthOf(model)} numbers for each token. ${widthOf(model)>16?'You see the first 16. ':''}Blue is above zero and orange is below. Training set these numbers.</p>`],
+  attention: ({ model, first }) => ['The last token has looked back.', `<p>“${escape(display(model, first.tokens.at(-1)))}” took something from each earlier token. The thicker the line, the more it took. Now its row holds something about the whole question.${first.neurons?' The layer you trained combines those clues before the model scores the words.':''}</p>`],
   chances: ({ word }) => ['Every word it knows has a chance.', `<p>“${escape(word)}” is the likeliest next word. The model has only calculated so far. Nothing has been written.</p>`],
   pick: ({ word }) => [`“${escape(word)}” is the first word of the reply.`, '<p>The model is finished, and the reply has one word. Who writes the rest?</p>'],
 };

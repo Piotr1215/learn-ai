@@ -56,16 +56,28 @@ test('a mug message shows the actual two or three words, including mistakes, wit
   const probe={text:'My mug is cracked snapped off handle.'};
   const line=resultLine(before,after,probe,recipe,true);
   const output=continuation(after,probe.text,3);
-  assert.notEqual(output,'send a mug');
+  assert.equal(output,'send a mug');
+  // On the untrained model the same question must show its real mistake.
+  const untrained=book.rounds[0].before;
+  const mistaken=continuation(untrained,probe.text,3);
+  assert.notEqual(mistaken,'send a mug');
+  assert(resultLine(untrained,untrained,probe,recipe,true).includes(`<mark>${mistaken}</mark>`));
   assert(line.includes(`<mark>${output}</mark>`));
   assert.deepEqual(pack(after),original);
 });
 
-test('a cat question can recall the mug reply while the chance still moves after training and reload',async()=>{
+test('a saved 16-wide model can recall the mug reply while the chance still moves after training and reload',async()=>{
   const tab=storage(), history=new ModelHistory(tab);
-  for (const slug of ['neuron','layer']) await history.train(slug,slug,fullRecipe(slug,{model:history.model}));
-  await history.train('loss','Dog',animalRecipe('dog'));
-  const r=await history.train('loss','Cat',animalRecipe('loss'));
+  // Recreate the course as it stood before the wider models. The small
+  // model saw only six messages. This exact mix makes the cat ask for a mug.
+  history.initial=start(undefined,{width:16});
+  for (const slug of ['neuron','layer']) {
+    const recipe=fullRecipe(slug,{model:history.model});
+    if (slug==='neuron') recipe.cards=recipe.cards.slice(0,6);
+    await history.train(slug,slug,recipe);
+  }
+  await history.train('loss','Dog',animalRecipe('dog',history.model));
+  const r=await history.train('loss','Cat',animalRecipe('loss',history.model));
   const current=new ModelHistory(tab), original=pack(current.model);
   const tokens=encode('The cat is broken.');
   assert.equal(promptText(current.model,tokens),'The cat is broken.');

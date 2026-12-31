@@ -6,7 +6,7 @@ import { fullRecipe } from '../js/model-path.js';
 import { stride, compareRates } from '../js/play/footprints.js';
 
 const cat={text:'The cat is',target:'purring'}, dog={text:'The dog is',target:'barking'};
-const snapshot=model=>structuredClone(pack(model));
+const snapshot=model=>structuredClone(pack(model,{learning:!model.frozen}));
 const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-10,`${actual} != ${expected}`);
 const outcomes=model=>{
   const c=ask(model,cat.text), d=ask(model,dog.text);
@@ -54,12 +54,12 @@ for(const mode of ['direct','after descent','trained']) test(`${mode} previews m
   const state=finish({model}), recipe=fullRecipe('stride',{model,state});
   assert.equal(recipe.id,'stride');
   assert.equal(recipe.method,'gradient');
-  assert.equal(recipe.rate,0.1);
+  assert.equal(recipe.rate,0.03);
   assert.equal(recipe.steps,20);
   assert.equal(recipe.cards.length,2);
   assert.deepEqual(recipe.cards.map(c=>[c.words.join(' '),c.from]).sort(),[['the cat is purring',3],['the dog is barking',3]]);
   for(const probe of [cat,dog]) assert.ok(recipe.probes.some(p=>p.text===probe.text && p.target===probe.target));
-  for(const [key,rate] of [['tiny',0.001],['middle',0.1],['large',2]]) {
+  for(const [key,rate] of [['tiny',0.001],['middle',0.03],['large',2]]) {
     const expected=teach(model,{...recipe,steps:2,rate});
     assert.deepEqual(expected.before.words,prepared.words);
     assert.equal(compared[key].rate,rate);
@@ -124,10 +124,14 @@ test('a view remembers how to initialise new words and older views still open',(
   const copy=unpack(view), recipe=animalRecipe('stride',copy);
   assert.throws(()=>teach(copy,recipe),/only be looked at/);
   assert.equal(unpack({...view,dice:0.5}),null);
-  delete view.dice;
-  const previous=unpack(view);
+  // Only version 1 ever wrote snapshots without the generator state.
+  assert.equal(unpack({...view,dice:undefined}),null);
+  const old=teach(start(222,{width:16}),animalRecipe('stride',start(222,{width:16}))).model;
+  const legacy=pack(old,{learning:false});
+  delete legacy.dice;
+  const previous=unpack(legacy);
   assert.equal(previous.frozen,true);
-  assert.deepEqual(outcomes(previous),outcomes(current));
+  assert.deepEqual(outcomes(previous),outcomes(old));
 });
 
 test('previewing a rate refuses updates it cannot reproduce',async()=>{

@@ -252,7 +252,7 @@ export const whole = {
     '## What follows from this',
     'A model can only use what is in its weights and in its context. A tool can add fresh evidence, and an app can add a note from an earlier conversation. ==It can be sure and wrong at the same time, because both come out of the same calculation.== And with all that, it can do things that nobody expected from guessing the next word, and people still argue about how much of this is understanding.',
     '## What a large model does differently',
-    'Your model has one layer of attention and a few thousand weights. ==A large one repeats attention and a network of neurons in layer after layer, with billions of weights.== It usually draws the next token by its chances, where ours took the likeliest word. It also keeps the calculations for earlier tokens, so that it doesn’t have to repeat them for every new one.',
+    'Your model has one layer of attention. You can see its weight count under “Your model”. ==A large one repeats attention and a network of neurons in layer after layer, with billions of weights.== It usually draws the next token by its chances, where ours took the likeliest word. It also keeps the calculations for earlier tokens, so that it doesn’t have to repeat them for every new one.',
   ],
   real: [
     'If you want to go on from here: ==the videos of Andrej Karpathy are the best next step==. [“Deep Dive into LLMs like ChatGPT”](deep) tells the same story in three and a half hours. In [“Let’s build GPT”](gpt) he writes a small one from nothing, and you can follow it with a little programming.',

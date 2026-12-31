@@ -3,7 +3,7 @@
 import { choice, choices, go, look } from '../kit.js';
 import { escape } from '../html.js';
 import { needsBanks } from '../model-path.js';
-import { SIZE, ask, recipes, start, teach } from '../shared-model.js';
+import { widthOf, ask, recipes, start, teach } from '../shared-model.js';
 import { sentence } from '../tiny.js';
 
 const path = ['Match and share', 'Cut a link', 'What a link proves'];
@@ -24,14 +24,14 @@ export function reader({ model, after } = {}) {
   if (after) return { model: after, own: true };
   if (model && !needsBanks(model)) return { model, own: true };
   const from = model ?? (fresh ??= start());
-  if (!copies.has(from)) copies.set(from, teach({ ...from, frozen: false }, recipes.banks()).model);
+  if (!copies.has(from)) copies.set(from, teach({ ...from, frozen: false }, recipes.banks(from)).model);
   return { model: copies.get(from), own: false };
 }
 // Both sentences, with one link from the last word cut or with none. The weights stay as they are.
 const cached = new WeakMap();
 export function both(model, cut = -1) {
   if (!cached.has(model)) cached.set(model, new Map());
-  const kept = cached.get(model);
+  const kept = cached.get(model), SIZE=widthOf(model);
   if (!kept.has(cut)) kept.set(cut, lines.map((words) => {
     const r = ask(model, words, { cut: (from, to) => from === LAST && to === cut }), row = (table, i) => Array.from(table.slice(i * SIZE, (i + 1) * SIZE));
     const query = row(r.ask, LAST), match = words.slice(0, LAST).map((_, i) => row(r.offer, i).reduce((sum, v, k) => sum + v * query[k], 0));
@@ -57,7 +57,7 @@ const tidy = (i, cut = -1) => lines[i].map((w,j) => {
   const word = j===0 || j===5 ? capital(w) : w;
   return j===cut ? `<del>${word}</del>` : j===PLACE ? `<mark>${word}</mark>` : word;
 }).join(' ').replace(' .','.');
-const strip = (label, row, top) => `<div class="wr-rows"><b>${label}</b><span aria-hidden="true">${row.map((v) => `<i class="${v < 0 ? 'wr-below' : ''}" style="--v:${(Math.abs(v) / top).toFixed(2)}"></i>`).join('')}</span></div>`;
+const strip = (label, row, top) => `<div class="wr-rows"><b>${label}${row.length>16?` · first 16 of ${row.length}`:""}</b><span aria-hidden="true">${row.slice(0,16).map((v) => `<i class="${v < 0 ? 'wr-below' : ''}" style="--v:${(Math.abs(v) / top).toFixed(2)}"></i>`).join('')}</span></div>`;
 const top = (rows) => Math.max(...rows.flat().map(Math.abs));
 // The two sentences next to each other, each with the numbers of its last word.
 function cards(now, { mix = false, cut = -1 } = {}) {

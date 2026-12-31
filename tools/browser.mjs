@@ -2,12 +2,11 @@
 // Serve only files from the checkout. Nothing is sent to the public site.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { start, teach, pack } from '../js/shared-model.js';
+import { start, teach, pack, unpack, ask } from '../js/shared-model.js';
 import { exerciseRecipe, openProblem, questions } from '../js/model-path.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { background } from '../js/instructions.js';
-import { ModelHistory } from '../js/model-history.js';
 import { course, allActivities, parts, lessonLabel } from '../js/course.js';
 import { examples } from '../js/examples.js';
 import { changed } from '../js/notebook.js';
@@ -127,8 +126,15 @@ async function surface(browser, width, height, colorScheme) {
 }
 
 async function readerModel(page) {
-  const saved = await page.evaluate(() => ({ ...sessionStorage }));
-  return new ModelHistory({ getItem: key => saved[key] ?? null, setItem() {}, removeItem() {} }).model;
+  const saved=await page.evaluate(async()=>{
+    const {ModelHistory}=await import('/js/model-history.js');
+    const {pack}=await import('/js/shared-model.js');
+    const book=new ModelHistory();
+    await book.ready;
+    if(book.invalid) throw Error('The saved model did not reopen');
+    return pack(book.model);
+  });
+  return unpack(saved);
 }
 
 async function playAt(browser, width, height, colorScheme) {
@@ -323,11 +329,11 @@ async function modelAt(browser, width, height, colorScheme) {
     await tap('[data-act=train]');
     await page.locator('[data-act=teach]').first().waitFor();
     const first = teach(start(),exerciseRecipe(start(),'train',{drinks:names,at:1})).model;
-    assert.deepEqual((await snapshots())[0].state.weights,pack(first).weights,'Chrome and Node must learn the same weights');
+    assert.deepEqual(pack(await readerModel(page)).weights,pack(first).weights,'Chrome and Node must learn the same weights');
     await tap('[data-act=teach]');
     await page.locator('[data-act=ask]').first().waitFor();
     const second = teach(first,exerciseRecipe(first,'teach',{drinks:names,at:2,trained:0})).model;
-    assert.deepEqual((await snapshots())[1].state.weights,pack(second).weights);
+    assert.deepEqual(pack(await readerModel(page)).weights,pack(second).weights);
     assert.match(await page.locator('.voice-map').innerText(),/1\s*→\s*1\.5/);
     assert.match(await page.locator('[data-model-round]').innerText(),/Trained in this lesson/);
     await page.locator('[data-act=ask]').nth(1).click();
@@ -357,6 +363,7 @@ async function modelAt(browser, width, height, colorScheme) {
     }
     here='build a line from the vocabulary';
     const submit='[data-ask] button[type=submit]', filter=page.locator('[data-word-search]');
+    if(await page.locator('.other-words').count()) await tap('.other-words > summary');
     await tap('[data-clear-line]');
     assert(await page.locator(submit).isDisabled());
     await filter.fill('not-in-the-vocabulary');
@@ -496,6 +503,60 @@ async function helpAndUndo(browser) {
   } finally { await page.context().close(); }
 }
 
+// A star builds a new question, a teach button alone changes the model.
+// A refresh and Undo must recover the whole previous prediction.
+async function correctAt(browser,width) {
+  const {page,errors,touch}=await surface(browser,width,850,width===360?'light':'dark');
+  const pressButton=selector=>touch?page.locator(selector).tap():page.locator(selector).press('Enter');
+  const saved=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')||'[]'));
+  try {
+    await page.goto(`${origin}/#rows-try`);
+    const {play}=course.find(l=>l.slug==='rows'), data=recordings(play.needs??[]);
+    const screens=ways.rows?along(play,data,ways.rows):walk(play,data);
+    for(const {press:move} of screens) if(move) await press(page,move,touch);
+    await pressButton('[data-go=teach]');
+    await page.locator('.star-network').waitFor();
+    const earlier=await saved(), first=await readerModel(page);
+    assert.equal(earlier.length,1);
+    assert(earlier[0].chunk,'The browser kept the large weight arrays outside sessionStorage');
+    await pressButton('[data-twinkle="1-1"]');
+    const sentence='The kitten in the car drinks';
+    const before=ask(first,sentence);
+    assert.equal(before.word,'milk');
+    assert.equal(await page.locator('.practice-guess mark').innerText(),before.word);
+    assert.deepEqual(await saved(),earlier);
+    await page.locator('[data-ending]').selectOption({label:'water'});
+    await pressButton('[data-train-again]');
+    await page.locator('[data-undo-example]').waitFor();
+    const newer=await saved(), updated=await readerModel(page);
+    assert.equal(newer.length,2);
+    assert.equal(ask(updated,sentence).word,'water');
+    assert.match(await page.locator('.teach-result').innerText(),/from “milk” to “water”/);
+    const column = first.words.indexOf('water');
+    const actual = await page.locator('.correction-bar i').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));
+    const expected = [before,ask(updated,sentence)].map(a=>100*a.shares[column]);
+    assert.equal(actual.length,2);
+    assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<0.001));
+    assert.equal(await page.locator('.transfer-test mark').innerText(),ask(updated,'The kitten drinks').word);
+    assert.deepEqual(await page.evaluate(inspect,{exercise:false}),[]);
+    await pressButton('[data-twinkle="0-0"]');
+    assert.equal(await page.locator('.practice-guess mark').innerText(),ask(updated,'The cat in the car drinks').word);
+    assert.deepEqual(await saved(),newer);
+    await page.goto(`${origin}/#tlm`);
+    await page.locator('h1').filter({hasText:'Inside your model'}).waitFor();
+    await page.reload();
+    await page.locator('.teach-result').waitFor();
+    assert.equal(await page.locator('.practice-guess mark').innerText(),'water');
+    await pressButton('[data-undo-example]');
+    await page.locator('[data-undo-example]').waitFor({state:'detached'});
+    assert.deepEqual(await saved(),earlier);
+    assert.deepEqual(pack(await readerModel(page)),pack(first));
+    assert.match(await page.locator('.practice-guess').innerText(),/kitten in the car drinks milk/);
+    assert.deepEqual(errors,[]);
+    console.log(`${width} px: new line, correction, transfer, reload and undo`);
+  } finally {await page.context().close();}
+}
+
 async function cellsAt(browser, width, height, colorScheme) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' });
   page.setDefaultTimeout(7500);
@@ -534,6 +595,7 @@ async function cellsAt(browser, width, height, colorScheme) {
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   if (!picked.length || shared) await Promise.all([helpAndUndo(browser), modelAt(browser, 360, 740, 'dark'), modelAt(browser, 1440, 900, 'light')]);
+  if (!picked.length || shared) for (const width of [360,1440]) await correctAt(browser,width);
   if (!shared) await Promise.all([cellsAt(browser, 360, 760, 'dark'), cellsAt(browser, 1440, 900, 'light')]);
   for (const [w, h] of shared ? [] : [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
     const themes = w === 768 || w === 1024 ? ['dark'] : ['light', 'dark'];

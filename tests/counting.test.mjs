@@ -8,7 +8,7 @@ import { counting as lesson } from '../js/lessons/part2.js';
 
 const cat={words:['the','cat','is','purring'],from:3};
 const dog={words:['the','dog','is','barking'],from:3};
-const snapshot=model=>structuredClone(pack(model));
+const snapshot=model=>structuredClone(pack(model,{learning:!model.frozen}));
 const act=(state,action,value,data)=>counting.act(state,action,value,undefined,data);
 const content=view=>[view.head,view.goal,view.board,view.hint,view.copy,view.result].filter(x=>typeof x==='string').join(' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
 const viewOf=(state,data)=>{

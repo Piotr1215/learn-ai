@@ -3,7 +3,7 @@
 import { choice, go, look, more } from '../kit.js';
 import { escape } from '../html.js';
 import { previewRate, start } from '../shared-model.js';
-import { animalRecipe, animalStart, rates } from '../model-animals.js';
+import { animalRecipe, animalStart, ratesFor } from '../model-animals.js';
 import { display } from '../model-path.js';
 import { wrongness } from '../model-evidence.js';
 import { prediction } from '../model-history.js';
@@ -16,6 +16,7 @@ const outcome=([a,b])=>({cat:a.word,dog:b.word,loss:(wrongness(a.target)+wrongne
 const measure=(m,recipe)=>outcome(recipe.probes.map(p=>prediction(m,p)));
 export function compareRates(model) {
   const net=animalStart(model), recipe=animalRecipe('stride',net);
+  const rates=ratesFor(net);
   const choice=id=>({rate:rates[id],...outcome(previewRate(net,{...recipe,rate:rates[id],steps:2}))});
   return {before:measure(net,recipe),tiny:choice('tiny'),large:choice('large'),middle:choice('middle')};
 }
@@ -45,7 +46,7 @@ function chart(x,keys) {
       <p class="sub">Shorter is better. The line marks the start.</p></figure>`;
 }
 function details(x,after) {
-  const list=['before',...alternatives].map(id=>`<li>${names[id]}${id==='before'?'':` · rate ${rates[id]}`} · loss ${fmt(x[id].loss)}</li>`);
+  const list=['before',...alternatives].map(id=>`<li>${names[id]}${id==='before'?'':` · rate ${x[id].rate}`} · loss ${fmt(x[id].loss)}</li>`);
   return more('See the rates and losses',`<p>Each test starts from the same weights. Each step uses the average loss on the last word of the two lines. We subtract the learning rate times the slope from each weight.</p>
     <ul>${list.join('')}</ul>${after?`<p>After 20 steps on your model, the average loss is ${fmt(after.loss)}.</p>`:''}
     <p>The arrows on the chart mark values above twice the starting loss. We chose the starting numbers and rates to make the difference visible. Other training can change which rate helps.</p>`);

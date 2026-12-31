@@ -1,7 +1,7 @@
 // The last question in one lesson opens the next. It names the problem,
 // not the widget or the technical term that will solve it.
 import { keyboard } from './data.js';
-import { ask, encode, label, recipes, prepare, lines, drinkIds } from './shared-model.js';
+import { ask, encode, label, recipes, prepare, lines, drinkIds, widthOf } from './shared-model.js';
 import { animalRecipe, animalTest } from './model-animals.js';
 import { correction } from './model-evidence.js';
 import { examLesson } from './model-exam.js';
@@ -121,10 +121,14 @@ const days = ['morning', 'cold'];
 // The neighbours on the sky are a drawing. This test trains on actual text.
 // Nothing pairs the kitten with a drink. That combination is for the test.
 export const embeddingPractice = () => ({
-  id: 'embeddings', steps: 180, rehearse: 0.3,
+  id: 'embeddings', steps: 700, rehearse: 0.3, words:['water'],
   cards: ['The cat sleeps on the sofa','The kitten sleeps on the sofa',
     'The bus needs new tyres','The car needs new tyres',
-    'The cat drinks milk','The bus drinks diesel'].map(encode),
+    'The cat drinks milk','The bus drinks diesel',
+    ...['in town','in the street','in the garden'].flatMap(place=>[`The cat ${place} drinks milk`,`The bus ${place} drinks diesel`]),
+    'The cat in the car drinks milk','The cat on the bus drinks milk','The cat on the sofa drinks milk',
+    'The cat in town sleeps on the sofa','The kitten in the street sleeps on the sofa',
+    'The bus in town needs new tyres','The car in the street needs new tyres'].map(encode),
   probes: [{text:'The kitten drinks',target:'milk'}, {text:'The cat drinks',target:'milk'}, {text:'The bus drinks',target:'diesel'}],
 });
 const bankSlugs = ['counting', 'attention', 'heads', 'layers'];
@@ -197,7 +201,7 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
   }
   if (bankSlugs.includes(slug)) {
     const bank = bankProbe(choice === 'city' ? 'city' : 'river');
-    const recipe = needsBanks(model) && ['counting','attention'].includes(slug) ? recipes.banks() : undefined;
+    const recipe = needsBanks(model) && ['counting','attention'].includes(slug) ? recipes.banks(model) : undefined;
     if(recipe) recipe.probes = [bankProbe('river'),bankProbe('city')];
     const action = recipe ? 'Train on the place examples' : '';
     const prefix = recipe ? 'First teach 24 examples about places. ' : '';
@@ -252,34 +256,45 @@ export function stepFor(slug, { model, sheet = defaultSheet(), data = {}, choice
 export function fullRecipe(slug, { model, state, data, pages, sheet, selected }) {
   if (['loss','descent','backpropagation'].includes(slug)) return animalRecipe(slug,model);
   if (slug === 'library') return pages?.length ? recipes.file(pages) : null;
-  // The reader's own model practises the same mail. Only the answer counts.
+  // The reader's model gets the sorted mail plus variations of the damage.
+  // Leave “My mug is snapped and broken.” out as a new test.
   if (slug === 'neuron' || slug === 'layer') {
-    const rows = slug === 'neuron' ? sorted : pairs, answer = needs => needs ? 'Send a mug' : 'No mug';
+    const rows = slug === 'neuron' ? [...sorted,
+      ['My mug is cracked.',1],['My mug is whole.',0],['My mug arrived cracked and broken.',1],
+      ['My mug is snapped.',1],['The handle is snapped and cracked.',1]] : pairs, answer = needs => needs ? 'Send a mug' : 'No mug';
     const probe = ([text, needs]) => ({ text, target: encode(answer(needs))[0] });
     return { id: slug, cards: rows.map(([text, needs]) => ({ words: encode(`${text} ${answer(needs)}`), from: encode(text).length })),
-      // “Not” is hard for a model without a layer in between. These settings worked from all eight files and from a new model.
-      ...(slug === 'neuron' ? { steps: 160, rehearse: 0.25 } : { steps: 500, rate: 0.03, rehearse: 0.1 }),
+      // Keep equal numbers of positive and negative messages in each update.
+      ...(slug === 'neuron' ? { steps: 160, rehearse: 0.25 } : widthOf(model)===16 ? { steps: 500, rate: 0.03, rehearse: 0.1 } :
+          { neurons: 64, only: 'neurons', balanced: 8, steps: 600, until: 'held' }),
       probes: (slug === 'neuron' ? [rows[0], rows[4]] : [rows[1], rows[3], rows[0], rows[2]]).map(probe) };
   }
-  if (slug === 'exam') return animalTest();
+  if (slug === 'exam') return animalTest(model);
   if (slug === 'counting') return animalRecipe(slug,model,state?.first);
   if (slug === 'rows') return embeddingPractice();
-  if (slug === 'attention') return needsBanks(model) ? recipes.banks() : null;
+  if (slug === 'attention') return needsBanks(model) ? recipes.banks(model) : null;
   if (slug === 'stride') return animalRecipe(slug,model,state?.kept);
   if (Object.hasOwn(laterNeeds,slug)) return stepFor(slug,{model,state,data,sheet,selected}).recipe;
   return null;
 }
 export function exerciseRecipe(model, name, next) {
-  if (name==='practise' && next.ready) return needsBanks(model) ? recipes.banks() : null;
-  if (name==='prime' && next.warmed) return {...animalRecipe('stride'),id:'animals'};
-  if (name==='practise' && (next.at===1 || next.dog)) return animalRecipe('dog');
+  if (name==='practise' && next.ready) return needsBanks(model) ? recipes.banks(model) : null;
+  if (name==='prime' && next.warmed) return {...animalRecipe('stride',model),id:'animals'};
+  if (name==='practise' && (next.at===1 || next.dog)) return animalRecipe('dog',model);
   // Two examples teach the two visible weights. The language model has to
   // learn the intervening words as well. Vary the phrasing, reserving the
   // complete cold-morning prompt for the test. Keep its full vocabulary.
   if (name==='train' && next.at===1) {
     const lesson = recipes.drinks(next.drinks,model);
     const vary = lines => lines.map((line,i)=>[...encode(line),lesson.cards[i].at(-1)]);
-    return {...lesson, steps:180, cards:[...lesson.cards,...vary(keyboard.variations),...vary(keyboard.asks)]};
+    // A cat is still a cat when the sentence also mentions the weather.
+    // Keep every kitten sentence and the cat on a cold morning out of practice.
+    const extra=model.learned.some(r=>r.id==='embeddings') ? [
+      'On a cold evening the cat drinks milk','On a cold evening the bus drinks diesel',
+      'On a warm day the cat drinks milk','On a warm day the bus drinks diesel',
+      'On a cold morning the bus drinks diesel','On a warm morning the cat drinks milk'
+    ].map(encode):[];
+    return {...lesson,steps:extra.length?300:180,cards:[...lesson.cards,...vary(keyboard.variations),...vary(keyboard.asks),...extra]};
   }
   if (name==='teach' && next.at===2) {
     const lesson = recipes.extra(next.drinks,next.trained,model);

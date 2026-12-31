@@ -7,11 +7,14 @@ import { laterLesson } from '../js/model-later.js';
 import { sheetRecipe } from '../js/model-path.js';
 import { ending, sentence, test as kept } from '../js/tiny.js';
 
+// The traffic light experiment predates the cat and dog lesson in exam-live.test.mjs.
+const legacy=seed=>S.start(seed,{width:16});
+
 const names = ['coffee', 'tea'], ids = ['keep', 'correct'], said = (m) => examLesson().recipe.probes.map((p) => S.ask(m, p.text).word);
 const drinks = (m) => S.recipes.drinks(names).probes.slice(0, 2).every((p) => S.ask(m, p.text).word === p.target);
 // The four files that lesson 1 can save, each with both extra lines of lesson 2.
 const courses = [[false, false], [true, false], [false, true], [true, true]].flatMap(([repeat, advert]) => {
-  const start = S.start(), one = S.teach(start, sheetRecipe({ names, repeat, advert }, start)).model;
+  const start = legacy(), one = S.teach(start, sheetRecipe({ names, repeat, advert }, start)).model;
   return [0, 1].map((i) => S.teach(one, S.recipes.extra(names, i, one)).model);
 });
 const run = (m, id) => S.teach(m, examLesson(id).recipe);
@@ -36,7 +39,7 @@ test('the choices differ in one line, and the test lines are in neither set', ()
 });
 
 test('from the start of the course, both get 7 of 7, and only the corrected lines pass the test', () => {
-  for (const { keep, correct } of [...trained, Object.fromEntries(ids.map((id) => [id, run(S.start(), id).model]))]) {
+  for (const { keep, correct } of [...trained, Object.fromEntries(ids.map((id) => [id, run(legacy(), id).model]))]) {
     assert.deepEqual(examScore(keep, examLesson('keep').recipe), { practice: 7, test: 0 });
     assert.deepEqual(said(keep), ['go', 'go']);
     assert.deepEqual(examScore(correct, examLesson('correct').recipe), { practice: 7, test: 2 });

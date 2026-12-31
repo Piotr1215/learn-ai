@@ -12,7 +12,8 @@ import { morph } from './morph.js';
 import { ModelHistory } from './model-history.js';
 import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path.js';
 import { roundResult, rowResult, practiceLines } from './model-report.js';
-import { prepare, pack, unpack } from './shared-model.js';
+import { sizePicker } from './practice.js';
+import { prepare, packBytes, unpackBytes } from './shared-model.js';
 import { mountInspector, modelSection, working, showProgress } from './tlm.js';
 import { purpose, instruction, background, modelNow } from './instructions.js';
 import { factsPage, findFacts, helpContext, helpPage, connectHelp } from './learning-help.js';
@@ -39,6 +40,10 @@ keep({});
 // One entry for each lesson opened in this visit: where the activity stands, and every step before that.
 const visits = new Map();
 const book = new ModelHistory();
+if (book.ready) {
+  main.innerHTML='<p class="plain" role="status">Opening your saved model…</p>';
+  await book.ready;
+}
 const courseHome = { href:'#home', label:'Back to the course' };
 let leaveInspector, shownRound;
 function complete(slug) {
@@ -63,7 +68,7 @@ const visit = () => {
     }
     if (key === 'model' && book.sheet) work.state = {...work.state,drinks:[...book.sheet.names]};
     const session = { ...work, future: [], answer: null, rounds:new WeakMap(), inputs:new WeakMap() };
-    const last = book.last();
+    const last = book.rounds.findLast(r=>!r.recipe.personal);
     if (key === last?.slug && open.play.resumeRound) {
       const state = open.play.resumeRound(last.recipe.id, last.visit);
       if (state) {
@@ -134,8 +139,9 @@ function sessionReport(view, round, recipe) {
     // Model weights trains twice. Compare with the model from before both rounds.
     const earlier = round.recipe.id === 'extra' && book.rounds[book.rounds.indexOf(round)-1];
     const since = earlier && earlier.slug === slug ? earlier.before : undefined;
+    const latest=book.last(), selected=latest.slug===slug && latest.recipe.personal ? latest : round;
     return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
-      <button type="button" class="primary view-model" data-go="model" data-inside="${round.after.round}">View my model <span aria-hidden="true">↓</span></button>
+      <button type="button" class="primary view-model" data-go="model" data-inside="${selected.after.round}">View my model <span aria-hidden="true">↓</span></button>
       ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo this training</button>` :
         `<p class="sub">This is an earlier result. New training continues from your latest model.</p>`}</section>`;
   }
@@ -143,6 +149,7 @@ function sessionReport(view, round, recipe) {
   const why = view.why || (slug === 'library' ? 'Now train your own model on the lines you kept.' : 'Now train your own model on these examples.');
   return `<section class="exercise-model"><p>${why}</p>
     <details><summary>${recipe.cards.length===1?'Check the practice line':`Check the ${recipe.cards.length} practice lines`}</summary>${practiceLines(recipe,prepare(book.model,recipe))}</details>
+    ${book.rounds.length?'':sizePicker(book.model)}
     <button class="primary" type="button" data-go="teach">${slug === 'library' ? 'Train on my file' : 'Train my model'}</button></section>`;
 }
 // Keep the previous weights and the previous exercise state until training
@@ -237,7 +244,7 @@ function showModel(end) {
   const bar = $('.model-section');
   if (!bar) return;
   const mine = book.rounds.findLastIndex(r => r.slug === open.slug), target = end ?? mine;
-  stepNote(main,open,book.rounds[mine]);
+  stepNote(main,open,book.rounds.findLast(r=>r.slug===open.slug && !r.recipe.personal));
   $('[data-model-round]',bar).textContent = mine < 0 ? 'No training in this lesson yet' : 'Trained in this lesson';
   if (end !== undefined) bar.open = true;
   if (!bar.open) return;
@@ -257,7 +264,7 @@ function showModel(end) {
 // words and dice as the real round, including after Undo and a reload.
 const views = new WeakMap();
 function snapshot(model) {
-  if (!views.has(model)) views.set(model, Object.freeze({ ...unpack(pack(model)), frozen:true }));
+  if (!views.has(model)) views.set(model, Object.freeze({ ...unpackBytes(packBytes(model,{learning:false})), frozen:true }));
   return views.get(model);
 }
 function drawActivity() {
@@ -484,7 +491,7 @@ function route() {
     }
     main.innerHTML = lessonPage(open, view === 'code');
     shownRound = undefined;
-    if (!stage) { connectCell(main, [open], () => visits.get('library')?.pages, () => book.rounds.findLast(r=>r.slug===open.slug)); $('.model-section')?.addEventListener('toggle', () => showModel()); }
+    if (!stage) { connectCell(main, [open], () => visits.get('library')?.pages, () => book.rounds.findLast(r=>r.slug===open.slug && !r.recipe.personal)); $('.model-section')?.addEventListener('toggle', () => showModel()); }
     if (stage) $('.paper').insertAdjacentHTML('afterend', stageLinks(open));
     const currentCell = $('.notebook', main);
     const article = $('.lesson',main);
@@ -559,6 +566,9 @@ const dark = (on) => {
   $('[data-go=theme]').setAttribute('aria-label', on ? 'Switch to the light theme' : 'Switch to the dark theme');
 };
 
+document.addEventListener('change',({target})=>{
+  if (target.matches('.exercise-model [data-model-width]') && book.chooseWidth(Number(target.value))) drawActivity();
+});
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button, a[data-go="read"]');
   if (button?.dataset.go === 'read') event.preventDefault();

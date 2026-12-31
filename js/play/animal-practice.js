@@ -11,7 +11,7 @@ const setup = (s,data) => data.model && !s.dog && missing(data.model);
 function prepared(data) {
   const model=data.model ?? fresh;
   if (!missing(model)) return data;
-  if (!copies.has(model)) copies.set(model,teach(model,animalRecipe('dog')).model);
+  if (!copies.has(model)) copies.set(model,teach(model,animalRecipe('dog',model)).model);
   return {...data,model:copies.get(model),demo:!data.model};
 }
 

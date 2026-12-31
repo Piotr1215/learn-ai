@@ -1,12 +1,14 @@
 // Inspect any two checkpoints without changing the model being trained.
 import { escape as e } from './html.js';
-import { encode, prepare, LONGEST, SIZE } from './shared-model.js';
+import { encode, prepare, LONGEST, widthOf } from './shared-model.js';
 import { count } from './tiny.js';
 import { roles, contributions, movements, valueAt, weightName, width, blocked, chance } from './model-evidence.js';
 import { display, sheetLines, sheetRecipe, typedLine } from './model-path.js';
-import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, replyCards, resultLine, trainingNotes } from './model-report.js';
+import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, replyCards, trainingNotes } from './model-report.js';
 import { prediction } from './model-history.js';
 import { connectPicker, promptText, wordPicker } from './word-picker.js';
+import { feedbackRecipe } from './personal.js';
+import { pathsFor, practiceKind, targets, practiceView, gapView, sizePicker } from './practice.js';
 import { allActivities as course } from './course.js';
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
@@ -44,7 +46,7 @@ function trajectory(rounds, probe, current) {
 
 function howMany(before,after) {
   const { changed, added } = changedWeights(before,after);
-  return `<p class="weight-count">${pretty(changed)} of ${pretty(count(before))} weights changed.${added?` ${pretty(added)} new weights were added for new words.`:''}</p>`;
+  return `<p class="weight-count">${pretty(changed)} of ${pretty(count(before))} weights changed.${added?` ${pretty(added)} new weights were added.`:''}</p>`;
 }
 function waitingForPractice(book) {
   if (!book.sheet) return '<p>Start by choosing the sentences your model will learn from. The list of words is still empty.</p>';
@@ -85,8 +87,8 @@ function connections(model, answer, probe, pos) {
 }
 
 function numbersView(before, after, probe, a, b, state) {
-  const keys = Object.keys(roles);
-  const table = state.table || 'say', stats = movements(before,after,table);
+  const keys = Object.keys(roles).filter(key=>after.weights[key]);
+  const table = keys.includes(state.table)?state.table:'say', stats = movements(before,after,table);
   const cols = width(after,table), rows = after.weights[table].length/cols;
   const target = after.words.indexOf(probe.target);
   const possible = contributions(after,b,probe.target);
@@ -97,7 +99,7 @@ function numbersView(before, after, probe, a, b, state) {
   const value = m => valueAt(m,table,row,col), old = value(before), now = value(after);
   const change = old == null ? 'This connection was added later.' : old === now ? 'This weight stayed the same.' :
     `It ${now > old ? 'increased' : 'decreased'} by ${decimal(Math.abs(now-old),6)}.`;
-  const chooser = (token, n, axis) => select(axis,token ? 'Word' : axis === 'row' ? table === 'place' ? 'Position' : 'Input number' : 'Output number',
+  const chooser = (token, n, axis) => select(axis,token ? 'Word' : axis === 'row' ? table === 'place' ? 'Position' : table==='down'?'Neuron':'Input number' : table==='up'?'Neuron':'Output number',
     list(n,i => token ? `${i+1} · ${display(after,after.words[i])}` : i+1),axis === 'row' ? row : col);
   const cells = table === 'say' && b ? (() => {
     const term = contributions(after,b,after.words[col])[row];
@@ -105,7 +107,7 @@ function numbersView(before, after, probe, a, b, state) {
     return `<p>This weight multiplies one signal going to “${e(display(after,after.words[col]))}”. Its contribution to the word’s score was</p>
       ${pairs(pair('Earlier',earlier?decimal(earlier.product,6):'No entry',earlier ? `${decimal(earlier.input)} × ${decimal(old)}` : ''),
         pair('Later',decimal(term.product,6),`${decimal(term.input)} × ${decimal(now)}`))}
-      <p class="sub">The model adds all ${SIZE} contributions for that word, then compares it with every other word. A single weight can’t explain the whole prediction.</p>`;
+      <p class="sub">The model adds all ${widthOf(after)} contributions for that word, then compares it with every other word. A single weight can’t explain the whole prediction.</p>`;
   })() : '';
   return `<h3>Which numbers changed?</h3><p>Each weight is one number the model can adjust. Choose a table and a connection to see both values.</p>
     <div class="model-selects tables">${select('table','Weight table',keys.map(k=>[k,roles[k][0]]),table)}
@@ -123,7 +125,7 @@ function numbersView(before, after, probe, a, b, state) {
 function allProbes(rounds) {
   const probes = [];
   for (const r of rounds) for (const p of r.recipe.probes) {
-    if (!probes.some(q => q.text === p.text && q.target === p.target)) probes.push(p);
+    if (!probes.some(q => q.text === p.text && q.target === p.target && JSON.stringify(q.tokens)===JSON.stringify(p.tokens))) probes.push(p);
   }
   return probes;
 }
@@ -133,7 +135,7 @@ export function inspector(book, state, back) {
   const home = !back ? '' : `<div class="model-back"><a href="${e(back.href)}">← ${e(back.label)}</a><button type="button" data-go="help">Help me understand</button></div>`;
   if (!rounds.length && !back) return '<p>Your model hasn’t practised anything yet. When an exercise ends with lines to practise, train on them. The result appears here.</p>';
   if (!rounds.length) return `<article class="inside narrow">${home}<p class="kicker">Your tiny language model</p><h1 tabindex="-1">No training yet</h1>
-    ${waitingForPractice(book)}
+    ${waitingForPractice(book)}${sizePicker(model)}
     <p class="sub">${e(book.note)}</p><a class="primary" href="#${book.sheet ? 'model' : 'library'}">${book.sheet ? 'Train on my examples' : 'Prepare my first examples'} →</a>
     ${book.sheet ? '<button type="button" data-erase>Clear my examples</button>' : ''}</article>`;
   const index = Math.min(state.end ?? rounds.length-1,rounds.length-1), round = rounds[index], after = round.after;
@@ -157,15 +159,23 @@ export function inspector(book, state, back) {
   // One result and one thing to try. Every other control waits in a closed
   // section, because a page full of menus says nothing about what happened.
   const lines = `${practiceLines(round.recipe,after)}`;
+  const history=rounds.slice(0,index+1);
+  const mapped=!state.free && !problem && pathsFor(round.slug,after,tokens);
+  const asked=state.text!=null || (!state.draft && (mapped || round.recipe.personal));
+  const picker=wordPicker(after,state.draft ?? (problem ? example : tokens),example,replyCards(practiceKind(history)).length>0);
+  const mapAvailable=pathsFor(round.slug,after);
+  const free=`<p class="sub">You can join any of the words it knows. It has seen very few sentences, so a new combination can give an odd answer.</p>${picker}`;
   const overview = `<section class="investigation"><h2>${start<0 ? `Results from the lesson “${e(lessonName(round))}”` : `Training ${start+1} and training ${index+1}`}</h2>
     <div class="model-answer" tabindex="-1">${compareView(before,after,shown,round.recipe,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`)}</div>
     ${round.recipe.cards.length>8 ? moreNumbers(`The ${round.recipe.cards.length} lines it practised`,lines) : `<h3>${round.recipe.cards.length===1?'The line it practised':'The lines it practised'}</h3>${lines}`}
     </section>
     <section class="investigation try-line"><h2>Try your own line</h2>
       <p class="measure-caption">${index===rounds.length-1 ? 'Latest model' : 'Earlier model'} · after ${e(lessonName(round))}</p>
-      ${wordPicker(after,state.draft ?? (problem ? example : tokens),example,replyCards(round.recipe).length>0)}
-      <div class="asked" tabindex="-1" aria-live="polite">${state.text == null ? '' : problem ? `<p class="no">${e(problem)}</p>` :
-        `${resultLine(round.before,after,probe,round.recipe,true)}${b.skipped ? `<p class="sub">It could read only the last ${LONGEST-1} pieces of your line.</p>` : ''}`}</div>
+      ${mapped ? `<details class="other-words"><summary>Try other words</summary>${free}</details>` :
+        `${mapAvailable?'<button type="button" class="choice" data-map>Try a sentence on the map</button>':''}${free}`}
+      <div class="asked" tabindex="-1">${!asked ? '' : problem ? `<p class="no">${e(problem)}</p>` :
+        `${practiceView(history,probe,state,index===rounds.length-1)}${b.skipped ? `<p class="sub">It could read only the last ${LONGEST-1} pieces of your line.</p>` : ''}`}</div>
+      ${round.slug==='model'?gapView(after,state.gap):''}
     </section>`;
   const deeper = `<details class="investigation deeper"><summary>Compare lessons and look at the numbers</summary>
     ${howMany(before,after)}
@@ -178,12 +188,12 @@ export function inspector(book, state, back) {
       ${select('target','Watch this ending',after.words.map((w,i)=>[i,display(after,w)]),after.words.indexOf(probe.target))}</div>
     <p class="sub">${start < 0 ? 'Both sides use the same word list, including any new entries added just before the training.' : 'When a word is missing in the earlier model, there is no prediction to compare.'}</p>
     ${moreNumbers('How was it trained?',`${rounds.slice(start<0?index:start+1,index+1).map(r=>`<h4>${e(roundName(r))}</h4>
-      ${practiceLines(r.recipe,r.after)}${trainingNotes(r)}<p class="sub">${r.recipe.steps} training step${r.recipe.steps===1?'':'s'} · ${r.after.words.length} word entries · ${pretty(count(r.after))} weights</p>`).join('')}
+      ${practiceLines(r.recipe,r.after)}${trainingNotes(r)}<p class="sub">${r.at??r.recipe.steps} training step${(r.at??r.recipe.steps)===1?'':'s'} · ${r.after.words.length} word entries · ${pretty(count(r.after))} weights</p>`).join('')}
       <p>Highlighted words were targets. Each drink name is one entry, even with spaces. A name and an ordinary word can share a spelling.</p>`)}
     ${b ? moreNumbers('Can it answer without the training file?',withoutFile(after,probe)) : ''}
     ${b ? `<section class="deeper-part">${connections(after,b,probe,state.pos)}</section>
       <section class="deeper-part">${numbersView(before,after,probe,a,b,state)}</section>` : ''}</details>`;
-  const title = !back ? '' : `<p class="kicker">Trained ${model.round===1?'once':`${model.round} times`} · ${model.words.length} words</p>
+  const title = !back ? '' : `<p class="kicker">Trained ${model.round===1?'once':`${model.round} times`} · ${model.words.length} words · ${pretty(count(model))} weights</p>
     <h1 tabindex="-1">Inside your model</h1>
     <p>This is the model you train in the lessons. You don’t need this page to finish a lesson.</p>`;
   return `<article class="inside narrow">${home}${title}
@@ -196,19 +206,26 @@ export function inspector(book, state, back) {
 
 export function mountInspector(root, book, back, say, reset, initial) {
   let state = { end: initial };
-  function render(selector) {
+  const active=()=>book.rounds[state.end ?? book.rounds.length-1];
+  const visibleLine=()=>state.tokens ?? state.pinned?.tokens ?? (root.querySelector('[data-ask]')?.dataset.example.split(' ').map(i=>active().after.words[i])??[]);
+  function render(selector,position) {
     const title = d => d.querySelector('summary').textContent;
     const expanded = new Set([...root.querySelectorAll('details[open]')].map(title));
     root.innerHTML = inspector(book,state,back);
     const form=root.querySelector('[data-ask]');
     if (form) {
-      const current=book.rounds[state.end ?? book.rounds.length-1].after;
+      const current=active().after;
       connectPicker(form,current,state.draft ?? state.tokens,(words,asked)=>{
+        state.free=true;
+        state.ending=undefined;
         state.draft=words;
         state.tokens=asked ? words : undefined;
         state.text=asked ? promptText(current,words) : undefined;
         state.pos=null;
-        if (asked) render('.asked');
+        if (asked) {
+          render('.practice-guess');
+          say(root.querySelector('.practice-guess')?.innerText ?? 'Choose a word.');
+        }
         else root.querySelector('.asked').replaceChildren();
       });
     }
@@ -216,11 +233,24 @@ export function mountInspector(root, book, back, say, reset, initial) {
     for (const el of root.querySelectorAll('details')) if (expanded.has(title(el))) el.open = true;
     const target = root.querySelector(selector);
     target?.focus({preventScroll:true});
-    target?.scrollIntoView({block:'nearest'});
+    if (target && position!=null) scrollBy(0,target.getBoundingClientRect().top-position);
+    else target?.scrollIntoView({block:'nearest'});
   }
   render();
   const controller = new AbortController(), options = {signal:controller.signal};
   root.addEventListener('change',({target})=>{
+    if(book.busy) return;
+    if(target.matches('[data-model-width]')) {
+      if(book.chooseWidth(Number(target.value))) render('[data-model-width]');
+      return;
+    }
+    if(target.matches('[data-ending]')) {state.ending=Number(target.value);return;}
+    if(target.matches('[data-gap-ending]')) {
+      state.gap=active().after.words[Number(target.value)];
+      render('[data-gap-ending]',target.getBoundingClientRect().top);
+      say(root.querySelector('.gap-line').innerText);
+      return;
+    }
     if (!target.matches('[data-view]')) return;
     const key = target.dataset.view, value = Number(target.value);
     if(key === 'end') state = {end:value};
@@ -230,10 +260,62 @@ export function mountInspector(root, book, back, say, reset, initial) {
     else state[key] = value;
     render(`[data-view="${key}"]`);
   },options);
+  async function correct(button,undo) {
+    const current=active();
+    if (current!==book.last() || (undo && !current.recipe.personal)) return;
+    const tokens=visibleLine(), mapped=!!root.querySelector('.star-network');
+    const chosen=Number(root.querySelector('[data-ending]').value);
+    const answer=targets(book.rounds,mapped)[chosen];
+    const anchor=root.querySelector('[data-train-again]').getBoundingClientRect().top;
+    const started=performance.now();
+    const status=root.querySelector('[data-training-status]');
+    const question=root.querySelector('.try-line');
+    const locked=question.querySelectorAll('form,.teach-choices,.sentence-sky,.gap-trial,[data-map]');
+    for (const el of locked) el.inert=true;
+    status.innerHTML=working(undo?'Restoring your model…':'Learning from your example…');
+    status.querySelector('button').focus({preventScroll:true});
+    try {
+      const prior=state;
+      const progress=showProgress(status);
+      const changed=undo ? await book.undo(progress) :
+        await book.train(current.slug,'Your example',feedbackRecipe(current.after,tokens,answer),progress);
+      if(controller.signal.aborted || !status.isConnected) return;
+      if (!changed) {
+        status.textContent='Cancelled. Your weights are unchanged.';
+        return;
+      }
+      const elapsed=Math.round(performance.now()-started);
+      reset(false);
+      state={end:book.rounds.length-1,draft:tokens,tokens,text:promptText(book.model,tokens),free:prior.free,
+        gap:prior.gap,elapsed:undo?undefined:elapsed,ending:undo?undefined:0};
+      render('[data-train-again]',anchor);
+      const result=root.querySelector('.teach-result') ?? root.querySelector('.practice-guess');
+      say((undo?'Training undone. ':'')+result.innerText);
+    } catch (error) {
+      status.textContent='Couldn’t finish training. '+error.message;
+    } finally {
+      if (status.isConnected) {
+        for(const el of locked) el.inert=false;
+        button.focus({preventScroll:true});
+      }
+    }
+  }
   root.addEventListener('click',async event=>{
     const button = event.target.closest('button');
     if (!button || book.busy) return;
-    if (button.hasAttribute('data-cut')) {
+    if (button.matches('[data-train-again],[data-undo-example]')) {
+      await correct(button,button.hasAttribute('data-undo-example'));
+    } else if (button.matches('[data-map],[data-twinkle]')) {
+      const {after,slug}=active();
+      const which=button.dataset.twinkle;
+      const map=pathsFor(slug,after,which ? visibleLine() : undefined);
+      if(!map) return;
+      const [group,i]=which?.split('-') ?? [];
+      const tokens=which ? map.controls[group][i].tokens : map.tokens;
+      Object.assign(state,{draft:tokens,tokens,text:promptText(after,tokens),free:false,pos:null,ending:undefined});
+      render(which ? `[data-twinkle="${which}"]` : '.practice-guess',which ? button.getBoundingClientRect().top : undefined);
+      say(root.querySelector('.practice-guess').innerText);
+    } else if (button.hasAttribute('data-cut')) {
       state.pos = Number(button.dataset.cut);
       render(`[data-cut="${state.pos}"]`);
       say(root.querySelector('.token-links + p + .observations').textContent);

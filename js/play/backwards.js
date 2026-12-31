@@ -3,7 +3,7 @@
 import { withDog } from './animal-practice.js';
 import { choice, count, go, look, more } from '../kit.js';
 import { escape } from '../html.js';
-import { SIZE } from '../shared-model.js';
+import { lookScale, widthOf } from '../shared-model.js';
 import { animalStart } from '../model-animals.js';
 import { display } from '../model-path.js';
 import { pct } from '../model-report.js';
@@ -25,6 +25,7 @@ export function inspectStep(model) {
   const strongest=contributions(net,guess,probe.target).reduce((a,b)=>Math.abs(a.input)>=Math.abs(b.input)?a:b);
   const link=(table,index)=>({table,index,slope:slope[table][index]});
   const output=word=>link('say',strongest.row*net.words.length+net.words.indexOf(word));
+  const SIZE=widthOf(net);
   const from=net.words.indexOf('cat')*SIZE;
   let cat=from;
   for(let i=from+1;i<from+SIZE;i++) if(Math.abs(slope.word[i])>Math.abs(slope.word[cat])) cat=i;
@@ -36,16 +37,29 @@ export function inspectStep(model) {
 // occurrence of cat before the last token in our one-head, one-layer TLM.
 // The lesson uses the slope from learn() for the actual update, as usual.
 function catPaths(net,guess,column) {
+  const SIZE=widthOf(net);
   const {weights:w,words}=net, place=guess.tokens.indexOf('cat');
   const end=(guess.tokens.length-1)*SIZE, share=guess.looks.at(-1)[place];
   let match=0;
   for(let k=0;k<SIZE;k++) match+=guess.ask[end+k]*w.offer[column*SIZE+k];
-  match/=Math.sqrt(SIZE);
+  match*=lookScale(net);
   const mix=[];
   for(let k=0;k<SIZE;k++) {
     // The value changes, and the attention share also changes.
     const mean=guess.mixed[end+k]-guess.x[end+k];
     mix.push(share*(w.give[column*SIZE+k]+match*(guess.give[place*SIZE+k]-mean)));
+  }
+  // A change can reach the output directly and through every active
+  // neuron in the optional layer. Follow both routes on the same pass.
+  if (guess.neurons) {
+    const hidden=w.up.length/SIZE, last=mix.slice();
+    for(let h=0;h<hidden;h++) {
+      if(guess.neurons[(guess.tokens.length-1)*hidden+h]===0) continue;
+      let d=0;
+      for(let i=0;i<SIZE;i++) d+=mix[i]*w.up[i*hidden+h];
+      for(let k=0;k<SIZE;k++) last[k]+=d*w.down[h*SIZE+k];
+    }
+    for(let k=0;k<SIZE;k++) mix[k]=last[k];
   }
   const paths={purring:0,barking:0,other:0};
   for(let j=0;j<words.length;j++) {
@@ -59,7 +73,8 @@ function catPaths(net,guess,column) {
 export function measureWeight(model,{table,index}) {
   const net=animalStart(model), gap=0.0001;
   const loss=amount=>{
-    const row=net.weights[table].slice();
+    // Apply the small test offset in double precision, just like the slope calculation.
+    const row=new Float64Array(net.weights[table]);
     row[index]+=amount;
     return wrongness(prediction({...net,weights:{...net.weights,[table]:row}},probe).target);
   };

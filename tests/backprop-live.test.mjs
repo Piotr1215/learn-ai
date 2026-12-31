@@ -7,7 +7,7 @@ import { backwards, trial } from '../js/model-evidence.js';
 import { blame, inspectStep, measureWeight } from '../js/play/backwards.js';
 
 const probe={text:'The cat is',target:'purring'};
-const snapshot=model=>structuredClone(pack(model));
+const snapshot=model=>structuredClone(pack(model,{learning:!model.frozen}));
 const trainPath=()=>['dog','loss','descent'].reduce((m,id)=>teach(m,animalRecipe(id,m)).model,start());
 const act=(state,action,value,data)=>blame.act(state,action,value,undefined,data);
 const visible=view=>[view.head,view.goal,view.board,view.hint,view.copy,view.result].filter(x=>typeof x==='string').join(' ')
@@ -64,7 +64,7 @@ test('one whole-network correction updates every inspected link by its exact slo
     assert.equal(recipe.id,'backpropagation');
     assert.equal(recipe.method,'gradient');
     assert.equal(recipe.steps,1);
-    assert.equal(recipe.rate,0.01);
+    assert.equal(recipe.rate,0.03);
     assert.equal(recipe.cards.length,1);
     assert.deepEqual(recipe.cards[0].words,['the','cat','is','purring']);
     assert.equal(recipe.cards[0].from,3);
@@ -72,7 +72,7 @@ test('one whole-network correction updates every inspected link by its exact slo
     assert.deepEqual(result.before.words,prepared.words);
     assert.deepEqual(result.model.words,prepared.words);
     for(const {table,index,slope} of Object.values(links)) {
-      assert.equal(result.model.weights[table][index],result.before.weights[table][index]-0.01*slope);
+      assert.equal(result.model.weights[table][index],Math.fround(result.before.weights[table][index]-recipe.rate*slope));
     }
     assert.deepEqual(snapshot(model),saved);
   }

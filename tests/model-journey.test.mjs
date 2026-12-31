@@ -6,7 +6,7 @@ import { course, allActivities } from '../js/course.js';
 import { keyboard } from '../js/data.js';
 import { purpose, firstMove } from '../js/instructions.js';
 import { count } from '../js/tiny.js';
-import { ask, encode, prepare, recipes, start, teach, pack, SIZE } from '../js/shared-model.js';
+import { ask, encode, prepare, recipes, start, teach, pack, widthOf } from '../js/shared-model.js';
 import { ModelHistory, prediction, inTab } from '../js/model-history.js';
 import { stepFor, defaultSheet, questions, openProblem, needs, sheetRecipe, sheetLines, fullRecipe, typedLine } from '../js/model-path.js';
 import { movements, valueAt, backwards, trial, lossPair, contributions, blocked, omitWeight } from '../js/model-evidence.js';
@@ -296,7 +296,7 @@ test('trials, backpropagation, the committed step and the inspector use exactly 
     assert(gradient.changed>0 && gradient.changed<=gradient.total);
     assert.equal(valueAt(back.preview,'say',x.row,x.column),x.weight);
     const result=teach(model,back.recipe);
-    assert.equal(result.model.weights.say[x.index],x.weight-back.recipe.rate*t);
+    assert.equal(result.model.weights.say[x.index],Math.fround(x.weight-back.recipe.rate*t));
     assert.deepEqual(gradient.slope,result.slope);
     assert.deepEqual(pack(model),original);
   }
@@ -310,7 +310,7 @@ test('looking inside respects vocabulary growth, adds real contributions and onl
   for (const table of ['word','say']) {
     const delta=movements(m,next,table);
     assert.equal(delta.changed,0);
-    assert.equal(delta.added,SIZE*(next.words.length-m.words.length));
+    assert.equal(delta.added,widthOf(next)*(next.words.length-m.words.length));
   }
   assert.equal(valueAt(m,'say',0,m.words.length),null);
   const a=ask(m,keyboard.line);

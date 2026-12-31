@@ -6,6 +6,9 @@ import * as S from '../js/shared-model.js';
 import { dice, ending, lean, places, sentence, test as kept } from '../js/tiny.js';
 import { sheetRecipe } from '../js/model-path.js';
 
+// Keep the measured legacy starts, old shop files and 64-bit gradient checks. The wide model has its own engine and sequence tests.
+const legacy=seed=>S.start(seed,{width:16});
+
 // Keep the exact older inputs used to select start 108, independent of changes to lesson 1.
 // Current training files are exercised end to end in collection.test.mjs.
 const shop = (out = ['advert', 'bank'], {trim = true, unique = true} = {}) => [
@@ -23,7 +26,7 @@ const shop = (out = ['advert', 'bank'], {trim = true, unique = true} = {}) => [
 ];
 const names = ['coffee', 'tea'], says = (m, text, how) => S.ask(m, text, how).word, plain = (m) => JSON.stringify(S.pack(m));
 // Start 108 was picked for the two drink lines and the shop file. These tests keep it, because they hold what the engine can do.
-const first = S.teach(S.start(108), S.recipes.drinks(names));
+const first = S.teach(legacy(108), S.recipes.drinks(names));
 const extra = [0, 1].map((i) => S.teach(first.model, S.recipes.extra(names, i, first.model)));
 // The main path goes from the drinks to the places. The shop file is extra practice in between.
 const last = extra.map((x) => S.teach(x.model, S.recipes.banks())), filed = extra.map((x) => S.teach(S.teach(x.model, S.recipes.file(shop())).model, S.recipes.banks()));
@@ -32,7 +35,7 @@ const drinks = (m) => S.recipes.drinks(names).probes.slice(0, 2).every((p) => sa
 
 // Lesson 1 can save four files: with or without the extra copy, and with or without the advert.
 const files = [[false, false], [true, false], [false, true], [true, true]].map(([repeat, advert]) => ({ names, repeat, advert }));
-const taught = (seed, sheet) => { const start = S.start(seed), one = S.teach(start, sheetRecipe(sheet, start)).model; return [0, 1].map((i) => S.teach(one, S.recipes.extra(names, i, one))); };
+const taught = (seed, sheet) => { const start = legacy(seed), one = S.teach(start, sheetRecipe(sheet, start)).model; return [0, 1].map((i) => S.teach(one, S.recipes.extra(names, i, one))); };
 const course = files.map((sheet) => taught(S.START, sheet));
 
 test('with every file, the extra line makes its drink the answer in lesson 2, and lesson 3 fits', () => {
@@ -106,7 +109,7 @@ test('legacy files keep the drinks and the pickup time through further training'
 });
 
 test('a lesson that is opened on its own learns its own lines and nothing else', () => {
-  const m = S.teach(S.start(), S.recipes.drinks(names)).model, b = S.teach(S.start(), S.recipes.banks()).model;
+  const m = S.teach(legacy(), S.recipes.drinks(names)).model, b = S.teach(legacy(), S.recipes.banks()).model;
   assert.ok(drinks(m));
   assert.deepEqual(m.learned.map((x) => x.id), ['drinks']);
   assert.deepEqual(S.unknown(m, 'last pickup'), ['last', 'pickup']);
@@ -197,7 +200,7 @@ test('a drink has its own entry, and the same name always gets the same one', ()
   assert.equal(S.label(next, says(next, 'When it’s cold I drink')), 'coffee');
   assert.equal(says(next, 'Last pickup is at'), '4');
   assert.ok(!next.learned.some((x) => x.id === 'extra'), 'the old third line is out of date');
-  assert.equal(plain(S.teach(S.start(108), S.recipes.drinks(['x', '<b>'])).model).replace(/"labels":\{.*?\}/, ''), plain(first.model).replace(/"labels":\{.*?\}/, ''), 'the names change nothing');
+  assert.equal(plain(S.teach(legacy(108), S.recipes.drinks(['x', '<b>'])).model).replace(/"labels":\{.*?\}/, ''), plain(first.model).replace(/"labels":\{.*?\}/, ''), 'the names change nothing');
 });
 
 test('answer-only teaching corrects it on nothing but the answer', () => {
@@ -227,5 +230,5 @@ test('an addition of rank one learns while the base stays frozen', () => {
 
 test('it only uses sums that every browser rounds alike', () => {
   const code = readFileSync(new URL('../js/shared-model.js', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.floor', 'Math.max', 'Math.min', 'Math.sqrt']);
+  assert.deepEqual([...new Set(code.match(/Math\.\w+|\*\*/g))].sort(), ['Math.max', 'Math.min', 'Math.sqrt']);
 });

@@ -1,15 +1,16 @@
 // A round belongs to the reader, not to the activity that happened to start it.
 // Navigating, rendering, asking a question and opening an old round are read-only.
-import { start, pack, unpack, prepare, remember, teachSteps, ask, unknown, encode, LONGEST } from './shared-model.js';
+import { checkpoints } from './checkpoints.js';
+import { start, START, widthOf, sizes, slim, packBytes, unpackBytes, pack, unpack, prepare, remember, teachSteps, ask, unknown, encode, LONGEST } from './shared-model.js';
 import { dice } from './tiny.js';
 
 const KEY = 'learn-ai-model-v1';
+const WIDTH = 'learn-ai-model-width';
 const FILE = 'learn-ai-examples-v1';
 export const inTab = 'Your model and its examples stay in this tab, including on reload.';
 const temporary = 'This browser could not save some of your work. It may be lost when you reload or close this page.';
 const invalid = 'This tab had an unreadable model. You can train a new one here.';
 
-const pause = () => new Promise(resolve => setTimeout(resolve, 0));
 const safeWords = words => Array.isArray(words) && words.length && words.every(w => typeof w === 'string' && w.length);
 const validFile = file => safeWords(file?.names) && file.names.length===2 &&
   file.names.every(s=>s.trim() && s.length<=24) && new Set(file.names.map(n=>n.trim().toLowerCase())).size===2 &&
@@ -25,7 +26,11 @@ function bookmark(visit,slug) {
 function valid(recipe) {
   return recipe && typeof recipe.id === 'string' && Number.isSafeInteger(recipe.steps) && recipe.steps > 0 &&
     (recipe.rate==null || Number.isFinite(recipe.rate)) &&
+    (recipe.until==null || recipe.until==='learned' || recipe.until==='held') &&
     (recipe.method==null || recipe.method==='gradient') &&
+    (recipe.balanced==null || recipe.balanced===8) &&
+    (recipe.neurons==null || recipe.neurons===64) &&
+    (recipe.only==null || recipe.only==='neurons') &&
     (recipe.reviewLater==null || typeof recipe.reviewLater==='boolean') &&
     (!Object.hasOwn(recipe, 'onlySay') || recipe.method==='gradient' && Number.isSafeInteger(recipe.onlySay) && recipe.onlySay>=0) &&
     (recipe.adapter==null || Number.isSafeInteger(recipe.adapter) && recipe.adapter>0) &&
@@ -33,92 +38,154 @@ function valid(recipe) {
     Array.isArray(recipe.cards) && recipe.cards.length && recipe.cards.every(card => safeWords(card?.words ?? card) &&
       (card.from==null || Number.isSafeInteger(card.from) && card.from>0 && card.from<card.words.length)) &&
     Array.isArray(recipe.probes) && recipe.probes.length &&
-    recipe.probes.every(p => typeof p.text === 'string' && p.text && typeof p.target === 'string');
+    recipe.probes.every(p => typeof p.text === 'string' && p.text && typeof p.target === 'string' && (p.tokens==null || safeWords(p.tokens)));
 }
 
-// Only the newest checkpoint needs its optimiser. Recover the exact pre-training
-// word and output rows with the same dice state. This does no training.
-function restore(raw) {
-  const saved = JSON.parse(raw);
-  if (!Array.isArray(saved)) throw Error('Bad history');
-  let previous = start();
-  return saved.map(({ slug, name, recipe, state, roll, visit }, index) => {
-    if (!valid(recipe) || typeof slug !== 'string' || typeof name !== 'string' ||
-      !Number.isInteger(roll) || !safeWords(state.words) || state.round !== index + 1 ||
-      Object.values(state.labels).some(v => typeof v !== 'string')) throw Error('Bad round');
-    const before = prepare(previous, recipe);
-    if (Object.hasOwn(recipe, 'onlySay') && recipe.onlySay >= before.weights.say.length) throw Error('Bad output weight');
-    const after = unpack(state);
-    if (!after || after.words.length !== before.words.length || after.words.some((w, i) => w !== before.words[i]) ||
-      (index === saved.length - 1 && after.frozen)) throw Error('Bad checkpoint');
-    after.roll = dice(roll);
-    after.learned = remember(previous.learned, recipe);
-    previous = after;
-    return { slug, name, recipe, before, after, visit:bookmark(visit,slug) };
-  });
+const trainedWidth = saved=>saved[0]?.state?.version===1 ? 16 : saved[0]?.width;
+const first = width=>start(START, {width});
+const row = ({slug,name,recipe,after,visit,at,checked,lost,missed},state)=>({
+  slug, name, recipe, visit, at, checked, lost, missed, width:widthOf(after), roll: after.roll.at(), state
+});
+
+// Restore the same word list and untrained rows on both sides of a comparison.
+// Drinking names and the examples stay in the tab even for the largest models.
+function comparison(previous, prepared) {
+  // A new example normally reuses words the reader has already chosen.
+  // Its "before" view can share those weights with the previous checkpoint.
+  if (previous.words.length === prepared.words.length && Object.keys(prepared.weights).every(name=>previous.weights[name]?.length===prepared.weights[name].length)) return slim({...prepared,weights:previous.weights});
+  return slim(prepared);
 }
-function store(rounds) {
-  return JSON.stringify(rounds.map(({ slug, name, recipe, after, visit }, i) => ({
-    slug, name, recipe, visit, roll: after.roll.at(),
-    state: pack({ ...after, learned: [] }, { learning: i === rounds.length - 1 })
-  })));
+function restore(item, index, previous, after, last) {
+  const {slug,name,recipe,roll,visit,at}=item;
+  if (!valid(recipe) || typeof slug!=='string' || typeof name!=='string' || !Number.isInteger(roll) ||
+      !after || !safeWords(after.words) || after.round!==index+1 || widthOf(after)!==widthOf(previous) ||
+      Object.values(after.labels).some(v=>typeof v!=='string') || (last && after.frozen)) throw Error('Bad checkpoint');
+  const before=prepare(slim(previous),recipe);
+  if (Object.hasOwn(recipe,'onlySay') && recipe.onlySay>=before.weights.say.length) throw Error('Bad output weight');
+  if (after.words.length!==before.words.length || after.words.some((w,i)=>w!==before.words[i])) throw Error('Bad words');
+  after.roll=dice(roll);
+  after.learned=remember(previous.learned,recipe);
+  return {slug,name,recipe,before:comparison(previous,before),after:last?after:slim(after),visit:bookmark(visit,slug),at:at??recipe.steps,checked:item.checked,lost:item.lost,missed:safeWords(item.missed)?item.missed:undefined};
 }
 
-// A stale task cannot publish its partial weights. A new task must be a deliberate
-// press. Yield to painting and to navigation, including on a slow phone.
-async function finish(job, current, onProgress) {
-  onProgress(0, job.steps);
-  await pause();
-  while (current() && !job.done) {
-    const end = performance.now() + 14;
-    do { job.next(); } while (!job.done && performance.now() < end);
-    onProgress(job.at, job.steps);
-    if (!job.done) await pause();
-  }
-  return current();
-}
 export class ModelHistory {
-  constructor(storage) {
+  constructor(storage, cache) {
     this.rounds = [];
-    this.initial = start();
-    this.failed = { model: false, file: false };
+    this.failed = { model:false, file:false };
     this.invalid = false;
     this.ticket = null;
+    this.handles = new WeakMap();
+    this.browser = !storage || !!cache;
+    this.initial=start();
     try {
       this.storage = storage ?? sessionStorage;
     } catch {
-      this.failed = { model: true, file: true };
+      this.failed = { model:true, file:true };
       return;
     }
+    // Explicit, synchronous stores are used for portable snapshots and tests.
+    try { this.cache=cache ?? (!storage && globalThis.indexedDB ? checkpoints : null); }
+    catch { this.cache=null; }
     try {
-      const raw = this.storage.getItem(KEY);
+      const width=Number(this.storage.getItem(WIDTH));
+      if (sizes.some(s=>s.width===width)) this.initial=first(width);
+      const raw=this.storage.getItem(KEY);
       if (raw) {
-        try { this.rounds = restore(raw); }
-        catch { this.invalid = true; }
+        try {
+          const saved=JSON.parse(raw);
+          if (!Array.isArray(saved)) throw Error('Bad history');
+          if (saved.length) {
+            const w=trainedWidth(saved);
+            if(w!==16 && !sizes.some(s=>s.width===w)) throw Error('Unknown size');
+            this.initial=first(w);
+          }
+          if (saved.some(item=>item.chunk)) {
+            this.ready=this.load(saved).catch(()=>{this.invalid=true;});
+          } else {
+            let previous=this.initial;
+            this.rounds=saved.map((r,i)=>{
+              const round=restore(r,i,previous,unpack(r.state),i===saved.length-1);
+              previous=round.after;
+              return round;
+            });
+          }
+        } catch { this.invalid=true; }
       }
-    } catch { this.failed.model = true; }
+    } catch { this.failed.model=true; }
     let rawFile;
-    try { rawFile = this.storage.getItem(FILE); }
-    catch { this.failed.file = true; }
+    try { rawFile=this.storage.getItem(FILE); }
+    catch { this.failed.file=true; }
     try {
-      const file = JSON.parse(rawFile);
-      if (validFile(file)) this.sheet = file;
+      const file=JSON.parse(rawFile);
+      if (validFile(file)) this.sheet=file;
     } catch { /* a bad draft cannot hide the training history */ }
+  }
+  async load(saved) {
+    const rounds=[];
+    let previous=this.initial;
+    for (const [i,item] of saved.entries()) {
+      if (!item.chunk || !valid(item.recipe) || item.recipe.steps>2000) throw Error('Missing checkpoint');
+      const last=i===saved.length-1;
+      const bytes=item.chunk==='replay'?null:await this.cache?.get(item.chunk).catch(()=>null);
+      let after;
+      if (bytes) after=unpackBytes({meta:item.state,bytes});
+      if (!after) {
+        // The browser may evict a cache. Replay the recorded decisions only.
+        const job=teachSteps(previous,item.recipe);
+        await job.run({current:()=>true,onProgress:()=>{}});
+        after=job.model;
+        if(after.roll.at()!==item.roll) throw Error('Cannot recover this training');
+      }
+      const round=restore(item,i,previous,after,last);
+      this.handles.set(round,item);
+      rounds.push(round);
+      // Retain only the most recent optimiser. Consecutive cache misses
+      // now need just one pass over the saved practice lines.
+      previous=after;
+    }
+    this.rounds=rounds;
+    this.cache?.tidy(new Set(saved.map(item=>item.chunk))).catch(()=>{});
+  }
+  chooseWidth(width) {
+    if (this.busy || this.rounds.length || !sizes.some(s=>s.width===width)) return false;
+    this.initial=first(width);
+    try { this.storage.setItem(WIDTH,String(width)); }
+    catch { this.failed.model=true; }
+    return true;
   }
   get note() { return this.failed.model || this.failed.file ? temporary : this.invalid ? invalid : inTab; }
   get model() { return this.rounds.at(-1)?.after ?? this.initial; }
   get busy() { return Boolean(this.ticket); }
   last(slug) { return this.rounds.findLast(r => !slug || r.slug === slug); }
-  save() {
+  async archive(round,ticket) {
+    if (!this.browser || widthOf(round.after)===16) return;
+    // Private browsing and low disk space can deny IndexedDB while letting
+    // the tab keep small records. Never encode a 50 MB model as text.
+    this.handles.set(round,{...row(round,null),chunk:'replay'});
+    if (!this.cache) return;
+    try {
+      const {meta,bytes}=packBytes({...round.after,learned:[]});
+      const chunk=await this.cache.put(bytes);
+      if (this.ticket===ticket) this.handles.set(round,{...row(round,meta),chunk});
+      else this.cache.tidy(new Set(),[chunk]).catch(()=>{});
+    } catch { /* Keep just the instructions to replay the training. */ }
+  }
+  save(removed=[]) {
     try {
       this.storage ??= sessionStorage;
-      if (this.rounds.length) this.storage.setItem(KEY, store(this.rounds));
-      else this.storage.removeItem(KEY);
-      this.failed.model = false;
-      this.invalid = false;
+      const refs=this.rounds.map(r=>this.handles.get(r));
+      if (!this.rounds.length) this.storage.removeItem(KEY);
+      else {
+        const saved=refs.every(Boolean)?refs:this.rounds.map((r,i)=>
+          row(r,pack({...r.after,learned:[]},{learning:i===this.rounds.length-1})));
+        this.storage.setItem(KEY,JSON.stringify(saved));
+      }
+      const unused=removed.map(r=>this.handles.get(r)?.chunk).filter(Boolean);
+      this.cache?.tidy(new Set(refs.map(r=>r?.chunk)),unused).catch(()=>{});
+      this.failed.model=false;
+      this.invalid=false;
     } catch {
-      this.failed.model = true;
-      // Do not silently bring back an obsolete version after a reload.
+      this.failed.model=true;
       try { this.storage.removeItem(KEY); } catch { /* storage disabled */ }
     }
   }
@@ -137,13 +204,15 @@ export class ModelHistory {
   }
   clear() {
     this.cancel();
+    const removed=this.rounds;
     this.rounds = [];
     this.initial = start();
     this.sheet = undefined;
-    this.save();
+    this.save(removed);
     try {
       this.storage ??= sessionStorage;
       this.storage.removeItem(FILE);
+      this.storage.removeItem(WIDTH);
       this.failed.file = false;
     } catch { this.failed.file = true; }
   }
@@ -153,35 +222,57 @@ export class ModelHistory {
     const job = teachSteps(this.model, recipe);
     const ticket = this.ticket = {};
     try {
-      if (!await finish(job, () => this.ticket === ticket, onProgress)) return null;
-      const round = { slug, name, recipe, before: job.before, after: job.model, visit };
+      const current=()=>this.ticket===ticket;
+      if (!await job.run({current,onProgress}) || !current()) return null;
+      const round={slug,name,recipe,before:comparison(this.model,job.before),after:job.model,visit,at:job.at};
+      if(recipe.personal) {
+        round.checked=job.kept;
+        const missed=job.lost;
+        round.lost=missed.length;
+        round.missed=missed[0]?.words ?? missed[0];
+      }
+      await this.archive(round,ticket);
+      if (!current()) return null;
+      const previous=this.last();
+      if (previous && this.handles.has(previous)) previous.after=slim(previous.after);
       this.rounds.push(round);
       this.save();
       return round;
     } finally { if (this.ticket === ticket) this.ticket = null; }
   }
-  // An older checkpoint loaded after a refresh has only its weights. Recreate
-  // its optimiser by repeating the exact earlier choices before resuming.
-  async undo(onProgress = () => {}) {
+  // Old text snapshots deliberately omit the older optimisers. A browser
+  // checkpoint has the optimiser too, so one Undo needs just one read.
+  async resume(rounds,current=()=>true,onProgress=()=>{}) {
+    const prior=rounds.at(-1), item=this.handles.get(prior);
+    if(item && item.chunk!=='replay' && this.cache) {
+      const bytes=await this.cache.get(item.chunk).catch(()=>null);
+      const restored=bytes && unpackBytes({meta:item.state,bytes});
+      if(restored && !restored.frozen) return {...restored,learned:prior.after.learned,roll:dice(item.roll)};
+    }
+    const total=rounds.reduce((n,r)=>n+(r.at??r.recipe.steps),0);
+    let model=this.initial, done=0;
+    for (const r of rounds) {
+      const job=teachSteps(model,r.recipe);
+      if (!await job.run({current,onProgress:n=>onProgress(done+Math.min(n,r.at??n),total)})) return null;
+      done+=job.at;
+      model=job.model;
+    }
+    return model;
+  }
+  async undo(onProgress=()=>{}) {
     if (this.busy || !this.rounds.length) return false;
-    const ticket = this.ticket = {};
+    const ticket=this.ticket={}, current=()=>this.ticket===ticket;
     try {
-      const earlier = this.rounds.slice(0, -1);
-      if (earlier.at(-1)?.after.frozen) {
-        let model = start(), done = 0;
-        const total = earlier.reduce((n, r) => n + r.recipe.steps, 0);
-        for (const r of earlier) {
-          const job = teachSteps(model, r.recipe);
-          if (!await finish(job, () => this.ticket === ticket, n => onProgress(done + n, total))) return false;
-          done += job.steps;
-          model = job.model;
-        }
-        earlier[earlier.length - 1] = { ...earlier.at(-1), after: model };
+      const removed=this.last(), prior=this.rounds.at(-2);
+      if (prior?.after.frozen) {
+        const restored=await this.resume(this.rounds.slice(0,-1),current,onProgress);
+        if (!current() || !restored) return false;
+        prior.after=restored;
       }
-      this.rounds = earlier;
-      this.save();
+      this.rounds.pop();
+      this.save([removed]);
       return true;
-    } finally { if (this.ticket === ticket) this.ticket = null; }
+    } finally { if(current()) this.ticket=null; }
   }
 }
 

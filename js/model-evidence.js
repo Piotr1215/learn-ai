@@ -1,6 +1,6 @@
 // Read-only experiments on one prediction. No recorded or guessed numbers.
-import { ask, encode, label, SIZE } from './shared-model.js';
-import { count, learn, numbers } from './tiny.js';
+import { ask, encode, label, widthOf, neuronsOf } from './shared-model.js';
+import { count, learn, numbers, slopes } from './tiny.js';
 import { prediction } from './model-history.js';
 
 export const roles = {
@@ -9,15 +9,19 @@ export const roles = {
   ask: ['Query', 'What the word at this position looks for in earlier words.'],
   offer: ['Key', 'What an earlier word offers for that comparison.'],
   give: ['Value', 'What an earlier word can pass on when it gets attention.'],
+  up: ['Into the neurons', 'How each combined clue feeds a neuron.'],
+  down: ['Out of the neurons', 'How each active neuron changes the signals going to the output.'],
   say: ['Output', 'How the combined clues contribute to the score for each possible ending.']
 };
-export const width = (model, table) => table === 'say' ? model.words.length : SIZE;
+export const width = (model, table) => table === 'say' ? model.words.length : table==='up'?neuronsOf(model):widthOf(model);
 export const coordinate = (model, table, i) => [Math.floor(i / width(model, table)), i % width(model, table)];
 export function weightName(model, table, row, col) {
   const name = i => label(model, model.words[i]);
   if (table === 'word') return `“${name(row)}”, value ${col + 1}`;
   if (table === 'say') return `Value ${row + 1} to “${name(col)}”`;
   if (table === 'place') return `Position ${row + 1}, value ${col + 1}`;
+  if (table==='up') return `Input ${row+1} to neuron ${col+1}`;
+  if (table==='down') return `Neuron ${row+1} to output ${col+1}`;
   return `Input ${row + 1} to output ${col + 1}`;
 }
 // When the vocabulary grows, row k in the output table starts at a new
@@ -25,28 +29,41 @@ export function weightName(model, table, row, col) {
 export function valueAt(model, table, row, col) {
   const cols = width(model, table);
   if (row < 0 || col < 0 || col >= cols) return null;
-  return model.weights[table][row * cols + col] ?? null;
+  return model.weights[table]?.[row * cols + col] ?? null;
 }
 export function movements(before, after, table) {
-  const weights = after.weights[table];
-  let changed = 0, added = 0, biggest = null;
+  const weights = after.weights[table], first = before.weights[table];
+  const cols = width(after,table), oldCols = width(before,table);
+  if (!first) return {changed:0,added:weights.length,biggest:null,total:weights.length};
+  let changed = 0, added = 0, biggest = null, max = -1;
+  // No per-weight allocations. On a large model a single click compares
+  // several million numbers, almost always in tables of the same shape.
   for (let i = 0; i < weights.length; i++) {
-    const [row, col] = coordinate(after, table, i);
-    const from = valueAt(before, table, row, col), to = weights[i];
-    if (from === null) { added++; continue; }
+    let previous = i;
+    if (cols !== oldCols) {
+      if (i % cols >= oldCols) { added++; continue; }
+      previous = Math.floor(i / cols)*oldCols + i%cols;
+    }
+    if (previous >= first.length) { added++; continue; }
+    const from = first[previous], to = weights[i];
     if (to !== from) changed++;
-    if (!biggest || Math.abs(to - from) > Math.abs(biggest.to - biggest.from)) biggest = { row, col, from, to };
+    const difference = Math.abs(to-from);
+    if (difference > max) {
+      max = difference;
+      biggest = { row:Math.floor(i/cols), col:i%cols, from, to };
+    }
   }
   return { changed, added, biggest, total: weights.length };
 }
 
-// The score for the chosen word is mixed · say. Each row here is one
+// The score for the chosen word uses the last row that reaches the output table. Each row here is one
 // term in that dot product. Softmax then compares scores for ALL words.
 export function contributions(model, answer, target) {
   const column = model.words.indexOf(target);
   if (column < 0) return [];
-  return Array.from({ length: SIZE }, (_, row) => {
-    const input = answer.mixed[(answer.tokens.length - 1) * SIZE + row];
+  const n = widthOf(model);
+  return Array.from({ length:n }, (_, row) => {
+    const input = (answer.last ?? answer.mixed)[(answer.tokens.length - 1) * n + row];
     const weight = valueAt(model, 'say', row, column);
     return { input, weight, product: input * weight, row, column };
   });
@@ -74,16 +91,18 @@ const biggest = (a, b) => Math.abs(a.input) >= Math.abs(b.input) ? a : b;
 // calculation. Change a single weight on two copies, never the reader's model.
 export function trial(model, probe, delta = 0.01) {
   const a = prediction(model, probe);
-  const { row, column, weight } = contributions(model, a, probe.target).reduce(biggest);
+  const { row, column, weight, input } = contributions(model, a, probe.target).reduce(biggest);
   const index = row * model.words.length + column;
   const nudge = d => {
-    const say = model.weights.say.slice();
+    // Estimate the slope on both sides of the very same value, before
+    // rounding a committed update to the precision of the weight table.
+    const say = new Float64Array(model.weights.say);
     say[index] += d;
     const {word, target} = prediction({ ...model, weights: { ...model.weights, say } }, probe);
     return { weight: say[index], word, target, loss: wrongness(target) };
   };
   const lower = nudge(-delta), higher = nudge(delta);
-  return { row, column, weight, index, lower, higher, total: count(model), slope: (higher.loss - lower.loss) / (2 * delta) };
+  return { row, column, weight, input, index, lower, higher, total: count(model), slope: (higher.loss - lower.loss) / (2 * delta) };
 }
 
 // Show two close misses even if the original favourite only just leads.
@@ -102,7 +121,7 @@ export function lossPair(model, probe) {
 export function backwards(model, probe) {
   const tokens = ask(model, probe.text).tokens;
   const ids = numbers([...tokens, probe.target], model.words);
-  const slope = Object.fromEntries(Object.entries(model.weights).map(([k, a]) => [k, new Float64Array(a.length)]));
+  const slope = slopes(model);
   learn({ ...model, slope }, ids, tokens.length);
   const total = count(model);
   const changed = Object.values(slope).reduce((n, table) => n + table.reduce((sum, d) => sum + Number(d !== 0), 0), 0);

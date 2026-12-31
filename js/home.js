@@ -53,7 +53,7 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <ul class="answers">${answers.map(([q, slug]) => `<li>${q} <a href="#${slug}">Lesson ${numberOf(slug)}</a></li>`).join('')}</ul>
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
-      <p>In <a href="#library">lesson 1</a> you collect examples and train a model in your browser. <a href="#tlm">Look inside</a> to compare its guesses and its numbers before and after each training. Reloading keeps your model. Closing the tab ends that training session. The course remembers your place and quiz separately.</p>
+      <p>In <a href="#library">lesson 1</a> you collect examples and train a model in your browser. <a href="#tlm">Look inside</a> to compare its guesses and its numbers before and after each training. Reloading keeps your model. Closing the tab ends that training session. Your browser caches the weight arrays on this device so you can undo training. Each tab keeps its own examples. The course remembers your place and quiz separately.</p>
       <p>In <a href="#preference">lesson ${numberOf('preference')}</a> you choose the replies you like. A second model learns what you prefer and scores the replies.</p>
       <p>That second model is a separate calculation. Your own model practises the reply it liked best.</p></section>
     <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. The optional notebook includes your edits. <a href="#python">Browse the experiments</a>.</p></section>

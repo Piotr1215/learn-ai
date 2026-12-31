@@ -8,6 +8,9 @@ import { laterLesson } from '../js/model-later.js';
 import { stepFor } from '../js/model-path.js';
 import { ending, sentence, test as kept } from '../js/tiny.js';
 
+// These coffee corrections use the old practice file. The current task is in stride-live.test.mjs.
+const legacy=seed=>S.start(seed,{width:16});
+
 const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const names = ['coffee', 'tea'], data = { voices: read('voices'), tram: read('tram'), inbox: read('inbox') };
 const old = S.recipes.drinks(names).probes.slice(0, 2), says = (m, text) => S.ask(m, text).word, holds = (m) => old.map((p) => says(m, p.text) === p.target);
@@ -15,7 +18,7 @@ const learn = (m, recipe) => S.teach(m, recipe).model, chance = (m, word) => S.a
 
 // The four files of lesson 1, each with both extra lines of lesson 2, taught in the order of the course up to backpropagation.
 const courses = [[true, true], [false, false], [true, false], [false, true]].flatMap(([repeat, advert]) => ['morning', 'cold'].map((day) => {
-  const sheet = { names, repeat, advert }; let model = S.start(), selected;
+  const sheet = { names, repeat, advert }; let model = legacy(), selected;
   const step = (slug, more = {}) => stepFor(slug, { model, sheet, selected, ...more });
   for (const [slug, more] of [['model'], ['model', { phase: 'extra', choice: day }]]) model = learn(model, step(slug, more).recipe);
   selected = step('loss').probe.target;

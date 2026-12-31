@@ -2,12 +2,12 @@
 // runs the same question on two real sets of weights.
 import { escape as e } from './html.js';
 import { keyboard } from './data.js';
-import { ask, encode, LONGEST, SIZE } from './shared-model.js';
+import { ask, encode, LONGEST, widthOf } from './shared-model.js';
 import { count } from './tiny.js';
 import { examScore } from './model-exam.js';
 import { prediction, earlierProbe } from './model-history.js';
 import { display, asLine } from './model-path.js';
-import { roles, movements } from './model-evidence.js';
+import { movements } from './model-evidence.js';
 
 export const pct = n => n == null ? 'No entry' : n === 0 ? '0%' : n === 1 ? '100%' : n < .0001 ? 'under 0.01%' : n > .9999 ? 'over 99.99%' : `${(100 * n).toFixed(2).replace(/\.?0+$/, '')}%`;
 export const decimal = (n, digits = 4) => n == null ? 'No entry' : !Number.isFinite(n) ? 'Too large to display' :
@@ -16,7 +16,7 @@ const top = (m, a) => !a ? 'Words missing' : a.word === '.' ? 'a full stop' : a.
 const num = n => n.toLocaleString('en-US');
 export const pair = (heading, value, note = '') => `<div class="observation"><span>${e(heading)}</span><strong>${e(value)}</strong>${note ? `<small>${e(note)}</small>` : ''}</div>`;
 export const pairs = (...items) => `<div class="observations">${items.join('')}</div>`;
-export const sample = (text, word = '') => `<p class="model-line">${e(text)}${word ? ` <mark>${e(word)}</mark>` : ''}</p>`;
+export const sample = (text, word = '') => `<p class="model-line">${e(text)}${word ? `${/^[.?!,:]/.test(word)?'':' '}<mark>${e(word)}</mark>` : ''}</p>`;
 export const moreNumbers = (summary, content) => `<details class="model-detail"><summary>${e(summary)}</summary>${content}</details>`;
 export function meter(name, value, note = '') {
   return `<div class="measure"><span>${e(name)}</span><span class="meter" aria-hidden="true"><i style="width:${value == null ? 0 : 100 * value}%"></i></span><b>${e(pct(value))}</b>${note ? `<small>${e(note)}</small>` : ''}</div>`;
@@ -26,9 +26,9 @@ const moved = (a,b) => b === a ? 'is as likely as before' : b > a ? 'became more
 // Only examples with a reply have a stopping point beyond the next word.
 export const replyCards = recipe => (recipe?.cards ?? []).filter(c=>c.from != null && c.words.length-c.from > 1);
 const same = (left,right) => left.length===right.length && left.every((w,i)=>w===right[i]);
-function write(model,answer,cards) {
+export function write(model,answer,cards) {
   if (!answer) return '';
-  if (!cards.length) return top(model,answer);
+  if (!cards.length) return display(model,answer.word);
   // There is no end-of-reply symbol. Only take a length from the examples.
   // Every word comes from the model, including those after the first.
   const starts = cards.filter(c=>c.words[c.from]===answer.word);
@@ -43,8 +43,9 @@ export function compareView(before, after, probe, recipe, from = 'Before trainin
   const pa = a?.target, pb = b?.target;
   const cards = replyCards(recipe), was = write(before,a,cards), now = write(after,b,cards);
   const written = (name, value, then = '') => `<div class="finished${then}"><p class="measure-caption">${e(name)}</p>${value ? sample(probe.text,value) : `${sample(probe.text, '?')}<p class="sub">The line contains unfamiliar words, so this version can’t finish it.</p>`}</div>`;
-  const change = !a || !b ? '' : was===now ? `Your model wrote “${now}” both times.` :
-    cards.length ? 'The reply changed.' : `Its next word changed from “${was}” to “${now}”.`;
+  const oldLabel=cards.length ? was : top(before,a), newLabel=cards.length ? now : top(after,b);
+  const change = !a || !b ? '' : was===now ? `Your model wrote “${newLabel}” both times.` :
+    cards.length ? 'The reply changed.' : `Its next word changed from “${oldLabel}” to “${newLabel}”.`;
   const chances = pa == null || pb == null ? 'A missing word has no chance to compare in that version.' : `“${target}” ${moved(pa, pb)}.`;
   const untrained = a && before.round === 0 ? 'Your model hadn’t practised anything yet.' : '';
   return `<div class="comparison" data-line="${e(probe.text)}"><p class="finish-line">Your model finishes the same line twice.</p>
@@ -89,7 +90,9 @@ function replyView(round, probe) {
 export function trainingNotes(round) {
   const { before, after, recipe } = round;
   const replay = recipe.rehearse && before.learned.some(x => x.id !== recipe.id && !recipe.replaces?.includes(x.id));
-  const mode = recipe.adapter ? 'Only the add-on changed. The original weights are still available in Before.' :
+  const mode = recipe.only==='neurons' ? 'Only the weights in the layer of neurons could change. The model practised all four messages together in every step.' :
+    recipe.personal ? 'Your sentence supplied the answer. The model adjusted its weights and tried the sentence again.' :
+    recipe.adapter ? 'Only the add-on changed. The original weights are still available in Before.' :
     Object.hasOwn(recipe, 'onlySay') ? 'Only one output weight was free to change in this step.' :
     recipe.method === 'gradient' ? (recipe.steps===1 ? 'One correction used the directions from backpropagation.' : `The model practised for ${recipe.steps} training steps.`) :
     'The model adjusted its weights to give the practice words a better chance.';
@@ -119,7 +122,7 @@ export function trainingReport(rounds, round, { second = false, focus, kept = tr
 // Under an exercise: what the reader's model writes now and whether that is
 // new. The chances and the other rounds are in the bar below the exercise.
 export function changedWeights(before, after) {
-  const totals = Object.keys(roles).map(t=>movements(before,after,t)), sum = key => totals.reduce((n,x)=>n+x[key],0);
+  const totals = Object.keys(after.weights).map(t=>movements(before,after,t)), sum = key => totals.reduce((n,x)=>n+x[key],0);
   return { changed:sum('changed'), added:sum('added'), all:count(before) };
 }
 export function resultLine(before, after, probe, recipe, own=false) {
@@ -133,7 +136,7 @@ export function resultLine(before, after, probe, recipe, own=false) {
   const cards = current.length ? current : earlier;
   const now=write(after,b,cards), was=write(before,a,cards);
   const said = !a ? 'Before this training, it didn’t know all these words.' :
-    was===now ? 'It wrote the same thing before this training.' : `Before this training, it wrote “${was}”.`;
+    was===now ? 'It wrote the same thing before this training.' : `Before this training, it wrote “${cards.length ? was : top(before,a)}”.`;
   if (!own) return `${sample(probe.text,now)}<p>${e(said)}</p>`;
   // A matching example is evidence of practice, not a causal explanation.
   const overlap=c=>{
@@ -151,14 +154,14 @@ export function resultLine(before, after, probe, recipe, own=false) {
 // positions, and the original model are unchanged.
 const nouns = ['kitten','cat','bus'];
 const row = (model,noun) => {
-  const offset = model.words.indexOf(noun)*SIZE;
-  return model.weights.word.slice(offset,offset+SIZE);
+  const offset = model.words.indexOf(noun)*widthOf(model);
+  return model.weights.word.slice(offset,offset+widthOf(model));
 };
 export function tryRow(round, noun) {
   if (round?.recipe.id!=='embeddings' || !nouns.includes(noun)) return;
   const { after:model, recipe:{ probes:[probe] } } = round;
   const word = model.weights.word.slice();
-  word.set(row(model,noun),model.words.indexOf('kitten')*SIZE);
+  word.set(row(model,noun),model.words.indexOf('kitten')*widthOf(model));
   const copy = { ...model, weights:{ ...model.weights, word } };
   return ask(copy,probe.text);
 }
@@ -166,7 +169,7 @@ export function rowResult(round,noun) {
   const answer=tryRow(round,noun);
   if (!answer) return '';
   const {after,recipe:{probes:[probe]}}=round;
-  const result=sample(probe.text,top(after,answer));
+  const result=sample(probe.text,display(after,answer.word));
   const other=top(after,ask(after,probe.text));
   const note = noun==='kitten' ? 'This is your trained model’s own guess. It never practised this line.' :
     (answer.word===ask(after,probe.text).word ? `It still chose “${other}”. More than one word contributes to a guess.` :
@@ -174,12 +177,13 @@ export function rowResult(round,noun) {
   return `${result}<p class="sub">${e(note)}</p>`;
 }
 function embeddingResult(round) {
+  const {after}=round;
   const values = nouns.map(noun=>`<p><b>${noun}</b> ${Array.from(row(round.after,noun),n=>decimal(n,2)).join(' · ')}</p>`).join('');
-  return `<p>Your model learned a row of ${SIZE} numbers for each word. Try using a different row for “kitten” on a copy.</p>
+  return `<p>Your model learned a row of ${widthOf(after)} numbers for each word. Try using a different row for “kitten” on a copy.</p>
     <div class="row row-trial" role="group" aria-label="Use the numbers for">
       ${nouns.map(word=>`<button type="button" class="choice" data-go="embedding" data-value="${word}" aria-pressed="${word==='kitten'}">${word}</button>`).join('')}
     </div><div class="row-answer" role="status">${rowResult(round,'kitten')}</div>
-    ${moreNumbers('Compare the three embeddings',`<div class="row-values">${values}</div><p class="sub">The same ${SIZE} positions in each row, rounded to two decimal places. Your saved model keeps all the digits.</p>`)}`;
+    ${moreNumbers('Compare the three embeddings',`<div class="row-values">${values}</div><p class="sub">The same ${widthOf(after)} positions in each row, rounded to two decimal places. Your saved model keeps all the digits.</p>`)}`;
 }
 
 // The first long run after the backward pass. Read both snapshots for the
@@ -214,7 +218,8 @@ export function roundResult(round, { second = false, since } = {}) {
     <p class="kicker">Your own model · test a different embedding</p>${embeddingResult(round)}</div>`;
   const { changed, all } = changedWeights(before,after);
   const lines = recipe.id === 'test' ? examMarks(round) : replyView(round,probe) || resultLine(before,after,probe,recipe) + (second && other ? resultLine(before,after,other,recipe) : '');
-  const what = recipe.adapter ? 'Only the add-on changed. The original weights are still there.' :
+  const what = recipe.only==='neurons' ? `This time only the weights of the ${after.weights.up.length/widthOf(after)} neurons in the new layer changed. Compare their signals with and without “not” below.` :
+    recipe.adapter ? 'Only the add-on changed. The original weights are still there.' :
     round.slug === 'model' && recipe.id==='extra' && recipe.cards.length>1
       ? `Your model practised variations with “${e(display(after,probe.target))}”. ${prediction(after,probe)?.word===probe.target ? 'It chose the same drink for this new line.' : 'It made a different guess on this new line.'}` :
     round.slug === 'model' ? `Your own model practised these lines too. It has ${num(all)} weights instead of two, and training changed ${num(changed)} of them.` : `Training changed ${num(changed)} of its ${num(all)} weights.`;
