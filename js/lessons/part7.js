@@ -133,7 +133,7 @@ export const tools = {
     'A tool is nothing mysterious. In its training the model has [learned to write certain lines](toolformer) that mean “search for this” or “run this program”.',
     sequence(['The model', 'The program', 'The web search'], [0, 1, '“search for this”'], [1, 2, 'the search words'], [2, 1, 'the result'], [1, 0, 'the text so far, with the result in it'], [0, 0, 'goes on writing']),
     '## The program was right, then it wasn’t',
-    'We asked Qwen3 0.6B to count letters in ten words. Alone, it got one of them right. When it could use the program, it asked for it all ten times and gave ten right answers. Then we made the program return 7 for every word. The model repeated the 7 ten times.',
+    'We asked Qwen3 0.6B to count letters in ten words. Alone, it got one of them right. When it could use the program, it asked for it all ten times and gave ten right answers. Then we made the program return 7 for every word. ==The model repeated the 7 ten times.==',
     'We also asked it for the time. A letter counter is no help there, and the model didn’t ask for it. It wrote that it has no access to that information.',
     '## Did it really check?',
     'A chat can write “I checked” without having asked for anything. Many apps show what the model asked for and which pages came back. ==That record is the evidence, not the sentence.== Read it and compare it with the answer.',
