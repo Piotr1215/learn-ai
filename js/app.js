@@ -130,14 +130,14 @@ function sessionReport(view, round, recipe) {
   const slug = open.slug;
   if (round) {
     if (!view.done) return firstPractice(round.recipe.id) && round === book.last()
-      ? `<section class="exercise-model"><button type="button" class="text-button" data-go="revert">Undo training round ${round.after.round}</button></section>` : '';
+      ? `<section class="exercise-model"><button type="button" class="text-button" data-go="revert">Undo this training</button></section>` : '';
     // Lesson 2 trains twice. Compare with the model from before both rounds.
     const earlier = round.recipe.id === 'extra' && book.rounds[book.rounds.indexOf(round)-1];
     const since = earlier && earlier.slug === slug ? earlier.before : undefined;
     return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
       <button type="button" class="text-button" data-go="model" data-inside="${round.after.round}">See how your model changed ↓</button>
-      ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo training round ${round.after.round}</button>` :
-        `<p class="sub">This is an earlier result. New training continues from round ${book.model.round}.</p>`}</section>`;
+      ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo this training</button>` :
+        `<p class="sub">This is an earlier result. New training continues from your latest model.</p>`}</section>`;
   }
   if (!recipe) return '';
   const why = view.why || (slug === 'library' ? 'Now train your own model on the lines you kept.' : 'Now train your own model on these examples.');
@@ -162,6 +162,8 @@ async function trainExercise(recipe, commit) {
     if (slug === 'model') book.keepExamples({...book.sheet,names:owner.state.drinks});
     owner.rounds.set(owner.state,round);
     drawActivity();
+    // The reader just trained, so the result is what they want to see next.
+    showModel(book.rounds.indexOf(round));
     $('.stage').inert = false;
     box.replaceChildren();
     const result = firstPractice(recipe.id) ? $('.task h3') : $('.exercise-model');
@@ -199,7 +201,7 @@ async function undoTraining(button) {
   const focus=$('.exercise-model') ?? $('.task h3');
   focus.tabIndex=-1;
   focus.focus();
-  say(book.model.round ? `Back to round ${book.model.round}. You can try another choice.` : 'Your model is untrained again.');
+  say(book.model.round ? 'The last training is undone. You can try another choice.' : 'Your model is untrained again.');
 }
 
 // Clearing the model also clears what the exercises remember about it.
@@ -222,7 +224,7 @@ function showModel(end) {
   const bar = $('.model-section');
   if (!bar) return;
   const mine = book.rounds.findLastIndex(r => r.slug === open.slug), target = end ?? mine;
-  $('[data-model-round]',bar).textContent = mine < 0 ? 'No training in this lesson yet' : `Round ${mine+1} · trained in this lesson`;
+  $('[data-model-round]',bar).textContent = mine < 0 ? 'No training in this lesson yet' : 'Trained in this lesson';
   if (end !== undefined) bar.open = true;
   if (!bar.open) return;
   const body = $('.model-inside',bar);

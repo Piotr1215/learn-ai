@@ -97,7 +97,7 @@ export function trainingReport(rounds, round, { second = false, focus, kept = tr
   const score = recipe.id==='test', marks = score ? examMarks(round) : '';
   const bars=compareView(before,after,primary)+(second&&recipe.probes[1]?compareView(before,after,recipe.probes[1]):'');
   return `<div class="training-result" data-round="${after.round}">
-    <p class="kicker">Your model · Round ${after.round}${before.round ? ` · Continued from round ${before.round}` : ''}</p>
+    <p class="kicker">Your model</p>
     ${marks}${replyView(round,primary)}${score ? moreNumbers('Compare the chances before and after',bars):bars}
     ${round.slug==='stride' && recipe.id==='correction' ? previousDrinks(before,after) : kept && !score ? keptView(rounds,round) : ''}${trainingNotes(round)}</div>`;
 }
@@ -107,7 +107,7 @@ export function changedWeights(before, after) {
   const totals = Object.keys(roles).map(t=>movements(before,after,t)), sum = key => totals.reduce((n,x)=>n+x[key],0);
   return { changed:sum('changed'), added:sum('added'), all:count(before) };
 }
-function resultLine(before, after, probe) {
+export function resultLine(before, after, probe) {
   const a = prediction(before,probe), b = prediction(after,probe);
   if (!b) return '';
   const now = top(after,b), said = !a ? 'Before you trained it, it didn’t know all these words.' : before.round === 0 ? `Before any training it guessed “${top(before,a)}”.` :
@@ -120,7 +120,7 @@ export function roundResult(round, { second = false, since } = {}) {
   const lines = recipe.id === 'test' ? examMarks(round) : replyView(round,probe) || resultLine(before,after,probe) + (second && other ? resultLine(before,after,other) : '');
   const what = recipe.adapter ? 'Only the add-on changed. The original weights are still there.' :
     round.slug === 'model' ? `Your own model practised these lines too. It has ${num(all)} weights instead of two, and training changed ${num(changed)} of them.` : `Training changed ${num(changed)} of its ${num(all)} weights.`;
-  return `<div class="training-result" data-round="${after.round}"><p class="kicker">Your own model · Round ${after.round}</p>
+  return `<div class="training-result" data-round="${after.round}"><p class="kicker">Your own model</p>
     <p>${what}</p>${lines}${round.slug==='stride' && recipe.id==='correction' ? previousDrinks(before,after) : ''}</div>`;
 }
 export function practiceLines(recipe, model) {

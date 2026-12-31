@@ -247,6 +247,20 @@ test('a typed line uses a whole drink name and can distinguish an ordinary word 
   assert.match(inspect(book,{end:0,text}),/no entry for “mint cocoa”/);
 });
 
+test('the panel names the lesson, and an answer stands under the button that asked for it',async()=>{
+  const book=new ModelHistory(tab());
+  await book.train('model','Train your model',recipes.drinks(names));
+  await book.train('counting','Counting',fullRecipe('counting',{model:book.model,state:{},data:dataFor('counting')}));
+  const quiet=inspect(book), asked=inspect(book,{text:'The cat is'});
+  assert.match(quiet,/Results from the lesson “Counting”/);
+  assert.doesNotMatch(quiet,/[Rr]ound \d/,'a number of rounds says nothing about the lesson');
+  assert.match(quiet,/name="question"[^>]*value="The (cat|dog) is"/,'the first question comes from the lines of this lesson');
+  assert.match(quiet,/class="asked"[^>]*><\/div>/);
+  assert(asked.indexOf('Your model’s next word')>asked.indexOf('Ask my model'));
+  const top=html=>html.slice(html.indexOf('model-answer'),html.indexOf('practice-list'));
+  assert.equal(top(asked),top(quiet),'a question leaves the result of the lesson alone');
+});
+
 test('trials, backpropagation, the committed step and the inspector use exactly the same weight',()=>{
   for (const i of [0,1,null]) {
     let model=start();
@@ -419,7 +433,7 @@ test('inspect a weight in any table, including an entry or a whole prompt absent
     assert.match(report,/morning \(the drink\)/);
     assert.match(report,/morning \(the word\)/);
     assert.match(report,/unfamiliar words/);
-    assert.match(report,/first had all these words in round 2/);
+    assert.match(report,/first had all these words after training 2/);
     assert.match(report,/Follow my first example/);
     assert.doesNotMatch(report,/data-compare="0"/);
   }
@@ -438,7 +452,7 @@ test('probing the same line across rounds leaves each future prediction untouche
   const two=inspect(book,{end:1,pinned:probe});
   for(const html of [one,two]) {
     assert.match(html,/On a cold morning I drink/);
-    assert.match(html,/through the rounds/);
+    assert.match(html,/after each training/);
     assert.match(html,/File removed/);
     assert.match(html,/weights changed/);
   }

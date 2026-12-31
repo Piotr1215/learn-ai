@@ -92,7 +92,7 @@ function inspect({ first, stage, exercise = true }) {
     if (ratio < (large ? 3 : 4.5)) problems.push(`Faint text (${ratio.toFixed(2)}:1): ${words.data.trim().slice(0, 40)}`);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('Page scrolls sideways');
-  if (stage && document.documentElement.scrollHeight > innerHeight) problems.push('Presentation needs scrolling');
+  if (stage && document.documentElement.scrollHeight > innerHeight) problems.push(`Presentation is ${document.documentElement.scrollHeight - innerHeight}px too tall`);
   for (const el of document.querySelectorAll(':is(.paper,.inside,.explain,.facts) :is(button,input,select,.slip,.label,.task,.artboard,mark,.row,.sub,svg,.choice,.primary)')) {
     const rect = el.getBoundingClientRect();
     if (!rect.width) continue;
@@ -177,6 +177,12 @@ async function playAt(browser, width, height, colorScheme) {
               await page.locator('.exercise-model .training-result').waitFor();
               assert(await page.locator('.exercise-model').evaluate(el=>el === document.activeElement));
               assert.deepEqual([...errors,...await page.evaluate(inspect,{stage,first:false})],[]);
+              here = `${slug} shows the result without another click`;
+              const bar = page.locator('.model-section');
+              if (await bar.count()) {
+                assert(await bar.evaluate(el => el.open), 'Training opens the bar');
+                await bar.locator(':scope > summary').click();
+              }
             }
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
             if (['library','model'].includes(slug)) {
@@ -248,11 +254,11 @@ async function modelAt(browser, width, height, colorScheme) {
     const second = teach(first,recipes.extra(names,0,first)).model;
     assert.deepEqual((await snapshots())[1].state.weights,pack(second).weights);
     assert.match(await page.locator('.voice-map').innerText(),/1\s*→\s*1\.5/);
-    assert.match(await page.locator('[data-model-round]').innerText(),/Round 2/);
+    assert.match(await page.locator('[data-model-round]').innerText(),/Trained in this lesson/);
     await page.locator('[data-act=ask]').nth(1).click();
     await tap('[data-act=finish]');
     await tap('[data-go=revert]');
-    await page.locator('[data-model-round]').filter({hasText:'Round 1'}).waitFor();
+    await page.waitForFunction(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')).length===1);
     assert.equal((await snapshots()).length,1);
     const rounds = 1, learned = await snapshots();
     await page.goto(`${origin}/#tlm`);
@@ -274,10 +280,11 @@ async function modelAt(browser, width, height, colorScheme) {
     }
     await page.locator('[name=question]').fill('not-in-the-vocabulary');
     await tap('[data-ask] button');
-    assert.match(await page.locator('.model-answer').innerText(),/no entry/);
+    assert.match(await page.locator('.asked').innerText(),/no entry/);
     await page.locator('[name=question]').fill('In the morning I drink');
     await tap('[data-ask] button');
-    await page.locator('.model-answer .comparison').waitFor();
+    await page.locator('.asked .model-line').waitFor();
+    assert(await page.evaluate(()=>document.querySelector('.asked').getBoundingClientRect().top>=document.querySelector('[data-ask] button').getBoundingClientRect().bottom),'The answer stands under the button');
     assert.deepEqual(await snapshots(),learned,'Inspecting an old round must leave every weight, example and random state alone');
     here='help';
     await tap('[data-go=help]');

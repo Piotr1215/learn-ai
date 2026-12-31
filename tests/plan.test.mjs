@@ -64,6 +64,16 @@ test('the older recording of the full library agrees', () => {
   assert.ok(Math.abs(load('growing').moments.find((m) => m.step === 400).loss - lossAt(sizes.at(-1))) < 0.05);
 });
 
+test('the opening asks about training at scale and keeps speed separate from learning', () => {
+  const lesson = course.find(l => l.slug === 'scale');
+  assert.match(lesson.question, /train a frontier model/i);
+  assert.match(lesson.where.join(' '), /frontier model is/i);
+  const intro = [lesson.question, lesson.job, lesson.mission, ...lesson.where, ...lesson.idea].join(' ');
+  assert.doesNotMatch(intro, /\bbuy(s|ing)?\b/i);
+  assert.match(intro, /cards/i);
+  assert.match(intro, /text/i);
+});
+
 test('the text quotes the recording', () => {
   const text = course.find((l) => l.slug === 'scale').happened.join(' ');
   for (const x of sizes) assert.ok(text.includes(lossAt(x).toFixed(2)), `${x.notes}`);

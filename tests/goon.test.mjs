@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { escape } from '../js/html.js';
 import { base, CATS, MOON, pages, said, word } from '../js/play/goon.js';
+import { modelNow } from '../js/instructions.js';
 import { base as lesson } from '../js/lessons/part5.js';
 
 const load = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url)));
@@ -19,6 +20,13 @@ test('the pages on the screen are the recorded prompts, and every reply is the r
   assert.equal(said(cards, 'answers', MOON), 'The moon goes around the Earth.');
   assert.match(said(cards, 'alone', CATS), /^What is the purpose of purring in cats\?/);
   assert.ok(view(...at2, ['guess', 'back']).board.includes(escape(said(cards, 'alone', MOON))));
+});
+
+test('the opening and the model row distinguish a recorded prompt experiment from training', () => {
+  assert.ok(lesson.where.join(' ').includes(cards.questions[CATS]));
+  assert.match(lesson.idea.join(' '), /weights stay the same/i);
+  assert.match(modelNow(lesson.slug), /recorded replies/i);
+  assert.match(modelNow(lesson.slug), /weights stay the same/i);
 });
 
 test('the reader guesses first, and only the example leads on', () => {

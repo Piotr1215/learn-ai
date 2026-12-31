@@ -606,11 +606,11 @@ p.key .two:before{border-top:4px dashed var(--red)}
 .onstage .opening h1{margin:0}
 .onstage :is(.read,.opening p,.steps){display:none}
 .onstage .paper{border-radius:14px}
-.onstage .stage{margin-top:.5em}
+.onstage .stage{margin-top:.25em}
 .onstage .artboard>.slider+.slider{margin-top:-.7em}
 .onstage .lesson{padding-bottom:.25em}
 .onstage .look>.drawing:has(+.slip){max-height:21vh}
-@media(min-width:1500px) and (min-height:900px){.onstage main{--max:99rem}.onstage .opening{margin:.42em 0}.onstage .paper{padding-block:.65em}.onstage :is(td,th){padding-block:.12em}}
+@media(min-width:1500px) and (min-height:900px){.onstage main{--max:99rem}.onstage .opening{margin:.42em 0}.onstage .paper{padding-block:.4em}.onstage :is(td,th){padding-block:.12em}}
 .onstage .turn{display:flex;align-items:center;justify-content:space-between;gap:.6em;margin-top:.58em}
 
 @media(min-width:1500px){:root{--max:93rem;--bar:84px}}
@@ -1913,8 +1913,8 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
   .paper>.top h2,.paper>.top .tools{grid-column:1/-1}
 }
 @media(min-width:981px){
-  .onstage .paper>.goal{display:grid;grid-template-columns:1fr 1.15fr;gap:1.55em;padding-block:.3em .55em;margin-bottom:.3em;font-size:.92em}
-  .onstage .paper>.goal p{grid-column:auto;grid-template-columns:max-content minmax(0,1fr);column-gap:.6em;line-height:1.3;margin:0}
+  .onstage .paper>.goal{display:grid;grid-template-columns:1fr 1.15fr;gap:.3em 1.3em;padding-block:.1em .3em;margin-bottom:.1em;font-size:.89em}
+  .onstage .paper>.goal p{grid-column:auto;grid-template-columns:max-content minmax(0,1fr);column-gap:.5em;line-height:1.27;margin:0}
   .onstage .paper>.goal b{min-width:0}
 }
 .exercise-model{flex:1 1 100%;max-width:100%;overflow-wrap:anywhere;border-block:1px solid var(--line);padding-block:1em;margin-block:.6em}
@@ -1971,7 +1971,10 @@ details:has(#f-own) .handover{grid-template-columns:minmax(0,1fr) minmax(0,34%)}
 .rounds-chart span{display:flex;flex-direction:column;justify-content:end;align-items:center;background:var(--bg);height:3.75em;margin-bottom:.3em;border-bottom:1px solid var(--edge);border-radius:5px 5px 0 0}
 .rounds-chart i{display:block;width:75%;min-height:1px;border-radius:4px 4px 0 0;background:var(--act)}
 .rounds-chart button[aria-current] i{background:var(--good)}
-.inside .model-answer{scroll-margin-block:1em}
+.inside :is(.model-answer,.asked){scroll-margin-block:1em}
+.asked:not(:empty){margin-block:1.2em}
+.model-answer+h3{margin-top:1.4em}
+.model-inside .deeper>summary{padding-inline:0}
 .inside .model-selects:first-of-type{margin-top:1em}
 .arithmetic,.calculation{font-size:.83em;font-variant-numeric:tabular-nums}
 .backtrace ol{padding:0;margin-bottom:1em;list-style:none}

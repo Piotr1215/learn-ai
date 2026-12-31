@@ -4,9 +4,10 @@ import { encode, prepare, LONGEST, SIZE } from './shared-model.js';
 import { count } from './tiny.js';
 import { roles, contributions, movements, valueAt, weightName, width, blocked, chance } from './model-evidence.js';
 import { display, sheetLines, sheetRecipe, typedLine } from './model-path.js';
-import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, trainingNotes } from './model-report.js';
+import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, pct, practiceLines, resultLine, trainingNotes } from './model-report.js';
 import { prediction } from './model-history.js';
 import { pythonStep } from './model-python.js';
+import { course } from './course.js';
 
 // One correction for one line can be repeated exactly in Python.
 const oneStep = recipe => recipe.method === 'gradient' && recipe.steps === 1 && recipe.cards.length === 1 && recipe.probes.length > 0;
@@ -22,9 +23,11 @@ const select = (name, title, labels, selected) => `<label>${e(title)}<select dat
   `<option value="${e(value)}"${String(value) === String(selected) ? ' selected' : ''}>${e(name)}</option>`).join('')}</select></label>`;
 const list = (n, name) => Array.from({length:n}, (_,i) => [i,name(i)]);
 const pretty = n => n.toLocaleString('en-US');
-const roundName = r => `${r.after.round} · ${r.name}`;
+// A reader remembers a lesson. A count of training rounds means nothing to them.
+const lessonName = r => course.find(l => l.slug === r.slug)?.name ?? r.name;
+const roundName = r => `${r.after.round} · ${lessonName(r)}${r.name === lessonName(r) ? '' : ` · ${r.name}`}`;
 export const working = name => `<div class="learning-progress"><label>${e(name)}<progress max="100" value="0"></progress></label>
-  <button type="button" data-cancel-training>Cancel training</button><span class="sub" role="status">Earlier rounds stay safe.</span></div>`;
+  <button type="button" data-cancel-training>Cancel training</button><span class="sub" role="status">What it learned earlier stays safe.</span></div>`;
 export function showProgress(root) {
   const progress = root.querySelector('progress');
   return (n,t)=>{ if (progress?.isConnected) progress.value = 100*n/t; };
@@ -42,10 +45,10 @@ function trajectory(rounds, probe, current) {
     aria-label="${e(title(v))}" title="${e(title(v))}" ${v.i===current?'aria-current="true"':''}>
     <span aria-hidden="true"><i style="height:${100*v.a.target}%"></i></span>${v.i+1}</button></li>`).join('');
   const list=versions.map(({r,a})=>`<li><span>${e(roundName(r))}</span>${meter(a ? display(r.after,a.word) : 'New words',a?.target)}</li>`).join('');
-  return `<section class="progress-view"><h3>“${e(word)}” through the rounds</h3>
-    ${known.length!==versions.length?`<p class="sub">The model first had all these words in round ${known[0].i+1}.</p>
+  return `<section class="progress-view"><h3>“${e(word)}” after each training</h3>
+    ${known.length!==versions.length?`<p class="sub">The model first had all these words after training ${known[0].i+1}.</p>
       <button type="button" class="choice" data-compare="${current}" data-line="${e(first.text)}" data-word="${e(first.target)}">Follow my first example instead</button>`:''}
-    ${known.length>1?`<p class="sub">Taller bars mean a higher chance. Choose a round to see that prediction.</p>
+    ${known.length>1?`<p class="sub">Taller bars mean a higher chance. Choose a training to see that prediction.</p>
     <ol class="rounds-chart">${bars}</ol>${moreNumbers('All guesses and chances',`<ol class="timeline">${list}</ol>`)}`:''}</section>`;
 }
 
@@ -61,7 +64,7 @@ function waitingForPractice(book) {
     <ol class="practice-list">${sheetLines(book.sheet).map(t=>`<li>${e(t)}</li>`).join('')}</ol>
     <p class="kicker">First choice</p><p class="model-line">${e(probe.text)} <mark>${e(display(ready,a.word))}</mark></p>
     ${meter(`Chance of “${display(ready,probe.target)}”`,a.target)}
-    <p class="sub">We chose a repeatable starting point. The first round will use these ${pretty(count(ready))} weights and ${ready.words.length} word entries.</p>`;
+    <p class="sub">We chose a repeatable starting point. The first training will use these ${pretty(count(ready))} weights and ${ready.words.length} word entries.</p>`;
 }
 
 // Keep the word list and weights but remove every practice example on a
@@ -153,47 +156,51 @@ export function inspector(book, state, back) {
   const text = state.text?.trim() ?? original.text;
   const tokens = state.text!=null ? typedLine(book.model,text) : encode(text);
   const missing = tokens.slice(1-LONGEST).filter(w => !after.words.includes(w));
-  const problem = !tokens.length ? 'Type at least one word.' : missing.length ? `This model has no entry for “${missing.map(w=>display(model,w)).join('”, “')}”. Choose a line above or use words from the list.` : '';
-  const probe = {text, tokens, target:after.words[state.target] ?? original.target};
+  const problem = !tokens.length ? 'Type at least one word.' : missing.length ? `This model has no entry for “${missing.map(w=>display(model,w)).join('”, “')}”. Use words from the list below.` : '';
+  const target = after.words[state.target] ?? original.target;
+  // The result above stays on the lesson's own line. A question of the reader
+  // gets its answer under the button that asked it.
+  const shown = {text:original.text, target}, probe = {text, tokens, target};
   const b = prediction(after,probe), a = prediction(before,probe);
   const choices = rounds.map((r,i)=>[i,roundName(r)]);
   // One result and one thing to try. Every other control waits in a closed
   // section, because a page full of menus says nothing about what happened.
   const lines = `${practiceLines(round.recipe,after)}`;
-  const overview = `<section class="investigation"><h2>${start<0 ? `What round ${index+1} taught your model` : `Round ${start+1} and round ${index+1}`}</h2>
-    <p class="kicker">Lesson · ${e(round.name)}</p>
-    <div class="model-answer" tabindex="-1" aria-live="polite">${problem ? `<p class="no">${e(problem)}</p>` : compareView(before,after,probe,start<0?'Before training':`After round ${start+1}`,`After round ${index+1}`)}</div>
+  const overview = `<section class="investigation"><h2>${start<0 ? `Results from the lesson “${e(lessonName(round))}”` : `Training ${start+1} and training ${index+1}`}</h2>
+    <div class="model-answer" tabindex="-1">${compareView(before,after,shown,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`)}</div>
     ${round.recipe.cards.length>8 ? moreNumbers(`The ${round.recipe.cards.length} lines it practised`,lines) : `<h3>${round.recipe.cards.length===1?'The line it practised':'The lines it practised'}</h3>${lines}`}
     ${oneStep(round.recipe) ? '<p><button type="button" class="choice" data-python-step>Download this training step as Python</button></p><p class="sub">The file holds your model’s own numbers and word list. It runs with Python 3.</p>' : ''}</section>
     <section class="investigation"><h2>Try your own line</h2><form data-ask>
       <label>Start a sentence and your model adds the next word<input name="question" type="text" maxlength="160" autocomplete="off" value="${e(text)}" aria-describedby="probe-help"></label>
       <p class="sub" id="probe-help">Use words it knows. It reads up to ${LONGEST-1} pieces at a time. Asking leaves the weights alone.${Object.keys(after.labels).length?' Put a drink in quotes to make sure it counts as one drink, even if its name is also an ordinary word.':''}</p>
       <button class="primary" type="submit">Ask my model</button></form>
+      <div class="asked" tabindex="-1" aria-live="polite">${state.text == null ? '' : problem ? `<p class="no">${e(problem)}</p>` :
+        `<p class="measure-caption">Your model’s next word</p>${resultLine(round.before,after,probe)}${b.skipped ? `<p class="sub">It could read only the last ${LONGEST-1} pieces of your line.</p>` : ''}`}</div>
       ${moreNumbers('Words it knows',`<p class="sub">${after.words.map(w=>e(display(after,w))).join(' · ')}</p>`)}</section>`;
-  const deeper = `<details class="investigation deeper"><summary>Compare rounds and look at the numbers</summary>
+  const deeper = `<details class="investigation deeper"><summary>Compare lessons and look at the numbers</summary>
     ${howMany(before,after)}
     ${!problem && rounds.length>1 ? trajectory(rounds,probe,index) : ''}
     <div class="model-selects">
       ${select('end','After training',choices,index)}
-      ${select('start','Compare with',[[-1,`Before round ${index+1}`], ...choices.slice(0,index)],start)}</div>
+      ${select('start','Compare with',[[-1,`Before training ${index+1}`], ...choices.slice(0,index)],start)}</div>
     <div class="model-selects">
       ${select('probe','Test the same line',probes.map((p,i)=>[i,`${p.text} → ${display(after,p.target)}`]),probes.findIndex(p=>p.text===original.text&&p.target===original.target))}
       ${select('target','Watch this ending',after.words.map((w,i)=>[i,display(after,w)]),after.words.indexOf(probe.target))}</div>
-    <p class="sub">${start < 0 ? 'Both sides use the same word list, including any new entries added just before the round.' : 'When a word is missing in an earlier round, there is no prediction to compare.'}</p>
+    <p class="sub">${start < 0 ? 'Both sides use the same word list, including any new entries added just before the training.' : 'When a word is missing in the earlier model, there is no prediction to compare.'}</p>
     ${moreNumbers('How was it trained?',`${rounds.slice(start<0?index:start+1,index+1).map(r=>`<h4>${e(roundName(r))}</h4>
       ${practiceLines(r.recipe,r.after)}${trainingNotes(r)}<p class="sub">${r.recipe.steps} training step${r.recipe.steps===1?'':'s'} · ${r.after.words.length} word entries · ${pretty(count(r.after))} weights</p>`).join('')}
       <p>Highlighted words were targets. Each drink name is one entry, even with spaces. A name and an ordinary word can share a spelling.</p>`)}
     ${b ? moreNumbers('Can it answer without the training file?',withoutFile(after,probe)) : ''}
     ${b ? `<section class="deeper-part">${connections(after,b,probe,state.pos)}</section>
       <section class="deeper-part">${numbersView(before,after,probe,a,b,state)}</section>` : ''}</details>`;
-  const title = !back ? '' : `<p class="kicker">${model.round} training round${model.round===1?'':'s'} · ${model.words.length} words</p>
+  const title = !back ? '' : `<p class="kicker">Trained ${model.round===1?'once':`${model.round} times`} · ${model.words.length} words</p>
     <h1 tabindex="-1">Inside your model</h1>
     <p>This is the model you train in the lessons. You don’t need this page to finish a lesson.</p>`;
   return `<article class="inside narrow">${home}${title}
     ${overview}
     ${deeper}
-    <section class="model-storage"><h3>Your saved rounds</h3><p class="sub">${e(book.note)} Viewing a round never replaces your current model. We chose the starting numbers for the lessons.</p>
-      <div class="row"><button type="button" class="choice" data-rewind>Undo round ${model.round}</button><button type="button" data-erase>Start a new model</button></div>
+    <section class="model-storage"><h3>Your saved model</h3><p class="sub">${e(book.note)} Looking at an earlier training never replaces your current model. We chose the starting numbers for the lessons.</p>
+      <div class="row"><button type="button" class="choice" data-rewind>Undo the last training</button><button type="button" data-erase>Start a new model</button></div>
       <p data-history-status role="status"></p></section></article>`;
 }
 
@@ -226,8 +233,7 @@ export function mountInspector(root, book, back, say, reset, initial) {
     event.preventDefault();
     state.text = event.target.elements.question.value.trim();
     state.pos = null;
-    render('.model-answer');
-    root.querySelector('.model-answer').scrollIntoView({block:'start'});
+    render('.asked');
   },options);
   root.addEventListener('click',async event=>{
     const button = event.target.closest('button');
@@ -252,17 +258,17 @@ export function mountInspector(root, book, back, say, reset, initial) {
       root.querySelector('.investigation').scrollIntoView();
     } else if (button.hasAttribute('data-erase') || button.hasAttribute('data-rewind')) {
       const erase = button.hasAttribute('data-erase');
-      if(!confirm(erase ? 'Clear the model, examples and all training rounds in this tab? Your lesson progress stays.' : 'Remove the most recent training round and restore the previous weights?')) return;
+      if(!confirm(erase ? 'Clear the model, examples and everything it learned in this tab? Your lesson progress stays.' : 'Undo the most recent training and restore the previous weights?')) return;
       if (erase) book.clear();
       else {
         const status = root.querySelector('[data-history-status]');
-        if (!await book.undo((n,t)=>{status.textContent=`Restoring earlier rounds · ${Math.floor(n/t*100)}%`;})) return;
+        if (!await book.undo((n,t)=>{status.textContent=`Restoring earlier weights · ${Math.floor(n/t*100)}%`;})) return;
       }
       reset(erase);
       state = {};
       render();
       (root.querySelector('h1') ?? root.closest('details')?.querySelector('summary'))?.focus();
-      say(erase?'Cleared model and training examples.':'Last training round removed.');
+      say(erase?'Cleared model and training examples.':'The last training was undone.');
     }
   },options);
   return Object.assign(()=>controller.abort(),{ show(end) { state = { end }; render(); } });
