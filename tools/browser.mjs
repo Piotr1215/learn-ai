@@ -19,7 +19,10 @@ const origin = 'https://course.test';
 const root = new URL('../', import.meta.url);
 const python = new WebAssembly.Module(readFileSync(new URL(runtime, new URL('js/', root))));
 const shared = process.argv[2] === 'shared';
-const picked = shared ? ['library'] : process.argv.slice(2);
+// 2/3 plays the second third of the lessons. CI plays the thirds at the same time.
+const third = process.argv[2]?.match(/^(\d+)\/(\d+)$/);
+const picked = shared ? ['library'] : third ? course.filter((_, i) => i % third[2] === third[1] - 1).map(l => l.slug) : process.argv.slice(2);
+assert(!third || picked.length, 'That part holds no lessons');
 const lessons = course.filter(l => !picked.length || picked.includes(l.slug));
 for (const slug of picked) assert(lessons.some(l => l.slug === slug), `Unknown lesson: ${slug}`);
 const paths = lessons.map(({ play, slug, number }) => {

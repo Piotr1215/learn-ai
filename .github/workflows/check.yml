@@ -9,11 +9,18 @@ concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # The parts don't depend on each other, so they run at the same time.
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [offline, shared, 1/3, 2/3, 3/3]
+    name: check ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
       TEST_JOBS: 4
+      PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,6 +29,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: .githooks/check-tree HEAD HEAD^
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: make browser
+      - if: matrix.part == 'offline'
+        run: .githooks/check-tree HEAD HEAD^
+      - if: matrix.part != 'offline'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - if: matrix.part != 'offline'
+        run: make browser LESSON="$PART"
