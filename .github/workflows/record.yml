@@ -1,0 +1,27 @@
+name: record
+# Push a branch called record/<script> to run tools/<script>.py here, so that no laptop has to run a language model.
+# The recording comes back as an artifact. Read it before you copy it to data/.
+on:
+  push:
+    branches: ['record/*']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          name="${GITHUB_REF_NAME#record/}"
+          python3 -m venv /tmp/env
+          /tmp/env/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch==2.16.0 transformers==5.27.1
+          mkdir out
+          /tmp/env/bin/python "tools/$name.py" > "out/$name.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recording
+          path: out
+          retention-days: 5
