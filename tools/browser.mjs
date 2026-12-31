@@ -538,10 +538,28 @@ async function correctAt(browser,width) {
   const pressButton=selector=>touch?page.locator(selector).tap():page.locator(selector).press('Enter');
   const saved=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')||'[]'));
   try {
+    await page.goto(`${origin}/#tlm`);
+    await pressButton('.train-size > summary');
+    const firstSize=page.locator('[data-model-width]');
+    const standard=await firstSize.inputValue();
+    await firstSize.selectOption({index:1});
+    assert(await firstSize.evaluate(el=>el.closest('details').open && el===document.activeElement));
+    await firstSize.selectOption(standard);
     await page.goto(`${origin}/#rows-try`);
     const {play}=course.find(l=>l.slug==='rows'), data=recordings(play.needs??[]);
     const screens=ways.rows?along(play,data,ways.rows):walk(play,data);
     for(const {press:move} of screens) if(move) await press(page,move,touch);
+    const sizing=page.locator('.exercise-model .train-size');
+    await pressButton('.exercise-model .train-size > summary');
+    const choose=sizing.locator('select');
+    const initial=await choose.inputValue();
+    await choose.selectOption({index:1});
+    assert(await sizing.evaluate(el=>el.open && el.querySelector('select')===document.activeElement));
+    assert.match(await sizing.locator('summary').innerText(),/300,000 weights/);
+    await choose.selectOption(initial);
+    await pressButton('.exercise-model .train-size > summary');
+    assert.match(await sizing.locator('summary').innerText(),/100,000 weights/);
+    assert.deepEqual(await saved(),[]);
     await pressButton('[data-go=teach]');
     await page.locator('.star-network').waitFor();
     await pressButton('[data-show-map]');

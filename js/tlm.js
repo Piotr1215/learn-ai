@@ -226,7 +226,7 @@ export function mountInspector(root, book, back, say, reset, initial) {
   const active=()=>book.rounds[state.end ?? book.rounds.length-1];
   const visibleLine=()=>state.tokens ?? state.pinned?.tokens ?? (root.querySelector('[data-ask]')?.dataset.example.split(' ').map(i=>active().after.words[i])??[]);
   function render(selector,position) {
-    const title = d => d.querySelector('summary').textContent;
+    const title = d => d.classList.contains('train-size') ? 'train-size' : d.querySelector('summary').textContent;
     const expanded = new Set([...root.querySelectorAll('details[open]')].map(title));
     pendingNumbers=undefined;
     const expandedMath=!!selector && root.querySelector('.deeper')?.open;

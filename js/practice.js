@@ -208,9 +208,11 @@ function change(rounds,tokens,expected,elapsed,path) {
 
 const option=(value,label,selected)=>`<option value="${value}"${selected?' selected':''}>${e(label)}</option>`;
 export function sizePicker(model) {
-  const options=sizes.map(({width,about})=>option(width,`About ${pretty(about)} weights${width===1152?' · experimental':''}`,width===widthOf(model))).join('');
-  return `<details class="train-size"><summary>Model size</summary>
-    <label>Start with<select data-model-width>${options}</select></label>
+  const current=sizes.find(s=>s.width===widthOf(model));
+  const size=current?`about ${pretty(current.about)} weights`:'earlier small model';
+  const options=sizes.map(({width,about})=>option(width,`About ${pretty(about)} weights${width===1152?' · experimental':''}`,width===current?.width)).join('');
+  return `<details class="train-size"><summary>Model size · ${size}</summary>
+    <label>Start with<select data-model-width>${current?'':'<option disabled selected>Earlier small model</option>'}${options}</select></label>
     <p class="sub">Bigger models take more time and memory. More weights alone can’t supply missing examples. Each new word adds weights, so the exact count changes. Choose once for this model. At four million weights a lesson can take a minute or more and saving your work can use hundreds of megabytes.</p>
   </details>`;
 }

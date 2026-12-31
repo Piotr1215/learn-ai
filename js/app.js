@@ -604,7 +604,16 @@ const dark = (on) => {
 };
 
 document.addEventListener('change',({target})=>{
-  if (target.matches('.exercise-model [data-model-width]') && book.chooseWidth(Number(target.value))) drawActivity();
+  if (target.matches('.exercise-model [data-model-width]') && book.chooseWidth(Number(target.value))) {
+    // Redrawing prepares the exercise for the new size. Keep the selector
+    // open so a keyboard user can still move through the options.
+    drawActivity();
+    const picker=$('.exercise-model .train-size');
+    if (picker) {
+      picker.open=true;
+      $('select',picker).focus({preventScroll:true});
+    }
+  }
 });
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button, a[data-go="read"]');

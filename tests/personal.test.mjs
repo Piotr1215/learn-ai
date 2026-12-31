@@ -151,8 +151,11 @@ test('a new size is chosen before practice and kept through a reload. Switching 
   const disk=store(), c=arrays(), book=new ModelHistory(disk,c);
   assert(sizes.length>=3);
   assert(!book.chooseWidth(999999));
+  const startView=()=>inspector(book,{},{href:'#library',label:'Back'});
+  assert.match(startView(),/<summary>Model size · about 100,000 weights<[/]summary>/);
   const width=sizes[1].width;
   assert(book.chooseWidth(width));
+  assert.match(startView(),/<summary>Model size · about 300,000 weights<[/]summary>/);
   assert.equal(widthOf(new ModelHistory(disk,c).model),width);
   const recipe={...rowRecipe(book.model),steps:2};
   await book.train('rows','Embeddings',recipe);
@@ -214,6 +217,7 @@ test('the TLM page uses the latest weights when testing an older map',async()=>{
 test('older sessions get a fresh tab with no copy of their training in it',async()=>{
   const book=new ModelHistory(store(),arrays());
   book.initial=start(undefined,{width:16});
+  assert.match(inspector(book,{},{href:'#model',label:'Back'}),/option disabled selected>Earlier small model/);
   await book.train('model','Model weights',exerciseRecipe(book.model,'train',{drinks,at:1}));
   assert.match(inspector(book,{}),/earlier, smaller model[^]*href="#model-try" target="_blank" rel="noopener"/);
   assert.equal(widthOf(book.model),16);
