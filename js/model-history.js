@@ -26,6 +26,7 @@ function valid(recipe) {
   return recipe && typeof recipe.id === 'string' && Number.isSafeInteger(recipe.steps) && recipe.steps > 0 &&
     (recipe.rate==null || Number.isFinite(recipe.rate)) &&
     (recipe.method==null || recipe.method==='gradient') &&
+    (recipe.reviewLater==null || typeof recipe.reviewLater==='boolean') &&
     (!Object.hasOwn(recipe, 'onlySay') || recipe.method==='gradient' && Number.isSafeInteger(recipe.onlySay) && recipe.onlySay>=0) &&
     (recipe.adapter==null || Number.isSafeInteger(recipe.adapter) && recipe.adapter>0) &&
     (recipe.rehearse==null || Number.isFinite(recipe.rehearse) && recipe.rehearse>=0 && recipe.rehearse<=1) &&

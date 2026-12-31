@@ -93,7 +93,7 @@ export function trainingNotes(round) {
     Object.hasOwn(recipe, 'onlySay') ? 'Only one output weight was free to change in this step.' :
     recipe.method === 'gradient' ? (recipe.steps===1 ? 'One correction used the directions from backpropagation.' : `The model practised for ${recipe.steps} training steps.`) :
     'The model adjusted its weights to give the practice words a better chance.';
-  return `<p class="sub">${mode} ${replay ? `Each time the model picked a line to practise, it had a ${pct(recipe.rehearse)} chance of picking an older example.` : ''}${before.round === 0 ? ' We chose the starting numbers to make the experiment easy to follow.' : ''}
+  return `<p class="sub">${mode} ${recipe.reviewLater ? 'Later training can revisit this sentence to help the model remember it. ' : ''}${replay ? `Each time the model picked a line to practise, it had a ${pct(recipe.rehearse)} chance of picking an older example.` : ''}${before.round === 0 ? ' We chose the starting numbers to make the experiment easy to follow.' : ''}
   ${after.words.length !== before.words.length ? 'The word list changed.' : ''}</p>`;
 }
 function examMarks({ recipe, after }) {

@@ -33,8 +33,8 @@ const jobs = {
     'Choose one line to repeat. The counter will use the most common ending after “is”.'],
   rows: ['See how a model might suggest a drink for a kitten after reading mostly about cats.',
     'Pick two words that fit “The … sleeps on the sofa.” Watch what happens to their distance in the picture.'],
-  attention: ['Find the earlier word that helps a model decide who gets what.',
-    'Two lanterns shine on one screen. Try “blicket” or “dax” and compare which picture becomes clearer.'],
+  attention: ['Find out how a word takes information from the words before it, and which of them the answer needs.',
+    'Read both sentences. They differ in one word and end in the same one.'],
   heads: ['Work out how two parts of a model can look for different clues in the same list.',
     'Choose what guests write on their badges. Each guest can only see people who arrived earlier.'],
   layers: ['Find out why a model needs many layers and can’t answer after the first one.',
@@ -75,7 +75,7 @@ const jobs = {
 export const background = {
   next: 'You choose each word from a recorded model’s suggestions.',
   pieces: 'It shows what a model needs before it can read your text.',
-  transformer: 'It shows what kind of model you’re training.',
+  transformer: 'You compare two small transformers from the same starting weights.',
   history: 'It shows where the ideas in this course come from.',
   heads: 'It shows how a large model follows several clues at once.',
   layers: 'It shows what the many layers of a large model do.',
@@ -102,7 +102,7 @@ export const purpose = slug => jobs[slug][0];
 export const firstMove = slug => jobs[slug][1];
 
 export function instruction(lesson, view, state, data) {
-  if ((view.setup || lesson.slug==='exam') && view.goal) return view.goal;
+  if ((view.setup || lesson.slug==='exam' || lesson.slug==='attention') && view.goal) return view.goal;
   if (state.quiz) return view.goal || 'Choose the answer you would give a friend. Read the explanation before you go on.';
   if (view.done) return lesson.slug === 'whole' ? 'Take the final quiz or read how the model wrote its answer.' : 'Read the explanation below or continue to the next lesson.';
   const first = lesson.play.start();

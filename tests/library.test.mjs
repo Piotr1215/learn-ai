@@ -8,14 +8,14 @@ import { course } from '../js/course.js';
 const data = { growing: JSON.parse(readFileSync(new URL('../data/growing.json', import.meta.url))) }, { growing } = data;
 const after = (...steps) => steps.reduce((s, [act, value = '']) => Object.freeze(reading.act(s, act, value, undefined, data)), Object.freeze(reading.start()));
 const view = (...steps) => reading.draw(after(...steps), data);
-const built = [['expect', 'none'], ['cover', '3'], ['cover', '1'], ['cover', '4'], ['cover', '2']], one = [...built, ['truth', 'purring'], ['step', '1']], two = [...one, ['order', '2'], ['order', '0'], ['step', '2']];
+const built = [['expect', 'none'], ['cover', '3'], ['cover', '1'], ['cover', '4'], ['cover', '2']], one = [...built, ['truth', 'earth'], ['step', '1']], two = [...one, ['order', '2'], ['order', '0'], ['step', '2']];
 
 test('every word after the first is an answer that is already on the page', () => {
   assert.deepEqual(exercises(['The', 'cat', 'is']), [[['The'], 'cat'], [['The', 'cat'], 'is']]);
   assert.deepEqual(after(...built).found, [1, 2, 3, 4]);
   assert.match(view(['expect', 'one'], ['cover', '0']).head, /Nothing left to read/);
-  assert.equal(after(['expect', 'one'], ['cover', '3'], ['truth', 'barking']).truth, '', 'first all four exercises');
-  assert.match(view(...built, ['truth', 'nobody']).head, /“barking” is right/);
+  assert.equal(after(['expect', 'one'], ['cover', '3'], ['truth', 'mars']).truth, '', 'first all four exercises');
+  assert.match(view(...built, ['truth', 'nobody']).head, /“Mars” is right/);
 });
 
 test('the three drafts are recorded, and the steps stay hidden until they are in order', () => {
@@ -45,7 +45,7 @@ test('the text quotes the recording', () => {
 });
 
 test('an original line supplies its own targets with an empty and a literal input handled safely', () => {
-  const at = [...built, ['truth','barking']];
+  const at = [...built, ['truth','mars']];
   assert.match(view(...at).board, /details data-keep-open/);
   assert.doesNotMatch(view(['expect','one'],['cover','0']).board, /class="choice covered/);
   assert.match(view(...at, ['own','The moon glows.']).board, /The moon …<\/span><strong>glows/);
@@ -57,7 +57,7 @@ test('an original line supplies its own targets with an empty and a literal inpu
 test('each cut keeps the whole sentence: beginning, answer and the rest', () => {
   for (const i of ['1', '2', '3', '4']) {
     const pieces = [...view(['expect', 'one'], ['cover', i]).board.matchAll(/<span class="snippet (\w+)">.*?<b>([^<]*)<\/b>/g)].map((m) => m[2]);
-    assert.equal(pieces.join(' ').replace(' .', '.'), 'The cat is purring.', i);
+    assert.equal(pieces.join(' ').replace(' .', '.'), 'The Moon orbits Earth.', i);
   }
   assert.doesNotMatch(view(['expect', 'one'], ['cover', '0']).board, /papercut/, 'nothing to read, nothing to cut');
 });

@@ -10,7 +10,7 @@ export const reading = {
   question: 'Who writes the answers for a whole library?',
   where: ['We tried a first training run on your small file. Now imagine doing it with billions of pages. Who could check every word the model guesses?'],
   idea: ['Imagine cutting a page into strips for a class. Each pupil needs a question and you need an answer key. All you have is the original page.'],
-  picture: [['A page', 'The cat is purring.'], ['A pupil guesses', 'The cat is *barking*.'], ['Your job', 'Make as many different questions from that page as you can.']],
+  picture: [['A page', 'The Moon orbits Earth.'], ['A pupil guesses', 'The Moon orbits *Mars*.'], ['Your job', 'Make as many different questions from that page as you can.']],
   task: 'Make practice questions from an ordinary sentence, then see what a model learns from a library of them.',
   done: 'You made your own next-word examples and tested what more training changed on fresh text.',
   short: 'During pretraining each piece after the first gives the answer to a prediction. Step by step, scattered guesses turn into language.',

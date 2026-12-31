@@ -124,7 +124,7 @@ function pointer(session) {
   return book.rounds.includes(round) ? round : null;
 }
 // The first round in these exercises supplies the example that the reader tests next.
-const firstPractice = id => id === 'dog' || id === 'animals';
+const firstPractice = id => id === 'dog' || id === 'animals' || id === 'banks';
 function sessionReport(view, round, recipe) {
   if (stage) return '';
   const slug = open.slug;
@@ -223,6 +223,7 @@ function forget(erase) {
   for (const slug of ['loss','descent','backpropagation']) {
     if ((slug==='loss' || visits.get(slug)?.state.dog) && !book.rounds.some(r=>r.slug===slug && r.recipe.id==='dog')) visits.delete(slug);
   }
+  if (visits.has('attention') && !book.rounds.some(r=>r.recipe.id==='banks')) visits.delete('attention');
   if (visits.get('exam')?.state.warmed && !book.rounds.some(r=>r.slug==='exam' && r.recipe.id==='animals')) visits.delete('exam');
   if (!erase) return;
   forgetModelCells();
@@ -265,7 +266,7 @@ function drawActivity() {
   if (open.play.usesModel && !stage) {
     const current = pointer(visit());
     const result = current && !firstPractice(current.recipe.id);
-    data.model = snapshot(result ? current.before : book.model);
+    data.model = snapshot(result ? current.before : current?.recipe.id==='banks' ? current.after : book.model);
     data.after = result ? snapshot(current.after) : undefined;
   }
   const view = open.play.draw(state, data);
@@ -338,15 +339,17 @@ function act(name, value, which, { quiet, again } = {}) {
     const inputs = {...now.inputs.get(previous)};
     if (open.slug==='reading' && previous.own) inputs.own=previous.own;
     now.inputs.set(next,inputs);
-    if (open.slug==='model' && now.rounds.has(previous)) now.rounds.set(next,now.rounds.get(previous));
+    if (['model','attention'].includes(open.slug) && now.rounds.has(previous)) now.rounds.set(next,now.rounds.get(previous));
     saveQuiz(now);
   };
-  if (!stage && (open.slug==='model' || (['loss','descent','backpropagation'].includes(open.slug) && name==='practise') || (open.slug==='exam' && name==='prime'))) {
+  if (!stage && (open.slug==='model' || (['loss','descent','backpropagation','attention'].includes(open.slug) && name==='practise') || (open.slug==='exam' && name==='prime'))) {
     const recipe=exerciseRecipe(book.model,name,next);
     if(recipe) {trainExercise(recipe,commit);return;}
   }
   commit();
   drawActivity();
+  // The practice round starts the comparison. Show its report only once the learner finishes it.
+  if (!stage && open.slug==='attention' && next.claim==='test' && pointer(now)) showModel(book.rounds.indexOf(pointer(now)));
   if (!quiet) say(open.play.tell(next, data));
 }
 

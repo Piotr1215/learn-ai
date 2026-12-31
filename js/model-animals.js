@@ -23,11 +23,11 @@ export function animalRecipe(slug,model,selection) {
     return { ...animalRecipe('loss'), id:slug, onlySay:test.index, rate:0.5 };
   }
   if (slug === 'dog') return {
-    id:slug, method:'gradient', cards:[{words:['the','dog','is','barking'],from:3}],
+    id:slug, method:'gradient', reviewLater:true, cards:[{words:['the','dog','is','barking'],from:3}],
     initialWords:[...words], probes:[{text:'The dog is',target:'barking'}], steps:50, rate:0.03
   };
   if (slug === 'loss' || slug === 'backpropagation') return {
-    id: slug, method: 'gradient', cards: [cat()],
+    id: slug, method: 'gradient', reviewLater: true, cards: [cat()],
     initialWords: [...words], probes: [catProbe()], steps: 1, rate: 0.01
   };
   return null;

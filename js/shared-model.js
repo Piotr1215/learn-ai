@@ -114,8 +114,8 @@ export function prepare(model, { cards, probes = [], words = [], labels = {}, in
   for (const [word, name] of Object.entries(labels)) if (!Object.hasOwn(m.labels, word)) m.labels[word] = name;
   return m;
 }
-// What it practises again in later lessons. A plain correction happens once, so it isn't practised again. A lesson takes the place of its own earlier version and of the ones it replaces.
-export const remember = (learned, { id, cards, replaces = [], method }) => (method === 'gradient' ? learned : [...learned.filter((x) => x.id !== id && !replaces.includes(x.id)), { id, cards }]);
+// What it practises again in later lessons. Only explicit practice examples from a gradient lesson enter the later mix. Older saved rounds stay as they were. A lesson takes the place of its own earlier version and of the ones it replaces.
+export const remember = (learned, { id, cards, replaces = [], method, reviewLater }) => (method === 'gradient' && reviewLater !== true ? learned : [...learned.filter((x) => x.id !== id && !replaces.includes(x.id)), { id, cards }]);
 
 // An older line counts once, however often it stood in its file. Otherwise forty copies of one page would crowd out all the rest.
 const distinct = (list) => [...new Map(list.map((x) => [JSON.stringify(x), x])).values()];
@@ -130,7 +130,7 @@ export function teachSteps(model, input) {
   if (method !== undefined && (method !== 'gradient' || adapter)) throw new Error('There is no such way to train.');
   const restricted = Object.hasOwn(input, 'onlySay');
   if (restricted && (method !== 'gradient' || !Number.isSafeInteger(onlySay) || onlySay < 0)) throw new Error('Invalid output weight.');
-  const recipe = { id, cards, probes, words, labels, replaces, method, initialWords }, before = prepare(model, recipe), m = clone(before);
+  const recipe = { id, cards, probes, words, labels, replaces, method, initialWords, reviewLater: input.reviewLater }, before = prepare(model, recipe), m = clone(before);
   if (restricted && onlySay >= before.weights.say.length) throw new Error('Invalid output weight.');
   const fresh = cards.flatMap(cut), learned = remember(model.learned, recipe), again = distinct(learned.slice(0, -1).flatMap((x) => x.cards.flatMap(cut)));
   const next = () => { const deck = again.length && m.roll() < rehearse ? again : fresh; return deck[Math.floor(m.roll() * deck.length)]; };

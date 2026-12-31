@@ -126,8 +126,8 @@ export const transformer = {
   where: ['Your network can handle “not broken” now. Here are two messages with exactly the same words. One customer needs a mug, the other one a lid.'],
   idea: ['Think of how you read a long sentence. When you reach “it” or “broken”, your eyes jump back to the thing it’s about.'],
   picture: [['Words', 'broken · lid · mug · whole'], ['The question', 'What is broken?'], ['The way out', 'Look back from “broken”.']],
-  task: 'Test your network on two messages with the same words. Then find out what you do when you read them.',
-  done: 'You found a message that a plain network can’t read, and the look back that solves it.',
+  task: 'Test your network on two messages with the same words. Then train a small transformer and change the order of the words.',
+  done: 'You found a shortcut the transformer learned and changed its practice examples to fix it.',
   short: 'A transformer is a neural network that learns how to use information from other tokens. In a model that writes from left to right, each token can look back at the earlier ones.',
   happened: [
     '## The same words',
@@ -136,7 +136,7 @@ export const transformer = {
     'Many earlier networks did know the order. They read one word at a time and carried a summary along, so ==each word had to wait for the one before==. Some could already look back at single words, which is called attention.',
     '## Looking back',
     'A transformer is built around that looking back. Each word can use any word before it that still fits into the model’s view. ==In training, all the words can be worked on at the same time==, so it can learn from far more text. When it writes, it still adds one piece after another. Attention gets its own lesson later.',
-    'You made the link from “broken” to “lid” by hand. A transformer learns with its weights which words to look at.',
+    'You linked “broken” to “lid” by hand. We then trained two small transformers from the same starting numbers. Both got 200 training steps. One practised ten messages, the other saw each message in both orders. We left the mug and lid pair out of both sets. ==The first model kept looking at the second word. The second model could find the broken item in either position in our test.==',
     '## When a rule is better',
     table(['The way', 'Good for'], ['A written rule', 'Jobs you can spell out, such as adding up an invoice'], ['Machine learning', 'Jobs you can show with examples, such as sorting spam'], ['Deep learning', 'Jobs where clues only make sense together, such as photos'], ['A transformer', 'Text, where words refer to each other']),
     'The newer way doesn’t replace the older one everywhere. ==If you can write the rule down, a rule is cheaper and easier to check.==',
@@ -153,5 +153,5 @@ export const transformer = {
       { say: '“Ben paid Ella” and “Ben paid”.', why: 'The second list is a word shorter.' },
     ],
   },
-  words: [['Transformer', 'A neural network in which every word can look back at the words before it.']],
+  words: [['Transformer', 'A neural network that learns how each token can use information from other tokens. In our model, it can look back at earlier ones.']],
 };

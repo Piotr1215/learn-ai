@@ -67,7 +67,7 @@ function open(s, item) {
     board: early + `<p>If a later look does your second step, where does it land from “${escape(shown[last])}”?</p><div class="row">${choices('aim', target)}</div>`,
     hint: 'Qwen3 0.6B, layer 3, head 7',
     head: 'This one checks who came before.',
-    copy: `<p>In a layer, several <b>attention heads</b> gather clues at the same time. Each makes its own mix, like the lanterns. The arrow shows the strongest source. From “${escape(item.answer)}”, this one goes mostly to the word before it, like the note on your card.</p><p>Now predict the other one.</p>`,
+    copy: `<p>In a layer, several <b>attention heads</b> gather clues at the same time. Each makes its own mix, with its own shares. The arrow shows the strongest source. From “${escape(item.answer)}”, this one goes mostly to the word before it, like the note on your card.</p><p>Now predict the other one.</p>`,
   };
   const hit = Number(s.aim) === place;
   return {

@@ -3,25 +3,26 @@
 import { encode } from './shared-model.js';
 import { best, question as asked } from './play/feedback.js';
 import { trip } from './play/check.js';
+import { pages } from './play/library.js';
 
 export const laterNeeds = { reading: [], scale: [], replies: ['voices'], preference: [], practice: ['tram'], lora: ['inbox'] };
 const pick = (options, choice, first = options[0].id) => (options.some((x) => x.id === choice) ? choice : options.some((x) => x.id === first) ? first : options[0].id);
 // The question is read, and only the answer counts.
 const reply = (question, answer) => { const words = encode(question); return { words: [...words, ...encode(answer)], from: words.length }; };
 
-// 22. One page is question and answer key at once.
-const pages = { purring: 'The cat is purring.', barking: 'The cat is barking.' };
+// One page is question and answer key at once: the page the reader cut up, or a sentence they typed. It stays clear of the cat and the dog.
+// The next lessons need a model that hasn't read “The cat is purring” yet.
 function reading({ choice, state }) {
-  const own = encode(state?.own ?? ''), last = own.findLastIndex((x) => /[\p{L}\d]/u.test(x)), typed = last > 0;
-  const options = [...(typed ? [{ id: 'own', label: 'Your own sentence' }] : []), { id: 'purring', label: '“The cat is purring.”' }, { id: 'barking', label: '“The cat is barking.”' }];
-  const id = pick(options, choice, typed ? 'own' : state?.truth), words = id === 'own' ? own : encode(pages[id]), at = id === 'own' ? last : 3;
+  const last = (words) => words.findLastIndex((x) => /[\p{L}\d]/u.test(x)), typed = last(encode(state?.own ?? '')) > 0;
+  const options = [...(typed ? [{ id: 'own', label: 'Your own sentence' }] : []), ...Object.entries(pages).map(([id, text]) => ({ id, label: `“${text}”` }))];
+  const id = pick(options, choice), example = id === 'own' ? state.own.trim() : pages[id], words = encode(example), at = last(words);
   return { question: 'Who tells a model what the right answer is?', lead: 'Pick a page and let your model read it. Then see how it finishes the same line.',
-    example: id === 'own' ? state.own.trim() : pages[id], options, selectedOption: id, action: 'Let it read this page',
+    example, options, selectedOption: id, action: 'Let it read this page',
     recipe: { id: 'reading', cards: [words], steps: 120, rehearse: 0.4, probes: [{ text: words.slice(0, at).join(' '), target: words[at] }] },
     why: 'The page was the question and the answer key, and nobody checked whether it is true.' };
 }
 
-// 23. The same number of steps, with two notes or with ten. The two old notes say nothing about a coat or a key.
+// The same number of steps, with two notes or with ten. The two old notes say nothing about a coat or a key.
 const places = { mug: 'shelf', lamp: 'table', coat: 'hook', key: 'nail' }, note = (colour, thing) => ['the', colour, thing, 'goes', 'on', 'the', places[thing]];
 const two = [note('red', 'mug'), note('blue', 'lamp')], more = ['green', 'white'].flatMap((colour) => Object.keys(places).map((thing) => note(colour, thing))), never = [note('red', 'coat'), note('blue', 'key')];
 function scale({ choice, state }) {
@@ -32,7 +33,7 @@ function scale({ choice, state }) {
     why: 'The two old notes never mention a coat or a key. The eight new notes do, in other colours. Both choices take the same number of training steps.' };
 }
 
-// 25. The way of answering comes from the replies.
+// The way of answering comes from the replies.
 function replies({ choice, state, data }) {
   const options = [{ id: '0', label: 'Say it plainly' }, { id: '1', label: 'Make it grand' }], id = pick(options, choice, state?.ways?.[0]), ways = [id, ...(state?.ways ?? '').slice(1)];
   const pairs = ways.map((way, kind) => data.voices.examples[kind][Number(way)]), [question, answer] = pairs[0][0];
@@ -72,7 +73,8 @@ function lora({ choice, state, data }) {
   const ask = (i) => `${data.inbox.messages[i].text} Queue:`, answer = (kind) => (kind === id ? 'first' : 'later');
   return { question: 'Can you change one habit without changing the whole model?', lead: 'Choose which message goes first. Only a small add-on is trained, and you can take it off again.',
     example: `${ask(MAIL[0][0])} ${answer('mine')}`, options, selectedOption: id, action: 'Train the add-on',
-    recipe: { id: 'lora', adapter: 3, rate: 0.03, cards: MAIL.map(([i, kind]) => reply(ask(i), answer(kind))), steps: 300, rehearse: 0.4, probes: MAIL.map(([i, kind]) => ({ text: ask(i), target: answer(kind) })) },
+    // The add-on affects every prediction while active. Revisit older lines to keep queue words out of other replies.
+    recipe: { id: 'lora', adapter: 3, rate: 0.03, cards: MAIL.map(([i, kind]) => reply(ask(i), answer(kind))), steps: 300, rehearse: 0.7, probes: MAIL.map(([i, kind]) => ({ text: ask(i), target: answer(kind) })) },
     why: 'Only the add-on was trained, so without it your model is exactly what it was before.' };
 }
 

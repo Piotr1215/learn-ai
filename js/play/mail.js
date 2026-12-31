@@ -3,6 +3,7 @@
 import { inside } from '../diagram.js';
 import { escape } from '../html.js';
 import { choice, dice, go, look } from '../kit.js';
+import { ask, encode, prepare, start, teach } from '../shared-model.js';
 
 const words = text => text.toLowerCase().match(/[\p{L}’]+/gu) ?? [];
 // 1 means that the customer needs a new mug.
@@ -202,47 +203,124 @@ layer.tell = tell(layer);
 // What the network gets: the words, without their places.
 const bag = text => [...new Set(words(text))].sort().join(' · ');
 const things = ['mug', 'lid'], broken = i => things[i];
+
+// The third step: a transformer of the same kind as the reader's own finds the link itself. It is a separate copy that lives in this
+// lesson only. It starts from nothing, and no weight of the reader's model takes part. The mug and the lid never meet in its practice.
+const goods = ['mug', 'lid', 'cup', 'pot'];
+const straight = (hurt, fine) => `the ${hurt} broke , not the ${fine} . send a`, turned = (hurt, fine) => `not the ${fine} , the ${hurt} broke . send a`;
+export const unseen = [['mug', 'lid'], ['lid', 'mug']];
+export const practice = goods.flatMap(x => goods.filter(y => y !== x).map(y => [x, y])).filter(([x, y]) => !unseen.some(([a, b]) => a === x && b === y));
+const course = orders => ({ id: 'broke', steps: 200, rate: 0.01, words: goods,
+  cards: orders.flatMap(order => practice.map(([x, y]) => { const seen = encode(order(x, y)); return { words: [...seen, x], from: seen.length }; })) });
+// 0: before training, 1: trained on ten messages, 2: trained again from the start on the same ten and the ten turned around.
+const copies = [once(() => prepare(start(), course([straight]))), once(() => teach(start(), course([straight])).model), once(() => teach(start(), course([straight, turned])).model)];
+// What the copy writes for one message. `blocked` cuts one link of the last word, for this message only. The weights stay as they are.
+export function writes(copy, i, { around = false, blocked = -1 } = {}) {
+  const text = (around ? turned : straight)(...unseen[i]), seen = encode(text), last = seen.length - 1;
+  const r = ask(copies[copy](), text, { cut: (from, to) => from === last && to === blocked });
+  return { seen, word: r.word, looks: r.looks.at(-1) };
+}
+const tidy = (i, around) => (around ? `Not the ${unseen[i][1]}, the ${unseen[i][0]} broke.` : `The ${unseen[i][0]} broke, not the ${unseen[i][1]}.`) + ' Send a …';
+// Keep the full sentence in view while the new order changes where “a” looks.
+function peek({ seen, looks }) {
+  const strongest = looks.indexOf(Math.max(...looks));
+  return `<ul class="peek">${seen.map((word, i) => {
+    const name = i ? escape(word) : escape(word[0].toUpperCase() + word.slice(1));
+    if (!/\p{L}/u.test(word)) return `<li class="sign">${name}</li>`;
+    const hint = i===strongest ? '<span class="sr">, most attention</span>' : '';
+    return `<li${i===seen.length-1 ? ' class="end"' : ''}><b>${name}</b>${hint}<i aria-hidden="true" style="--look:${Math.round(100 * looks[i])}%"></i></li>`;
+  }).join('')}</ul><p class="sub">The bars show how much “a” takes from each word. It takes most from <b>${escape(seen[strongest])}</b>.</p>`;
+}
+// What went in, which weights read it, and what came out. The part that changed since the row above is marked.
+const trail = rows => `<table class="trail"><thead><tr><th scope="col">Message</th><th scope="col">Weights</th><th scope="col">It writes</th></tr></thead><tbody>${rows.map((row, i) =>
+  `<tr>${row.map((cell, k) => `<td>${i && k < 2 && cell !== rows[i - 1][k] ? `<mark>${cell}</mark>` : k === 2 ? `<b>${cell}</b>` : cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const quoted = word => `“${escape(word)}”`;
+
+function train(s, common) {
+  const hint = 'A separate tiny transformer · your own model stays as it is';
+  if (!s.copy) {
+    const examples=practice.map(([x, y])=>`<li>The ${x} broke, not the ${y}. Send a <b>${x}</b></li>`);
+    return { ...common, hint,
+      goal: 'Read the examples. Train a fresh transformer and test it on a pair we left out.',
+      board: look(trail([[tidy(0), 'Before training', quoted(writes(0, 0).word)]]) +
+        `<p>Two of the ten practice messages</p><ul class="drill">${examples[0]}${examples.at(-1)}</ul>
+        <details><summary><b>See the other eight</b></summary><ul class="drill">${examples.slice(1,-1).join('')}</ul></details>`) +
+        go('train', 'ten', 'Train on ten messages'),
+      head: 'Can it learn where to look?',
+      copy: '<p>Each example ends with the item to send. Nobody marks which word to look at. We’ve kept every message that pairs a mug with a lid out of training.</p>' };
+  }
+  if (!s.around) {
+    const i=s.other ? 1 : 0;
+    const rows = s.other ? [[tidy(0), 'After training', quoted(writes(1, 0).word)], [tidy(1), 'After training', quoted(writes(1, 1).word)]] :
+      [[tidy(0), 'Before training', quoted(writes(0, 0).word)], [tidy(0), 'After training', quoted(writes(1, 0).word)]];
+    return { ...common, hint,
+      goal: s.other ? 'Keep the lid broken. Change the order of the words and see if it still sends a lid.' : 'Swap the mug and the lid. What will the same model send?',
+      board: look(trail(rows)+peek(writes(1,i))) + (s.other ? go('around', 'yes', 'Try “Not the mug, the lid broke”') : go('send', '1', 'Swap the mug and lid')),
+      head: s.other ? 'It sends a lid with the same weights.' : 'Training changed the answer.',
+      copy: s.other ? '<p>It got both right. But in all ten practice messages, the broken thing came second. What if it just learned to look at the second word?</p>' :
+        '<p>The model now sends a mug. To write the next word, it can use earlier words in the message. Here it looks back from “a” to “mug”.</p>' };
+  }
+  const done = s.copy === 2, wrong = writes(1, 1, { around: true }), now = done ? writes(2, 1, { around: true }) : wrong;
+  const rows = done ? [[tidy(1,true), 'One order', quoted(wrong.word)], [tidy(1,true), 'Both orders', quoted(now.word)]] :
+    [[tidy(1), 'One order', quoted(writes(1,1).word)], [tidy(1,true), 'One order', quoted(wrong.word)]];
+  return { ...common, done, hint,
+    goal: done ? 'Compare which word gets the longest bar with the item the model sends.' : 'Train from the same start, this time with every example written both ways.',
+    board: look(trail(rows)+peek(now)) + (done ? '' : go('train', 'both', 'Train on both word orders')),
+    head: done ? 'Now it finds the lid in either position.' : `The lid still broke. It sends a ${escape(wrong.word)}.`,
+    copy: done ? '<p>A <b>transformer</b> learns which other words to use for a prediction. With both orders in its examples, it can use the word “lid” even when it comes later.</p><p>We tested the same message both times. Training changed where the model looked.</p>' :
+      '<p>It still looks most at the second word. Now that word is “the”. The shortcut worked for every example it saw. Can different practice help it find the broken thing?</p>' };
+}
 const link = (text, thing) => text.replace('broken', '<mark>broken</mark>').replace(new RegExp(`(${thing})`), '<mark>$1</mark>');
 export const transformer = {
   puzzle: [
     { commit: ['same'], reveals: [{ text: 'It can’t tell them apart', invented: true }] },
-    { commit: ['link'], reveals: [{ text: 'You looked back from “broken”', invented: true }] },
+    { commit: ['link'], reveals: [{ text: 'You found both links', invented: true }] },
+    { commit: ['around'], reveals: [{ text: 'The lid still broke.', invented: true }] },
   ],
-  start: () => ({ at: 0, same: '', links: ['', ''] }),
+  start: () => ({ at: 0, same: '', links: ['', ''], copy: 0, other: false, around: false }),
   act(s, name, value) {
     if (s.at === 0) {
       if (name === 'same' && !s.same && ['yes', 'no'].includes(value)) return { ...s, same: value };
       if (name === 'step' && value === '1' && s.same) return { ...s, at: 1 };
     }
-    const [i, thing] = value.split(':');
+    if (s.at === 1 && name === 'step' && value === '2' && s.links.every((thing, i) => thing === broken(i))) return { ...s, at: 2 };
+    if (s.at === 2) {
+      if (name === 'train' && value === 'ten' && !s.copy) return { ...s, copy: 1 };
+      if (name === 'train' && value === 'both' && s.copy === 1 && s.around) return { ...s, copy: 2 };
+      if (name === 'send' && value === '1' && s.copy === 1 && !s.other) return { ...s, other: true };
+      if (name === 'around' && value === 'yes' && s.other && !s.around) return { ...s, around: true };
+      return s;
+    }
+    const [i, thing] = String(value ?? '').split(':');
     if (s.at === 1 && name === 'link' && things.includes(thing) && ['0', '1'].includes(i) && s.links[i] !== broken(i) && s.links[i] !== thing) return { ...s, links: s.links.with(i, thing) };
     return s;
   },
   draw(s) {
-    const path = ['The same words', 'Look back'], common = { path, at: s.at, actions: '', done: false };
+    const path = ['The same words', 'Look back', 'Test a transformer'], common = { path, at: s.at, actions: '', done: false };
+    if (s.at === 2) return train(s, common);
     if (s.at === 0) {
       const answers = twins.map(network().offers);
       return { ...common,
-        goal: s.same ? 'Compare what the network gets from the two messages.' : 'One customer needs a mug, the other one a lid. Guess whether your network can tell.',
+        goal: s.same ? 'Compare what the network gets from the two messages.' : 'Compare the two messages. Can a network that sees only the list of words tell them apart?',
         board: s.same ? look(twins.map((text, i) => `<div class="twin"><p class="mail-line">${text}</p><p>The network gets: ${bag(text)}</p><p>It answers: <b>${send(answers[i])}</b></p></div>`).join('')) + go('step', '1', 'Find out what is missing') :
           list(twins.map(text => [text, '<i>…</i>'])) + `<p>Will your network give them different answers?</p><div class="row">${choice('same', 'no', 'Yes, different ones')}${choice('same', 'yes', 'No, the same one')}</div>`,
-        hint: 'Your network from the last lesson', head: s.same ? 'It can’t tell them apart.' : 'Two customers, two different problems.',
+        hint: 'Your network from the last lesson', head: s.same ? 'It can’t tell them apart.' : 'Same words. Which item broke?',
         copy: s.same ? `<p>${s.same === 'yes' ? 'You expected that. ' : ''}Both messages have the same words in a different order. The network only gets the words, so for it they are the same message.</p>` :
           '<p>Read both messages. You see at once what broke in each of them.</p>',
       };
     }
-    const right = s.links.map((thing, i) => thing === broken(i)), done = right.every(Boolean), wrong = s.links.findIndex((thing, i) => thing && !right[i]);
+    const right = s.links.map((thing, i) => thing === broken(i)), linked = right.every(Boolean), wrong = s.links.findIndex((thing, i) => thing && !right[i]);
     const row = (text, i) => `<div class="twin"><p class="mail-line">${right[i] ? link(text, broken(i)) : text.replace('broken', '<mark>broken</mark>')}</p>` +
       (right[i] ? `<p>broken → ${broken(i)}. <b>${broken(i) === 'mug' ? 'New mug' : 'New lid'}</b></p>` :
         `<div class="row">${choice('link', `${i}:mug`, 'The mug', { on: s.links[i] === 'mug' })}${choice('link', `${i}:lid`, 'The lid', { on: s.links[i] === 'lid' })}</div>`) + '</div>';
-    return { ...common, done,
-      goal: done ? 'Read the boxes from the outside in. Each one solves a problem that you met.' : 'Start at “broken” in each message and pick the thing it belongs to.',
-      board: look(twins.map(row).join('')) + (done ? inside(
+    return { ...common,
+      goal: linked ? 'Read the boxes from the outside in. Each one solves a problem that you met.' : 'Start at “broken” in each message and pick the thing it belongs to.',
+      board: look(twins.map(row).join('')) + (linked ? inside(
         ['Machine learning', 'Learns from examples, so nobody has to write every rule.'],
         ['Deep learning', 'Has layers of neurons, so words can count together.'],
-        ['Transformer', 'Every word can use words from other places, so “broken” finds its “lid”.']) : ''),
-      hint: done ? 'You drew these links by hand' : 'You do what the network can’t', head: done ? 'You looked back from “broken”.' : wrong >= 0 ? `The ${s.links[wrong]} is whole here.` : 'What is broken here?',
-      copy: done ? '<p>Now the two messages get different answers. The words are the same. What changed is that “broken” knows which thing it belongs to.</p><p>You made these links yourself. A <b>transformer</b> is a neural network that learns from examples which earlier words to use. The model you train in this course is a small transformer. The big ones behind most chats have many more layers.</p>' :
+        ['Transformer', 'Learns how words in different positions can help each other.']) + go('step', '2', 'Try a transformer') : ''),
+      hint: linked ? 'You drew these links by hand' : 'You do what the network can’t', head: linked ? 'You found both links.' : wrong >= 0 ? `The ${s.links[wrong]} is whole here.` : 'What is broken here?',
+      copy: linked ? '<p>You linked “broken” to the right object each time. That’s the information the word list lost.</p><p>A <b>transformer</b> can learn from examples which earlier words to use. Let’s see whether it can do that without you drawing the links.</p>' :
         wrong >= 0 ? '<p>Go back from “broken”. Which thing comes just before it?</p>' : '<p>You don’t just collect the words. When you get to “broken”, you look back for the thing it describes.</p>',
     };
   },

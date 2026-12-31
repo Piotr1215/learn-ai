@@ -240,19 +240,26 @@ details p{padding-bottom:.8em}
   .lane:not(.tall) .return:after{left:calc(1px - .4em);top:-.35em;width:.8em;height:.6em;clip-path:polygon(50% 0,100% 100%,0 100%)}
 }
 
-/* Earlier tokens supply the slides. A cue changes how much light each contributes. */
-.lantern-theatre{background:#193542;color:#fff4d8;border:2px solid #142F36;padding:.6em;border-radius:.72em;line-height:1.28}
-.lantern-theatre svg{display:block;width:100%}
-.lamp-names{display:flex;justify-content:space-between;text-align:center;align-items:center}
-.lamp-names b{width:24%;font:700 1.08em Georgia,serif;background:#fff2ce;color:#19313b;border-radius:.24em;padding:.14em .1em}
-.lamp-names .lit{background:#ffbf48;box-shadow:0 0 .58em #ffbf48b3}
-.lantern-theatre .lamp-slide{font:700 25px Georgia,serif;fill:#142f36}
-.lantern-theatre p{font-size:var(--sm);text-align:center}
-@media(max-width:520px){.lamp-names b{font-size:1em;width:30%}.lantern-theatre{padding:.4em}.lantern-theatre .lamp-slide{font-size:29px}}
+/* Two sentences with the same last word: its numbers, what it takes from each earlier word, and the links that can be cut. */
+.look-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:.7em 1.4em}
+.look-pair .wr-rows{margin-top:.5em;grid-template-columns:1fr;gap:.15em}
+.look-pair .wr-rows b{font-size:var(--sm)}
+.look-pair .wr-rows i{height:1.1em}
+.look-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.look-table :is(th,td){text-align:left;padding:.28em .7em .28em 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.look-table .chance-bar{display:block;width:100%}
+.look-table thead th{font-size:var(--sm);color:var(--muted);vertical-align:bottom}
+.look-table mark{background:var(--gold);color:var(--ink);padding:0 .25em;border-radius:.2em}
+.look-words{display:flex;flex-wrap:wrap;gap:.6em .4em}
+.look-words>div{display:grid;gap:.25em;flex:1 1 3.6em}
+.look-words .choice{min-height:48px;padding:.2em .5em;font:700 1.05em/1.25 var(--serif)}
+.look-words .choice:disabled{opacity:1;color:var(--muted);border-style:dashed;cursor:default}
+.look-words .cut{text-decoration:line-through 3px;border-style:dashed}
+.look-words .chance-bar{height:.6em}
+.look-words .second i{background:var(--blue)}
+.look-key{border-bottom:.25em solid var(--gold)}
+.look-key.second{border-color:var(--blue)}
 @media(prefers-reduced-motion:no-preference){
- .light-ray{transition:fill-opacity .57s}
- .light-image{transition:opacity .66s .14s}
- .lamp-names b{transition:background .28s,box-shadow .3s}
  .page-words .choice{transition:background .22s,color .18s}
  .page-line s{animation:block-source .5s ease-out}
  @keyframes block-source{from{background:var(--marker)}}
@@ -1946,6 +1953,21 @@ main>[role=status]{animation:show-late .01s 2s both}
 .wiring .quiet{stroke:var(--line)}
 .twin+.twin{border-top:1px solid var(--line);margin-top:.8em;padding-top:.8em}
 .twin p+p,.twin p+.row{margin-top:.35em}
+/* The transformer lesson: ten practice messages, what changed from row to row, and the message with its look back. */
+.drill{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5em),1fr));gap:.15em 1.2em;font-size:var(--sm)}
+.drill li{margin:0}
+.trail{width:100%;border-collapse:collapse}
+.trail :is(th,td){text-align:left;vertical-align:top;padding:.45em .6em .45em 0;border-bottom:1px solid var(--line)}
+.trail th{font-size:var(--sm);color:var(--muted)}
+.trail mark{background:var(--gold);color:var(--ink);padding:0 .18em;border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.peek{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.5em .35em;align-items:start;font:700 1.12em/1.35 var(--serif)}
+.peek li{margin:0;display:grid;gap:.3em;justify-items:center;min-width:1.6em}
+.peek b{padding:.5em .2em}
+.peek .sign{min-width:0;padding:.5em 0}
+.trail+.peek{margin-top:1em}
+@media(max-width:480px){.trail{font-size:var(--sm)}.trail :is(th,td){padding-right:.35em;overflow-wrap:anywhere}}
+.peek .end b{background:var(--mint);color:var(--ink);border-radius:.25em;padding-inline:.45em}
+.peek i{width:100%;height:.6em;border-radius:.3em;background:linear-gradient(var(--gold) 0 0) 0/var(--look) 100% no-repeat var(--line)}
 @media(max-width:480px){.tug-row{grid-template-columns:5.2em 1fr;gap:.45em}.tug-says,.tug-head>:last-child{display:none}}
 
 /* The timeline */

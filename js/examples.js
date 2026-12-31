@@ -327,7 +327,7 @@ for word in sorted(rows):
     full: {"title": "Compare two recorded attention rows.", "try": "Change SPOTS to (3, 6) to look back from “ready” and from “shop”.", "dependencies": ["numpy"]},
     title: "One look back",
     try: "Change looks_for to [0, 2]. Which word does it look at now, and what does it take over?",
-    from: "The lanterns in the exercise had a cue, a label and a slide. Here they are `looks_for`, `offers` and `brings`.",
+    from: "In the exercise “of” had a query, and every earlier word had a key and a value. Here they are `looks_for`, `offers` and `brings`.",
     swap: ["looks_for = [2, 0]", "looks_for = [0, 2]"],
     code: `import math
 # Toy numbers: the last "is" looks back at the words before it

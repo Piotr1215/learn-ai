@@ -1,7 +1,7 @@
 // Neuron, network and transformer: what the texts say about the networks is what the networks do.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { first, fresh, layer, network, neuron, pairs, single, sorted, transformer, twins, without } from '../js/play/mail.js';
+import { first, fresh, layer, network, neuron, pairs, practice, single, sorted, transformer, twins, unseen, without, writes } from '../js/play/mail.js';
 
 import { fullRecipe, sheetRecipe } from '../js/model-path.js';
 import { ask, recipes, start, teach } from '../js/shared-model.js';
@@ -49,7 +49,9 @@ test('each lesson ends only after the reader has seen the idea at work', () => {
   assert.equal(layer.draw(run(layer, ...added, ['send', '3'])).done, true);
   const linked = [['same', 'no'], ['step', '1'], ['link', '0:mug'], ['link', '1:mug']];
   assert.match(transformer.draw(run(transformer, ...linked)).head, /The mug is whole here/);
-  assert.equal(transformer.draw(run(transformer, ...linked, ['link', '1:lid'])).done, true);
+  const taught = [...linked, ['link', '1:lid'], ['step', '2'], ['train', 'ten'], ['send', '1'], ['around', 'yes']];
+  assert.equal(transformer.draw(run(transformer, ...taught)).done, false);
+  assert.equal(transformer.draw(run(transformer, ...taught, ['train', 'both'])).done, true);
 });
 
 test('the reader’s own model learns both sets of messages, from every file and from nothing', () => {
@@ -65,4 +67,47 @@ test('the reader’s own model learns both sets of messages, from every file and
     assert.deepEqual(['In the morning I drink', 'When it’s cold I drink'].map((text) => ask(both, text).word), ['drink 1', 'drink 2'], 'it keeps the drinks');
   }
   answers(practise(start(), 'layer'), pairs);
+});
+
+test('a transformer finds the link itself, on a pair that it never practised', () => {
+  assert.equal(practice.length, 10);
+  assert.ok(practice.every((pair) => !unseen.some((held) => [...held].sort().join() === [...pair].sort().join())), 'a mug and a lid never meet in practice');
+  unseen.forEach(([hurt, fine], i) => {
+    assert.ok(!['mug', 'lid'].includes(writes(0, i).word), 'before training the answer makes no sense');
+    const whole = writes(1, i);
+    assert.equal(whole.word, hurt);
+    assert.ok(whole.looks[1] > 0.9);
+    // Only the link to the broken thing carries the answer. Every other word can go.
+    for (let link = 0; link < 9; link++) assert.equal(writes(1, i, { blocked: link }).word, link === 1 ? fine : hurt, whole.seen[link]);
+    assert.equal(writes(1, i).word, hurt, 'a blocked link leaves the weights alone');
+  });
+});
+
+test('another word order fools the copy until it practises that order too', () => {
+  unseen.forEach(([hurt], i) => {
+    const wrong = writes(1, i, { around: true }), better = writes(2, i, { around: true });
+    assert.notEqual(wrong.word, hurt);
+    assert.equal(wrong.looks.indexOf(Math.max(...wrong.looks)), 1, 'it still looks most at the second word');
+    assert.deepEqual([better.word, writes(2, i).word], [hurt, hurt]);
+    assert.equal(better.seen[better.looks.indexOf(Math.max(...better.looks))], hurt);
+  });
+});
+
+test('the third step compares the same message, the same weights and then two training sets', () => {
+  let s = run(transformer, ['same', 'yes'], ['step', '1']);
+  assert.equal(transformer.act(s, 'step', '2'), s, 'first the links by hand');
+  s = run(transformer, ['same', 'yes'], ['step', '1'], ['link', '0:mug'], ['link', '1:lid'], ['step', '2']);
+  for (const [name, value] of [['send', '1'], ['around', 'yes'], ['train', 'both'], ['train', '']]) assert.equal(transformer.act(s, name, value), s, name);
+  s = transformer.act(s, 'train', 'ten');
+  assert.equal(transformer.act(s,'around','yes'),s);
+  assert.match(transformer.draw(s).board,/Before training.*After training/s);
+  s=transformer.act(s,'send','1');
+  assert.match(transformer.draw(s).head,/same weights/);
+  s=transformer.act(s,'around','yes');
+  assert.equal(transformer.draw(s).head,`The lid still broke. It sends a ${writes(1,1,{around:true}).word}.`);
+  assert.match(transformer.draw(s).board,/takes most from <b>the/);
+  s=transformer.act(s,'train','both');
+  assert.match(transformer.draw(s).board,/takes most from <b>lid/);
+  assert.ok(transformer.draw(s).done);
+  assert.ok(!transformer.usesModel, 'the reader’s own model takes no part');
 });

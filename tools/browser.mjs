@@ -152,6 +152,7 @@ async function playAt(browser, width, height, colorScheme) {
       const current = play.usesModel && !stage ? { ...data, model:await readerModel(page) } : null;
       const path = !current ? example : ways[slug] ? along(play,current,ways[slug]) : walk(play,current);
       assert(path.at(-1)?.view.done, `No route through ${slug} from this reader’s model`);
+      let placeTraining;
       for (const [i, { state, view, press: move }] of path.entries()) {
         here = `${slug} screen ${i + 1}${move ? ' before ' + move.join(' ') : ''}`;
         const issues = await page.evaluate(inspect, { first: i === 0, stage });
@@ -173,7 +174,13 @@ async function playAt(browser, width, height, colorScheme) {
         }
         if (move) {
           await press(page, move, touch);
-          if (!stage && ['practise','prime'].includes(move[0]) && ['loss','exam','descent','backpropagation'].includes(slug)) {
+          if (!stage && ['practise','prime'].includes(move[0]) && ['loss','exam','descent','backpropagation','attention'].includes(slug)) {
+            if (slug==='attention') {
+              placeTraining=await page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1'));
+              const last=JSON.parse(placeTraining).at(-1);
+              assert.equal(last.slug,'attention');
+              assert.equal(last.recipe.id,'banks');
+            }
             assert(!await page.locator('.model-section').evaluate(el=>el.open),'An intermediate training stays at the next decision');
             assert(await page.evaluate(()=>document.activeElement.matches('.goal, .task h3') && document.activeElement.getBoundingClientRect().top < innerHeight),'The next step stays in view');
           }
@@ -202,6 +209,11 @@ async function playAt(browser, width, height, colorScheme) {
               }
             }
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
+            if(placeTraining) {
+              assert.equal(await page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1')),placeTraining,'Blocking a link changes no weight');
+              assert(await page.locator('.model-section').evaluate(el=>el.open));
+              assert(await page.locator('.exercise-model .view-model').isVisible());
+            }
             if (slug==='rows') {
               here='change just the embedding in a copy';
               const original=await page.locator('.row-answer mark').innerText();

@@ -270,6 +270,7 @@ export function fullRecipe(slug, { model, state, data, pages, sheet, selected })
   return null;
 }
 export function exerciseRecipe(model, name, next) {
+  if (name==='practise' && next.ready) return needsBanks(model) ? recipes.banks() : null;
   if (name==='prime' && next.warmed) return {...animalRecipe('stride'),id:'animals'};
   if (name==='practise' && (next.at===1 || next.dog)) return animalRecipe('dog');
   // Two examples teach the two visible weights. The language model has to

@@ -3,10 +3,13 @@ import { escape } from '../html.js';
 import { choice, choices, field, go, look, more } from '../kit.js';
 
 const path = ['Find the answers', 'What came first?', 'Which copy to keep'];
-const PAGE = ['The', 'cat', 'is', 'purring', '.'];
+// The reader's own model practises this page too, so the two can't drift apart.
+const PAGE = ['The', 'Moon', 'orbits', 'Earth', '.'];
 export const exercises = (words) => words.slice(1).map((next, i) => [words.slice(0, i + 1), next]);
 const named = (w) => (w === '.' ? 'a full stop' : `“${escape(w)}”`);
 const say = (words) => words.join(' ').replace(/ \./g, '.');
+// The page the reader cuts up, and the same line with a mistake in it.
+export const pages = { cut: say(PAGE), untrue: 'The Moon orbits Mars.' };
 const row = (html) => `<div class="row">${html}</div>`;
 const line = (who, html, tone = '') => `<div class="page-line ${tone}"><b>${who}</b><p>${html}</p></div>`;
 const pairs = (left, right, list) => `<div class="handover"><b>${left}</b><b>${right}</b>${list.map(([a, b]) => `<span>${escape(a)}</span><strong>${escape(b)}</strong>`).join('')}</div>`;
@@ -34,17 +37,17 @@ function find(s) {
     hint: 'One page from the library', head: 'Nobody has marked this page.', copy: '<p>There’s no question on it and no answer key. It’s just a sentence that somebody wrote.</p>' };
   if (!s.truth) return { goal: 'Choose a word or the full stop as the answer. We cut a copy of the page there.',
     board: look(words + (s.cover ? cutAt(s.cover) : '') + (count ? pairs('Your exercises', 'Answer key', s.found.map((i) => [`${say(PAGE.slice(0, i))} …`, PAGE[i] === '.' ? 'a full stop' : PAGE[i]])) : ''))
-      + (ready ? `<p>Another page says “The cat is barking.” Which answer counts there?</p>${row(choices('truth', [['purring', '“purring”'], ['barking', '“barking”'], ['nobody', 'Neither, somebody has to decide']]))}` : ''),
+      + (ready ? `<p>Another page says “${pages.untrue}” Which answer counts there?</p>${row(choices('truth', [['earth', '“Earth”'], ['mars', '“Mars”'], ['nobody', 'Neither, somebody has to decide']]))}` : ''),
     hint: count === 1 ? '1 exercise' : `${count} exercises`,
     head: s.cover === null ? { none: 'Is there really no answer here?', one: 'Find that one first.', more: 'Then find them.' }[s.expect] : s.cover === 0 && !ready ? 'Nothing left to read.' : ready ? 'Four exercises from one sentence.' : `The answer is ${named(PAGE[s.cover])}.`,
-    copy: s.cover === null ? '<p>What could the model read if you chose “purring” as the answer? Build that question, then find the others.</p>' : s.cover === 0 && !ready ? '<p>“The” is first, so there’s nothing before it. This exercise needs some text to read. Try cutting at “cat”.</p>'
+    copy: s.cover === null ? '<p>What could the model read if you chose “Earth” as the answer? Build that question, then find the others.</p>' : s.cover === 0 && !ready ? '<p>“The” is first, so there’s nothing before it. This exercise needs some text to read. Try cutting at “Moon”.</p>'
       : ready ? `<p>${s.expect === 'more' ? 'As you expected.' : `You expected ${s.expect === 'none' ? 'none' : 'one'}.`} Whoever wrote the sentence also wrote the answers, without knowing it. Every word after the first is one, and so is the full stop.</p><p>But does that make them true?</p>`
         : '<p>Both halves come from the same line. The model gets the beginning and guesses. Then the other piece of paper shows whether it was right.</p><p>Take a fresh copy of the page and make another cut.</p>' };
   return { goal: 'Test the same idea on any sentence you like.',
-    board: look(strips('The cat is', 'purring', '.') + strips('The cat is', 'barking', '.', false))
+    board: look(strips('The Moon orbits', 'Earth', '.') + strips('The Moon orbits', 'Mars', '.', false))
       + own(s.own) + go('step', '1', 'Compare real training drafts'),
-    hint: 'Self-supervised learning', head: 'On that page, “barking” is right.',
-    copy: `<p>${s.truth === 'barking' ? 'You used the second page.' : s.truth === 'purring' ? 'You used what you know about cats.' : 'The page already supplies a target.'} Pretraining rewards predicting what comes next, even when the writer got a fact wrong.</p><p>The page supplies an answer at each position. The model predicts, compares and updates its weights.</p>` };
+    hint: 'Self-supervised learning', head: 'On that page, “Mars” is right.',
+    copy: `<p>${s.truth === 'mars' ? 'You used the second page.' : s.truth === 'earth' ? 'You used what you know about the Moon.' : 'The page already supplies a target.'} Pretraining rewards predicting what comes next, even when the writer got a fact wrong.</p><p>The page supplies an answer at each position. The model predicts, compares and updates its weights.</p>` };
 }
 
 // Three recorded drafts from one beginning, in the order in which they are shown.
@@ -100,7 +103,7 @@ export const reading = {
   needs: ['growing'],
   puzzle: [
     { commit: ['expect'], reveals: [{ text: 'Both halves come from the same line', invented: true }] },
-    { commit: ['truth'], reveals: [{ text: 'On that page, “barking” is right', invented: true }] },
+    { commit: ['truth'], reveals: [{ text: 'On that page, “Mars” is right', invented: true }] },
     { commit: ['order'], reveals: [{ text: 'After 50 steps', invented: true }] },
     { commit: ['test'], reveals: [{ text: 'is hardly ever surprised', invented: true }] },
     { commit: ['keep'], reveals: [{ text: 'memorised many of its notes', invented: true }] },
@@ -111,7 +114,7 @@ export const reading = {
     if (s.at === 0) {
       if (act === 'expect' && !s.expect && ['none', 'one', 'more'].includes(value)) return { ...s, expect: value };
       if (act === 'cover' && s.expect && !s.truth && value !== '' && PAGE[n] && n !== s.cover) return { ...s, cover: n, found: n && !s.found.includes(n) ? [...s.found, n].sort() : s.found };
-      if (act === 'truth' && !s.truth && s.found.length === PAGE.length - 1 && ['purring', 'barking', 'nobody'].includes(value)) return { ...s, truth: value, cover: null, found: [] };
+      if (act === 'truth' && !s.truth && s.found.length === PAGE.length - 1 && ['earth', 'mars', 'nobody'].includes(value)) return { ...s, truth: value, cover: null, found: [] };
       if (act === 'own' && s.truth) return { ...s, own:value.slice(0,70) };
       if (act === 'step' && value === '1' && s.truth) return { ...reading.start(), at: 1 };
     } else if (s.at === 1) {
