@@ -52,6 +52,7 @@ Somebody is working on the machine you run on, and heavy checks make its fans lo
 npm run stamp   # after every change in js/ or css/, so that no browser mixes old and new files
 make check      # offline tests, one file at a time. The hooks and CI run them too
 make ship       # every check on GitHub, then publish. About five minutes
+git push -f origin HEAD:refs/heads/pictures/next   # a picture of every screen of one lesson, then: gh run download -n pictures
 npm ci --ignore-scripts  # once for the browser checks, with Chrome installed
 make browser LESSON=next   # play one lesson in Chrome. CI plays all of them
 make python     # after a change in python/ or js/examples.js: every full program, twice

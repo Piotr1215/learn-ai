@@ -1,0 +1,52 @@
+// Play one lesson and save a picture of every screen. GitHub runs this, because a browser is heavy work for a laptop.
+//   node tools/pictures.mjs tools pictures/
+import { existsSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { chromium } from 'playwright-core';
+import { course } from '../js/course.js';
+import { start } from '../js/shared-model.js';
+import { along, recordings } from './teaching.mjs';
+import { walk } from './storyboard.mjs';
+import { ways } from './ways.mjs';
+
+const [slug, folder = 'pictures'] = process.argv.slice(2), root = new URL('..', import.meta.url).pathname;
+const lesson = course.find((l) => l.slug === slug);
+if (!lesson) throw new Error(`There is no lesson called ${slug}`);
+mkdirSync(folder, { recursive: true });
+const { play } = lesson, data = { ...recordings(play.needs ?? []), ...(play.usesModel ? { model: start() } : {}) };
+const path = ways[slug] ? along(play, data, ways[slug]) : walk(play, data);
+const sizes = [[1440, 900, 'dark', ''], [360, 740, 'light', ''], [1920, 1080, 'light', '-stage']];
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  for (const [width, height, colorScheme, view] of sizes) {
+    const page = await (await browser.newContext({ viewport: { width, height }, colorScheme, reducedMotion: 'reduce' })).newPage();
+    await page.route('**/*', (route) => {
+      const { pathname } = new URL(route.request().url()), file = join(root, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+      return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
+    });
+    await page.goto(`http://learn.test/#${slug}${view}`);
+    await page.locator('.stage .task').waitFor();
+    let n = 0;
+    const save = async (part = '.paper') => {
+      await page.evaluate(() => { scrollTo(0, 0); document.querySelector('header').style.position = 'static'; });
+      await page.waitForTimeout(200);
+      await page.locator(part).first().screenshot({ path: join(folder, `${width}-${String(n++).padStart(2, '0')}.png`) });
+    };
+    await save();
+    for (const { press } of path) {
+      if (!press) break;
+      const [act, value, name] = press;
+      await page.locator(`[data-act="${act}"]${value === undefined || value === '' ? '' : `[data-value="${value}"]`}${name ? `[data-name="${name}"]` : ''}`).first().click();
+      await save();
+    }
+    const train = page.locator('[data-go=teach]');
+    if (!view && await train.count()) {
+      await train.click();
+      await page.locator('.model-section[open] .model-answer').waitFor();
+      await save();
+      await save('.model-section');
+    }
+    await page.context().close();
+    console.log(`${slug} ${width}: ${n} pictures`);
+  }
+} finally { await browser.close(); }
