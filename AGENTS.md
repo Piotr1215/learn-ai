@@ -46,11 +46,14 @@ Let movement show a part of the mechanism. Give the same evidence in a still fra
 
 ## Check
 
+Somebody is working on the machine you run on, and heavy checks make its fans loud. Run one light check at a time: a test file, a lesson or `make teaching`. GitHub runs the full set: `make ship` sends the commit there, waits, and moves `main` only when every check passed. Never push to `main` by hand.
+
 ```bash
 npm run stamp   # after every change in js/ or css/, so that no browser mixes old and new files
-make check      # offline tests shared by CI and both hooks
+make check      # offline tests, one file at a time. The hooks and CI run them too
+make ship       # every check on GitHub, then publish. About five minutes
 npm ci --ignore-scripts  # once for the browser checks, with Chrome installed
-make browser    # play the storyboards in Chrome, or set LESSON=next for one lesson
+make browser LESSON=next   # play one lesson in Chrome. CI plays all of them
 make python     # after a change in python/ or js/examples.js: every full program, twice
 make teaching   # what each lesson still gets wrong; LESSON=next for one
 make storyboard LESSON=next   # the lesson as a reader meets it, with leads for a critical read

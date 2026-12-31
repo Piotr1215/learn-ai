@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test",
+    "test": "node --test --test-concurrency=${TEST_JOBS:-1}",
     "teaching": "node tools/teaching.mjs",
     "stamp": "node tools/stamp.mjs"
   },
