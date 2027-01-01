@@ -73,8 +73,20 @@ async function replay() {
   const loop = '[data-training-loop]', saved = await rounds(), phase = n => page.locator(`${loop}[data-phase="${n}"]`).waitFor();
   await press('.exercise-model [data-inside]');
   await phase(0);
+  const picture=async()=>{
+    const boxes=await page.locator(loop).evaluate(root=>{
+      const box=sel=>root.querySelector(sel).getBoundingClientRect();
+      return { header:document.querySelector('header').getBoundingClientRect().bottom,
+        paper:box('.tl-paper').top, dials:box('.tl-faces').bottom, play:box('[data-tl=play]').bottom, bottom:innerHeight };
+    });
+    assert(boxes.paper>=boxes.header && boxes.dials<=boxes.bottom && boxes.play<=boxes.bottom,
+      `Keep the file, the dials and Pause visible together: ${JSON.stringify(boxes)}`);
+  };
+  if(phone) await page.locator(`${loop} [data-tl=play]`).evaluate(el=>el.scrollIntoView({block:'center'}));
   await press(`${loop} [data-tl=play]`);
+  await picture();
   await phase(1);
+  await picture();
   await press(`${loop} [data-tl=play]`);
   for (const update of await page.locator(`${loop} [data-tl=update]`).evaluateAll(all => all.map(b => b.dataset.index))) {
     await press(`${loop} [data-tl=update][data-index="${update}"]`);

@@ -143,7 +143,8 @@ function picture(root,scene,update,phase) {
   part('.tl-guess span').textContent=phase===3?'Previous guess':phase===4?'New guess':'Model’s guess';
   part('.tl-grade small').textContent=checked ? `“${scene.answer}” · ${pct(now.chance)}` : '';
   part('.tl-grade i').textContent=checked ? (now.right?'=':'≠') : '';
-  part('.tl-back span').textContent=phase===1 ? `Many weights help score “${scene.answer}”.` :
+  part('.tl-back span').textContent=phase===0 ? (scene.prompt.length>1?'Other weights combine the rows.':'The model scores each ending.') :
+    phase===1 ? `Many weights help score “${scene.answer}”.` :
     phase===2 ? (hits?'Errors from this batch':'Errors from other predictions') :
     phase===4 ? text.rank : phase===3 ? 'One update for the whole batch' : '';
   part('.tl-tip strong').textContent=text.label;
@@ -178,7 +179,7 @@ export function mountTraining(container,round) {
   function label() {
     play.textContent=playing ? 'Pause' : phase===4 ?
       next() ? `Play update ${next().after.step}` : 'Replay last update' :
-      phase===0 && fraction===0 ? 'Play update' : 'Resume';
+      phase===0 && fraction===0 ? 'Play update' : manual ? 'Play from here' : 'Resume';
   }
   function stop() {
     playing=false;
@@ -237,6 +238,13 @@ export function mountTraining(container,round) {
     if (phase===3 && manual) fraction=.65;
     manual=false;
     label();
+    // A phone can be scrolled all the way down to Play. Bring the covered
+    // word into view once, before the clock starts. Never chase scrolling.
+    const paper=part('.tl-paper').getBoundingClientRect();
+    const top=(document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)+8;
+    if (paper.top<top || part('.tl-faces').getBoundingClientRect().bottom>innerHeight) {
+      window.scrollBy({top:paper.top-top,behavior:'instant'});
+    }
     frame=requestAnimationFrame(tick);
   }
   function tab(name) {

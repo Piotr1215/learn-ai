@@ -22,7 +22,7 @@ export function story(scene, update, phase) {
     case 0:
       return {
         label:first?'Where do weights start?':'What do weights do?',
-        hint:first?'Each dial starts with a small random number. Different starting points help the model learn different patterns.':
+        hint:first?'Each dial starts with a small random number so the model can learn different patterns.':
           'The next guess uses the numbers the model learned in earlier updates.',
         heading:`What do the five dials show?`,
         body:`They show five numbers the model uses to represent “${token}”. Other weights ${rest.length?`combine that row with ${context}`:'use that row'} to score each possible ending.`
@@ -39,7 +39,7 @@ export function story(scene, update, phase) {
           'Arrows show which way would help this batch. The needles stay still.' :
           'This batch gives no direction for these weights. The needles stay still.',
         heading:'Trace the errors back to the weights.',
-        body:`The program works backwards from ${grades} to find which changes would help. ${seen}`
+        body:`The program works backwards from ${grades}. A line can come up more than once. ${seen}`
       };
     case 3:
       return {

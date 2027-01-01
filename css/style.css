@@ -2432,7 +2432,7 @@ main>[role=status]{animation:show-late .01s 2s both}
   .tl-ranks button{margin:0;text-align:center}
   .tl-grade>span{width:30cqi}
   .tl-lesson{gap:.5em;padding:.8em 1em;grid-template-columns:1fr}
-  .tl-controls{justify-content:end}
+  .tl-controls{grid-row:1;justify-content:end}
   .tl-note{min-height:4em}
 }
 @container lesson-loop (max-width:665px){
@@ -2445,17 +2445,19 @@ main>[role=status]{animation:show-late .01s 2s both}
   .tl-line{align-self:center;min-width:auto;flex:none;white-space:nowrap}
   .tl-line i{width:.9em;margin:.5em .15em 0 0;transform:rotate(90deg)}
   .tl-line i:after{right:-.29em}
-  .tl-tip{order:4;display:block;font-size:.94em;padding:.1em 0 .55em;text-align:center}
-  .tl-tip strong{display:inline-block;margin-right:.37em;font-size:1em}
+  .tl-tip{order:4;display:block;font-size:.94em;line-height:1.28;min-height:5.65em;padding:.1em 0 .35em;text-align:center;text-wrap:pretty}
+  .tl-tip strong{display:block;font-size:1em}
   .tl-paper>div{padding:.5em .26em;font-size:.93em}
   .tl-paper small{font-size:.96em}
   .tl-paper strong,.tl-guess strong{font-size:clamp(1.13rem,5.1cqi,1.56rem)}
-  .tl-model{padding:.05em .14em .2em}
+  .tl-model{padding:.05em .06em .2em}
   .tl-model button,.tl-guess span{font-size:.94em}
   .tl-guess{padding:.05em .18em .25em}
   .tl-work{--flow:4.6em}
   .tl-join-text{font-size:.85em;line-height:1.15}
   .tl-faces .tl-dial{min-height:44px}
+  .tl-faces .tl-dial svg{width:128%;max-width:none;justify-self:center;pointer-events:none}
+  .tl-faces .tl-old{stroke:var(--tl-dim);stroke-width:3}
   .tl-grade>span{width:calc(45cqi - 2.15em);font-size:.87em;right:1.6em;line-height:1.15}
   .tl-back{font-size:.95em;min-height:3.3em;height:auto;padding:.45em 0}
   [data-phase="2"] .tl-back{height:3.3em;padding:0}
@@ -2467,7 +2469,8 @@ main>[role=status]{animation:show-late .01s 2s both}
   .tl-phases button{font-size:clamp(.83rem,3.8cqi,1rem);padding:0}
   .tl-foot,.tl-heading{text-align:center;justify-content:center}
   .tl-foot{gap:.12em}
-  .tl-lesson{padding:.68em}
+  .tl-track{padding-block:.05em}
+  .tl-lesson{padding:.46em .68em .68em}
   .tl-controls{justify-content:space-between;gap:.22em}
   .tl-controls button{white-space:nowrap}
   .tl-controls .primary{padding-inline:.6em;min-width:0;white-space:normal}
