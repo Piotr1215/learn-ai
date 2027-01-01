@@ -87,6 +87,12 @@ async function replay() {
   await picture();
   await phase(1);
   await picture();
+  if (phone) {
+    // When the browser toolbar eats into the screen, keep Pause in reach.
+    await page.setViewportSize({ width: viewport.width, height: 640 });
+    await picture();
+    await page.setViewportSize(viewport);
+  }
   await press(`${loop} [data-tl=play]`);
   for (const update of await page.locator(`${loop} [data-tl=update]`).evaluateAll(all => all.map(b => b.dataset.index))) {
     await press(`${loop} [data-tl=update][data-index="${update}"]`);
