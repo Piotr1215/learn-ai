@@ -49,7 +49,7 @@ test('our first job is to make the training file. One crawl visits linked source
 test('each choice leaves the decision, the passage and its reason on screen with a way to undo it', () => {
   let s = run(library.start(), 'fetch finish sample');
   assert.match(draw(s).goal, /Keep facts.*Discard sales pitches, private details/);
-  assert.match(draw(s).copy, /training run/);
+  assert.match(draw(s).copy, /copies it to pages with similar words.*menu.*removed later/);
   const reasons = ['leak','sales pitch','final takes place','home address','list of links','opening time'];
   for (const [i, id] of web.sample.entries()) {
     const page = web.pages.find(p => p.id === id);

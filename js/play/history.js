@@ -12,7 +12,7 @@ const button = (act, value, on, words, tone = '') => `<button type="button" clas
 const left = s => turning.filter(i => !s.solved.includes(i));
 
 const line = s => `<div class="timeline" role="group" aria-label="Years">${stops.map((stop, i) =>
-  button('date', i, s.date === i, `<b>${escape(stop.year)}${s.solved.includes(i) ? ' ✓<span class="sr"> answered</span>' : ''}</b><span>${escape(stop.turn ?? stop.name)}</span>`, stop.turn ? 'milestone' : '')).join('')}</div>`;
+  button('date', i, s.date === i, `<b>${stop.turn ? '<span aria-hidden="true">★ </span><span class="sr">Turning point </span>' : ''}${escape(stop.year)}${s.solved.includes(i) ? ' ✓<span class="sr"> answered</span>' : ''}</b><span>${escape(stop.turn ?? stop.name)}</span>`, stop.turn ? 'milestone' : '')).join('')}</div>`;
 
 export const history = {
   puzzle: { commit: ['pick'], reveals: [{ text: 'None of your words has a rule', invented: true }] },
@@ -29,16 +29,16 @@ export const history = {
     const stop = stops[s.date], pick = s.picks[s.date], option = stop.options[pick], yes = pick === right(s.date);
     const result = option && (stop.results?.[pick] ?? (yes ? stop.result : null));
     const open = left(s), next = open.find(i => i > s.date) ?? open[0], done = !open.length;
-    const card = slip(`${escape(stop.year)} · ${escape(stop.name)}`,
+    const card = slip(escape(stop.year),
       `<p>${escape(stop.gain)}</p>${example(result || stop.job)}<p id="history-ask"><b>${escape(stop.ask)}</b></p>` +
       `<div class="history-options" role="group" aria-labelledby="history-ask">${stop.options.map(([say], i) => button('pick', i, pick === i, escape(say))).join('')}</div>` +
       (option ? reply({ right: yes, say: yes ? escape(option[1]) : `Not quite. ${escape(option[1])} Try another answer.` }) : ''));
     return {
-      goal: done ? 'You answered the four turning points. Open any other year you’re curious about.' : 'Open any year. Answer the questions at the four gold turning points.',
+      goal: done ? 'You answered the four turning points. Open any other year you’re curious about.' : 'Answer the questions at the four turning points, marked ★. You can open any other year too.',
       board: look(line(s) + card) + (yes && !done ? go('date', String(next), `Go to ${escape(stops[next].year)} · ${escape(stops[next].turn)}`) : ''),
-      hint: stop.turn ? `${escape(stop.turn)} · a turning point` : 'We made up the example · the link leads to the original',
-      head: `${escape(stop.year)} · ${escape(stop.name)}`,
-      copy: `<p>By ${rich(stop.who)}. ${rich(stop.what)}</p>` + (done ? '<p><b>Each step solved a problem that the one before had left.</b> Since then the models have grown and practised how to answer people.</p><p>All of it is called <b>artificial intelligence</b>, or AI, from the written rules to the chat.</p>' : ''),
+      hint: stop.turn ? '★ Turning point' : 'We made up the example · the link leads to the original',
+      head: escape(stop.name),
+      copy: `<p>By ${rich(stop.who)}. ${rich(stop.what)}</p>` + (done ? '<p><b>Each step solved a problem that the one before had left.</b></p><p>All of it is called <b>artificial intelligence</b>, or AI, from the written rules to the chat.</p>' : ''),
       actions: '', done,
     };
   },

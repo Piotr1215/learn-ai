@@ -26,7 +26,7 @@ test('the opening and the model row distinguish a recorded prompt experiment fro
   assert.ok(lesson.where.join(' ').includes(cards.questions[CATS]));
   assert.match(lesson.idea.join(' '), /weights stay the same/i);
   assert.match(modelNow(lesson.slug), /recorded replies/i);
-  assert.match(modelNow(lesson.slug), /weights stay the same/i);
+  assert.match(modelNow(lesson.slug), /keeps your weights fixed/i);
 });
 
 test('the reader guesses first, and only the example leads on', () => {

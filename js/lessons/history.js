@@ -8,8 +8,8 @@ export const history = {
   name: 'A short history',
   title: 'From counting words to ChatGPT',
   question: 'How did guessing words become a chat?',
-  where: ['You did one job in four ways. In real life those ways came one after another, and it took about seventy years. Who found them, and what was missing each time?'],
-  idea: ['Every program on this timeline could do something new, and every one got stuck somewhere. The place where it got stuck tells you why somebody built the next one.'],
+  where: ['You’ve seen rules, neurons, layers and a transformer. In real life they came one after another, over many years.'],
+  idea: ['Every program on this timeline could do something new, and every one got stuck somewhere. That’s why somebody built the next one.'],
   task: 'Open a year on the timeline, read what was new and guess what the program does.',
   done: 'You followed the way from written rules to the transformer, and you know which problem each step solved.',
   // `job` is the box before the answer and `result` the box after it: * lights a piece up. An option is what it says, why, and whether it is right.
@@ -74,7 +74,7 @@ export const history = {
     {
       year: '2012', turn: 'Deep learning', name: 'Learning on graphics cards', who: '[Alex Krizhevsky, Ilya Sutskever, Geoffrey Hinton](alexnet)',
       gain: 'AlexNet learns from more than a million photos and their names.',
-      what: 'A program called AlexNet wins a contest for recognising photos, by a wide margin. The recipe is old: layers that learn from their mistakes. New are more than a million labelled photos, and graphics cards, which were made for games and are very good at multiplying many numbers at once.',
+      what: 'A program called AlexNet wins a photo recognition contest by a wide margin. The recipe is old: layers that learn from their mistakes. What’s new is more than a million labelled photos, and graphics cards that multiply many numbers at once.',
       job: ['photo', '→', 'layer', 'layer', 'layer', '→', '?'], result: ['photo', '→', 'layer', 'layer', 'layer', '→', '*teapot', 'cup', 'cat'],
       ask: 'You show it a photo of one of your teapots. What can AlexNet do with it?',
       options: [
@@ -107,7 +107,7 @@ export const history = {
     {
       year: '2017', turn: 'The transformer', name: 'The transformer', who: '[Ashish Vaswani and seven others at Google](transformer)',
       gain: 'It works on all the words at once.',
-      what: 'The paper is called “Attention Is All You Need”. Earlier programs read a text one word after the other. This one works on all the words at the same time, and attention, a way to look back at other words, connects them. Nearly every large language model is built on this design. It is the T in ChatGPT.',
+      what: 'The paper is called “Attention Is All You Need”. Earlier programs read one word after the other. This one works on all the words at the same time, and attention connects them. Nearly every large language model is built this way. It is the T in ChatGPT.',
       job: ['Your', 'order', 'is', 'ready'], result: ['*Your', '*order', '*is', '*ready'],
       ask: 'You give the new program “Your order is ready”. When does it start to work on “ready”?',
       options: [

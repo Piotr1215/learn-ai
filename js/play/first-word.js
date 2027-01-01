@@ -38,7 +38,7 @@ function tiles(data, picks) {
     <div class="word-chance"><span>all other words</span>${bar(rest, 'rest')}<span class="sub">together</span></div></div>`;
 }
 const talk = [
-  ['Which word comes next?', () => '<p>A <b>language model</b> reads the text so far and gives every possible next word a <b>chance</b>. A longer bar means a better chance.</p><p>These are its three best guesses. Add one to the reply.</p>'],
+  ['Which word comes next?', () => '<p>A <b>language model</b> reads the text so far and gives every possible next word a <b>chance</b>. A longer bar means a better chance.</p><p>These are its three best guesses.</p>'],
   ['Now it expects other words.', word => `<p>You added “${word}”. The model read everything again, with your word in it, and gave every word a new chance.</p><p>Add another one.</p>`],
   ['One word at a time.', () => '<p>Read, give each word a chance, add one, read again. That’s how the whole reply gets written.</p><p>Add one more, and the model will finish the reply.</p>'],
 ];

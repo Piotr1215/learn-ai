@@ -17,11 +17,11 @@ const offer = '<section class="guess-panel"><p>What the app tells the model</p><
 
 function ask(s, { letters, toolcall }) {
   if (!s.word) return { goal: 'Choose a word that the model counted wrong.', board: `<div class="row">${choices('word', offered.map((x) => [x, x]))}</div>`,
-    hint: 'Qwen3 0.6B', head: 'Can it count without seeing the letters?', copy: '<p>The model gets tokens, so it miscounts letters. A simple program sees every letter. What if the model could use one?</p>' };
+    hint: 'Qwen3 0.6B', head: 'Could the app count for the model?', copy: '<p>The <b>app</b> is the chat software around the model. It can run a program that sees every letter.</p>' };
   const w = find(toolcall, s.word), before = find(letters, s.word);
   if (!s.bet) return { goal: 'Guess what the model writes first.',
     board: log([['You', escape(w.question)], ['Model', say(quoted(before.count)) + wrong]]) + offer + `<div class="reply-pair">${choices('bet', [['number', 'The right number'], ['request', 'A request for the program']])}</div>`,
-    hint: 'A new chat, the same question', head: 'Now it knows about a program.', copy: '<p>The <b>app</b> is the chat software around the model. You ask the same question again. What will the model write now?</p>' };
+    hint: 'A new chat, the same question', head: 'Now it knows about a program.', copy: '<p>You ask the same question again. What will the model write now?</p>' };
   return { goal: 'Read the request. Then let the app run the program.',
     board: look(log([['You', escape(w.question)], ['Model', `<code>${escape(request(w))}</code>`, 'changed']])) + go('step', '1', 'Run the program'),
     hint: 'Recorded with Qwen3 0.6B', head: 'It asked for the program.',

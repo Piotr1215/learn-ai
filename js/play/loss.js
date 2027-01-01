@@ -92,7 +92,7 @@ export const loss = {
       board:look('<p class="target-line">The dog is <mark>barking</mark>.</p><p class="target-line">The cat is …</p>')+
         go('practise','dog','Train on “The dog is barking”'),
       head:'Will the cat bark too?',
-      copy:'<p>First teach the model how the dog sentence ends. We’ll find out whether it tries the same ending for a cat.</p>'};
+      copy:'<p>The two sentences share most of their words. After practising one, will the model give the other the same ending?</p>'};
     const model=animalStart(data.model ?? (example ??= teach(start(),animalRecipe('dog')).model));
     const base={path,at:s.at,actions:'',done:Boolean(s.grade),hint:data.model?'Two copies of your model':'A new model trained on the dog sentence'};
     if (s.grade && data.after) return trained(base,model,data.after);

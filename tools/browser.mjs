@@ -218,7 +218,7 @@ async function playAt(browser, width, height, colorScheme) {
       here = slug;
       await page.goto(`${origin}/#${slug}-${stage ? 'stage' : 'try'}`);
       const lesson = allActivities.find(x=>x.slug===slug);
-      await page.waitForFunction(name => document.querySelector('.lesson .kicker')?.innerText===name && document.querySelector('.artboard'), `${lessonLabel(lesson)} · ${lesson.name}`);
+      await page.waitForFunction(name => document.querySelector('.lesson .kicker')?.textContent===name && document.querySelector('.artboard'), `${lessonLabel(lesson)} · ${lesson.name}`);
       if (!stage) {
         assert(await page.evaluate(()=>document.activeElement===document.querySelector('.new-words h2')),
           `${slug}-try should put keyboard focus on the concepts heading`);
@@ -244,6 +244,7 @@ async function playAt(browser, width, height, colorScheme) {
           const note = await page.locator('.model-now').innerText();
           if (lesson.part === parts.length - 1) assert.match(note,/Inference keeps your weights fixed/);
           else assert.match(note, background[slug] ? /doesn’t train your model/ : /train/i);
+          if (!view.done) assert.equal(await page.locator('.after-work [data-go=read]').count(), 0, 'The explanation is offered after the exercise');
         }
         for (const selector of ['.goal-purpose','.instructions-now']) {
           const line = page.locator(selector);
@@ -301,6 +302,7 @@ async function playAt(browser, width, height, colorScheme) {
               }
             }
             assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
+            assert(await page.locator('.after-work [data-go=read]').isVisible(), 'A finished exercise leads to the explanation');
             if (lesson.optional) {
               assert.equal(await page.locator('.next-problem p').nth(1).textContent(),openProblem[slug],slug+' continues from this experiment');
               if (lesson.part !== course[number].part)
@@ -508,6 +510,16 @@ async function modelAt(browser, width, height, colorScheme) {
     assert(!await page.locator('.opening').isVisible());
     assert.equal(await page.locator('[data-act=quiz][data-value=open],[data-go=read]').count(),0);
     assert.equal(await page.locator('[data-act=quiz][data-value=close]').count(),1);
+    // The quiz trains nothing and has one instruction. Leaving it brings the rows of lesson 29 back.
+    const rows = () => page.locator('.goal b').filter({visible:true}).allInnerTexts();
+    assert.deepEqual(await rows(),['What to do']);
+    await tap('[data-act=quiz][data-value=close]');
+    await page.locator('[data-act=ask]').first().waitFor();
+    assert.deepEqual(await rows(),['Your goal','What to do','Your model']);
+    await page.goto(`${origin}/#whole-quiz`);
+    await page.locator('#try').filter({hasText:'Final quiz'}).waitFor();
+    await page.locator('[data-act=answer]').first().waitFor();
+    assert.deepEqual(await rows(),['What to do']);
     await tap('[data-act=answer][data-value="0"]');
     assert.match(await page.locator('.stage .task-head').innerText(),/Not quite/);
     const reason=await page.locator('.task .copy p').nth(1).boundingBox();

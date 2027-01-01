@@ -340,7 +340,7 @@ function showModel(end) {
   }
   const mine = book.rounds.findLastIndex(r => r.slug === open.slug), target = end ?? mine;
   notebook?.stepNote(main,open,book.rounds.findLast(r=>r.slug===open.slug && !r.recipe.personal));
-  $('[data-model-round]',bar).textContent = mine < 0 ? 'No training in this lesson yet' : 'Trained in this lesson';
+  $('[data-model-round]',bar).textContent = mine < 0 ? '' : 'Trained in this lesson';
   if (end !== undefined) bar.open = true;
   if (!bar.open) return;
   const body = $('.model-inside',bar);
@@ -433,9 +433,9 @@ function drawActivity() {
   const previous = saved ? `<section class="exercise-model earlier-result">
     <p>You’ve completed this lesson. The exercise starts again here. Your training is saved.</p>
     <button class="choice" type="button" data-go="model" data-inside="${saved.after.round}">View saved result</button> ${onward}</section>` : '';
-  const after = stage || state.quiz ? '' : `${previous}${report}${ready ? '<b class="yes">✓ Exercise complete</b>' : ''}
-    ${ready && next ? `<div class="next-problem"><p class="measure-caption">${escape(heading)}</p><p>${escape(problem)}</p><p><b>${escape(questions[next.slug])}</b></p></div>${onward}` : ''}
-    ${recipe ? '' : `<a class="choice" data-go="read" href="#read">Read what happened ↓</a>`}`;
+  const after = stage || state.quiz ? '' : (`${previous}${report}${ready ? '<b class="yes">✓ Exercise complete</b>' : ''}
+    ${ready && next ? `<div class="next-problem"><p class="measure-caption">${escape(heading)}</p><p>${escape(problem)}</p></div>${onward}` : ''}
+    ${ready ? `<a class="choice" data-go="read" href="#read">Read what happened ↓</a>` : ''}`).trim();
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint" tabindex="-1">${view.hint}</p>`;
   const headingText = `<h3 class="task-head" tabindex="-1">${view.head}</h3>`;
@@ -528,8 +528,10 @@ const sketch = (picture) => `<dl class="sketch">${picture.map(([label, sample]) 
 // For somebody who starts with this part.
 const before = (part) => (part.before ? `<p class="sub">Good to know first: ${part.before.map(([word, slug]) => `<a href="#${slug}">${word}</a> (lesson ${course.find((x) => x.slug === slug).number})`).join(', ')}.</p>` : '');
 
+// A direct link to the exercise and the view for a talk skip the line that names the topic. There the heading names it.
 function tryHeading(lesson) {
-  return `<span class="concept">${escape(lesson.name)}</span>Try it: ${escape(lesson.job)}`;
+  const topic = stage || location.hash.endsWith('-try') ? `<span class="concept">${escape(lesson.name)}</span>` : '';
+  return `${topic}Try it: ${escape(lesson.job)}`;
 }
 
 function further(lesson) {
@@ -543,8 +545,8 @@ function lessonPage(lesson, code) {
   const next = course[lesson.number];
   const end = !lesson.last ? '' : next ? `<p class="gain"><b>Stage ${lesson.part + 1} complete.</b> You’ve seen ${part.gain}.</p>` : '<p class="gain">Explain to a colleague which parts of an assistant’s work you would check and why.</p>';
   return `<article class="lesson"><section class="opening">${stage ? '' : steps(lesson)}
-      <div class="puzzle"><div><p class="kicker">${lessonLabel(lesson)} · ${escape(lesson.name)}</p>
-      ${stage ? '' : lesson.optional ? `<p class="sub"><a href="#${lesson.parent}-read">← Back to ${escape(course[lesson.number-1].name)}</a></p>` : lesson.first ? `<p class="stage-brief">${escape(part.brief)}</p>` : ''}<h1 tabindex="-1">${lesson.question}</h1>
+      <div class="puzzle"><div><p class="kicker"><span class="lesson-number">${lessonLabel(lesson)} · </span>${escape(lesson.name)}</p>
+      ${stage ? '' : lesson.optional ? `<p class="sub"><a href="#${lesson.parent}-read">← Back to ${escape(course[lesson.number-1].name)}</a></p>` : ''}<h1 tabindex="-1">${lesson.question}</h1>
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div>${stage?'':replayLink(lesson)}</section>
     ${stage ? '' : vocabulary(lesson)}
@@ -554,7 +556,7 @@ function lessonPage(lesson, code) {
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
       <section class="real"><h2>In a real model</h2>${reading(lesson.real, link)}${lesson.more ? more(lesson.more[0], paragraphs(lesson.more.slice(1))) : ''}${sourceList(lesson)}</section>
       ${lesson.check ? check(lesson.check) : ''}
-      <div class="foot">${end}${next ? `<p class="kicker">Next, lesson ${next.number}</p><p class="ask">${escape(next.name)}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;
+      <div class="foot">${end}${next ? `<p class="ask">Next: ${escape(next.name)}</p><a class="primary" href="#${next.slug}">Go on to lesson ${next.number}</a>` : '<p class="ask">This is the end of the course. Thank you for coming along.</p><a class="primary" href="#home">Back to the start page</a>'}</div></div></article>`;
 }
 
 const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">The whole lesson</a>${course[number] ? `<a class="choice" href="#${course[number].slug}-stage">Next lesson →</a>` : ''}</div>`;

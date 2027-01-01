@@ -1,7 +1,5 @@
 // Why this job matters and what the reader can do on the first screen of
 // the full activity. Later screens supply their own instructions.
-import { chapters } from './structure.js';
-const inference = new Set(chapters.at(-1).jobs.map(([slug])=>slug));
 const jobs = {
   library: ['Prepare a file of facts and advice for your first training run.',
     'Collect the sample pages. Then choose which ones your model should learn from.'],
@@ -10,11 +8,11 @@ const jobs = {
   transformer: ['Find out why a model has to look back at earlier words.',
     'Read both messages. Guess whether your network can tell them apart.'],
   next: ['See how a language model writes a reply, one word at a time.',
-    'Pick the next word. The bars show the chance the model gave each one.'],
+    'Add one of the three words to the reply.'],
   pieces: ['Make a word readable that your model has never seen.',
     'Look at the numbers the model gets. Choose how you would fix the missing one.'],
   history: ['See which problem each invention solved, from written rules to ChatGPT.',
-    'Pick a year. Read what was new, then guess what the program does.'],
+    'Answer the questions at the four turning points, marked ★. You can open any other year too.'],
   neuron: ['Find out how a program learns a rule that nobody could write down.',
     'Read the three messages. Pick the word that your rule should look for.'],
   loss: ['Find out whether training helps before the model gets the word right.',
@@ -72,32 +70,33 @@ const jobs = {
 };
 // Lessons that explain something a reader needs to know, but don't train the reader's model.
 // tests/kinds.test.mjs compares this list with what each exercise really does.
+const notTrained = 'This lesson doesn’t train your model.';
+const recorded = 'Inference keeps your weights fixed. The replies are recorded from a larger model.';
 export const background = {
-  next: 'You choose each word from a recorded model’s suggestions.',
-  pieces: 'It shows what a model needs before it can read your text.',
-  transformer: 'You compare two small transformers from the same starting weights.',
-  history: 'It shows where the ideas in this course come from.',
-  heads: 'It shows how a large model follows several clues at once.',
-  layers: 'It shows what the many layers of a large model do.',
-  chances: 'It shows how a chat picks a word from a model’s guesses.',
-  bert: 'It shows a different kind of model, one that fills gaps.',
-  base: 'You compare recorded replies to different prompts. One model wrote them all, and its weights stay the same.',
-  sure: 'It shows when you can trust what a trained model says.',
-  memory: 'It shows what a trained model can use while it answers.',
-  uneven: 'It shows what a trained model can and can’t see.',
-  tools: 'It shows how a trained model gets help from a program.',
-  attacks: 'It shows how an app limits what a trained model can give away.',
-  whole: 'It uses the weights you trained in the other lessons to write a reply.',
+  next: 'Inference keeps your weights fixed. The suggestions are recorded from a larger model.',
+  pieces: notTrained,
+  transformer: `${notTrained} You compare two separate small transformers.`,
+  history: notTrained,
+  heads: `${notTrained} The answers are recorded from a larger model.`,
+  layers: `${notTrained} The guesses are recorded from a larger model.`,
+  chances: 'Inference keeps your weights fixed. The chances are recorded from a larger model.',
+  bert: `${notTrained} The answers are recorded from two other models.`,
+  base: 'Inference keeps your weights fixed. The recorded replies all come from one larger model.',
+  sure: recorded,
+  memory: recorded,
+  uneven: `${notTrained} The answers are recorded from a larger model.`,
+  tools: recorded,
+  attacks: recorded,
+  whole: 'Inference keeps your weights fixed.',
 };
-export const modelNow = slug => inference.has(slug) ? `Inference keeps your weights fixed. ${background[slug]}` :
-  background[slug] ? `This lesson is background and doesn’t train your model. ${background[slug]}` :
-  slug === 'library' ? 'Try a first training run on the text you keep. We’ll open the model and see how it works in the next stage.' :
-  slug === 'rows' ? 'You’ll train it on sentences about cats and buses, then test it on a kitten.' :
-  slug === 'attention' ? 'It needs the sentences about places. If it hasn’t practised them yet, you train it here.' :
+export const modelNow = slug => background[slug] ??
+  (slug === 'library' ? 'You train it on the text you keep.' :
+  slug === 'rows' ? 'You train it on sentences about cats and buses, then test it on a kitten.' :
+  slug === 'attention' ? 'You train it on sentences about places, unless it has practised them already.' :
   slug === 'counting' ? 'You train it on the same lines as the counter.' :
   slug === 'exam' ? 'You test it, then train it on more examples.' :
-  slug === 'loss' ? 'You train it on the dog sentence, then correct its guess for the cat.' :
-  slug === 'model' ? 'You train it in this exercise.' : 'You train it at the end of this exercise.';
+  slug === 'loss' ? 'You train it here, then correct one wrong guess.' :
+  slug === 'model' ? 'You train it in this exercise.' : 'You train it at the end of this exercise.');
 export const purpose = slug => jobs[slug][0];
 export const firstMove = slug => jobs[slug][1];
 

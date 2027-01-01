@@ -140,10 +140,10 @@ export const quiz = {
     };
     const q = bank[i];
     const hint = status(state);
-    const question = slip(parts[inPart(q.lesson)], `<p class="draft">${escape(q.ask)}</p>`);
+    const stage = parts[inPart(q.lesson)], question = slip(state.marked ? stage : 'The question', `<p class="draft">${escape(q.ask)}</p>`);
     if (!state.marked) return {
       board: paper(state, question + `<div class="quiz-options">${choices('answer', sequence(state.round).map(id => [id, escape(q.choices[id])]))}</div>`),
-      hint, head: 'Choose the best answer.', copy: 'Which explanation fits the evidence? You’ll see the reason after each answer.', actions: '',
+      hint, head: stage, copy: 'You’ll see the reason after you answer.', actions: '',
     };
     const given = state.answers[i];
     const right = expect(i, given);

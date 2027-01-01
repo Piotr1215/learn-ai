@@ -196,7 +196,7 @@ export const whole = {
     if (s.quiz) {
       const q = quiz.draw(s.quiz,s.earlier);
       const goal = q.goal || (q.done ? 'Check your score and review any answers you missed.' : s.quiz.marked ?
-        'Read the explanation for your answer before you continue.' : 'Choose the best explanation for this situation.');
+        'Read the reason before you go on.' : 'Choose the best explanation.');
       return { ...q, goal, done: q.done && s.solved,
         copy: q.copy + (q.done && !s.solved ? `<p>Your quiz score is separate from lesson ${numberOf('whole')}. Follow a reply through the model to finish the exercise.</p>` : ''),
         board: q.board + (q.done ? '<div class="row wr-quiz">' + choice('quiz', 'close', s.solved ? 'Review the exercise' : s.at ? 'Go on with the exercise' : 'Follow a reply through the model') + '</div>' : `<div class="row wr-quiz">${choice('quiz', 'close', 'Leave the quiz and continue later')}</div>`) };

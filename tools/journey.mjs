@@ -71,7 +71,7 @@ const readerModel = async () => unpack(await page.evaluate(async () => {
   if (book.invalid) throw Error('The saved model did not reopen');
   return pack(book.model);
 }));
-const opened = lesson => page.waitForFunction(name => document.querySelector('.lesson .kicker')?.innerText === name && document.querySelector('.artboard'), `${lessonLabel(lesson)} · ${lesson.name}`);
+const opened = lesson => page.waitForFunction(name => document.querySelector('.lesson .kicker')?.textContent === name && document.querySelector('.artboard'), `${lessonLabel(lesson)} · ${lesson.name}`);
 
 // With movement on, the replay goes on by itself. Watching, trying one weight or training again and undoing it must give back the same model.
 async function replay() {

@@ -104,9 +104,9 @@ function download(lessons, pages, step) {
 
 export const catalogue = (course, parts) => `<article class="plain catalogue">
   <h1 tabindex="-1">Python experiments</h1>
-  <p>Run a small experiment from any lesson. Change the code and run it again to see what your change did. All you need is this browser.</p>
+  <p>Pick a lesson, change its code and run it again in this browser.</p>
   <div class="row"><a class="primary" href="#${course[0].slug}-code">Try the first experiment</a><button type="button" class="choice" data-cell="download">Download all for Jupyter</button></div>
-  <p class="sub">The notebook includes edits you made in this tab. The browser runs MicroPython. You can also use regular Python 3 in Jupyter.</p>
+  <p class="sub">The notebook includes the edits you made in this tab.</p>
   ${parts.map((part, i) => `<section><h2>${escape(part.title)}</h2><ol start="${course.find(l => l.part === i).number}">${course.filter(l => l.part === i && !l.optional).map(l => `<li><a href="#${l.slug}-code">${escape(examples[l.slug].title)}</a></li>`).join('')}</ol></section>`).join('')}
   ${course.some(l=>l.optional) ? `<section><h2>Optional experiments</h2><ul>${course.filter(l=>l.optional).map(l=>`<li><a href="#${l.slug}-code">${escape(examples[l.slug].title)}</a></li>`).join('')}</ul></section>` : ''}
   <a href="#home">Back to the course</a></article>`;

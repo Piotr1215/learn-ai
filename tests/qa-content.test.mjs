@@ -93,10 +93,9 @@ test('source notes point to the current activities and existing recordings', () 
   }
 });
 
-test('the opening question matches the recording and the later word count', () => {
+test('the later word count matches the recorded question', () => {
   const {asks}=JSON.parse(readFileSync(new URL('../data/first-word.json',import.meta.url)));
   const question=asks.find(entry=>entry.key==='teapot').ask;
-  assert.equal(lesson('next').picture[0][1],question);
   assert.match(lesson('memory').happened.join(' '),new RegExp(`${question.split(' ').length} words`));
   assert.doesNotMatch(lesson('history').check.ask,/famous only after/);
 });
@@ -142,7 +141,7 @@ test('the readings follow the exercises and distinguish saved work from reading 
   assert.match(spins,/first batch you saw, all six spins landed on “open”. In the other batch, only four/);
   const reading=lesson('memory').happened.join(' ');
   assert.match(reading,/starting from scratch/);
-  const prompt=lesson('next').picture[0][1].split(' ').length;
+  const prompt=recording('first-word').asks.find(entry=>entry.key==='teapot').ask.split(' ').length;
   for (const n of [3,200]) {
     const words=n*prompt+n*(n-1)/2;
     assert(reading.includes(words.toLocaleString('en-US')+' words') || reading.includes('reaches '+words.toLocaleString('en-US')));

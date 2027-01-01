@@ -128,9 +128,9 @@ function sorting(s, data) {
     head: 'Should your model learn from this page?',
     board: look(`<div class="paper-sheet ${page.id}" data-carry data-key="${page.id}"><small>${escape(page.title)} · ${escape(data.sites[page.site].name)}</small><p>${text(page.text)}</p>${summary}</div>` +
       `<div class="sort-trays">${tray('in', 'Keep')}${tray('out', 'Discard')}</div>` + feedback(s, data)),
-    copy: `<p>Drag the page or tap <b>Keep</b> or <b>Discard</b>. Your choice is a ${term('label')}. The filter copies it to pages with similar words.</p>` +
+    copy: (s.last || s.editing ? '' : '<p>Drag the page to a box, or tap the box.</p>') + `<p>Your choice is a ${term('label')}. The filter copies it to pages with similar words.</p>` +
       (s.editing ? `<p>You’re changing one label. The other ${sample.length - 1} stay the same.</p>` :
-        '<p>Choose whole pages for your training run. If a useful page also has a menu, you can clean that up later.</p>'),
+        '<p>A menu on a useful page can be removed later.</p>'),
   };
 }
 const labels = (s, data) => more('Edit your labels', '<div class="page-labels">' + sampleOf(data).map(p =>
