@@ -195,16 +195,26 @@ export const compare = (now, old) => {
   return { added: have.filter((x) => !had.includes(x)), paid: had.filter((x) => !have.includes(x)) };
 };
 
+// A local lesson check must select its inputs before it loads recordings or
+// walks screens. A partial check also cannot clear a debt for another lesson.
+export function selection(course, old, option) {
+  if (!option || option==='--paid') return { lessons: course, old };
+  const lessons=course.filter(lesson=>lesson.slug===option);
+  if (!lessons.length) throw Error(`Unknown lesson: ${option}`);
+  return { lessons, old: Object.fromEntries(Object.entries(old).map(([rule, slugs])=>[rule, slugs.filter(slug=>slug===option)])) };
+}
+
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
-  const { allActivities: course } = await import('../js/course.js'), found = survey(course), [option] = process.argv.slice(2);
-  const { added, paid } = compare(table(found), debts());
+  const { allActivities: course } = await import('../js/course.js'), [option] = process.argv.slice(2);
+  const { lessons, old }=selection(course, debts(), option), found=survey(lessons);
+  const { added, paid } = compare(table(found), old);
   if (option === '--paid') {
     // Removes what has been repaired. It never adds anything.
     const kept = Object.fromEntries(Object.entries(debts()).map(([rule, slugs]) => [rule, slugs.filter((slug) => !paid.includes(`${slug}: ${rule}`))]).filter(([, slugs]) => slugs.length));
     (await import('node:fs')).writeFileSync(new URL('./teaching-debts.json', import.meta.url), `${JSON.stringify(kept, null, 1)}\n`);
     console.log(`Removed ${paid.length} repaired entries.`);
   } else {
-    for (const { slug } of course.filter((x) => !option || x.slug === option)) {
+    for (const { slug } of lessons) {
       const mine = found.filter((x) => x.slug === slug);
       if (mine.length) console.log(`\n${slug}\n${mine.map(({ rule, where }) => `  ${added.includes(`${slug}: ${rule}`) ? 'NEW ' : ''}${rule}: ${rules[rule]}${where ? ` (${where})` : ''}`).join('\n')}`);
     }

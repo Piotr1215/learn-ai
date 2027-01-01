@@ -5,7 +5,19 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { allActivities as course } from '../js/course.js';
 import { about, home } from '../js/home.js';
 import { storyboard } from '../tools/storyboard.mjs';
-import { along, compare, controls, debts, opening, review, rules, survey, table } from '../tools/teaching.mjs';
+import { along, compare, controls, debts, opening, review, rules, selection, survey, table } from '../tools/teaching.mjs';
+
+test('a local lesson check reads only that lesson while the full check and debt repair still see every lesson', () => {
+  const all=[{slug:'library'},{slug:'rows'}], old={hidden:['rows','library'],concept:['rows']};
+  const selected=selection(all,old,'library');
+  assert.deepEqual(selected.lessons,[all[0]]);
+  assert.deepEqual(compare({},selected.old).paid,['library: hidden']);
+  assert.throws(()=>selection(all,old,'wrong-name'),/Unknown lesson/);
+  for (const flag of [undefined, '--paid']) {
+    assert.deepEqual(selection(all,old,flag),{lessons:all,old});
+    assert.equal(compare({},selection(all,old,flag).old).paid.length,3);
+  }
+});
 
 const button = (act, value = '', words = act) => `<button type="button" data-act="${act}" data-value="${value}">${words}</button>`;
 const recording = { talk: { source: { model: 'Qwen/Qwen3-0.6B' }, reply: 'No, a teapot is not a good present.' } };
