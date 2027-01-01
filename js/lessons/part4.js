@@ -241,7 +241,7 @@ export const chances = {
     '## Why the answers differ',
     'In this recording the same text and settings give the same chances. The exercise compares temperatures of 0.25, 0.75 and 1 with the same draw. We chose the two opening spins after looking at the results so that you could see different first words. At zero we pick the leading piece. ==What makes the answers different is the draw.== After a different word the text is different too, and so the whole answer can go another way. With programs that need the same result each time, people simply take the best piece at every step.',
     '## Equal answers by luck',
-    'On the first day, four of the six notices started with “open”. On the second day all six did, with the same setting. “open” had a chance of 87.55% both times. Six spins in a row land on it ==in about 45 of 100 such sets, by luck alone==. So a few equal answers can’t tell you whether another one is possible.',
+    'In the first batch you saw, all six spins landed on “open”. In the other batch, only four did. The wheel was the same. Each spin had an 87.55% chance of “open”. Six spins in a row land on it ==in about 45 of 100 such sets, by luck alone==. So a few equal answers can’t tell you whether another one is possible.',
     '## The whole way',
     loop('again, with the new piece', 'Text', 'Pieces', 'Rows', '28 times attention and feed-forward', 'Scores', 'Chances', 'One piece'),
     'The piece goes to the end of the text, and it starts again. ==For an answer of 500 pieces the model does this 500 times.==',

@@ -50,6 +50,21 @@ test('lesson 24 points back to replies training and DeepSeek specialist evidence
   assert.match(sources.deepseekv4[2], /arxiv\.org\/abs\/2606\.19348$/);
 });
 
+test('the readings follow the exercises and distinguish saved work from reading from scratch', () => {
+  const practice=lesson('practice').happened.join(' ');
+  assert(practice.indexOf('blank line') >= 0 && practice.indexOf('blank line') < practice.indexOf('2 of 48 rewarded'));
+  const spins=lesson('chances').happened.join(' ');
+  assert.match(spins,/first batch you saw, all six spins landed on “open”. In the other batch, only four/);
+  const reading=lesson('memory').happened.join(' ');
+  assert.match(reading,/starting from scratch/);
+  const prompt=lesson('next').picture[0][1].split(' ').length;
+  for (const n of [3,200]) {
+    const words=n*prompt+n*(n-1)/2;
+    assert(reading.includes(words.toLocaleString('en-US')+' words') || reading.includes('reaches '+words.toLocaleString('en-US')));
+  }
+  assert.equal(reading.match(/KV cache/g).length,1);
+});
+
 test('course order notes point to current lessons', () => {
   const doc = readFileSync(new URL('../course.md', import.meta.url), 'utf8');
   assert.match(doc, /turning points are the steps from lessons 6 to 8/);
