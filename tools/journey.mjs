@@ -174,6 +174,10 @@ try {
         await page.reload();
         await opened(lesson);
         assert.deepEqual(await rounds(), saved, 'A reload keeps the training');
+        if (slug === 'library') {
+          await page.locator('.exercise-model .training-result').waitFor();
+          assert.match(await page.locator('.after-work').innerText(), /Exercise complete/);
+        }
       }
       here = `${slug}, errors`;
       assert.deepEqual(errors, []);
@@ -181,9 +185,9 @@ try {
     } catch (e) { await note(here, e); }
     const next = course[i + 1];
     if (!next || i + 1 === first) break;
-    // After a reload the exercise starts again, so there the link at the foot of the lesson is the way on.
+    // The first lesson restores its result. Other exercises also offer a permanent link in the footer.
     here = `${slug}, the link to ${next.slug}`;
-    try { await press(`${reloadAfter.includes(slug) ? '.foot' : '.after-work'} a[href="#${next.slug}"]`); }
+    try { await press(`${slug !== 'library' && reloadAfter.includes(slug) ? '.foot' : '.after-work'} a[href="#${next.slug}"]`); }
     catch (e) { await note(here, e); await page.goto(`${origin}/#${next.slug}`); }
   }
   if (first >= course.length) {

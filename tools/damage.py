@@ -7,21 +7,20 @@ Deleted means set to zero, at places drawn at random from the whole file. The la
 """
 import json
 import sys
-from pathlib import Path
 
 import torch
 import transformers
-from huggingface_hub import try_to_load_from_cache
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL, TEXT, WORD = 'Qwen/Qwen3-0.6B', 'The capital of France is', ' Paris'
+REVISION = 'c1899de289a04d12100db370d81485cdf75e47ca'
 STEPS = [0, 1, 1_000, 100_000, 1_000_000, 6_000_000, 60_000_000]
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 SHOWN = 60
 
 transformers.logging.set_verbosity_error()
-tok = AutoTokenizer.from_pretrained(MODEL)
-model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32, attn_implementation='eager').eval()
+tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32, attn_implementation='eager').eval()
 weights = list(model.parameters())
 sizes = [w.numel() for w in weights]
 total = sum(sizes)
@@ -69,5 +68,5 @@ with torch.no_grad():
     for w in weights:
         w.copy_(torch.randn(w.shape, generator=draw) * w.std())
     steps.append({'random': True, **writes(), 'numbers': look()})
-json.dump({'model': MODEL, 'revision': Path(try_to_load_from_cache(MODEL, 'config.json')).parent.name, 'weights': total, 'text': TEXT, 'steps': steps}, sys.stdout, ensure_ascii=False)
+json.dump({'model': MODEL, 'revision': REVISION, 'weights': total, 'text': TEXT, 'steps': steps}, sys.stdout, ensure_ascii=False)
 print()

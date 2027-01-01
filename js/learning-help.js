@@ -1,7 +1,7 @@
 // A reader can ask for help without a network call. The optional site tool
 // is registered only for the exact text the reader chose to share.
 import { escape as e } from './html.js';
-import { allActivities as course, allTerms, lessonLabel } from './course.js';
+import { allActivities as course, allTerms, lessonLabel } from './outline.js';
 import { questions } from './model-path.js';
 import { plain } from './text.js';
 
@@ -67,7 +67,7 @@ export function helpPage(context, support) {
     <p>Copy the question below and paste it into ChatGPT, Claude or Gemini. This page sends nothing to them.</p>
     <label>What’s confusing? <span class="sub">(optional)</span><input type="text" data-own-question autocomplete="off" placeholder="What would you like explained?"></label>
     <label>Question and example<textarea rows="7" data-prompt aria-describedby="help-privacy">${e(promptFor(context))}</textarea></label>
-    <p id="help-privacy" class="sub">You can edit this text. Remove anything private before sharing.</p>
+    <p id="help-privacy" class="sub">Remove anything private before sharing. Replace real names, addresses or customer details with invented examples.</p>
     <div class="help-actions"><button class="primary" type="button" data-copy-help>Copy question</button>
     ${support ? '<button class="choice" type="button" data-browser-help>Let my browser assistant read this question</button>' : ''}</div>
     ${support ? '<p class="sub">Your browser assistant can read this preview only if you choose to share it. It may send the text to its provider. Close Help to stop sharing.</p>' : ''}

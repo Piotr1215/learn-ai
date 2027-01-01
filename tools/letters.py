@@ -7,18 +7,17 @@ Best guess at every step (greedy), without thinking first. The words were chosen
 import json
 import re
 import sys
-from pathlib import Path
 
 import torch
 import transformers
-from huggingface_hub import try_to_load_from_cache
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 transformers.logging.set_verbosity_error()
 MODEL = 'Qwen/Qwen3-0.6B'
+REVISION = 'c1899de289a04d12100db370d81485cdf75e47ca'
 WORDS = (('shop', 'o'), ('coffee', 'f'), ('cheese', 'e'), ('banana', 'a'), ('teapot', 't'), ('strawberry', 'r'), ('newsletter', 'e'), ('grandmother', 'r'), ('butterfly', 't'), ('chocolate', 'c'))
-tok = AutoTokenizer.from_pretrained(MODEL)
-model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32).eval()
+tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32).eval()
 
 
 @torch.no_grad()
@@ -42,5 +41,5 @@ for word, letter in WORDS:
     count = ask(f'How many times does the letter "{letter}" appear in the word "{word}"?', 32)
     rows.append({'word': word, 'letter': letter, 'pieces': cut(word), 'count': count, 'sentence': ask(f'Write one short sentence with the word "{word}".', 32)})
     print(word, word.count(letter), repr(count), '|', repr(rows[-1]['sentence']), file=sys.stderr, flush=True)
-json.dump({'model': MODEL, 'revision': Path(try_to_load_from_cache(MODEL, 'config.json')).parent.name, 'words': rows}, sys.stdout, ensure_ascii=False, separators=(',', ':'))
+json.dump({'model': MODEL, 'revision': REVISION, 'words': rows}, sys.stdout, ensure_ascii=False, separators=(',', ':'))
 print()

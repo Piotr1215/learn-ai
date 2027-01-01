@@ -229,7 +229,7 @@ export function roundResult(round, { second = false, since } = {}) {
     <p>${what}</p>${lines}${round.slug==='stride' && recipe.id==='correction' ? previousDrinks(before,after) : ''}</div>`;
 }
 export function practiceLines(recipe, model) {
-  return `<ol class="practice-list">${recipe.cards.map(card => {
+  return `<ol class="practice-list" tabindex="0" aria-label="Practice lines">${recipe.cards.map(card => {
     const words = card.words ?? card, at = card.from ?? 1;
     return `<li>${e(asLine(model,words.slice(0,at)))} <mark>${e(asLine(model,words.slice(at)))}</mark></li>`;
   }).join('')}</ol>`;

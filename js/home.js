@@ -1,6 +1,6 @@
 // The start page with the curriculum, and the text behind “About”: what you will learn, how the course is built and where its numbers come from.
-import { course, parts, experiments } from './course.js';
-import { numberOf } from './structure.js';
+import { chapters as parts, extensions as experiments, numberOf } from './structure.js';
+const course = parts.flatMap(({jobs},part) => jobs.map(([slug]) => ({slug,part,number:numberOf(slug)})));
 
 const answers = [
   ['What happens when I press Send?', 'next'], ['How does it learn from its mistakes?', 'descent'], ['What does it know about a word?', 'rows'], ['Why do I get another answer when I ask again?', 'chances'],
@@ -24,17 +24,20 @@ const route = (done, active) => `<section class="course-route" aria-label="Cours
 export const home = ({ last, done, lost, rounds = 0, hasFile = false }) => {
   const saved = experiments.find(x=>x.slug===last)?.parent ?? last;
   const previous = course.find(x => x.slug === saved);
+  const finished = course.every(lesson=>done.includes(lesson.slug));
   const at = previous && done.includes(previous.slug) ? course[previous.number] ?? previous : previous;
   const empty = at?.number > 1 && !rounds && !hasFile;
   const first = `<a class="primary" href="#${course[0].slug}">Start with lesson 1</a>`;
   const resume = at ? `<a class="${empty?'text-button':'primary'}" href="#${at.slug}">Continue with lesson ${at.number}</a>` : '';
-  const note = empty ? 'Your place was saved. This tab has no model yet. Start at lesson 1 to train one, or return to your place.' :
+  const note = finished ? 'You can revisit any lesson from the curriculum. The quiz keeps its own score.' :
+    empty ? 'Your place was saved. This tab has no model yet. Start at lesson 1 to train one, or return to your place.' :
     'No account or coding needed. Your model and its training examples stay in this tab.';
   return `<div class="hero"><div><h1 tabindex="-1">An interactive course on how large language models work</h1>
       <p>Build a tiny language model from scratch. Start with a file of text, teach the model to predict the next word and watch its guesses change. By the end you’ll be able to follow a reply from the first word to the last.</p>
-      <div class="row">${!at || empty ? first : ''}${resume}</div>
+      ${finished ? `<p class="kicker">You’ve finished all ${course.length} lessons.</p><div class="row"><a class="primary" href="#whole-quiz">Open the final quiz</a><a href="#curriculum">Revisit a lesson</a></div>` :
+        `<div class="row">${!at || empty ? first : ''}${resume}</div>`}
       <p class="sub">${note}${lost ? ' This browser could not save your place.' : ''}</p>
-      <nav class="learn-more" aria-label="Course resources"><a href="#python">Python experiments</a><a href="#facts">Facts and sources</a><a href="#whole-quiz">Final quiz</a></nav></div>
+      <nav class="learn-more" aria-label="Course resources"><a href="#python">Python experiments</a><a href="#facts">Facts and sources</a>${finished?'':'<a href="#whole-quiz">Final quiz</a>'}</nav></div>
       ${route(done,at?.part ?? 0)}</div>
 
     <section class="why"><h2>Why I made this course</h2>
@@ -53,7 +56,8 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
       <ul class="answers">${answers.map(([q, slug]) => `<li>${q} <a href="#${slug}">Lesson ${numberOf(slug)}</a></li>`).join('')}</ul>
       <p>You will also know what people mean by these words: ${words.join(', ')}.</p></section>
     <section><h3>A small model learns from you</h3>
-      <p>In <a href="#library">lesson 1</a> you collect examples and train a model in your browser. <a href="#tlm">Look inside</a> to compare its guesses and its numbers before and after each training. Reloading keeps your model. Closing the tab ends that training session. Your browser caches the weight arrays on this device so you can undo training. Each tab keeps its own examples. The course remembers your place and quiz separately.</p>
+      <p>In <a href="#library">lesson 1</a> you collect examples and train a model in your browser. <a href="#tlm">Look inside</a> to compare its guesses and its numbers before and after each training. Reloading keeps your model. A browser can also restore it when you reopen or duplicate a tab.</p>
+      <p>Each tab keeps its own examples. Your browser caches the weights on this device so you can undo training. A visit can remove unused copies after seven days. To clear this tab’s training, open <a href="#tlm">Your model</a>. The course remembers your place and quiz separately.</p>
       <p>In <a href="#preference">lesson ${numberOf('preference')}</a> you choose the replies you like. A second model learns what you prefer and scores the replies.</p>
       <p>That second model is a separate calculation. Your own model practises the reply it liked best.</p></section>
     <section><h3>Python experiments</h3><p>Every lesson comes with a short Python experiment. Run and debug the short example in your browser or take it to Jupyter. The optional notebook includes your edits. <a href="#python">Browse the experiments</a>.</p></section>

@@ -9,7 +9,7 @@ import { prediction } from './model-history.js';
 import { connectPicker, promptText, wordPicker } from './word-picker.js';
 import { feedbackRecipe } from './personal.js';
 import { pathsFor, wordMaps, practiceKind, targets, practiceView, gapView, sizePicker, reviewExamples, missedExamples } from './practice.js';
-import { allActivities as course } from './course.js';
+import { allActivities as course } from './outline.js';
 import { trainingReplay, mountTraining } from './training-replay.js';
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
@@ -148,7 +148,7 @@ export function inspector(book, state, back, defer) {
   if (!rounds.length) return `<article class="inside narrow">${home}<p class="kicker">Your tiny language model</p><h1 tabindex="-1">No training yet</h1>
     ${waitingForPractice(book)}${sizePicker(model)}
     <p class="sub">${e(book.note)}</p><a class="primary" href="#${book.sheet ? 'model' : 'library'}">${book.sheet ? 'Train on my examples' : 'Prepare my first examples'} →</a>
-    ${book.sheet ? '<button type="button" data-erase>Clear my examples</button>' : ''}</article>`;
+    ${book.sheet || book.invalid || book.invalidFile ? '<button type="button" data-erase>Clear saved model and examples</button>' : ''}</article>`;
   const index = Math.min(state.end ?? rounds.length-1,rounds.length-1), round = rounds[index], after = round.after;
   const start = state.start >= 0 && state.start < index ? state.start : -1;
   const before = start < 0 ? round.before : rounds[start].after;
@@ -406,7 +406,8 @@ export function mountInspector(root, book, back, say, reset, initial) {
     } else if (button.hasAttribute('data-erase') || button.hasAttribute('data-rewind')) {
       const erase = button.hasAttribute('data-erase');
       if(!confirm(erase ? 'Clear the model, examples and everything it learned in this tab? Your lesson progress stays.' : 'Undo the most recent training and restore the previous weights?')) return;
-      if (erase) book.clear();
+      let cleared;
+      if (erase) cleared=await book.clear();
       else {
         const status = root.querySelector('[data-history-status]');
         if (!await book.undo((n,t)=>{status.textContent=`Restoring earlier weights · ${Math.floor(n/t*100)}%`;})) return;
@@ -415,7 +416,12 @@ export function mountInspector(root, book, back, say, reset, initial) {
       state = {};
       render();
       (root.querySelector('h1') ?? root.closest('details')?.querySelector('summary'))?.focus();
-      say(erase?'Cleared model and training examples.':'The last training was undone.');
+      if(!erase) say('The last training was undone.');
+      else if(cleared?.ok) say('Cleared model and training examples.');
+      else if(cleared?.uncertain) say(`${cleared.storageOK?'The model and examples were cleared from this tab.':'This view was reset, but browser storage could not confirm that the saved tab data was cleared.'} An unreadable saved record may still refer to stored numbers. ${cleared.retrySaved?'Known numbers will be retried on your next visit.':'Known numbers could not be queued for retry and are removed after they are older than seven days when storage is available.'} Unidentified records are removed after they are older than seven days when storage is available.`);
+      else if(cleared?.deleted) say('The stored numbers were deleted, but the browser could not confirm that all tab data was cleared. Reloading may restore some examples.');
+      else if(cleared?.retrySaved) say(`${cleared.storageOK?'The model and examples were cleared from this tab.':'This view was reset, but browser storage could not confirm that saved tab data was cleared.'} This page will retry deleting stored numbers on your next visit.${cleared.storageOK?'':' Reloading may restore some examples.'}`);
+      else say(`${cleared?.storageOK?'The model and examples were cleared from this tab.':'This view was reset, but browser storage could not confirm that saved tab data was cleared.'} Some stored numbers could not be deleted or queued for retry. They are removed after they are older than seven days when storage is available.${cleared?.storageOK?'':' Reloading may restore some examples.'}`);
     }
   },options);
   return Object.assign(()=>{controller.abort();replay?.stop?.();},{ show(end) { state = { end }; render(); } });

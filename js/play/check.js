@@ -40,7 +40,7 @@ export function readEnd(stations, reply, all) {
 }
 export const rewarded = ({ stations, runs }, style, all) => runs.flatMap((r) => r[style].map((text) => readEnd(stations, text, all) === trip(stations, r.start).at(-1))).filter(Boolean).length;
 
-const line = (stations) => `<p class="tram-line" aria-label="The tram line, in order">${stations.map((x) => `<span${x === START ? ' class="here"' : ''}>${x}</span>`).join('<i aria-hidden="true">→</i>')}</p>`;
+const line = (stations) => `<p class="tram-line" role="group" aria-label="The tram line, in order">${stations.map((x) => `<span${x === START ? ' class="here"' : ''}>${x}</span>`).join('<i aria-hidden="true">→</i>')}</p>`;
 const ask = (stations) => `${line(stations)}<p class="mail-line">“I get on at ${START}. What are the next two stops?”</p>`;
 const verdict = (yes) => `<b class="${yes ? 'yes' : 'no'}">${yes ? '✓ reward' : '✗ nothing'}</b>`;
 const bar = (p) => `<span class="chance-bar" role="img" aria-label="${p > 0.4 ? 'likely' : p > 0.2 ? 'possible' : 'unlikely'}"><i style="width:${Math.max(2, Math.round(100 * p))}%"></i></span>`;

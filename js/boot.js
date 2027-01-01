@@ -4,7 +4,11 @@
   try { dark = JSON.parse(localStorage.getItem('learn-ai'))?.dark ?? dark; } catch { /* private window */ }
   document.documentElement.classList.toggle('dark', dark);
   // The full address, because in a sandboxed frame a script like this one has no place to start a relative one from.
-  import(new URL('app.js', document.currentScript.src).href).catch(async (error) => {
+  const src=document.currentScript.src;
+  const opening=['','#home','#content'].includes(location.hash)
+    ? import(new URL('entrance.js',src).href).then(m=>m.entrance())
+    : import(new URL('app.js',src).href);
+  opening.catch(async (error) => {
     console.error(error);
     if (document.readyState === 'loading') await new Promise((done) => { document.addEventListener('DOMContentLoaded', done); });
     const main = document.querySelector('main');

@@ -5,6 +5,8 @@ import { escape } from '../html.js';
 import { ask, start, teach, unknown } from '../shared-model.js';
 import { animalRecipe, animalTest } from '../model-animals.js';
 import { display } from '../model-path.js';
+import { numberOf } from '../structure.js';
+import { copies, surprise } from './library.js';
 
 const path=['Choose a test','Check the guesses','Change the practice file'];
 const sentences=animalRecipe('stride'), questions=animalTest().probes;
@@ -17,6 +19,13 @@ const demo=()=>example??=teach(start(),sentences).model;
 const needsPractice=(s,m)=>m && !s.warmed && (missing(m) || !right(answers(m,sentences.probes)));
 const shown=(m,w)=>w==='.'?'a full stop':w===','?'a comma':escape(w==='i'?'I':display(m,w));
 const moves=(action,list)=>`<div class="exam-options" data-after-reading>${list.map(([id,label])=>choice(action,id,label)).join('')}</div>`;
+const recordedComparison = growing => {
+  if (!growing) return '';
+  const [early, late] = copies;
+  const score = kind => [early, late].map(step => surprise(growing, step, kind));
+  const practiceScores = score('practice'), newScores = score('new');
+  return `<section class="exam-recording"><h3>Recorded copies from lesson ${numberOf('reading')}</h3><p>After more practice, the late copy was less surprised by familiar notes and more surprised by new notes. Lower scores mean fewer surprises.</p><table><thead><tr><th scope="col">Notes</th><th scope="col">Early copy · step ${early}</th><th scope="col">Late copy · step ${late}</th></tr></thead><tbody><tr><th scope="row">Practised</th><td>${practiceScores[0]}</td><td>${practiceScores[1]}</td></tr><tr><th scope="row">New</th><td>${newScores[0]}</td><td>${newScores[1]}</td></tr></tbody></table></section>`;
+};
 
 function pairs(model,lines,after) {
   const guess=p=>`<td class="${p.word===p.target?'hit':'miss'}">${shown(model,p.word)} ${p.word===p.target?'✓':'✗'}</td>`;
@@ -28,6 +37,7 @@ const practice=(model,lines)=>`<div class="exam-file">${lines.map(p=>`<p>${p.tex
 
 export const exam={
   usesModel:true,
+  needs:['growing'],
   puzzle:[
     {commit:['test'],reveals:[{text:'Both questions passed.',invented:true}]},
     {commit:['add'],reveals:[{text:'That would give away the test.',invented:true},{text:'A practice score alone couldn’t tell us that.',invented:true}]},
@@ -93,7 +103,7 @@ export const exam={
       board:look(pairs(m,tested,now)),goal:'Compare the answers to the questions you kept out.',
       copy:`<p>${verdict} A practice score alone couldn’t tell us that.</p>`,
       result:`<div class="training-result" data-round="${after.round}">${more('Did it keep the original answers?',practice(after,kept)+
-        '<p>We used this test to choose a change. For an independent check, we’d need fresh questions.</p>')}</div>`};
+        '<p>We used this test to choose a change. For an independent check, we’d need fresh questions.</p>')}${recordedComparison(data.growing)}</div>`};
   },
   tell(s,data) {
     const v=exam.draw(s,data);

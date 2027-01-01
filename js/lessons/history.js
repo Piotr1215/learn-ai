@@ -193,11 +193,11 @@ export const history = {
   ],
   sources: ['shannon', 'perceptron', 'eliza', 'backprop', 'transformer', 'gpt3', 'chatgpt'],
   check: {
-    ask: 'In 1986 a paper showed how programs with several layers can learn from a mistake. Why did this become famous only after 2012?',
+    ask: 'A paper in 1986 showed how networks with several layers could learn from a mistake. What helped them recognise so many kinds of pictures in 2012?',
     options: [
-      { say: 'They were wrong and had to be corrected first.', why: 'The method is used today in nearly the same form.' },
-      { say: 'They needed far more examples and faster machines.', right: true, why: 'Yes. The recipe was there. The internet brought the examples, and graphics cards brought the speed.' },
-      { say: 'Nobody had read the paper.', why: 'It was well known. It simply could not show its strength on the computers of that time.' },
+      { say: 'Researchers found a mistake in the original method.', why: 'Researchers still use the method from the paper. What changed was how much practice a network could get.' },
+      { say: 'They had far more examples and faster machines.', right: true, why: 'The internet supplied millions of pictures. Graphics cards made it possible to practise on them.' },
+      { say: 'People started writing a rule for every picture.', why: 'The network learned from examples. It would take too many rules to cover every picture.' },
     ],
   },
   words: [['Artificial intelligence, AI', 'The wide name for programs that do something we’d call clever, from written rules to a chat.']],

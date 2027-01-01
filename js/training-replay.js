@@ -37,7 +37,7 @@ export function trainingReplay(round) {
   const joins=scene.prompt.map(word=>`<g class="${word===input?'tl-focus-row':'tl-context-row'}"><path/><path pathLength="1"/></g>`).join('');
   return `<section class="training-loop comparison" data-training-loop aria-label="Your training replay">
     <div class="tl-heading">
-      <p>Your browser trained your model on the text you kept. In one run it updated the weights ${total} times. Replay pauses after each update. Your saved weights stay the same.</p>
+      <p>Your browser trained on the text you kept. One run made ${total} updates. The dials replay the weights at each recorded step. Your saved model keeps its latest weights.</p>
     </div>
     <div class="tl-tabs">
       <button type="button" data-tl="loop" aria-pressed="true">Training loop</button>
@@ -65,7 +65,7 @@ export function trainingReplay(round) {
               <div class="tl-flow">
                 <svg class="tl-joins" aria-hidden="true">${joins}<circle r="4.5"/></svg>
                 <span class="tl-join-text">Each word has a row of numbers.</span>
-                <i class="tl-down"></i><div class="tl-grade"><span><strong>Loss function</strong><small></small></span><i></i></div>
+                <i class="tl-down"></i><div class="tl-grade"><span><strong>Chance of<span> the word in the file</span></strong><small></small></span><i></i></div>
               </div>
               <div class="tl-blocks">
                 <div class="tl-model"><button type="button" data-tl="weights" aria-haspopup="dialog">Model weights</button><small class="tl-which">${scene.weights.length} of ${scene.width} for “${e(wordName(model,input))}”</small><div class="tl-faces">${dials(scene)}</div></div>

@@ -23,7 +23,7 @@ const store=()=>{
 const arrays=()=>{
   const data=new Map();
   let n=0;
-  return {data,async put(bytes){data.set(++n,bytes.slice(0));return n;},
+  return {data,async put(bytes){const key=(++n).toString(16).padStart(32,'0');data.set(key,bytes.slice(0));return key;},
     async get(k){return data.get(k)?.slice(0);},async tidy(_keep,keys=[]){for(const k of keys)data.delete(k);}};
 };
 function file(june,english) {
@@ -169,6 +169,12 @@ test('a new size is chosen before practice and kept through a reload. Switching 
   const expired=new ModelHistory(disk,c);
   await expired.ready;
   assert.deepEqual(pack(expired.model),pack(book.model),'evicted arrays can be recovered from the same steps');
+  const saved=JSON.parse(disk.getItem('learn-ai-model-v1'));
+  const damaged=arrays();
+  damaged.data.set(saved.at(-1).chunk,new Uint8Array([0]));
+  const replayed=new ModelHistory(disk,damaged);
+  await replayed.ready;
+  assert.deepEqual(pack(replayed.model),pack(book.model),'damaged arrays can be recovered from the same steps');
 });
 
 test('an unfinished personal example cannot replace the last saved answer',async()=>{

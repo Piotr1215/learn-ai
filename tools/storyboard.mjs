@@ -54,10 +54,15 @@ export function storyboard({ play, slug }, data) {
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   const { allActivities: course } = await import('../js/course.js'), [slug] = process.argv.slice(2);
+  if (slug && !course.some((lesson) => lesson.slug === slug)) {
+    console.error(`Unknown lesson: ${slug}`);
+    process.exitCode = 1;
+  } else {
   for (const lesson of course.filter((x) => !slug || x.slug === slug)) {
     console.log(`\n# ${lesson.slug}: ${lesson.question}`);
     const screens = storyboard(lesson, recordings(lesson.play.needs ?? []));
     for (const s of screens) console.log([`\n${s.n}. ${s.head}`, s.goal && `   task   ${s.goal}`, `   text   ${s.copy}`, `   board  ${s.board}`, s.locked.length && `   grey   ${s.locked.join(' | ')}`, ...s.notes.map((x) => `   ?      ${x}`), s.press && `   → ${s.press}`].filter(Boolean).join('\n'));
     if (!screens.at(-1).done) console.log('\n   The lesson goes on from here. It has more screens than this tool looks at.');
+  }
   }
 }

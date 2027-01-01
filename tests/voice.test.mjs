@@ -58,6 +58,13 @@ test('every model has a message where a habit gets in the way, and only that end
   for (const i of [3, 7]) { assert.equal(answer(voices, '001', i), 'Tell me more. When did it start?'); assert.equal(answer(voices, '000', i), 'Go outside and count the birds.'); }
 });
 
+test('a recorded garbled tip is named in the feedback',()=>{
+  const end=play(chosen('000'),['bet','new']);
+  const view=replies.draw(end,data);
+  assert.match(view.copy,/garbled/);
+  assert.ok(view.copy.includes(answer(voices,'000',2)));
+});
+
 test('what the reading says about the letters to the shop is recorded', () => {
   assert.equal(Object.keys(folders.folders).length, 16);
   assert.deepEqual([folders.folders['0000'].losses[0], folders.folders['0000'].losses.at(-1)], [1.597, 0.001]);

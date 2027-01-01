@@ -24,6 +24,10 @@ test('on the second page both sides change it', () => {
   assert.match(view(...both, ['next', 'page'], ...both).head, /both sides matter/);
 });
 
+test('the exercise explains GPT on the screen that introduces the left-to-right writer',()=>{
+  assert.match(view(...one).copy,/GPT stands for Generative Pre-trained Transformer/);
+});
+
 test('changing both sides at once settles nothing', () => {
   const s = after(['test', 'both']);
   assert.match(bert.draw(s, data).copy, /two things at once/);

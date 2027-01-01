@@ -6,7 +6,7 @@
 # make storyboard LESSON=next  the lesson as a reader meets it, to be read by a person. It fails nothing
 # make paid      take repaired problems off the list of old ones
 # make ship      run every check on GitHub, then publish the current commit if it passed
-# make hooks     once per clone: test every commit, and every push to main, before it happens
+# make hooks     once per clone: run machine hooks and check GitHub results before main
 low := $(if $(CI),,nice -n 19)
 .PHONY: check browser python teaching storyboard paid ship hooks
 check:

@@ -32,7 +32,10 @@ export function mountSignal(root, round, scene, slot) {
   const startAngle=scene.updates[0].before.angles[slot];
   dial.style.setProperty('--old',startAngle+'deg');
   const name=w=>wordName(scene.model,w);
-  part('[data-ts-label]').textContent=`Weight ${slot+1} of the five · “${name(lab.input)}”`;
+  const title=`Weight ${slot+1} of the five · “${name(lab.input)}”`;
+  part('[data-ts-label]').textContent=title;
+  // The label also holds the changing number, and a browser may take only that for the name.
+  control.setAttribute('aria-label',title);
   part('[data-ts-prompt]').textContent=scene.prefix;
   const rows=[...root.querySelectorAll('.ts-words>div')], paths=root.querySelectorAll('.ts-paths path');
 

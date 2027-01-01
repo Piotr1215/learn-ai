@@ -6,6 +6,13 @@ import { home, about } from '../js/home.js';
 import { questions } from '../js/quiz.js';
 import { training, unseen, refunds, shift } from '../js/data.js';
 
+test('completing every lesson gives the quiz its own way forward even without a model', () => {
+  const page=home({last:'whole',done:course.map(x=>x.slug)});
+  assert.match(page,/finished all 29 lessons/);
+  assert.match(page,/href="#whole-quiz">Open the final quiz/);
+  assert.doesNotMatch(page,/Continue with lesson|Start with lesson 1/);
+});
+
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
 test('each job on the published map opens the promised lesson and activity', () => {

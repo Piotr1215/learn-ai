@@ -1,12 +1,13 @@
 // A round belongs to the reader, not to the activity that happened to start it.
 // Navigating, rendering, asking a question and opening an old round are read-only.
-import { checkpoints } from './checkpoints.js';
+import { checkpoints, isCheckpointKey } from './checkpoints.js';
 import { start, START, widthOf, sizes, slim, packBytes, unpackBytes, pack, unpack, prepare, remember, teachSteps, ask, unknown, encode, LONGEST } from './shared-model.js';
 import { dice } from './tiny.js';
 
 const KEY = 'learn-ai-model-v1';
 const WIDTH = 'learn-ai-model-width';
 const FILE = 'learn-ai-examples-v1';
+const RETRY = 'learn-ai-checkpoint-retry-v1';
 export const inTab = 'Your model and its examples stay in this tab, including on reload.';
 const temporary = 'This browser could not save some of your work. It may be lost when you reload or close this page.';
 const invalid = 'This tab had an unreadable model. You can train a new one here.';
@@ -100,6 +101,11 @@ export class ModelHistory {
     this.rounds = [];
     this.failed = { model:false, file:false };
     this.invalid = false;
+    this.invalidFile = false;
+    this.unknownCheckpoints = false;
+    this.knownHandles = new Set();
+    this.retryHandles = new Set();
+    this.pendingPuts = new Set();
     this.ticket = null;
     this.handles = new WeakMap();
     this.browser = !storage || !!cache;
@@ -114,19 +120,37 @@ export class ModelHistory {
     try { this.cache=cache ?? (!storage && globalThis.indexedDB ? checkpoints : null); }
     catch { this.cache=null; }
     try {
+      const retry=JSON.parse(this.storage.getItem(RETRY) ?? '[]');
+      if(Array.isArray(retry)) {
+        for(const key of retry) if(isCheckpointKey(key)) this.retryHandles.add(key);
+        else this.unknownCheckpoints=true;
+      } else this.unknownCheckpoints=true;
+    } catch { this.unknownCheckpoints=true; }
+    let restoring=false;
+    try {
       const width=Number(this.storage.getItem(WIDTH));
       if (sizes.some(s=>s.width===width)) this.initial=first(width);
       const raw=this.storage.getItem(KEY);
       if (raw) {
+        let saved, parsed=true;
         try {
-          const saved=JSON.parse(raw);
-          if (!Array.isArray(saved)) throw Error('Bad history');
+          saved=JSON.parse(raw);
+        } catch { parsed=false; this.invalid=true; this.unknownCheckpoints=true; }
+        if(parsed) try {
+          if (!Array.isArray(saved)) { this.unknownCheckpoints=true; throw Error('Bad history'); }
+          for(const item of saved) {
+            if(!item || typeof item!=='object') { this.unknownCheckpoints=true; continue; }
+            if(item?.chunk==='replay' || item?.chunk==null) continue;
+            if(isCheckpointKey(item.chunk)) this.knownHandles.add(item.chunk);
+            else this.unknownCheckpoints=true;
+          }
           if (saved.length) {
             const w=trainedWidth(saved);
             if(w!==16 && !sizes.some(s=>s.width===w)) throw Error('Unknown size');
             this.initial=first(w);
           }
-          if (saved.some(item=>item.chunk)) {
+          if (saved.some(item=>item?.chunk)) {
+            restoring=true;
             this.restoring={total:saved.length,done:0,paused:false,replay:false};
             this.ready=this.load(saved).catch(()=>{this.invalid=true;})
               .finally(()=>{this.restoring=null;});
@@ -147,7 +171,11 @@ export class ModelHistory {
     try {
       const file=JSON.parse(rawFile);
       if (validFile(file)) this.sheet=file;
-    } catch { /* a bad draft cannot hide the training history */ }
+      else if(rawFile) this.invalidFile=true;
+    } catch { if(rawFile) this.invalidFile=true; }
+    // Cleanup runs on ordinary visits too. This call only removes rows older
+    // than seven days; live handles and another tab's recent rows stay put.
+    if(!restoring) this.ready=this.sweep(new Set(this.knownHandles));
   }
   // The reader can keep reading or pause an expensive recovery. If a
   // worker is interrupted, only the unfinished lesson has to start over.
@@ -192,7 +220,10 @@ export class ModelHistory {
       this.onRestore?.(this.restoring);
       const bytes=item.chunk==='replay'?null:await this.cache?.get(item.chunk).catch(()=>null);
       let after;
-      if (bytes) after=unpackBytes({meta:item.state,bytes});
+      if (bytes) {
+        try { after=unpackBytes({meta:item.state,bytes}); }
+        catch { after=undefined; }
+      }
       if (!after || (last && after.frozen)) after=await this.recover(previous,item,rounds);
       const round=restore(item,i,previous,after,last);
       this.handles.set(round,item);
@@ -202,7 +233,41 @@ export class ModelHistory {
       previous=after;
     }
     this.rounds=rounds;
-    this.cache?.tidy(new Set(saved.map(item=>item.chunk))).catch(()=>{});
+    await this.sweep(new Set(saved.map(item=>item.chunk).filter(isCheckpointKey)));
+  }
+  async sweep(keep=new Set(),discard=[]) {
+    if(!this.cache) return;
+    const retry=[...new Set([...this.retryHandles,...discard])].filter(key=>isCheckpointKey(key) && !keep.has(key));
+    try {
+      await this.cache.tidy(keep,retry);
+      for(const key of retry) this.retryHandles.delete(key);
+      for(const key of discard) this.knownHandles.delete(key);
+      if(!this.retryHandles.size) {
+        try { this.storage.removeItem(RETRY); } catch { /* harmless; repeated deletes are safe */ }
+      } else this.writeRetryHandles();
+      return true;
+    } catch {
+      for(const key of retry) this.retryHandles.add(key);
+      this.writeRetryHandles();
+      return false;
+    }
+  }
+  writeRetryHandles() {
+    try {
+      if(this.retryHandles.size) this.storage.setItem(RETRY,JSON.stringify([...this.retryHandles]));
+      else this.storage.removeItem(RETRY);
+      return true;
+    } catch { return false; }
+  }
+  rememberHandles(keys) {
+    for(const key of keys) if(isCheckpointKey(key)) this.knownHandles.add(key);
+  }
+  putCheckpoint(bytes) {
+    if(!this.cache) return Promise.resolve(undefined);
+    const task=this.cache.put(bytes);
+    this.pendingPuts.add(task);
+    task.finally(()=>this.pendingPuts.delete(task)).catch(()=>{});
+    return task;
   }
   chooseWidth(width) {
     if (this.restoring || this.busy || this.rounds.length || !sizes.some(s=>s.width===width)) return false;
@@ -211,7 +276,7 @@ export class ModelHistory {
     catch { this.failed.model=true; }
     return true;
   }
-  get note() { return this.failed.model || this.failed.file ? temporary : this.invalid ? invalid : inTab; }
+  get note() { return this.failed.model || this.failed.file ? temporary : this.invalid ? invalid : this.invalidFile ? 'This tab had unreadable examples. You can clear them or prepare a new file here.' : inTab; }
   get model() { return this.rounds.at(-1)?.after ?? this.initial; }
   get busy() { return Boolean(this.ticket); }
   last(slug) { return this.rounds.findLast(r => !slug || r.slug === slug); }
@@ -223,9 +288,11 @@ export class ModelHistory {
     if (!this.cache) return;
     try {
       const {meta,bytes}=packBytes({...round.after,learned:[]});
-      const chunk=await this.cache.put(bytes);
+      const chunk=await this.putCheckpoint(bytes);
+      if(!chunk) return;
+      this.rememberHandles([chunk]);
       if (this.ticket===ticket) this.handles.set(round,{...row(round,meta),chunk});
-      else this.cache.tidy(new Set(),[chunk]).catch(()=>{});
+      else this.sweep(new Set(),[chunk]).catch(()=>{});
     } catch { /* Keep just the instructions to replay the training. */ }
   }
   // At a million weights the two optimiser tables occupy more space
@@ -237,12 +304,14 @@ export class ModelHistory {
     if(!this.cache || !item?.state?.learning || item.width<568) return;
     try {
       const {meta,bytes}=packBytes({...round.after,learned:[]},{learning:false});
-      const chunk=await this.cache.put(bytes);
+      const chunk=await this.putCheckpoint(bytes);
+      if(!chunk) return;
+      this.rememberHandles([chunk]);
       if(this.ticket===ticket) {
         this.handles.set(round,{...item,state:meta,chunk});
         return item.chunk;
       }
-      this.cache.tidy(new Set(),[chunk]).catch(()=>{});
+      this.sweep(new Set(),[chunk]).catch(()=>{});
     } catch { /* The full checkpoint is still there. */ }
   }
   save(removed=[],replaced) {
@@ -257,12 +326,15 @@ export class ModelHistory {
       }
       const unused=removed.map(r=>this.handles.get(r)?.chunk).filter(Boolean);
       if(replaced) unused.push(replaced);
-      this.cache?.tidy(new Set(refs.map(r=>r?.chunk)),unused).catch(()=>{});
+      const keep=new Set(refs.map(r=>r?.chunk).filter(isCheckpointKey));
       this.failed.model=false;
       this.invalid=false;
+      this.invalidFile=false;
+      return this.sweep(keep,unused.filter(isCheckpointKey));
     } catch {
       this.failed.model=true;
       try { this.storage.removeItem(KEY); } catch { /* storage disabled */ }
+      return Promise.reject(Error('Could not save this model'));
     }
   }
   cancel() { this.ticket = null; }
@@ -282,16 +354,49 @@ export class ModelHistory {
     this.cancel();
     if(this.restoring) return;
     const removed=this.rounds;
+    const handles=new Set([...this.knownHandles,...this.retryHandles]);
+    for(const round of removed) {
+      const key=this.handles.get(round)?.chunk;
+      if(isCheckpointKey(key)) handles.add(key);
+    }
+    const pending=[...this.pendingPuts];
+    const uncertain=this.unknownCheckpoints;
     this.rounds = [];
     this.initial = start();
     this.sheet = undefined;
-    this.save(removed);
+    this.invalid=false;
+    this.invalidFile=false;
+    this.knownHandles.clear();
+    this.retryHandles=new Set(handles);
+    let storageOK=true;
     try {
       this.storage ??= sessionStorage;
+      this.storage.removeItem(KEY);
       this.storage.removeItem(FILE);
       this.storage.removeItem(WIDTH);
-      this.failed.file = false;
-    } catch { this.failed.file = true; }
+      this.failed.model=false;
+      this.failed.file=false;
+    } catch { storageOK=false; this.failed.model=true; this.failed.file=true; }
+    let retrySaved=this.writeRetryHandles();
+    return (async()=>{
+      const writes=await Promise.allSettled(pending);
+      for(const result of writes) if(result.status==='fulfilled') this.rememberHandles([result.value]);
+      for(const key of this.knownHandles) handles.add(key);
+      let deleted=true;
+      if(this.cache) {
+        try { await this.cache.tidy(new Set(),[...handles]); }
+        catch { deleted=false; }
+      } else if(handles.size) deleted=false;
+      if(deleted) {
+        this.retryHandles.clear();
+        try { this.storage.removeItem(RETRY); } catch { /* repeats are harmless */ }
+      } else {
+        this.retryHandles=new Set([...this.retryHandles,...handles]);
+        retrySaved=this.writeRetryHandles();
+      }
+      this.unknownCheckpoints=false;
+      return {ok:storageOK && deleted && !uncertain, storageOK, deleted, retrySaved, uncertain};
+    })();
   }
   async train(slug, name, recipe, onProgress = () => {}, visit) {
     if (this.restoring || this.busy) return null;
@@ -316,7 +421,7 @@ export class ModelHistory {
       const previous=this.last();
       if (previous && this.handles.has(previous)) previous.after=slim(previous.after);
       this.rounds.push(round);
-      this.save([],replaced);
+      await this.save([],replaced).catch(()=>{});
       return round;
     } finally { if (this.ticket === ticket) this.ticket = null; }
   }
@@ -357,7 +462,7 @@ export class ModelHistory {
         }
       }
       this.rounds.pop();
-      this.save([removed],replaced);
+      await this.save([removed],replaced).catch(()=>{});
       return true;
     } finally { if(current()) this.ticket=null; }
   }

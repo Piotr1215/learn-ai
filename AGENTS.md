@@ -14,7 +14,7 @@ The reader uses AI as a chat and has never seen the inside. If a person who work
 
 ## Structure
 
-- `js/lessons/*.js` hold the texts, `js/play/*.js` the activities, `js/draw.js` the drawings. `js/structure.js` orders the questions the reader explores. `js/course.js` joins each job to its text and activity by slug, and the start page, the curriculum, the glossary and the links between lessons come from it.
+- `js/lessons/*.js` hold the texts, `js/play/*.js` the activities, `js/draw.js` the drawings. `js/structure.js` orders the questions on the start page and in the course. `js/outline.js` joins each job to its text and loads its activity group on demand. Checks and storyboards import `js/course.js` to open all of them.
 - An activity has `start()`, `act(state, name, value, which, data)`, `draw(state, data)` and `tell(state, data)`, and `needs` for its recordings. A state is a plain object and is never changed in place, so Undo works everywhere. `draw` returns the board, the task beside it and `done` when the task is finished. `tell` is the sentence for a screen reader.
 - `js/kit.js` has the parts that activities share. The activity supplies the illustration that explains its own idea.
 - In the lesson text, `words` names the concepts the reader uses in the activity. Put extra terms in `readingWords`. Both go in the glossary.
@@ -50,7 +50,7 @@ Somebody is working on the machine you run on, and heavy checks make its fans lo
 
 ```bash
 npm run stamp   # after every change in js/ or css/, so that no browser mixes old and new files
-make check      # offline tests, one file at a time. The hooks and CI run them too
+make check      # offline tests, one file at a time. Leave the full run to CI
 make ship       # every check on GitHub, then publish. A few minutes
 git push origin HEAD:refs/heads/pictures/next   # a picture of every screen of one lesson, then: gh run download -n pictures
 npm ci --ignore-scripts  # once for the browser checks, with Chrome installed
@@ -62,5 +62,7 @@ make paid       # after a repair: takes it off the list
 make hooks      # once per clone
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
+
+Pre-commit runs the machine hook. Pre-push looks for a successful check of the commit. `make ship` also verifies the latest push to `check/<commit>` passed the full workflow for that commit before it can reach main. The live keyboard and phone checks run separately after Pages publishes the site.
 
 `tests/play.test.mjs` tries actions directly. CI also follows a route through each exercise in Chrome at phone, tablet, desktop and talk sizes. It checks the layout at each stop and the way out at the end. Look at a changed lesson at 360 px, at 1440x900 and, with `-stage`, at 1920x1080, in light and dark.

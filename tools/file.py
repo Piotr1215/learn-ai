@@ -13,6 +13,7 @@ from math import prod
 
 import numpy as np
 
+# The Base-model file passed here is a future input choice. data/file.json records the earlier input, without a revision id.
 WORDS = [' shop', ' store', ' order', ' banana']
 SENTENCES = ['The shop is open', 'The capital of France is Paris', 'opens at 9:00 AM']
 

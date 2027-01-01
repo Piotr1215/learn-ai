@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { TURNS, next, offered, written } from '../js/play/first-word.js';
 import { course } from '../js/course.js';
 import { CHECKED, about, home } from '../js/home.js';
+import { count, start } from '../js/shared-model.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const data = { 'first-word': load('first-word'), 'your-turn': load('your-turn') };
@@ -13,6 +14,17 @@ const view = (...steps) => next.draw(after(...steps), data);
 const add = (path) => [...path].map((n) => ['add', n]);
 const every = ['0', '1', '2'].flatMap((a) => ['0', '1', '2'].flatMap((b) => ['0', '1', '2'].map((c) => a + b + c)));
 const QUESTION = 9; // “Is a teapot a good present for my brother?”
+
+test('the comparison uses the size of the active model or identifies its untrained reference',()=>{
+  const s=after(...add('000'));
+  const own=next.draw(s,{...data,weightCount:104368}).board;
+  assert.match(own,/Yours in this tab/);
+  assert.match(own,/104,368/);
+  const talk=next.draw(s,data).board;
+  assert.match(talk,/Course model before training/);
+  assert(talk.includes(count(start()).toLocaleString('en-US')));
+  for (const line of every) assert.doesNotMatch(next.tell(after(...add(line)),data),/&#?\w+;/);
+});
 const plain = (html) => html.replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c)).replace(/\s+/g, ' ');
 
 test('the first exercise names the training-file goal without the retired chat puzzle', () => {

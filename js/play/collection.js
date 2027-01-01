@@ -226,6 +226,24 @@ export const library = {
   needs: ['crawl'],
   puzzle: { commit: ['file'], reveals: [{ text: 'The filter used your label for the whole page', invented: true }] },
   start: () => ({ at: 0, pulled: 0, running: false, labels: {}, scanned: 0, last: '', cutoff: dates[0], trim: false, unique: false, english: false }),
+  // A reload opens the training file again beside the model that was trained on it.
+  bookmark: s => ({ phase: s.cutoff, choice: s.english ? 'english' : 'all', selected: Object.keys(s.labels).filter(id => s.labels[id] === 'in').join(' ') }),
+  resumeRound(id, saved, data) {
+    if (id !== 'file' || !dates.includes(saved?.phase) || !['english', 'all'].includes(saved.choice) || typeof saved.selected !== 'string') return null;
+    const keep = saved.selected.split(' '), ids = Object.keys(why);
+    if (!keep.every(x => ids.includes(x)) || !keep.includes('report') || keep.includes('profile') || keep.includes('advert')) return null;
+    const labels = Object.fromEntries(ids.map(x => [x, keep.includes(x) ? 'in' : 'out']));
+    const english = saved.choice === 'english';
+    const result = { ...library.start(), at: 4, trim: true, unique: true, english, cutoff: saved.phase, labels };
+    if (!data) return result;
+    // Keep an editable file after a reload. Editing the cutoff should survive a second reload too.
+    const trail = [['fetch',''], ['finish',''], ['sample',''], ...data.crawl.sample.map(id=>['file',labels[id]]),
+      ['finish',''], ['clean',''], ['rule','trim'], ['rule','unique']];
+    if (english) trail.push(['rule','english']);
+    trail.push(['review','']);
+    if (saved.phase!==dates[0]) trail.push(['cutoff',saved.phase]);
+    return { ...result, pulled:Object.keys(data.crawl.sites).length, scanned:crawl(data.crawl).length, trail };
+  },
   act(s, name, value, which, { crawl: data }) {
     const sites = Object.keys(data.sites).length;
     if (name === 'fetch' && !s.pulled) return { ...s, pulled: 1, running: sites > 1 };

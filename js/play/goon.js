@@ -2,6 +2,7 @@
 // Every continuation is recorded with Qwen3 0.6B Base (data/cards.json, tools/cards.py). Nothing is trained in this lesson.
 import { escape } from '../html.js';
 import { choices, go, look } from '../kit.js';
+import { numberOf } from '../structure.js';
 
 const path = ['Ask a question', 'Show an example', 'Take it away'];
 export const CATS = 1, MOON = 0; // The two recorded questions.
@@ -45,7 +46,7 @@ function leave(s, { cards }) {
     board: done ? look(`<div class="guess-pair"><section class="guess-panel"><p>With the example</p>${prompt([`Q: ${cards.questions[MOON]}`], 'A:', said(cards, 'answers', MOON))}</section><section class="guess-panel"><p>Without it</p>${alone(cards, MOON)}</section></div>`) :
       alone(cards, MOON, false) + `<div class="reply-pair">${choices('guess', [['learned', 'It has learned to answer'], ['back', 'It goes on with the text again']])}</div>`,
     hint: done ? 'The same model twice' : 'A new page, without the example', head: done ? 'It didn’t learn to answer.' : 'Has it learned something?',
-    copy: done ? `<p>${s.guess === 'back' ? 'Right.' : 'It only looked that way.'} Your example was in the prompt, and the model read it there. No weight changed.</p><p><b>Examples in a prompt work as long as they’re in front of the model.</b> To make it answer every time, we have to train it further.</p>` :
+      copy: done ? `<p>${s.guess === 'back' ? 'Right.' : 'It only looked that way.'} Your example was in the prompt, and the model read it there. No weight changed.</p><p><b>Examples in a prompt work as long as they’re in front of the model.</b> In lesson ${numberOf('replies')}, training on good example replies changed the weights so the model could answer without those examples.</p>` :
       '<p>You showed the model how to answer. Now you start a new page and ask another question.</p>' };
 }
 

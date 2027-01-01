@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { start, teach, pack, unpack, ask } from '../js/shared-model.js';
 import { animalRecipe } from '../js/model-animals.js';
 import { fullRecipe, exerciseRecipe } from '../js/model-path.js';
 import { exam } from '../js/play/exam.js';
+import { copies, surprise } from '../js/play/library.js';
 
 const snapshot=model=>structuredClone(pack(model,{learning:!model.frozen}));
 const act=(state,action,value,data)=>exam.act(state,action,value,undefined,data);
@@ -20,6 +22,7 @@ const viewOf=(state,data)=>{
 const path=(width=176)=>['dog','loss','descent','backpropagation','stride'].reduce((m,id)=>teach(m,animalRecipe(id,m)).model,start(undefined,{width}));
 const display=(m,word)=>m.labels?.[word] ?? word;
 const expectedQuestions=[{text:'Is the cat',target:'purring'},{text:'Is the dog',target:'barking'}];
+const growing=JSON.parse(readFileSync(new URL('../data/growing.json',import.meta.url)));
 
 test('a fresh model must request its primer and the stage can use an example',()=>{
   assert.equal(exam.usesModel,true);
@@ -142,4 +145,13 @@ test('a different history can pass both questions, and labels stay plain text',(
   const board=exam.draw(tested,{model:m}).board;
   assert.ok(text(board).includes(m.labels[label]));
   assert.doesNotMatch(board,/<img/);
+});
+
+test('the result keeps the learner test beside recorded practice and new-note evidence',()=>{
+  const data={growing}, first=act(exam.start(),'test','new',data), done=act(first,'add','vary',data);
+  const view=viewOf(done,data), [early,late]=copies;
+  assert.match(view.result,/Recorded copies from lesson 13/);
+  assert.match(view.result,/less surprised by familiar notes and more surprised by new notes/);
+  for(const kind of ['practice','new']) for(const step of [early,late])
+    assert.ok(view.result.includes(String(surprise(growing,step,kind))));
 });

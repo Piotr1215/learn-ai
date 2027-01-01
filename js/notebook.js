@@ -1,6 +1,7 @@
 // Optional, editable cells. There is no Python interpreter on the reading path.
 // Edits stay in the current page and no cell runs until the reader asks.
 import { examples } from './examples.js';
+import { notebookBar } from './notebook-slot.js';
 import { escape } from './html.js';
 import { pythonStep } from './model-python.js';
 
@@ -106,12 +107,13 @@ export const catalogue = (course, parts) => `<article class="plain catalogue">
   <a href="#home">Back to the course</a></article>`;
 
 export function codeSection(lesson, expanded) {
+  return notebookBar(expanded,cellBody(lesson));
+}
+export function cellBody(lesson) {
   const { title, from, try: tip, swap: [was, now], why, links = [] } = exampleFor(lesson);
   const code = source(lesson);
   const rows = Math.max(6, Math.min(20, code.split('\n').length + 1));
-  return `<details class="notebook"${expanded ? ' open' : ''}>
-    <summary><b>Run Python in your browser</b></summary>
-    <div class="cell">
+  return `<div class="cell">
       <div class="cell-intro"><h3>${escape(title)}</h3><p>${prose(from)}</p>
         <p class="cell-tip"><b>Your change.</b> ${escape(tip)}</p>
         <div class="cell-swap"><code class="was">${shown([was, now])[0]}</code><span aria-hidden="true">→</span><span class="sr">becomes</span>${now.trim() ? `<code class="now">${shown([was, now])[1]}</code>` : '<em>nothing</em>'}<button type="button" class="choice" data-cell="swap">Make this change and run it</button></div></div>
@@ -120,7 +122,7 @@ export function codeSection(lesson, expanded) {
         <div class="code-field"><div class="code-blend" aria-hidden="true"><div class="code-paint"></div></div><div class="gutter-mask" aria-hidden="true"><div class="gutter"></div></div>
         <textarea id="python" rows="${rows}" aria-describedby="hint-python" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off">${escape(code)}</textarea></div>
         <div class="cell-controls"><button type="button" data-cell="run">▶ Run</button><button type="button" data-cell="debug" disabled>Debug</button><button type="button" data-cell="back">← Back</button><button type="button" data-cell="step">Step →</button><button type="button" data-cell="end">Exit debug</button><span id="hint-python">Shift + Enter to run</span><button type="button" data-cell="copy">Copy code</button></div>
-        <div class="outs"><div class="out-now"><div class="cell-out"><b>Output</b><span role="status"></span></div><pre tabindex="0" aria-label="Python output">Run the cell to see the result here.</pre></div>
+        <div class="outs"><div class="out-now"><div class="cell-out"><b>Output</b><span role="status"></span></div><pre tabindex="0" role="region" aria-label="Python output">Run the cell to see the result here.</pre></div>
         <div class="out-first" hidden><div class="cell-out"><b>Before your change</b></div><pre tabindex="0" aria-label="Output of the original code"></pre></div></div>
       </div>
       <section class="debug-panel" aria-label="Python replay" hidden>
@@ -136,7 +138,7 @@ export function codeSection(lesson, expanded) {
         <button type="button" class="choice" data-cell="download">Download for Jupyter</button>
       </details>
       <div class="row"><a href="#python">All Python experiments</a>${links.map(([text,url])=>`<a href="${escape(url)}">${escape(text)}</a>`).join('')}</div></div>
-    </div></details>`;
+    </div>`;
 }
 
 let cancel;

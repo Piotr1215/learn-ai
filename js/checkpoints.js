@@ -3,6 +3,7 @@
 // arrays go to IndexedDB. A fresh tab has no handles to older sessions.
 const dbName='learn-ai-weights-1';
 const table='weights';
+export const isCheckpointKey=key=>typeof key==='string' && /^[a-f0-9]{32}$/i.test(key);
 const request = operation=>new Promise((resolve,reject)=>{
   operation.onsuccess=()=>resolve(operation.result);
   operation.onerror=()=>reject(operation.error);
@@ -37,14 +38,24 @@ export const checkpoints={
     });
   },
   async get(key) {
-    const record=await withStore('readonly',store=>request(store.get(key)));
+    if(!isCheckpointKey(key)) return undefined;
+    const record=await withStore('readwrite',async store=>{
+      const saved=await request(store.get(key));
+      if(saved) {
+        saved.used=Date.now();
+        await request(store.put(saved,key));
+      }
+      return saved;
+    });
     return record?.bytes;
   },
   // A browser can close a tab without telling the page. Drop old, unused
   // arrays on the next visit. A sleeping tab can replay its own recipes.
   tidy(keep,discard=[]) {
+    keep=keep instanceof Set ? keep : new Set();
+    const removable=new Set(discard.filter(isCheckpointKey).filter(key=>!keep.has(key)));
     return withStore('readwrite',store=>{
-      for (const key of discard) store.delete(key);
+      for (const key of removable) store.delete(key);
       const old=IDBKeyRange.upperBound(Date.now()-7*24*60*60*1000);
       const scan=store.index('used').openKeyCursor(old);
       scan.onsuccess=()=>{

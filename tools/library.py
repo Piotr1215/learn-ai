@@ -12,6 +12,7 @@ import torch
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+# This model choice governs future generated notes only. The checked-in library is a separate recording.
 MODEL = 'Qwen/Qwen3-0.6B'
 BATCH, ROUNDS, LENGTH = 128, 26, 200
 THINGS = 'mug, teapot, lamp, scarf, candle, notebook, backpack, umbrella, blanket, clock, vase, chair, poster, basket, pair of gloves, set of plates, plant pot, puzzle, cushion, water bottle'.split(', ')

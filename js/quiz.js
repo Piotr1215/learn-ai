@@ -124,4 +124,21 @@ const revised = {
     why: 'The program checks only the last word. A model can earn the full reward without solving the problem.'
   }
 };
-export const questions = earlierQuestions.map(q=>({...q,...revised[q.slug]}));
+export const previousQuestions = earlierQuestions.map(q=>({...q,...revised[q.slug]}));
+
+// Retain the answer slots and length for earlier attempts, including the final editing task.
+export const questions = previousQuestions.map((q,i) => {
+  if (i===2) return { lesson: numberOf('loss'), slug:'loss',
+    ask: 'Two models both put the wrong word first. One gave the word in the file a 30% chance, the other gave it 3%. Which had the lower loss?',
+    choices: ['The model that gave it 3%.', 'Both had the same loss.', 'The model that gave it 30%.'],
+    right:2, why: 'The more chance a model gives the word in the file, the smaller the loss. It can improve even while another word still comes first.' };
+  if (i===5) return { lesson:numberOf('descent'),slug:'descent',
+    ask: 'Making a weight a little larger makes the loss rise. Which small change would gradient descent try?',
+    choices: ['Make the weight a little larger.', 'Increase every weight by the same amount.', 'Make this weight a little smaller.'],
+    right:2, why: 'The slope tells us the loss goes up as this weight grows. Gradient descent takes a small step the other way.' };
+  if (q.slug==='rows') return { ...q,
+    ask: '“Hot” and “cold” mean opposite things. Why might their dots be close together on a word map?',
+    choices: ['They mean the same thing in a recipe.', 'They share some letters.', 'Both fit in sentences like “Serve the soup …”.'],
+    why: 'Words used in similar places can get similar rows of numbers, even when they mean opposite things.' };
+  return q;
+});

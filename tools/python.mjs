@@ -1,6 +1,7 @@
 // Run every full Python program twice: as it is, and with the change that its text suggests.
 //   node tools/python.mjs            all of them through uv, which gets PyTorch and NumPy on the first run
 //   node tools/python.mjs --plain    only those that need nothing but Python. The offline tests do this
+//   node tools/python.mjs --external only those that use installed packages
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
@@ -26,7 +27,7 @@ export const options = (slug) => examples[slug].full.try.match(/^Try (--.+?) to 
 // The changed copy runs in memory, as if it were the file itself.
 const patched = 'import os, sys\np, a, b = sys.argv[1:4]\nsys.path.insert(0, os.path.dirname(p))\nsys.argv = [p]\ns = open(p, encoding="utf-8").read()\nassert s.count(a) == 1, "The suggested change no longer fits"\nexec(compile(s.replace(a, b), p, "exec"), {"__name__": "__main__", "__file__": p})';
 
-const call = (command, args) => new Promise((done) => execFile(command, args, { timeout: 170000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }, (error, out, err) => done({ ok: !error, out, err: err.trim() })));
+const call = (command, args) => new Promise((done) => execFile(command, args, { timeout: 170000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }, (error, out, err) => done({ ok: !error, out, err: err.trim() || error?.message || '' })));
 const python = (needs, args) => needs === null ? call('python3', args) : call('uv', ['run', '-q', '--no-project', ...needs.flatMap((x) => ['--with', x]), 'python', ...args]);
 
 export async function tryOut(slug, plain) {
@@ -42,6 +43,7 @@ export async function tryOut(slug, plain) {
   return problems;
 }
 export const plain = Object.keys(examples).filter((slug) => !examples[slug].full.dependencies.length);
+export const external = Object.keys(examples).filter((slug) => examples[slug].full.dependencies.length);
 
 export async function all(slugs, only) {
   const queue = [...slugs], problems = [];
@@ -49,8 +51,16 @@ export async function all(slugs, only) {
   return problems;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const only = process.argv.includes('--plain'), slugs = only ? plain : Object.keys(examples);
-  const problems = await all(slugs, only);
-  console.log(problems.join('\n') || `${slugs.length} programs run, each also with its suggested change`);
-  process.exitCode = problems.length ? 1 : 0;
+  const allowed = new Set(['--plain', '--external']);
+  const flags = process.argv.slice(2);
+  if (flags.some((flag) => !allowed.has(flag)) || flags.length > 1) {
+    console.error('Usage: node tools/python.mjs [--plain|--external]');
+    process.exitCode = 2;
+  } else {
+    const only = flags[0] === '--plain';
+    const slugs = only ? plain : flags[0] === '--external' ? external : Object.keys(examples);
+    const problems = await all(slugs, only);
+    console.log(problems.join('\n') || `${slugs.length} programs run, each also with its suggested change`);
+    process.exitCode = problems.length ? 1 : 0;
+  }
 }

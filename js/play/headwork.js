@@ -86,8 +86,9 @@ const location = head => { const [layer, number] = head.split('.'); return `laye
 function breaker(s, item, name) {
   const muted = name === s.cut, late = name === 'late';
   const word = item.answer, from = late ? item.words.at(-1) : word;
+  const label = late ? 'Previous-word look · layer 17, head 15' : 'Self-look · layer 2, head 6';
   return `<button type="button" class="head-breaker" data-act="cut" data-value="${name}" aria-pressed="${muted}">
-    <span>${late ? 'Later head' : 'Earlier head'}${s.tried.includes(name) ? ' · tested' : ''}</span>
+    <span>${label}${s.tried.includes(name) ? ' · tested' : ''}</span>
     <svg viewBox="0 0 220 54" aria-hidden="true"><path class="lead" d="M8 28 H212"/><path class="lever" d="M86 28 H135"/>
       <circle cx="86" cy="28" r="5"/><circle cx="135" cy="28" r="5"/>
       <rect x="1" y="6" width="72" height="43" rx="8"/><rect x="147" y="6" width="72" height="43" rx="8"/>
@@ -134,7 +135,7 @@ function off(s, data) {
       (both ? go('step','3','Test the link on the badge') : ''),
     hint: muted ? `Qwen3 0.6B · ${location(muted)} off` : 'Qwen3 0.6B · all heads connected',
     head: outcome?.[0] ?? (both ? 'All the partners are back.' : 'Both heads drew from “wug”.'),
-    copy: `<p>${outcome?.[1] ?? 'The later head carried information from “wug” to the last “blicket”. An earlier one drew from “wug” at that same word. Which one would break the answer?'}</p><p>${both ? 'Those two cuts had opposite effects. Can we tell what a third head will do from its picture?' : s.tried.length ? 'Try the other switch. The first connection goes back in automatically.' : 'We kept the text and all other heads the same.'}</p>`,
+    copy: `<p>${outcome?.[1] ?? 'The previous-word look carried information from “blicket” to “wug”. The self-look drew from “wug” itself. Which one would break the answer?'}</p><p>${both ? 'Removing the self-look changed the answer on every page. Removing the previous-word look changed no answer. Its chance could still shift. Can we tell what another head will do from its picture?' : s.tried.length ? 'Try the other switch. The first connection goes back in automatically.' : 'We kept the text and all other heads the same.'}</p>`,
   };
 }
 

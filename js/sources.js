@@ -30,6 +30,9 @@ export const sources = {
   // Models, sizes and costs
   qwen: ['Qwen3 0.6B, the model of this course', 'Alibaba, 2025', 'https://huggingface.co/Qwen/Qwen3-0.6B'],
   qwenbase: ['Qwen3 0.6B Base', 'Alibaba, 2025', 'https://huggingface.co/Qwen/Qwen3-0.6B-Base'],
+  qwenvocab: ['Qwen3 0.6B tokenizer', 'Alibaba, tokenizer revision c1899de289a04d12100db370d81485cdf75e47ca', 'https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer.json'],
+  qwenconfig: ['Qwen3 0.6B configuration', 'Alibaba, revision c1899de289a04d12100db370d81485cdf75e47ca', 'https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json'],
+  qwenbasefile: ['Qwen3 0.6B Base weights', 'Alibaba, model.safetensors', 'https://huggingface.co/Qwen/Qwen3-0.6B-Base/blob/main/model.safetensors'],
   qwen3: ['Qwen3 Technical Report', 'Alibaba, 2025', arxiv('2505.09388')],
   crawl: ['Common Crawl', 'December 2024 crawl · 2.64 billion web pages', 'https://commoncrawl.org/blog/december-2024-crawl-archive-now-available'],
   jsonlines: ['One JSON record per line', 'Hugging Face Datasets', 'https://huggingface.co/docs/datasets/loading'],
@@ -78,6 +81,7 @@ export const sources = {
   eachstep: ['Let’s Verify Step by Step', 'Hunter Lightman and others, OpenAI, 2023', arxiv('2305.20050')],
   notes: ['Reasoning Models Don’t Always Say What They Think', 'Yanda Chen and others, 2025', arxiv('2505.05410')],
   distill: ['Distilling the Knowledge in a Neural Network', 'Geoffrey Hinton and others, 2015', arxiv('1503.02531')],
+  deepseekv4: ['DeepSeek-V4 Technical Report', 'DeepSeek, 2026', arxiv('2606.19348')],
   breakout: ['The security incident during a model evaluation', 'OpenAI and Hugging Face, 2026', 'https://openai.com/index/hugging-face-model-evaluation-security-incident'],
   lora: ['LoRA: Low-Rank Adaptation of Large Language Models', 'Edward Hu and others, Microsoft, 2021', arxiv('2106.09685')],
   // Using it
@@ -119,7 +123,7 @@ export const words = {
   'Artificial intelligence, AI': wiki('Artificial_intelligence'), 'Machine learning': wiki('Machine_learning'), 'Deep learning': wiki('Deep_learning'), Transformer: sources.transformer[2],
  
   Pretraining: sources.gpt1[2], 'Base model': sources.qwenbase[2], 'Fine-tuning': wiki('Fine-tuning_(deep_learning)'), RLHF: wiki('Reinforcement_learning_from_human_feedback'),
-  'Training data': sources.fineweb[2], Corpus: sources.fineweb[2], Deduplication: sources.fineweb[2], 'Knowledge cutoff': wiki('Knowledge_cutoff'), Token: wiki('Byte-pair_encoding'), Tokenizer: sources.subwords[2],
+  'Training data': sources.fineweb[2], Corpus: sources.fineweb[2], Library: sources.fineweb[2], Deduplication: sources.fineweb[2], 'Knowledge cutoff': wiki('Knowledge_cutoff'), Token: wiki('Byte-pair_encoding'), Tokenizer: sources.subwords[2],
   'Bigram model': wiki('Word_n-gram_language_model'), Neuron: wiki('Artificial_neuron'), Bias: wiki('Artificial_neuron'), Label: wiki('Labeled_data'),
   Loss: wiki('Loss_function'), 'Loss function': wiki('Loss_function'), 'Fitness function': 'https://www.mathworks.com/help/gads/some-genetic-algorithm-terminology.html', Epoch: 'https://developers.google.com/machine-learning/glossary#epoch', 'Cross-entropy': wiki('Cross-entropy'), Gradient: wiki('Gradient'), 'Gradient descent': wiki('Gradient_descent'), 'Training step': wiki('Stochastic_gradient_descent'), Batch: wiki('Stochastic_gradient_descent'),
   'Learning rate': wiki('Learning_rate'), Layer: wiki('Layer_(deep_learning)'), Nonlinearity: wiki('Activation_function'), 'Neural network': wiki('Neural_network_(machine_learning)'),

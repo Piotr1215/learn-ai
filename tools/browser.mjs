@@ -331,7 +331,7 @@ async function playAt(browser, width, height, colorScheme) {
             if (['library','model'].includes(slug)) {
               here = `${slug} opens the training round under the exercise`;
               const opener = page.locator('.exercise-model [data-inside]');
-              assert.match(await opener.innerText(),/View my model/);
+              assert.match(await opener.innerText(),slug==='library' ? /Watch how my model learned/ : /View my model/);
               assert(await opener.evaluate(el => el.classList.contains('primary') && el.getBoundingClientRect().height >= 44),'The model has a distinct button next to the result');
               const round = Number(await opener.getAttribute('data-inside'));
               assert(round>0);
@@ -504,7 +504,8 @@ async function modelAt(browser, width, height, colorScheme) {
     await page.locator('#try').filter({hasText:'Final quiz'}).waitFor();
     assert.deepEqual([...errors,...await page.evaluate(inspect,{stage:false})],[]);
     assert(!await page.locator('.opening').isVisible());
-    assert.equal(await page.locator('[data-act=quiz],[data-go=read]').count(),0);
+    assert.equal(await page.locator('[data-act=quiz][data-value=open],[data-go=read]').count(),0);
+    assert.equal(await page.locator('[data-act=quiz][data-value=close]').count(),1);
     await tap('[data-act=answer][data-value="0"]');
     assert.match(await page.locator('.task h3').innerText(),/Not quite/);
     const reason=await page.locator('.task .copy p').nth(1).boundingBox();

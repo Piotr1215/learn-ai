@@ -15,7 +15,9 @@ make browser LESSON=library  # one exercise at phone, desktop and talk sizes
 node tools/journey.mjs --keys --first=1  # follow the start page through training, replay, undo and reload
 ```
 
-GitHub runs the offline tests and every exercise, including two journeys from the first file to the final quiz. Each journey keeps one model across lessons. Run the check workflow manually on main after deployment to repeat the keyboard and phone journeys against the live version. The runner compares the published page with the checkout before starting.
+GitHub tests every exercise and runs each Python program twice. Keyboard and phone journeys take one model from the first training file to the final quiz. Firefox and WebKit also check the first training run and its replay.
+
+`make ship` checks each commit on its own `check/<commit>` branch. It verifies the full candidate result before publishing. After Pages publishes main, the separate `live course` workflow compares the site with the checkout and repeats both journeys. You can also run it manually on main.
 
 ## Python experiments
 

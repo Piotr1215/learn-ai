@@ -209,9 +209,9 @@ export const practice = {
   real: [
     'OpenAI showed [the first such model, o1](o1), in September 2024. In January 2025 the Chinese company DeepSeek [described the method openly for its model R1](r1) and published the weights. The exercise was not new. In 2016 the program [AlphaGo](alphago) beat one of the best Go players in the world, after it had practised by playing against itself.',
     'The notes that a thinking model shows you are ==not a window into its head==. [In studies](notes), models often used a hint and did not mention it in their notes.',
-    'Many models of 2026 are made in pieces. Several copies practise different things, one mathematics, one programming, one working with tools, and at the end one model learns from all of them. This is called [distillation](distill).',
+    '[DeepSeek-V4 reports using specialist models to help train another model](deepseekv4). This kind of transfer from one model to another is called [distillation](distill).',
   ],
-  sources: ['steps', 'eachstep', 'o1', 'r1', 'notes', 'distill', 'breakout', 'alphago'],
+  sources: ['steps', 'eachstep', 'o1', 'r1', 'notes', 'distill', 'deepseekv4', 'breakout', 'alphago'],
   watch: ['deep', 8082, 'learning by practice'],
   check: {
     ask: 'For which task is this kind of practice hardest to set up?',

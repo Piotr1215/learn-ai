@@ -2,7 +2,7 @@
 // The words on offer and every ending are recorded (tools/your_turn.py). The Yes and No replies come from tools/first_word.py.
 import { escape } from '../html.js';
 import { choice, choices, go, look, table } from '../kit.js';
-import { numberOf } from '../structure.js';
+import { start, count } from '../shared-model.js';
 
 const path = ['Choose the words', 'Change the first word'];
 export const TURNS = 3;
@@ -26,7 +26,7 @@ const row = (html) => `<div class="row">${html}</div>`;
 const slot = (data, picks) => `<div class="turn-door" data-drop="word">
     <div class="turn-mail">The reply so far</div>
     <div class="turn-slot"><i></i><i></i></div>
-    <div class="turn-sheet">${page(data,picks,'<span class="turn-space" aria-label="next word">…</span>')}</div>
+    <div class="turn-sheet">${page(data,picks,'<span class="turn-space" role="img" aria-label="next word">…</span>')}</div>
   </div>`;
 // The bars are the recorded chances. The last one holds every other word.
 const bar = (share, tone = '') => `<span class="chance-bar ${tone}" aria-hidden="true"><i style="width:${100 * share}%"></i></span>`;
@@ -52,7 +52,9 @@ function be(s, data) {
   const end = teapot(data).endings[s.picks.join('')];
   return { goal: 'Compare your words with the words the model added.',
     board: look(page(data,s.picks, `<span role="group" aria-label="How the model continued"><mark class="turn-rest">${escape(clean(end).trim())}</mark></span>`) +
-      '<p class="turn-key"><mark class="turn-picked">Your words</mark> · <mark class="turn-rest">Added after the model’s guesses</mark></p>' + table(['Model','Weights'],[`Yours, from lesson ${numberOf('model')}`,'under 10,000'],['Qwen3 0.6B, which wrote this','596 million'],['DeepSeek-V3','671 billion'])) + go('step','1','Change the first word'),
+      '<p class="turn-key"><mark class="turn-picked">Your words</mark> · <mark class="turn-rest">Added after the model’s guesses</mark></p>' + table(['Model','Weights'],
+        [data.weightCount ? 'Yours in this tab' : 'Course model before training',(data.weightCount ?? count(start())).toLocaleString('en-US')],
+        ['Qwen3 0.6B, which wrote this','596 million'],['DeepSeek-V3','671 billion'])) + go('step','1','Change the first word'),
     hint: 'Recorded from Qwen3 0.6B', head: 'No reply was waiting.',
     copy: '<p>After your words, the word with the best chance was added each time.</p><p>Your own model works the same way. A model with far more weights is called an <b>LLM</b>, a large language model. ChatGPT, Claude and Gemini run on LLMs.</p>' };
 }
@@ -89,6 +91,6 @@ export const next = {
   tell(s, data) {
     const view = next.draw(s, data);
     const update = s.at === 0 || s.notice ? view.board.replace(/<[^>]*>/g, ' ') : '';
-    return `${update} ${view.head} ${view.copy.replace(/<[^>]*>/g, ' ')}`.replace(/\s+/g, ' ').trim();
+    return `${update} ${view.head} ${view.copy.replace(/<[^>]*>/g, ' ')}`.replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(n)).replace(/\s+/g, ' ').trim();
   },
 };

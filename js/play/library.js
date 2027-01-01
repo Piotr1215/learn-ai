@@ -63,13 +63,13 @@ function order(s, { growing }) {
   const base = { hint: 'Our small model · recorded training run', goal: 'One model wrote all three, at different times during its training. Put them in order.' };
   if (s.order.length < 2) return { ...base,
     board: look(cards) + `<p>${s.order.length ? `You put draft ${name(s.order[0])} first. Which came next?` : 'Which one did it write first?'}</p>${row(choices('order', drafts.map((_, i) => [String(i), `Draft ${name(i)}`]).filter(([i]) => !s.order.includes(Number(i)))))}`,
-    head: 'Nobody explained spelling to it.', copy: `<p>We cut ${growing.library.notes.toLocaleString('en-US')} short notes into exercises like yours. The model did nothing but guess the next piece and correct its weights.</p><p>What would it pick up first?</p>` };
+    head: 'Nobody explained spelling to it.', copy: `<p>We cut ${growing.library.notes.toLocaleString('en-US')} short notes into exercises like yours. The model did nothing but guess the next piece and correct its weights. That is pretraining. The text supplies the answer too, which is self-supervised learning.</p><p>What would it pick up first?</p>` };
   const sorted = [...drafts].map((d, i) => ({ d, i })).sort((a, b) => a.d[0] - b.d[0]), right = s.order.every((x, k) => x === sorted[k].i);
   const when = { 0: 'Before training', 50: 'After 50 steps', 200: 'After 200 steps' };
   return { ...base, goal: 'Read them from the top. What is new in each one?',
     board: look(sorted.map(({ d, i }) => line(`${when[d[0]]} · draft ${name(i)}`, `${escape(start)} <mark>${escape(draft(growing, d))}</mark>`)).join('')) + go('step', '2', 'When should it stop?'),
     head: right ? 'You put them in the right order.' : 'It went from pieces to words to a sentence.',
-    copy: '<p>At the start, it throws pieces together at random. Then common words and full stops turn up, in no useful order. Later there’s a sentence.</p><p>There was no lesson about words and none about grammar. <b>If you have to guess the next piece, all of that helps.</b></p>' };
+    copy: '<p>At the start, it throws pieces together at random. Then common words and full stops turn up, in no useful order. Later there’s a sentence.</p><p>There was no lesson about words and none about grammar. <b>If you have to guess the next piece, all of that helps.</b></p><p>The text supplies its own next piece as the answer. This is called <b>self-supervised learning</b>.</p>' };
 }
 
 export const copies = [400, 1500];
@@ -81,19 +81,19 @@ function keep(s, { growing }) {
   const blind = growing.moments[0].loss, { library, held } = growing.by_heart, name = (i) => (i ? 'Late copy' : 'Early copy');
   const bar = kind => {
     const losses = copies.map(step => surprise(growing, step, kind));
-    return `<h3>${labels[kind]}</h3><div class="surprise">${losses.map((loss, i) => `<div><span>${name(i)}</span><i style="width:${((66 * loss) / blind).toFixed(1)}%"></i>${loss === Math.min(...losses) ? '<b>Lower loss</b>' : '<span>Higher loss</span>'}</div>`).join('')}</div>`;
+    return `<h3>${labels[kind]}</h3><div class="surprise">${losses.map((loss, i) => `<div><span>${name(i)}</span><i style="width:${((66 * loss) / blind).toFixed(1)}%"></i>${loss === Math.min(...losses) ? '<b>Less surprised</b>' : '<span>More surprised</span>'}</div>`).join('')}</div>`;
   };
   const tested = s.tests.map(bar).join(''), left = Object.keys(labels).filter((k) => !s.tests.includes(k));
   const base = { hint: 'Recorded run · early and late copies', goal: 'Choose the copy that will help with tomorrow’s notes.' };
   const pick = row(left.map((k) => choice('test', k, labels[k])).join(''));
   if (!s.tests.length) return { ...base, board: `${line('Early copy', 'Saved after a first round of practice.')}${line('Late copy', 'Saved after much more practice on the same notes.')}<p>You want to compare them. Which notes do you test them on?</p>${pick}`,
-    head: 'More practice, better model?', copy: '<p>Each copy guesses the next piece. The less chance it gave the real ending, the higher its penalty. We call that penalty <b>loss</b>. Lower is better.</p><p>Tomorrow’s notes will be new to both copies.</p>' };
+    head: 'More practice, better model?', copy: '<p>Each copy guesses the next piece. A shorter bar means it was less surprised by the real ending.</p><p>Tomorrow’s notes will be new to both copies.</p>' };
   if (!s.keep && s.tests.length === 1) { const early = s.tests[0] === 'new'; return { ...base, board: look(tested) + `<p>${early ? 'Why would the late copy be worse? Look at the other notes, too.' : 'Is it better, or does it know these notes?'}</p>${pick}`,
     head: early ? 'The early copy is less surprised.' : 'The late copy is hardly ever surprised.', copy: early ? '<p>Shorter bars are better. The early copy guesses new notes better, although it practised less.</p>' : '<p>Shorter bars are better. The late copy looks far ahead. But it has read these notes again and again.</p><p>Which test would tell you whether it learned or memorised?</p>' }; }
   if (!s.keep) return { ...base, board: look(tested) + `<p>Which copy would you use tomorrow?</p>${row(choices('keep', [['early', 'The early copy'], ['late', 'The late copy']]))}`,
     head: 'Two tests, two winners.', copy: '<p>On the notes it practised on, the late copy wins. On notes it has never read, the early one does.</p><p>Which test looks like tomorrow?</p>' };
   return { ...base, goal: 'Which test is closer to tomorrow’s work?', done: s.keep === 'early',
-    board: look(tested) + more('How often did it remember the exact ending?', line('Exact continuations by the late copy', `${library.same} of ${library.tried} notes from its library<br>${held.same} of ${held.tried} new notes`))
+    board: look(tested) + more('How often did it remember the exact ending?', line('Exact continuations by the late copy', `${library.same} of ${library.tried} notes it practised<br>${held.same} of ${held.tried} new notes`))
       + (s.keep === 'late' ? choice('keep','early','Use the early copy for new mail') : ''),
     head: 'The late copy memorised many of its notes.',
     copy: `<p>${s.keep === 'early' ? 'You picked the early copy. It predicted the words on new pages better.' : 'You chose the copy with more practice. Look at its loss when the note is new.'} Extra practice helped on familiar examples and hurt on new ones. That’s overfitting.</p><p>Each page supplies its own answers. Fresh pages tell you whether the model has learnt a pattern it can use again.</p>` };

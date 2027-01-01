@@ -1,6 +1,6 @@
 import { escape } from './html.js';
 import { choices, go, look, more, slip } from './kit.js';
-import { questions, earlierQuestions } from './quiz.js';
+import { questions, earlierQuestions, previousQuestions } from './quiz.js';
 import { chapters, numberOf } from './structure.js';
 
 // The final quiz, which opens from the last lesson. Grade a choice before advancing so the explanation stays
@@ -16,7 +16,8 @@ const sales = [
 const sale = (round) => sales[round % sales.length];
 const practical = questions.length;
 const full = Array.from({ length: practical + 1 }, (_, i) => i);
-const lessons = [...questions, { lesson: numberOf('sure'), slug: 'sure' }];
+const bankFor = edition => edition===true ? earlierQuestions : edition==='previous' ? previousQuestions : questions;
+const topic = (bank,i) => bank[i] ?? { lesson: numberOf('sure'), slug: 'sure' };
 const expect = (i, pick) => {
   if (i !== practical) return questions[i].right === pick;
   const { unsupported } = sale(pick.round);
@@ -29,7 +30,7 @@ const wrong = (state) => full.filter((i) => state.answers[i] !== undefined && !e
 const parts = chapters.map(chapter => chapter.title);
 const inPart = n => chapters.findIndex(chapter => chapter.jobs.some(([slug]) => numberOf(slug) === n));
 const reviewLink = (i, bank) => {
-  const {slug} = lessons[i];
+  const {slug} = topic(bank,i);
   const earlier = bank===earlierQuestions;
   const target = earlier ? ({next:'chances'}[slug] ?? slug) : slug;
   const detail = earlier && ['scale','practice'].includes(slug);
@@ -73,7 +74,7 @@ const result = (state, bank) => {
   const score = grade(state);
   const missed = wrong(state);
   const breakdown = parts.map((name, p) => {
-    const ids = full.filter((i) => inPart(lessons[i].lesson) === p);
+    const ids = full.filter((i) => inPart(topic(bank,i).lesson) === p);
     const count = ids.filter((i) => !missed.includes(i)).length;
     return `<li><span>${name}</span><b>${count} / ${ids.length}</b></li>`;
   }).join('');
@@ -128,7 +129,7 @@ export const quiz = {
     return state;
   },
   draw(state, earlier = false) {
-    const bank=earlier ? earlierQuestions : questions;
+    const bank=bankFor(earlier);
     const i = active(state);
     if (i === undefined) return result(state, bank);
     if (i === practical) return {
@@ -161,7 +162,7 @@ export const quiz = {
     const i = active(state);
     if (i === undefined) return `${grade(state)} of ${full.length} correct.`;
     if (i === practical) return `Sale email. ${state.cut.length} phrases crossed out.`;
-    const q=(earlier ? earlierQuestions : questions)[i];
+    const q=bankFor(earlier)[i];
     return state.marked ? `${expect(i, state.answers[i]) ? 'Correct.' : 'Not quite. The best answer is ' + q.choices[q.right]} ${q.why}` : `${status(state)}. ${q.ask}`;
   },
 };

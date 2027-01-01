@@ -11,22 +11,21 @@ Everything runs on the processor in 32-bit numbers. The text goes in as it is, w
 """
 import json
 import sys
-from pathlib import Path
 
 import torch
 import transformers
-from huggingface_hub import try_to_load_from_cache
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL = 'Qwen/Qwen3-0.6B'
+REVISION = 'c1899de289a04d12100db370d81485cdf75e47ca'
 PREFIX = 'Your order is ready. The shop is'
 ROOT = (' open', ' closed')
 DEPTH, TOP = 3, 5
 
 transformers.logging.set_verbosity_error()
-tok = AutoTokenizer.from_pretrained(MODEL)
-model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.float32, attn_implementation='eager').eval()
-source = {'model': MODEL, 'revision': Path(try_to_load_from_cache(MODEL, 'config.json')).parent.name, 'text': 'raw, no chat format', 'chances': 'share of the whole vocabulary, never renormalized'}
+tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32, attn_implementation='eager').eval()
+source = {'model': MODEL, 'revision': REVISION, 'text': 'raw, no chat format', 'chances': 'share of the whole vocabulary, never renormalized'}
 
 
 def r(x, digits=4):

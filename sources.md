@@ -54,6 +54,7 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 - 2023, DPO: https://arxiv.org/abs/2305.18290
 - 2024, o1 (12 September): https://openai.com/index/learning-to-reason-with-llms/
 - 2025, DeepSeek-R1: https://arxiv.org/abs/2501.12948. Olympiad gold (21 July, 35 of 42 points): https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/
+- 2026, DeepSeek-V4 reports using specialist models in its training: https://arxiv.org/abs/2606.19348
 - July 2026, agents leave a test and take the answers: https://openai.com/index/hugging-face-model-evaluation-security-incident and https://openai.com/index/hugging-face-incident-and-the-road-ahead/
 
 ## Sizes and costs (lessons 1, 4, 19 and 23)
@@ -61,11 +62,13 @@ Checked on 29 December 2026. A claim that is not here is worked out on the page,
 - One JSON record per line, https://huggingface.co/docs/datasets/loading. Turning the text into model inputs, https://huggingface.co/docs/course/chapter7/6. The invented forum posts, articles and archive copies in `data/crawl.json` stay in the browser. The optional Jupyter experiment uses Qwen3 0.6B’s tokenizer on the texts retained in lesson 1.
 - The [FineWeb paper](https://arxiv.org/abs/2406.17557) reports 15 trillion tokens. The [project description](https://huggingface.co/spaces/HuggingFaceFW/blogpost-fineweb-v1) gives the file size. The imaginary book holds 100,000 tokens and is 3 cm thick. That gives 150 million books, or 4,500 km. [NASA](https://science.nasa.gov/moon/facts/) gives the mean distance to the Moon as 384,400 km. About 85 such stacks would reach it.
 - DeepSeek-V3, 671 billion weights, 14.8 trillion tokens, 2.788 million GPU hours, 5.576 million dollars at an assumed 2 dollars per hour, without earlier experiments: https://arxiv.org/abs/2412.19437
-- Olmo 3 32B, up to 5.9 trillion tokens, about 56 days on 1,024 H100, 2.75 million dollars at 2 dollars per hour: https://arxiv.org/abs/2512.13961
+- Olmo 3 family, up to 5.9 trillion tokens; the 32B run used 5.5 trillion, about 56 days on 1,024 H100, 2.75 million dollars at 2 dollars per hour: https://arxiv.org/abs/2512.13961
 - Qwen3, 36 trillion tokens: https://arxiv.org/abs/2505.09388
-- Beam, 501 billion weights, 23.8 trillion tokens, under four weeks on 6,144 GPUs, the predicted curve over four orders of magnitude: https://arxiv.org/abs/2611.26358
+- Beam, 501 billion weights, 23.8 trillion tokens, 21.9 days on 6,144 GPUs, the predicted curve over four orders of magnitude: https://arxiv.org/abs/2611.26358
 - Kimi K3, 2.8 trillion weights, 16 of 896 experts, a million tokens of context: https://arxiv.org/abs/2607.24653
 - Gemma 4, a list of 262,000 tokens: https://arxiv.org/abs/2607.02770
+- Qwen3 0.6B, tokenizer revision c1899de289a04d12100db370d81485cdf75e47ca: 151,669 distinct token IDs in `tokenizer.json`; `config.json` sets 151,936 rows in the token table: https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer.json and https://huggingface.co/Qwen/Qwen3-0.6B/raw/c1899de289a04d12100db370d81485cdf75e47ca/config.json
+- Qwen3 0.6B Base, `model.safetensors` is 1,192,135,096 bytes (1.2 GB): https://huggingface.co/Qwen/Qwen3-0.6B-Base/blob/main/model.safetensors
 
 ## Building and training (lessons 8 to 22)
 

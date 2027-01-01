@@ -24,12 +24,14 @@ test('the three drafts are recorded, and the steps stay hidden until they are in
   assert.doesNotMatch(view(...one).board + view(...one, ['order', '1']).board, /steps|Before training/);
   assert.match(view(...one, ['order', '2'], ['order', '0']).head, /right order/);
   assert.doesNotMatch(view(...one, ['order', '1'], ['order', '0']).head, /right order/);
+  assert.match(view(...one).copy,/self-supervised learning/);
 });
 
 test('the late copy wins on its own notes and loses on new ones', () => {
   const [early, late] = copies;
-  assert.match(view(...two).copy,/loss/i);
-  assert.match(view(...two).copy,/lower|smaller/i);
+  const practice = view(...two, ['test','practice']);
+  assert.doesNotMatch(practice.copy,/loss/i);
+  assert.match(practice.board,/Less surprised/);
   assert.doesNotMatch(view(...two).board,/lower loss|higher loss/i);
   assert.ok(surprise(growing, late, 'practice') < surprise(growing, early, 'practice') / 5);
   assert.ok(surprise(growing, late, 'new') > surprise(growing, early, 'new'));

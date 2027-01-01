@@ -3,6 +3,7 @@
 import { escape } from '../html.js';
 import { choice, count, go, look } from '../kit.js';
 import { quiz } from '../final.js';
+import { numberOf } from '../structure.js';
 import { lights, signals } from '../signals.js';
 import { display } from '../model-path.js';
 import { LONGEST, widthOf, ask, encode, start, teach } from '../shared-model.js';
@@ -133,7 +134,7 @@ function reply(s, data) {
 }
 
 function explain(s) {
-  if (s.solved) return { goal: 'Follow a part back to its lesson, or try the final quiz.', done: true, board: look(slots(5, { links: true })) + go('quiz', 'open', 'Take the final quiz'),
+  if (s.solved) return { goal: 'Follow a part back to its lesson, or try the final quiz.', done: true, board: look(slots(5, { links: true })) + go('quiz', 'open', s.savedQuiz ? 'Resume the final quiz' : 'Take the final quiz'),
     hint: 'Press a part to open its lesson', head: 'Nothing in the model had changed.',
     copy: '<p>Your name was only in Monday’s context. An app can bring it back by adding a saved note to Tuesday’s text.</p><p><b>Training sets the weights. When you chat, the weights stay as they are, and only the text grows.</b></p><p>The next time an answer surprises you, ask what the model had in front of it.</p>' };
   const wrong = s.guess !== '' && cases[s.guess];
@@ -167,11 +168,20 @@ export const whole = {
     else if (s.quiz) { const q = quiz.act(s.quiz, act, value); next = q === s.quiz ? s : { ...s, quiz: q }; } else next = advance(s, act, word);
     return next === s ? s : { ...next, moves: [...s.moves, [act, word]] };
   },
+  restart(state) {
+    // Restarting one activity must keep the place in the other.
+    if (!state.quiz) {
+      if (!state.savedQuiz) return fresh();
+      return whole.resume([['quiz','open'],...state.savedQuiz.moves,['quiz','close']],state.earlier).state;
+    }
+    const lesson=state.moves.filter(([name])=>['ask','part','step','feed','write','explain'].includes(name));
+    return whole.act(whole.resume(lesson).state,'quiz','open');
+  },
   // Only the presses are saved. Replaying them restores Undo, too. Never display text from storage.
   // A trail from an older version of this exercise has presses that no longer exist. They are passed over, so the quiz answers behind them survive.
   resume(moves, earlier = false) {
     const past = [], old = Array.isArray(moves) && Array.isArray(moves[0]) && moves[0][0] === 'answer';
-    const initial=earlier ? {...fresh(),earlier:true} : fresh();
+    const initial=earlier ? {...fresh(),earlier} : fresh();
     let state = old ? whole.act(initial, 'quiz', 'open') : initial;
     if (Array.isArray(moves)) for (const move of moves) {
       if (!Array.isArray(move) || typeof move[0] !== 'string' || typeof move[1] !== 'string') break;
@@ -188,9 +198,12 @@ export const whole = {
       const goal = q.goal || (q.done ? 'Check your score and review any answers you missed.' : s.quiz.marked ?
         'Read the explanation for your answer before you continue.' : 'Choose the best explanation for this situation.');
       return { ...q, goal, done: q.done && s.solved,
-        board: q.board + (q.done ? '<div class="row wr-quiz">' + choice('quiz', 'close', s.solved ? 'Review the exercise' : s.at ? 'Go on with the exercise' : 'Follow a reply through the model') + '</div>' : '') };
+        copy: q.copy + (q.done && !s.solved ? `<p>Your quiz score is separate from lesson ${numberOf('whole')}. Follow a reply through the model to finish the exercise.</p>` : ''),
+        board: q.board + (q.done ? '<div class="row wr-quiz">' + choice('quiz', 'close', s.solved ? 'Review the exercise' : s.at ? 'Go on with the exercise' : 'Follow a reply through the model') + '</div>' : `<div class="row wr-quiz">${choice('quiz', 'close', 'Leave the quiz and continue later')}</div>`) };
     }
-    return { path, at: s.at, actions: '', done: false, ...[pickQuestion, build, reply, explain][s.at](s, data) };
+    const view = [pickQuestion, build, reply, explain][s.at](s, data);
+    if (s.at && !s.solved && s.savedQuiz) view.board += `<div class="row wr-quiz">${choice('quiz', 'open', 'Resume the final quiz')}</div>`;
+    return { path, at: s.at, actions: '', done: false, ...view };
   },
   tell(s, data) {
     if (s.quiz) return quiz.tell(s.quiz,s.earlier);

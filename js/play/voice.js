@@ -61,19 +61,20 @@ export const replies = {
       if (!s.bet) return { ...base, goal: 'Guess what the trained model does with a new message.',
         board: `<section class="new-talk"><p class="mail-line">“${escape(q[1])}”</p><p><span>Before</span>${escape(untrained(voices, 1))}</p></section><p>What does it write after the training?</p><div class="row">${choices('bet', [['same', 'It still repeats the message'], ['new', 'It answers in my style']])}</div>`,
         head: 'The examples are put away.', copy: '<p>This message wasn’t in your file. The model gets the message alone, without any examples or instructions.</p>' };
+      const tip = [1, 2].map(i => answer(voices, s.ways, i)).find(reply => reply.startsWith('Put on a few words'));
       return { ...base, goal: 'Compare the replies with the examples you chose.',
         board: look([1, 2].map(i => talk(q[i], answer(voices, s.ways, i), untrained(voices, i))).join('')) + go('step', '2', 'Ask something else'),
         head: 'It kept your way of answering.',
-        copy: `<p>${s.bet === 'new' ? 'You expected that.' : 'It doesn’t repeat the message any more.'} It ${kinds[1].says[s.ways[1]]} and ${kinds[2].says[s.ways[2]]}, as in your examples.</p><p>Examples in a prompt work for one chat. <b>Fine-tuning changes weights, so the style is there in every new chat.</b></p>` };
+        copy: `<p>${s.bet === 'new' ? 'You expected that.' : 'It doesn’t repeat the message any more.'} It ${kinds[1].says[s.ways[1]]} and ${kinds[2].says[s.ways[2]]}, as in your examples.${tip ? ` One recorded tip is garbled: “${escape(tip)}”.` : ''}</p><p>Examples in a prompt work for one chat. <b>Fine-tuning changes weights, so the style is there in every new chat.</b></p>` };
     }
     const last = s.asked.at(-1), ready = found(s, voices), left = ASK.filter(i => !s.asked.includes(i));
-    const way = last === undefined ? '' : habit(answer(voices, s.ways, last));
+    const reply = last === undefined ? '' : answer(voices, s.ways, last), way = last === undefined ? '' : habit(reply);
     return { ...base, done: ready, why: `Now your own model practises the same ${3 * EACH} replies. Then it answers a question from your file.`,
       goal: ready ? 'Compare the reply with the message.' : 'Send a message that is unlike your examples. Look for a reply that doesn’t fit.',
       board: (last === undefined ? '' : look(talk(voices.tests[last], answer(voices, s.ways, last)))) + (ready ? '' : `<div class="reply-pair">${choices('ask', left.map(i => [String(i), escape(voices.tests[i])]))}</div>`),
       head: last === undefined ? 'Does it know when to use the style?' : ready ? 'The right habit in the wrong place.' : 'That isn’t one of your habits.',
       copy: last === undefined ? '<p>Your file had questions and worries. Nobody showed the model what to do with anything else.</p>' :
-        ready ? `<p>${way === 'admit' ? 'That’s the reply for things it can’t know.' : 'That’s the reply for somebody with a worry.'} No example showed what to do with a message like this, so the model used what it had learned.</p><p><b>A model learns what your examples show, and also uses it where you didn’t mean it.</b> That’s why people test with messages that aren’t in the file.</p>` :
+        ready ? `<p>${way === 'admit' ? 'That’s the reply for things it can’t know.' : way === 'tip' && reply.startsWith('Put on a few words') ? `It gave a tip, as in your examples, but this sentence is garbled: “${escape(reply)}”.` : 'That’s the reply for somebody with a worry.'} No example showed what to do with a message like this, so the model used what it had learned.</p><p><b>A model learns what your examples show, and also uses it where you didn’t mean it.</b> That’s why people test with messages that aren’t in the file.</p>` :
           '<p>The model found another reply here. Send another kind of message.</p>' };
   },
   tell(s, data) {

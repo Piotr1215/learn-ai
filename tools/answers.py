@@ -8,25 +8,20 @@ The short first samples are unfinished prefixes. See receipts.py for complete fi
 import json
 import re
 import sys
-from pathlib import Path
 
 import torch
 import transformers
-from huggingface_hub import try_to_load_from_cache
 from transformers import AutoModelForCausalLM, AutoModelForMaskedLM, AutoTokenizer
 
 transformers.logging.set_verbosity_error()
 BASE, CHAT, BERT = 'Qwen/Qwen3-0.6B-Base', 'Qwen/Qwen3-0.6B', 'google-bert/bert-base-uncased'
+REVISIONS = {BASE: 'da87bfb608c14b7cf20ba1ce41287e8de496c0cd', CHAT: 'c1899de289a04d12100db370d81485cdf75e47ca', BERT: '86b5e0934494bd15c9632b12f734a8a67f723594'}
 QUESTIONS = ['My order arrived broken. What should I do?', 'What time does the shop open?', 'Can I return a mug I bought last week?', 'Who are you?']
 HOURS = 'Opening hours: Wednesday to Saturday, 10 to 18.\n\nWhat time does the shop open?'
 FEW = 'Customer: Where is my parcel?\nTopic: delivery\n\nCustomer: The code does not work.\nTopic: discount\n\nCustomer: My mug has a crack.\nTopic: damage\n\nCustomer: I was charged twice.\nTopic:'
 ONE = 'Customer: I was charged twice.\nTopic:'
 SUM = 'A mug costs 7.50 euros and a candle costs 4.20 euros. A customer buys three mugs and two candles, gets 10% off, and then pays 3.90 euros for shipping. How many euros does the customer pay in total?'  # 31.71
 GAPS = ['The shop is [MASK] for the holidays.', 'The shop is [MASK] to the public.', 'The shop is [MASK].']
-
-
-def revision(name):
-    return Path(try_to_load_from_cache(name, 'config.json')).parent.name
 
 
 def write(model, tok, text, room, tries=None, warm=1.0):
@@ -44,10 +39,10 @@ def write(model, tok, text, room, tries=None, warm=1.0):
     return texts if tries else texts[0]
 
 
-out = {'models': {n: revision(n) for n in (BASE, CHAT, BERT)}}
+out = {'models': REVISIONS}
 for key, name in (('base', BASE), ('chat', CHAT)):
-    tok = AutoTokenizer.from_pretrained(name)
-    model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16).cuda().eval()
+    tok = AutoTokenizer.from_pretrained(name, revision=REVISIONS[name])
+    model = AutoModelForCausalLM.from_pretrained(name, revision=REVISIONS[name], dtype=torch.bfloat16).cuda().eval()
     wrap = (lambda q: tok.apply_chat_template([{'role': 'user', 'content': q}], tokenize=False, add_generation_prompt=True, enable_thinking=False)) if key == 'chat' else (lambda q: q)
     out[key] = {'questions': {q: write(model, tok, wrap(q), 110) for q in QUESTIONS}, 'hours': write(model, tok, wrap(HOURS), 60)}
     if key == 'base':
@@ -58,8 +53,8 @@ for key, name in (('base', BASE), ('chat', CHAT)):
         out[key]['in_steps'] = write(model, tok, wrap(SUM + ' Write down the steps first.'), 420, tries=8)
     del model
     torch.cuda.empty_cache()
-tok = AutoTokenizer.from_pretrained(BERT)
-model = AutoModelForMaskedLM.from_pretrained(BERT).eval()
+tok = AutoTokenizer.from_pretrained(BERT, revision=REVISIONS[BERT])
+model = AutoModelForMaskedLM.from_pretrained(BERT, revision=REVISIONS[BERT]).eval()
 out['bert'] = {}
 for gap in GAPS:
     x = tok(gap, return_tensors='pt')

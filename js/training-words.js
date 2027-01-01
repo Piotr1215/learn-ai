@@ -31,7 +31,7 @@ export function story(scene, update, phase) {
       return {
         label:'Same weights', hint:'Checking the guess leaves the dials where they are.',
         heading:before.right?'A match can still have a cost.':`The file says “${answer}”.`,
-        body:`Line ${source+1} supplies the answer. The model gave it ${pct(before.chance)}. The loss function measures the error. A lower chance means a bigger error.`
+        body:`Line ${source+1} supplies the answer. The model gave it ${pct(before.chance)}. The loss function measures the error. The higher that chance, the lower the loss.`
       };
     case 2:
       return {

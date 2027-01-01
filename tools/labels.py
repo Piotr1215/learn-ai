@@ -7,13 +7,12 @@ The customer messages, the field name, the model and greedy decoding stay fixed.
 import json
 import sys
 from itertools import product
-from pathlib import Path
 
 import torch
-from huggingface_hub import try_to_load_from_cache
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 BASE = 'Qwen/Qwen3-0.6B-Base'
+REVISION = 'da87bfb608c14b7cf20ba1ce41287e8de496c0cd'
 EXAMPLES = [
     ('Where is my parcel?', ['delivery', 'Dispatch department']),
     ('The code does not work.', ['discount', 'Sales department']),
@@ -23,9 +22,8 @@ TARGET = 'I was charged twice.'
 
 
 def record():
-    revision = Path(try_to_load_from_cache(BASE, 'config.json')).parent.name
-    tok = AutoTokenizer.from_pretrained(BASE, revision=revision)
-    model = AutoModelForCausalLM.from_pretrained(BASE, revision=revision, dtype=torch.bfloat16).cuda().eval()
+    tok = AutoTokenizer.from_pretrained(BASE, revision=REVISION)
+    model = AutoModelForCausalLM.from_pretrained(BASE, revision=REVISION, dtype=torch.bfloat16).cuda().eval()
     outputs = {}
     for which in product([0, 1], repeat=len(EXAMPLES)):
         prompt = ''.join(f'Customer: {question}\nTopic: {labels[k]}\n\n' for k, (question, labels) in zip(which, EXAMPLES))
@@ -36,7 +34,7 @@ def record():
         text = tok.decode(y[0, x.input_ids.shape[1]:], skip_special_tokens=False)
         line, _ = text.split('\n', 1)  # fail if six tokens no longer give the complete first line
         outputs[''.join(map(str, which))] = line.strip()
-    return dict(model=BASE, revision=revision, examples=EXAMPLES, target=TARGET, first=outputs)
+    return dict(model=BASE, revision=REVISION, examples=EXAMPLES, target=TARGET, first=outputs)
 
 
 if __name__ == '__main__':

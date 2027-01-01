@@ -72,7 +72,7 @@ function ahead(s, data) {
     board: line('First sign', prediction(home(page))) + line('A new ending behind the shutter', prediction(other, true)) +
       `<p>What will Qwen write this time?</p>${row(choices('bet', [['same', `Still “${escape(word)}”`], ['other', '“Heavy”, like BERT']]))}`,
     hint: 'Qwen3 0.6B Base · predicts the next piece like GPT', head: 'The ending is behind a shutter.',
-    copy: `<p>Only the beginning goes into this model. You can see the words under the stripes. Qwen cannot.</p><p>BERT changed to “${escape(bertSays(data, page, other))}” when “to eat” became “to carry”. Will Qwen do that, too?</p>` };
+    copy: `<p>Only the beginning goes into this model. You can see the words under the stripes. Qwen cannot.</p><p>A GPT model writes by guessing what comes next. GPT stands for Generative Pre-trained Transformer.</p><p>BERT changed to “${escape(bertSays(data, page, other))}” when “to eat” became “to carry”. Will Qwen do that, too?</p>` };
   return { goal: 'Compare the words to the left of the gap. The striped parts never went into the model.',
     board: look(line('First sign', prediction(home(page))) + line('New ending', prediction(other), 'mine') + line('New beginning', prediction(page.tests.left))) +
       go('step', '2', 'Take away the ending'),
