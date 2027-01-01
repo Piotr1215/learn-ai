@@ -66,10 +66,10 @@ export function helpContext(main, lesson) {
   if (inside && main.querySelector('.train-size')) {
     const ready = !!main.querySelector('.practice-list');
     return {route,title, result:false, goal:'How do I train my first model?',
-      instructions:read('.inside a.primary').replace(/\s*→$/,''),
+      instructions:read('[data-first-actions] .primary').replace(/\s*→$/,''),
       visible:[read('.inside h1'),read('.inside h1 + p'),read('.train-size summary')].join('\n'),
       simple:ready ? 'The first guess uses the starting weights. Train on your examples to see what changes.' :
-        'Choose sentences first. The model will practise predicting the next word in each one.'};
+        'Use the sample to watch a real training run. Choose “Prepare my first examples” to pick the text yourself.'};
   }
   const goal = read('.goal-purpose') || (inside ? 'How did my model’s prediction change?' : questions[lesson.slug]);
   const result = !!main.querySelector(inside ? '.model-answer' : '.after-work .yes');

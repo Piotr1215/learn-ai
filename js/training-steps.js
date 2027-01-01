@@ -70,7 +70,7 @@ export function replayOf(round) {
   }
   if (!updates.length) return null;
   const width=widthOf(model), input=model.words[Math.floor(weights[0].index/width)];
-  return { model, source, lines, prompt, target, weights, updates, width, input, size:count(model), steps:seen.at(-1).step,
+  return { model, source, lines, prompt, target, weights, updates, width, input, size:count(model), steps:seen.at(-1).step, sample:round.slug==='sample',
     prefix:capital(asLine(model,prompt)), answer:wordName(model,target) };
 }
 

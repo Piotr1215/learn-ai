@@ -37,7 +37,7 @@ export function trainingReplay(round) {
   const joins=scene.prompt.map(word=>`<g class="${word===input?'tl-focus-row':'tl-context-row'}"><path/><path pathLength="1"/></g>`).join('');
   return `<section class="training-loop comparison" data-training-loop aria-label="Your training replay">
     <div class="tl-heading">
-      <p>Your browser trained on the text you kept. One run made ${total} updates. The dials replay the weights at each recorded step. Your saved model keeps its latest weights.</p>
+      <p>Your browser trained on ${scene.sample?'five sample sentences':'the text you kept'}. One run made ${total} updates. The dials replay the weights at each recorded step. Your saved model keeps its latest weights.</p>
     </div>
     <div class="tl-tabs">
       <button type="button" data-tl="loop" aria-pressed="true">Training loop</button>

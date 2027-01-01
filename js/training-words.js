@@ -67,12 +67,12 @@ export function readout(kind,scene,update,phase) {
       `${line(model,prompt)} <mark>${e(answer)}</mark>${e(asLine(model,words.slice(prompt.length+1)).replace(/^(?![.,?!:]|$)/,' '))}` :
       line(model,words)}</li>`);
     const sample=cut(lines[source])[0];
-    return ['Your training file',`<p>You kept ${many(lines.length,'line')}. Each position after the first gives the model a word to predict. The program covers that word and lets the model see only what came before it.</p>
+    return [scene.sample?'Sample training file':'Your training file',`<p>${scene.sample?'The sample has':'You kept'} ${many(lines.length,'line')}. Each position after the first gives the model a word to predict. The program covers that word and lets the model see only what came before it.</p>
       <ol>${file.join('')}</ol>
       <h4>How line ${source+1} becomes ${many(sample.words.length-sample.from,'prediction')}</h4>
       ${windows(model,sample,prompt.length)}
       <p>The program adds the word from the file to the beginning for the next prediction, even when the model guessed wrong.${lines[source].length>sample.words.length?' For this long line we show the first window. The program then moves on one word at a time.':''}</p>
-      <p class="sub">The program reads the text you kept in this tab. The exercise also lets you inspect the original pages and their JSON Lines records.</p>`];
+      ${scene.sample?'':'<p class="sub">The program reads the text you kept in this tab. The exercise also lets you inspect the original pages and their JSON Lines records.</p>'}`];
   }
   if (kind==='choices') {
     const frame=phase===4 ? after : before;

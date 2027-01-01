@@ -1,6 +1,6 @@
 // Inspect any two checkpoints without changing the model being trained.
 import { escape as e } from './html.js';
-import { encode, prepare, LONGEST, widthOf } from './shared-model.js';
+import { encode, prepare, recipes, LONGEST, widthOf } from './shared-model.js';
 import { count } from './tiny.js';
 import { roles, contributions, movements, valueAt, weightName, width, blocked, chance } from './model-evidence.js';
 import { display, sheetLines, sheetRecipe, typedLine } from './model-path.js';
@@ -49,8 +49,16 @@ function howMany(before,after) {
   const { changed, added } = changedWeights(before,after);
   return `<p class="weight-count">${pretty(changed)} of ${pretty(count(before))} weights changed.${added?` ${pretty(added)} new weights were added.`:''}</p>`;
 }
+// Keep the sample separate from the pages the reader sorts in lesson 1.
+const sampleLines = [
+  'The train leaves at noon.',
+  'The train stops by the lake.',
+  'The bus leaves at nine.',
+  'The bus stops by the park.',
+  'The last train leaves at six.'
+];
 function waitingForPractice(book) {
-  if (!book.sheet) return '<p>Start by choosing the sentences your model will learn from. The list of words is still empty.</p>';
+  if (!book.sheet) return '<p>Watch your model learn from five sample sentences or pick your own.</p>';
   const recipe=sheetRecipe(book.sheet,book.model), ready=prepare(book.model,recipe);
   const probe=recipe.probes[0], a=prediction(ready,probe);
   return `<p>Your file is ready. Here is the first guess the model will make with its starting numbers. Training hasn’t begun.</p>
@@ -146,8 +154,14 @@ export function inspector(book, state, back, defer) {
   const home = !back ? '' : `<div class="model-back"><a href="${e(back.href)}">← ${e(back.label)}</a><button type="button" data-go="help">Help me understand</button></div>`;
   if (!rounds.length && !back) return '<p>Your model hasn’t practised anything yet. When an exercise ends with lines to practise, train on them. The result appears here.</p>';
   if (!rounds.length) return `<article class="inside narrow">${home}<p class="kicker">Your tiny language model</p><h1 tabindex="-1">No training yet</h1>
-    ${waitingForPractice(book)}${sizePicker(model)}
-    <p class="sub">${e(book.note)}</p><a class="primary" href="#${book.sheet ? 'model' : 'library'}">${book.sheet ? 'Train on my examples' : 'Prepare my first examples'} →</a>
+    ${waitingForPractice(book)}
+    <div class="row" data-first-actions>
+      <button type="button" class="${book.sheet?'choice':'primary'}" data-train-sample>Train on sample data</button>
+      <a class="${book.sheet?'primary':'choice'}" href="#${book.sheet ? 'model' : 'library'}">${book.sheet ? 'Train on my examples' : 'Prepare my first examples'} →</a>
+    </div>
+    <div data-sample-status></div>
+    ${sizePicker(model)}
+    <p class="sub">${e(book.note)}</p>
     ${book.sheet || book.invalid || book.invalidFile ? '<button type="button" data-erase>Clear saved model and examples</button>' : ''}</article>`;
   const index = Math.min(state.end ?? rounds.length-1,rounds.length-1), round = rounds[index], after = round.after;
   const start = state.start >= 0 && state.start < index ? state.start : -1;
@@ -314,6 +328,40 @@ export function mountInspector(root, book, back, say, reset, initial) {
     else state[key] = value;
     render(`[data-view="${key}"]`);
   },options);
+  async function trainSample(button) {
+    if (!back || book.rounds.length) return;
+    const status=root.querySelector('[data-sample-status]');
+    const locked=root.querySelectorAll('[data-first-actions],.train-size,[data-erase]');
+    for (const el of locked) el.inert=true;
+    status.innerHTML=working('Training on five sample sentences…');
+    status.querySelector('button').focus();
+    try {
+      const round=await book.train('sample','Sample sentences',recipes.file(sampleLines),showProgress(status));
+      if (controller.signal.aborted || !status.isConnected) return;
+      if (!round) {
+        status.textContent='Training cancelled.';
+        say(status.textContent);
+        return;
+      }
+      state={};
+      render('[data-tl=play]');
+      root.querySelector('.investigation').scrollIntoView();
+      const play=root.querySelector('[data-tl=play]');
+      if (play.getBoundingClientRect().bottom>innerHeight) {
+        root.querySelector('.tl-tabs').scrollIntoView();
+        play.scrollIntoView({block:'nearest'});
+      }
+      say('Training complete. Play an update to see how your model learned.');
+    } catch (error) {
+      status.textContent='Couldn’t finish training. '+error.message;
+      say(status.textContent);
+    } finally {
+      if (status.isConnected) {
+        for (const el of locked) el.inert=false;
+        button.focus();
+      }
+    }
+  }
   async function correct(button,undo) {
     const current=active();
     if (current!==book.last() || (undo && !current.recipe.personal)) return;
@@ -358,7 +406,9 @@ export function mountInspector(root, book, back, say, reset, initial) {
   root.addEventListener('click',async event=>{
     const button = event.target.closest('button');
     if (!button || book.busy) return;
-    if (button.matches('[data-train-again],[data-undo-example]')) {
+    if (button.hasAttribute('data-train-sample')) {
+      await trainSample(button);
+    } else if (button.matches('[data-train-again],[data-undo-example]')) {
       await correct(button,button.hasAttribute('data-undo-example'));
     } else if (button.matches('[data-latest]') && back) {
       const tokens=visibleLine(), slug=active().slug;

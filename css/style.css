@@ -1819,6 +1819,8 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
 .word-pieces small,.token-links small{font:400 .85em/1.35 Lato,Arial,sans-serif}
 .inside,.facts{max-width:45em}
 .inside>.kicker{margin-top:1.3em}
+.inside [data-first-actions]{margin-top:.8em}
+@media(max-width:620px){.inside [data-first-actions]>*{width:100%}}
 .investigation,.fact-entry{margin:1.1em 0 1.4em}
 .model-selects{margin-bottom:.85em;align-items:flex-end}
 .model-selects label,.narrow form label,.facts label,.explain label{display:block;font:700 var(--sm)/1.4 Lato,Arial,sans-serif}

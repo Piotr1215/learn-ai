@@ -124,7 +124,9 @@ In “Try your own line”, begin with this lesson’s example. Let the reader s
 
 ### Looking inside
 
-The header link “Your model” opens the latest version and returns to the exercise. After training, place a “View my model” button immediately below the result. In lesson 1, call it “Watch how my model learned” and open the replay. Elsewhere it opens the comparison for that exercise. Keep the next decision in sight when training is only part of a task.
+The header link “Your model” opens the latest version and returns to the exercise. Before the first training, let the reader train on five sample sentences in one click and open the replay. Use the selected model size. This trains the same model the reader will use in the lessons and leaves lesson 1 unfinished.
+
+After training, place a “View my model” button immediately below the result. In lesson 1, call it “Watch how my model learned” and open the replay. Elsewhere it opens the comparison for that exercise. Keep the next decision in sight when training is only part of a task.
 
 The first file gives the reader a question. How did those lines change my model? Replay one real update from their run. Keep the file, the model and the prediction in the same places throughout. Let the reader open the file, check which lines contributed to this update and follow the word from the file in the list of choices. The word can gain ground while the model still picks something else.
 

@@ -138,7 +138,7 @@ async function readerModel(page) {
 }
 
 // Read the actual saved run so this also exercises a changed cutoff or model size.
-async function checkReplay(page,bar,touch) {
+async function checkReplay(page,bar,touch,exercise=true) {
   const panel=bar.locator('[data-training-loop]');
   const saved=()=>page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1'));
   const original=await saved(), {trace}=JSON.parse(original).at(-1);
@@ -161,7 +161,7 @@ async function checkReplay(page,bar,touch) {
   assert.deepEqual(await angles(),old,'Trace leaves the needles where they were');
   assert.deepEqual(await panel.locator('.tl-dial').evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.turn))),
     frame.slopes.map(n=>n===0?0:-Math.sign(n)),'Trace shows the direction for this batch');
-  assert.deepEqual(await page.evaluate(inspect,{stage:false,first:false}),[]);
+  assert.deepEqual(await page.evaluate(inspect,{stage:false,first:false,exercise}),[]);
   await move(3);
   const changed=await angles();
   assert.deepEqual(changed.map((a,i)=>Math.sign(a-old[i])),
@@ -201,13 +201,69 @@ async function checkReplay(page,bar,touch) {
   const initial=await number.textContent();
   await knob.press('End');
   await page.waitForFunction(old=>document.querySelector('[data-ts-number]').textContent!==old,initial);
-  assert.deepEqual(await page.evaluate(inspect,{stage:false,first:false}),[]);
+  assert.deepEqual(await page.evaluate(inspect,{stage:false,first:false,exercise}),[]);
   await use(panel.locator('[data-ts-reset]'));
   assert.equal(await number.textContent(),initial);
   await use(panel.locator('.ts-board [data-tl=loop]'));
   assert.equal(await saved(),original,'Testing one weight and replaying leave the real training unchanged');
 }
 
+async function sampleAt(browser,width) {
+  const {page,errors,touch}=await surface(browser,width,width===360?740:900,width===360?'light':'dark');
+  const use=selector=>touch?page.locator(selector).tap():page.locator(selector).press('Enter');
+  const saved=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')||'[]'));
+  try {
+    await page.goto(`${origin}/#tlm`);
+    const train=page.getByRole('button',{name:'Train on sample data'});
+    await train.waitFor();
+    assert.equal(await page.locator('[data-first-actions] a').getAttribute('href'),'#library');
+    assert.deepEqual(await page.evaluate(inspect,{exercise:false}),[]);
+    if (!touch) {
+      await use('.train-size summary');
+      await page.locator('[data-model-width]').selectOption({index:1});
+      await use('.train-size summary');
+      await train.evaluate(button=>{
+        button.click();
+        document.querySelector('[data-cancel-training]').click();
+      });
+      await page.locator('[data-sample-status]').filter({hasText:'Training cancelled'}).waitFor();
+    }
+    const size=Number(await page.locator('[data-model-width]').inputValue());
+    assert.deepEqual(await saved(),[]);
+    await use('[data-train-sample]');
+    await page.locator('[data-training-loop]').waitFor({timeout:30000});
+    assert(await page.locator('[data-tl=play]').evaluate(el=>
+      el===document.activeElement && el.getBoundingClientRect().bottom<=innerHeight+1),
+      'Play update is visible and ready for the keyboard');
+    assert.equal(await train.count(),0);
+    const rounds=await saved();
+    assert.equal(rounds.length,1);
+    const [round]=rounds;
+    assert.equal(round.slug,'sample');
+    assert.equal(round.width,size);
+    assert.equal(round.recipe.cards.length,5);
+    assert.equal(round.trace.frames.at(-1).step,300);
+    assert.match(await page.locator('.tl-heading').innerText(),/sample sentences/);
+    await use('[data-tl=file]');
+    assert.match(await page.locator('dialog[open]').innerText(),/Sample training file/);
+    assert.doesNotMatch(await page.locator('dialog[open]').innerText(),/you kept/i);
+    await page.keyboard.press('Escape');
+    await checkReplay(page,page.locator('.inside'),touch,false);
+    await page.reload();
+    await page.locator('[data-training-loop]').waitFor();
+    assert.deepEqual(await saved(),rounds);
+    await page.goto(`${origin}/#library`);
+    await page.locator('.stage .task').waitFor();
+    assert.equal(await page.locator('.training-result,[data-go=revert]').count(),0);
+    await page.goto(`${origin}/#tlm`);
+    page.once('dialog',dialog=>dialog.accept());
+    await use('[data-rewind]');
+    await train.waitFor();
+    assert.deepEqual(await saved(),[]);
+    assert.deepEqual(errors,[]);
+    console.log(`${width} px: sample training, replay, reload, lesson entry and undo`);
+  } finally { await page.context().close(); }
+}
 
 async function playAt(browser, width, height, colorScheme) {
   const {page, errors, touch} = await surface(browser,width,height,colorScheme);
@@ -561,7 +617,7 @@ async function helpAndUndo(browser) {
     const initial=await prompt.inputValue();
     assert.match(initial,/one hint/);
     assert.match(initial,/No training yet/);
-    assert.match(initial,/Prepare my first examples/);
+    assert.match(initial,/Train on sample data/);
     assert.doesNotMatch(initial,/Compare the same line|course\.test|private=omit/);
     await own.fill('How does the browser train this model?');
     await page.locator('[data-copy-help]').click();
@@ -824,6 +880,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 try {
   if (!picked.length || shared) await pages([()=>helpAndUndo(browser), ()=>modelAt(browser, 360, 740, 'dark'), ()=>modelAt(browser, 1440, 900, 'light')]);
   if (!picked.length || shared) for (const width of [360,1440]) await correctAt(browser,width);
+  if (!picked.length || shared) for (const width of [360,1440]) await sampleAt(browser,width);
   if (!shared) await pages([()=>cellsAt(browser, 360, 760, 'dark'), ()=>cellsAt(browser, 1440, 900, 'light')]);
   for (const [w, h] of shared ? [] : [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
     const themes = w === 768 || w === 1024 ? ['dark'] : ['light', 'dark'];
