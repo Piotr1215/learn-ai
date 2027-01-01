@@ -149,7 +149,7 @@ export const transformer = {
   check: {
     ask: 'Two messages use the same words in a different order. How can attention help the model tell them apart?',
     options: [
-      { say: 'Each word can look back at the earlier words in their new order.', right: true, why: 'Yes. The words before it can change what information each word takes in.' },
+      { say: 'Each word can draw on the words before it.', right: true, why: 'Yes. The words before it can change what information each word takes in.' },
       { say: 'It sorts the words alphabetically first.', why: 'That would throw away the order that carries the meaning.' },
       { say: 'It gives every word the same information.', why: 'Then the two orders would still look alike. Attention can take different information at each position.' },
     ],

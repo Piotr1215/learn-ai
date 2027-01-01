@@ -99,7 +99,7 @@ export const pieces = {
   check: {
     ask: 'A new word is not on the tokenizer’s list. How can it still read the word?',
     options: [
-      { say: 'The tokenizer can split it into pieces that are on its list.', right: true, why: 'Yes. A word can be made from tokens even when the whole word has no token of its own.' },
+      { say: 'It splits the word into pieces on its list.', right: true, why: 'Yes. A word can be made from tokens even when the whole word has no token of its own.' },
       { say: 'It makes a new token and adds it to the list.', why: 'The list is already set. The tokenizer uses pieces from that list.' },
       { say: 'It skips the word and reads the next one.', why: 'The tokenizer can represent unfamiliar words with smaller pieces.' },
     ],

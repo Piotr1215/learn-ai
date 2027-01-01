@@ -109,7 +109,8 @@ test('a learner can make a new line on the map, change the answer and restore th
   assert(await again.undo());
   assert.deepEqual(pack(again.model),before);
   assert.equal(cache.data.size,1);
-  again.clear();
+  const cleared=await again.clear();
+  assert.equal(cleared.ok,true);
   assert.equal(cache.data.size,0);
 });
 

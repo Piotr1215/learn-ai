@@ -196,7 +196,7 @@ export const history = {
     ask: 'A paper in 1986 showed how networks with several layers could learn from a mistake. What helped them recognise so many kinds of pictures in 2012?',
     options: [
       { say: 'Researchers found a mistake in the original method.', why: 'Researchers still use the method from the paper. What changed was how much practice a network could get.' },
-      { say: 'They had far more examples and faster machines.', right: true, why: 'The internet supplied millions of pictures. Graphics cards made it possible to practise on them.' },
+      { say: 'They had far more examples and faster machines.', right: true, why: 'Yes. The internet supplied millions of pictures. Graphics cards made it possible to practise on them.' },
       { say: 'People started writing a rule for every picture.', why: 'The network learned from examples. It would take too many rules to cover every picture.' },
     ],
   },
