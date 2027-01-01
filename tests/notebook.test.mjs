@@ -11,10 +11,8 @@ const wasm = readFileSync(new URL(runtime, import.meta.url));
 const mod = new WebAssembly.Module(wasm);
 
 test('the only interpreter is the pinned, local MicroPython module', () => {
-  assert.equal(createHash('sha256').update(wasm).digest('hex'), '1c054a4d21d4a6589bc568821ebf562889988ddaaf8a17a2e2985a56cf228051');
-  for (const { module, name } of WebAssembly.Module.imports(mod)) {
-    assert.ok(module === 'wasi_snapshot_preview1' || (module === 'micropython_wasm' && ['host_result_cap', 'host_call'].includes(name)));
-  }
+  assert.equal(createHash('sha256').update(wasm).digest('hex'), '5758dd27b96b66c6235905bd797bdf449c2c6a60a3e342bcff329159c570472b');
+  for (const { module } of WebAssembly.Module.imports(mod)) assert.equal(module, 'wasi_snapshot_preview1');
 });
 
 test('each lesson has a runnable experiment, a deliberate edit and a portable notebook cell', () => {
@@ -78,6 +76,31 @@ test('the learner decides what the code does and a new run gets a clean interpre
   assert.equal(run('print(1+2)').text, '3');
 });
 
+
+// The Python that the page had first threw away numbers that a program was still using, and a correct program stopped with a nonsense error or printed wrong numbers.
+test('clearing up memory during a run never touches what the program still needs', () => {
+  const churn = 'def churn():\n    for r in range(400):\n        junk = [float(i) for i in range(500)]\n    return 1.5\n';
+  for (const [source, answer] of [
+    [`${churn}\nprint(sum(churn() for _ in range(3)))`, '4.5'],
+    [`DATA = [${Array.from({ length: 1200 }, (_, i) => i).join(',')}]\n${churn}print(churn())\nprint(len(DATA), sum(DATA))`, '1.5\n1200 719400'],
+    ['total = 0.0\nfor k in range(3):\n    for r in range(400):\n        junk = [float(i) for i in range(500)]\n    total += 1.5\nprint(total)', '4.5'],
+    ['def g():\n    for r in range(300):\n        yield sum([float(i) for i in range(400)])\nprint(sum(g()), max(x * 2 for x in g()), sorted(g())[0])', '23940000.0 159600.0 79800.0'],
+    ['n = 0\nfor r in range(2000):\n    try:\n        x = [float(i) for i in range(50)]\n        raise ValueError(str(r))\n    except ValueError as e:\n        n += int(str(e))\nprint(n)', '1999000'],
+    ['def d(n):\n    return 0.5 if n == 0 else d(n - 1) + sum([0.25] * 4)\nt = 0\nfor r in range(200): t += d(40)\nprint(t)', '8100.0'],
+    // This one gave no error before. It printed other numbers.
+    [`import math
+def mul(A, B):
+    return [[sum(a * b for a, b in zip(r, c)) for c in zip(*B)] for r in A]
+A = [[math.sin(i * 3 + j) for j in range(12)] for i in range(12)]
+M = A
+for _ in range(25):
+    M = mul(M, A)
+    big = max(abs(x) for r in M for x in r)
+    M = [[x / big for x in r] for r in M]
+print([round(x, 6) for x in M[0][:4]])`, '[-0.603523, -0.535074, 0.02532, 0.562435]'],
+  ]) assert.deepEqual(execute(mod, source), { ok: true, text: answer });
+  assert.match(execute(mod, 'a = []\nwhile True: a.append([1.0] * 100)').text, /MemoryError/, 'a program that keeps everything still gets a clear answer');
+});
 
 test('lesson slugs keep the same examples when the curriculum is reordered', () => {
   const shuffled = [...course].reverse().map((lesson, i) => ({...lesson, number:i+1}));
