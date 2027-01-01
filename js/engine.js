@@ -61,6 +61,11 @@ export function network(module, { S, V, H = 0, only, weights, speed, size, fade 
       }
       return found;
     },
+    // For the picture of one correction: reading the same numbers as training does, and changing none of them.
+    chances({ words }) { const n = load([{ words, from: words.length - 1 }]); k.read(n, scale); return Array.from(out.subarray((n - 1) * vp, (n - 1) * vp + V)); },
+    values: (spots) => spots.map(({ table, index }) => parts.weights[at[table] + index]),
+    // The average slope of these lines for a few weights, before the step that uses it.
+    pull(cards, spots) { parts.slope.fill(0); k.slopes(load(cards), scale); const found = spots.map(({ table, index }) => parts.slope[at[table] + index] / cards.length); parts.slope.fill(0); return found; },
     take: () => ({ weights: get(parts.weights), speed: get(parts.speed), size: get(parts.size), fade: fades }),
   };
 }
@@ -68,7 +73,8 @@ export function network(module, { S, V, H = 0, only, weights, speed, size, fade 
 // Picks the lines for each step and decides when to stop. `until`: 'learned' waits for the new lines, 'held' also for the older ones.
 // `ends` and `older` have a list for each line, with everything it has to get right there: every word of a reply, or the end of a sentence.
 // With `balanced: 8` every step has all the new lines and 8 older ones. Then no new line has to wait for its turn.
-export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, older, balanced, roll, scored }, dice, BATCH = 8) {
+// `watch` keeps a few moments of the training for the page: one line with its target, the steps to keep, the number of weights and where to look for them.
+export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, older, balanced, roll, scored, watch }, dice, BATCH = 8) {
   const r = dice(roll), pick = (deck) => deck[Math.floor(r() * deck.length)], next = () => pick(again.length && r() < rehearse ? again : fresh);
   // The weakest answer of each line. 0 means that another word came first somewhere.
   const weakest = (lines) => { const all = net.last(lines.flat()); let n = 0; return lines.map((line) => line.reduce((low, _) => { const x = all[n]; n += 1; return x < low ? x : low; }, 1)); };
@@ -77,15 +83,26 @@ export function drive(net, { fresh, again, rehearse, rate, steps, until, ends, o
   // A prediction the model rehearses for itself can delay stopping. It
   // does not count towards how many earlier examples the reader taught.
   const counted = i => !scored || scored[i];
-  let at = 0, ready = false;
+  let at = 0, ready = false, trace = null;
+  // Chosen before the first step, so nobody can pick the weights by their result: the ones of a word in the line that would change this guess the most.
+  // It is the last word. When the first eight lines don't have that word, its weights stay still in that step, and an earlier word takes its place.
+  const choose = (cards) => {
+    const row = (first) => Array.from({ length: watch.width }, (_, i) => ({ table: 'word', index: first + i }));
+    const first = watch.rows.find((x) => net.pull(cards, row(x)).some((g) => g !== 0)) ?? watch.rows[0], spots = row(first), steep = net.pull([watch.line], spots).map((g) => (g < 0 ? -g : g));
+    return spots.map((_, i) => i).sort((p, q) => steep[q] - steep[p] || p - q).slice(0, watch.weights).map((i) => spots[i]);
+  };
   return {
     next(n = 1) {
       for (; n > 0 && at < steps && !ready; n--) {
-        net.step(balanced === undefined ? Array.from({ length: BATCH }, next) : [...fresh, ...Array.from({ length: again.length ? balanced : 0 }, () => pick(again))], rate); at += 1;
+        const cards = balanced === undefined ? Array.from({ length: BATCH }, next) : [...fresh, ...Array.from({ length: again.length ? balanced : 0 }, () => pick(again))];
+        if (watch && !trace) { const weights = choose(cards); trace = { weights, frames: [{ step: 0, chances: net.chances(watch.line), values: net.values(weights), slopes: null, batch: [] }] }; }
+        const kept = trace && watch.steps.includes(at + 1), slopes = kept ? net.pull(cards, trace.weights) : null;
+        net.step(cards, rate); at += 1;
+        if (kept) trace.frames.push({ step: at, chances: net.chances(watch.line), values: net.values(trace.weights), slopes, batch: cards.map((card) => (fresh.includes(card) ? { new: fresh.indexOf(card) } : { old: again.indexOf(card) })) });
         if (until && at % 5 === 0) ready = weakest(ends).every((x) => x > 0.9) && (until !== 'held' || !lost().length);
       }
     },
-    get at() { return at; }, get done() { return ready || at >= steps; }, get roll() { return r.at(); }, kept: kept.filter(counted).length, lost: () => (until ? lost().filter(counted) : []),
+    get at() { return at; }, get done() { return ready || at >= steps; }, get roll() { return r.at(); }, get trace() { return trace; }, kept: kept.filter(counted).length, lost: () => (until ? lost().filter(counted) : []),
   };
 }
 
@@ -101,7 +118,7 @@ function work() {
     const net = network(module, job), run = drive(net, job, dice);
     let shown = performance.now();
     while (!run.done) { run.next(); if (performance.now() - shown > 50) { shown = performance.now(); postMessage({ at: run.at }); } }
-    const done = { ...net.take(), at: run.at, roll: run.roll, kept: run.kept, lost: run.lost() };
+    const done = { ...net.take(), at: run.at, roll: run.roll, kept: run.kept, lost: run.lost(), trace: run.trace };
     postMessage({ done }, ['weights', 'speed', 'size'].flatMap((p) => Object.values(done[p]).map((t) => t.buffer)));
   };
 }

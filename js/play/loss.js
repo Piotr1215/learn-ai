@@ -59,7 +59,7 @@ function trained(base,model,after) {
     (a.word===cat.target)===(b.word===cat.target)
       ? `Counting correct guesses would have missed the change. The <b>loss</b> ${a.loss>b.loss?'fell':'rose'}.`
       : `This time the first choice changed too. The <b>loss</b> ${a.loss>b.loss?'fell':'rose'}.`;
-  return { ...base, hint:'Your model · one training step', goal:'Compare the chances of the word in the training line.',
+  return { ...base, hint:'Compare · Your model before and after one step', goal:'Compare the chances of the word in the training line.',
     board:compare(model,items,names,{top:true,chance:true,loss:true}), head, copy:`<p>${verdict}</p>`,
     result:`<div class="training-result" data-round="${after.round}">${details(items,names)}</div>` };
 }

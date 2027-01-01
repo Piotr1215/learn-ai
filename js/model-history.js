@@ -34,6 +34,7 @@ function valid(recipe) {
     (recipe.personal==null || typeof recipe.personal==='boolean') &&
     (recipe.recall==null || (recipe.personal && Array.isArray(recipe.recall) &&
       recipe.recall.every(c=>safeWords(c) && c.length>=2 && c.length<=LONGEST))) &&
+    (recipe.trace==null || typeof recipe.trace==='boolean') &&
     (recipe.reviewLater==null || typeof recipe.reviewLater==='boolean') &&
     (!Object.hasOwn(recipe, 'onlySay') || recipe.method==='gradient' && Number.isSafeInteger(recipe.onlySay) && recipe.onlySay>=0) &&
     (recipe.adapter==null || Number.isSafeInteger(recipe.adapter) && recipe.adapter>0) &&
@@ -44,10 +45,32 @@ function valid(recipe) {
     recipe.probes.every(p => typeof p.text === 'string' && p.text && typeof p.target === 'string' && (p.tokens==null || safeWords(p.tokens)));
 }
 
+// Moments of a training, kept so the page can play them back. A damaged
+// record only costs the replay. The model and its results stay.
+const realNumbers = (list,n) => Array.isArray(list) && list.length===n && list.every(Number.isFinite);
+export function validTrace(trace,model) {
+  const {prompt,target,weights,frames}=trace ?? {};
+  const width=widthOf(model);
+  const known=words=>safeWords(words) && words.every(w=>model.words.includes(w));
+  const sample=b=>known(b?.words) && Number.isSafeInteger(b.from) && b.from>0 && b.from<b.words.length &&
+    typeof b.older==='boolean' && (b.older ? b.line===null : Number.isSafeInteger(b.line) && b.line>=0);
+  const row=Math.floor(weights?.[0]?.index/width);
+  return trace?.version===1 && known(prompt) && model.words.includes(target) && prompt.includes(model.words[row]) &&
+    Array.isArray(weights) && weights.length===5 && weights.every(w=>w?.table==='word' && Number.isSafeInteger(w.index) && Math.floor(w.index/width)===row) &&
+    new Set(weights.map(w=>w.index)).size===weights.length &&
+    Array.isArray(frames) && frames.length>1 && frames.every((f,i)=>Number.isSafeInteger(f?.step) && (i ? f.step>frames[i-1].step : f.step===0) &&
+      realNumbers(f.chances,model.words.length) && f.chances.every(v=>v>=0 && v<=1) &&
+      Math.abs(f.chances.reduce((sum,n)=>sum+n,0)-1)<1e-4 &&
+      realNumbers(f.values,weights.length) && (i ? realNumbers(f.slopes,weights.length) : true) &&
+      Array.isArray(f.batch) && (i?f.batch.length>0:f.batch.length===0) && f.batch.every(sample));
+}
+function soundTrace(trace,model) {
+  try { return trace && validTrace(trace,model)?trace:undefined; } catch { return undefined; }
+}
 const trainedWidth = saved=>saved[0]?.state?.version===1 ? 16 : saved[0]?.width;
 const first = width=>start(START, {width});
-const row = ({slug,name,recipe,after,visit,at,checked,lost,missed},state)=>({
-  slug, name, recipe, visit, at, checked, lost, missed, width:widthOf(after), roll: after.roll.at(), state
+const row = ({slug,name,recipe,after,visit,at,checked,lost,missed,trace},state)=>({
+  slug, name, recipe, visit, at, checked, lost, missed, trace, width:widthOf(after), roll: after.roll.at(), state
 });
 
 // Restore the same word list and untrained rows on both sides of a comparison.
@@ -68,7 +91,8 @@ function restore(item, index, previous, after, last) {
   if (after.words.length!==before.words.length || after.words.some((w,i)=>w!==before.words[i])) throw Error('Bad words');
   after.roll=dice(roll);
   after.learned=remember(previous.learned,recipe);
-  return {slug,name,recipe,before:comparison(previous,before),after:last?after:slim(after),visit:bookmark(visit,slug),at:at??recipe.steps,checked:item.checked,lost:item.lost,missed:safeWords(item.missed)?item.missed:undefined};
+  return {slug,name,recipe,before:comparison(previous,before),after:last?after:slim(after),visit:bookmark(visit,slug),at:at??recipe.steps,checked:item.checked,lost:item.lost,missed:safeWords(item.missed)?item.missed:undefined,
+    trace:soundTrace(item.trace,after)};
 }
 
 export class ModelHistory {
@@ -278,6 +302,7 @@ export class ModelHistory {
       const current=()=>this.ticket===ticket;
       if (!await job.run({current,onProgress}) || !current()) return null;
       const round={slug,name,recipe,before:comparison(this.model,job.before),after:job.model,visit,at:job.at};
+      if(job.trace) round.trace=job.trace;
       if(recipe.personal) {
         round.checked=job.kept;
         const missed=job.lost;

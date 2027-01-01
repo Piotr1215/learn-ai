@@ -1,6 +1,6 @@
 # Learn AI
 
-[Prepare a training file](https://learn-ai.cloudrumble.net/#library) and teach a tiny language model to suggest a word. When the morning example says coffee and the cold-day example says tea, what should it suggest on a cold morning? Teach it one more line and [look inside your model](https://learn-ai.cloudrumble.net/#tlm) to find out what changed.
+[Prepare a training file](https://learn-ai.cloudrumble.net/#library) and teach a tiny language model to suggest a word. Choose “View my model” to replay an update from your own run. Follow the word from the file, see how the program checks the prediction and watch five weights move. Try changing one weight on a copy, then [test your model](https://learn-ai.cloudrumble.net/#tlm) on another line.
 
 The [29 lessons](course.md) follow five stages. Prepare the data, build the model, pretrain it, fine-tune it and use it. Each lesson has an exercise with choices to make, an explanation, facts about real models and their sources. One small model stays in your browser through the course, and you can train it on examples from the exercises. You can compare answers across rounds, inspect the weights and try a prediction without an earlier clue. The examples and weights stay in this tab across reloads. Some questions need a larger model. Those lessons label the recordings from [Qwen3 0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), its base model, BERT and other experiments. See [sources.md](sources.md) for how we chose the examples and checked them.
 
@@ -10,8 +10,12 @@ The course was hugely inspired by Andrej Karpathy’s videos, above all the seri
 
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000
-npm test
+npm ci --ignore-scripts      # once for the browser checks, with Chrome installed
+make browser LESSON=library  # one exercise at phone, desktop and talk sizes
+node tools/journey.mjs --keys --first=1  # follow the start page through training, replay, undo and reload
 ```
+
+GitHub runs the offline tests and every exercise, including two journeys from the first file to the final quiz. Each journey keeps one model across lessons. Run the check workflow manually on main after deployment to repeat the keyboard and phone journeys against the live version. The runner compares the published page with the checkout before starting.
 
 ## Python experiments
 

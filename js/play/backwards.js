@@ -1,5 +1,6 @@
 // All three highlighted connections come from the reader's model. Compare a
 // separate numerical check with the slopes used by the real training step.
+import { needle } from '../training-dial.js';
 import { withDog } from './animal-practice.js';
 import { choice, count, go, look, more } from '../kit.js';
 import { escape } from '../html.js';
@@ -94,6 +95,9 @@ const effect=(one,all)=>one===all?'The other paths cancel out.':all===0?'The oth
   Math.abs(all)>Math.abs(one)?'The other endings make the effect stronger.':'The other endings make the effect weaker.';
 function diagram(s,net,work,after,tests) {
   const back=s.at===2, complete=Boolean(s.decision);
+  // One scale for all three changes. Trace shows only the proposed direction.
+  const extent=after?Math.max(...Object.values(work.links).map(({table,index})=>
+    Math.abs(after.weights[table][index]-net.weights[table][index]))):0;
   const row=key=>{
     const {index,table,slope}=work.links[key], input=key==='cat';
     const label=input?'One number in the row for “cat”':`Weight for “${key}”`;
@@ -110,11 +114,16 @@ function diagram(s,net,work,after,tests) {
       status=suggestion(d);
       if(back && checked(s,key)) note=direction(tests[key])===direction(slope)?'Matches your test':'Different from the test';
     }
+    const original=net.weights[table][index], old=Math.atan(original)*42;
+    const now=extent?old+75*(after.weights[table][index]-original)/extent:old;
+    const proposed=input && back && !complete ? work.paths[s.first] : slope;
+    const turn=back && !after ? -Math.sign(proposed) : 0;
+    const dial=`<span class="trace-dial" data-turn="${turn}" style="--old:${old}deg;--now:${now}deg">${needle}</span>`;
     const route=back && !complete && key===s.first?' traced':'';
-    return `<div class="signal-weight${shown?' found':''}${route}"><span>${label}</span><b>${status}</b>${note?`<small>${note}</small>`:''}</div>`;
+    return `<div class="signal-weight${shown?' found':''}${route}">${dial}<div><span>${label}</span><b>${status}</b>${note?`<small>${note}</small>`:''}</div></div>`;
   };
   const costs=2*(s.both?2:s.first?1:0);
-  const summary=after?'One training step':back?complete?`One backward pass · ${count(work.total)} slopes`:'Backward pass · no new guesses':
+  const summary=after?'Adjust · One training step':back?complete?`One backward pass · ${count(work.total)} slopes`:'Backward pass · no new guesses':
     costs?`${costs} extra guesses · ${costs/2} of ${count(work.total)} weights checked`:'Forward pass · one prediction';
   const predicted=after?prediction(after,probe).word:work.guess.word;
   const word=escape(predicted==='i'?'I':display(after||net,predicted));
@@ -183,9 +192,9 @@ export const blame = withDog({
       head:direction(tests[s.first])===direction(work.links[s.first].slope)?'The same direction without another guess.':'The two tests gave a different direction.',
       copy:`<p>On the <b>backward pass</b>, the model uses the saved numbers to work out how each weight affected the loss. That is <b>backpropagation</b>.</p><p>We’ve traced one path back to “cat” through “${s.first}”. What about all the other endings that use “cat” too?</p>`};
     if(!after) return {...base,board:picture+details(net,work,null,tests),
-      head:'Every path counts.',
+      head:'Trace the effect through every ending.',
       goal:!data.demo?'Select “Train my model” to apply the changes.':'Compare the directions for the two endings.',
-      copy:`<p>For “cat”, we add up the effects through all the endings. ${effect(work.paths[s.first],work.links.cat.slope)}</p><p>One backward pass found ${count(work.total)} slopes. The weights haven’t moved yet. The optimiser uses those slopes to update them.</p>`,
+      copy:`<p>For “cat”, we add up the effects through all the endings. ${effect(work.paths[s.first],work.links.cat.slope)}</p><p>One backward pass found ${count(work.total)} slopes. The arrows show the directions. The weights haven’t moved yet. The optimiser uses these slopes to change the weights.</p>`,
       why:'Apply the slopes and check the loss on “purring”.'};
     const a=wrongness(work.guess.target),b=wrongness(prediction(after,probe).target);
     const dog={text:'The dog is',target:'barking'};
@@ -196,7 +205,7 @@ export const blame = withDog({
       `Before · ${first} &nbsp; After · ${describe(final)}`;
     return {...base,hint,board:picture,head:b<a?'One backward pass guided the whole update.':b>a?'The loss rose.':'The loss stayed the same.',
       goal:'Check what happened to both animals after the correction.',
-      copy:`<p>Backpropagation found the slopes. The optimiser then changed the weights. ${b<a?'The loss fell, so “purring” is more likely.':b>a?'The loss rose on this step.':'The loss stayed the same.'}</p>
+      copy:`<p>Backpropagation found the slopes. The optimiser then changed the weights. The dials magnify the changes. ${b<a?'The loss fell, so “purring” is more likely.':b>a?'The loss rose on this step.':'The loss stayed the same.'}</p>
         <p>Both lines use the same weights. What about <b>“The dog is …”</b>? ${check}</p>`,
       result:`<div class="training-result" data-round="${after.round}">${details(net,work,after,tests)}</div>`};
   },

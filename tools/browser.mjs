@@ -137,6 +137,78 @@ async function readerModel(page) {
   return unpack(saved);
 }
 
+// Read the actual saved run so this also exercises a changed cutoff or model size.
+async function checkReplay(page,bar,touch) {
+  const panel=bar.locator('[data-training-loop]');
+  const saved=()=>page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1'));
+  const original=await saved(), {trace}=JSON.parse(original).at(-1);
+  const control=name=>panel.locator(`[data-tl="${name}"]`).first();
+  const use=async item=>touch?item.tap():item.press('Enter');
+  const angles=()=>panel.locator('.tl-dial').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.getPropertyValue('--now'))));
+  const move=async n=>use(panel.locator('[data-tl=phase]').nth(n));
+  const target=panel.locator('[data-tl-target]');
+  assert.equal(await target.innerText(),'?');
+  assert.equal(await panel.locator('.tl-dial').count(),trace.weights.length);
+  const links=panel.locator('.tl-joins g path:first-child');
+  assert.equal(await links.count(),trace.prompt.length);
+  assert(await links.evaluateAll(paths=>paths.every(p=>p.getTotalLength()>0 && getComputedStyle(p).visibility==='visible')),'Each word has a visible path into the model');
+  assert(await panel.locator('.tl-join-text').isVisible());
+  const old=await angles(), frame=trace.frames[1];
+  await move(1);
+  assert(await panel.locator('.tl-join-text').isHidden());
+  assert.equal((await target.innerText()).toLowerCase(),trace.target);
+  await move(2);
+  assert.deepEqual(await angles(),old,'Trace leaves the needles where they were');
+  assert.deepEqual(await panel.locator('.tl-dial').evaluateAll(nodes=>nodes.map(el=>Number(el.dataset.turn))),
+    frame.slopes.map(n=>n===0?0:-Math.sign(n)),'Trace shows the direction for this batch');
+  assert.deepEqual(await page.evaluate(inspect,{stage:false,first:false}),[]);
+  await move(3);
+  const changed=await angles();
+  assert.deepEqual(changed.map((a,i)=>Math.sign(a-old[i])),
+    frame.values.map((a,i)=>Math.sign(a-trace.frames[0].values[i])),'Each dial moves the same way as the weight');
+  const rail=panel.locator('.tl-rail input');
+  await rail.press('ArrowRight');
+  assert.deepEqual(await angles(),changed,'Repeat uses the corrected model');
+  assert.equal(await panel.getAttribute('data-phase'),'4');
+  assert.match(await control('play').innerText(),/Play update 2/);
+  const shown=panel.locator('.tl-ranking .tl-target');
+  assert(await shown.isVisible());
+  assert.equal(await shown.getAttribute('data-word'),trace.target);
+  for (const kind of ['file','weights','batch','choices']) {
+    await use(control(kind));
+    const details=panel.locator('dialog[open]');
+    await details.waitFor();
+    if (kind==='file') assert.equal((await details.locator('.tl-windows tr.tl-selected td').last().innerText()).toLowerCase(),trace.target);
+    if (kind==='batch') assert.equal(await details.locator('details').count(),frame.batch.length);
+    if (kind==='weights') {
+      await use(details.locator('summary').first());
+      assert.match(await details.innerText(),/learning rate × slope/);
+    }
+    assert(await details.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Training details fit on the screen');
+    if (touch) await use(control('close'));
+    else await page.keyboard.press('Escape');
+    await details.waitFor({state:'hidden'});
+  }
+  await use(panel.locator('[data-tl=update]').last());
+  assert.match(await panel.locator('.tl-skip').innerText(),/2 to 299/);
+  await use(control('restart'));
+  await rail.press('End');
+  await rail.press('Home');
+  assert.deepEqual(await angles(),old);
+  await use(panel.locator('.tl-dial').nth(1));
+  assert.match(await panel.locator('[data-ts-label]').innerText(),/Weight 2/);
+  const knob=panel.locator('[data-ts-range]'), number=panel.locator('[data-ts-number]');
+  const initial=await number.textContent();
+  await knob.press('End');
+  await page.waitForFunction(old=>document.querySelector('[data-ts-number]').textContent!==old,initial);
+  assert.deepEqual(await page.evaluate(inspect,{stage:false,first:false}),[]);
+  await use(panel.locator('[data-ts-reset]'));
+  assert.equal(await number.textContent(),initial);
+  await use(panel.locator('.ts-board [data-tl=loop]'));
+  assert.equal(await saved(),original,'Testing one weight and replaying leave the real training unchanged');
+}
+
+
 async function playAt(browser, width, height, colorScheme) {
   const {page, errors, touch} = await surface(browser,width,height,colorScheme);
   const stage = width === 1920;
@@ -267,11 +339,15 @@ async function playAt(browser, width, height, colorScheme) {
               const bar = page.locator('.model-section');
               assert(await bar.evaluate(el => el.open && el.contains(document.activeElement)), 'The bar opens and takes the focus');
               assert.equal(await page.locator('[data-view=end]').inputValue(),String(round-1));
-              assert(await bar.locator('.comparison').isVisible());
+              assert(await bar.locator(slug==='library' ? '[data-training-loop]' : '.comparison').isVisible());
               assert(!await page.locator('[data-view=end]').isVisible(),'The menus stay closed');
               const gap = await bar.evaluate(el => { const box = el.getBoundingClientRect(); return Math.min(...[...el.querySelectorAll('.model-inside :is(h2,h3,p,input,.said,.practice-list)')].map(x => x.getBoundingClientRect()).filter(r => r.width).flatMap(r => [r.left - box.left, box.right - r.right])); });
               assert(gap >= 12, `The report touches the edge of its panel (${gap}px)`);
               assert.deepEqual([...errors,...await page.evaluate(inspect,{stage,first:false})],[]);
+              if (slug==='library') {
+                here='replay the training file, then try changing just one number';
+                await checkReplay(page,bar,touch);
+              }
               await bar.locator(':scope > summary').click();
             }
             if (slug==='backpropagation' || slug==='descent') {
@@ -690,13 +766,19 @@ async function cellsAt(browser, width, height, colorScheme) {
   } finally { await page.context().close(); }
 }
 
+// Local reviews share the laptop with the reader. Keep one page active at a
+// time there. Independent pages can run together on a CI machine.
+async function pages(jobs) {
+  if (process.env.CI) return Promise.all(jobs.map(run=>run()));
+  for (const run of jobs) await run();
+}
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  if (!picked.length || shared) await Promise.all([helpAndUndo(browser), modelAt(browser, 360, 740, 'dark'), modelAt(browser, 1440, 900, 'light')]);
+  if (!picked.length || shared) await pages([()=>helpAndUndo(browser), ()=>modelAt(browser, 360, 740, 'dark'), ()=>modelAt(browser, 1440, 900, 'light')]);
   if (!picked.length || shared) for (const width of [360,1440]) await correctAt(browser,width);
-  if (!shared) await Promise.all([cellsAt(browser, 360, 760, 'dark'), cellsAt(browser, 1440, 900, 'light')]);
+  if (!shared) await pages([()=>cellsAt(browser, 360, 760, 'dark'), ()=>cellsAt(browser, 1440, 900, 'light')]);
   for (const [w, h] of shared ? [] : [[360, 760], [1440, 900], [1920, 1080], [768, 1024], [1024, 768]]) {
     const themes = w === 768 || w === 1024 ? ['dark'] : ['light', 'dark'];
-    await Promise.all(themes.map(theme => playAt(browser, w, h, theme)));
+    await pages(themes.map(theme => ()=>playAt(browser, w, h, theme)));
   }
 } finally { await browser.close(); }

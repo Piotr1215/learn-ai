@@ -112,7 +112,7 @@ export const descent = withDog({
     const better = after.loss < now.loss;
     return { ...base, at: 2, done: true, goal: 'Compare the circle where you started with the diamond where you landed.',
       board: look(chart(all, { low: -REACH, high: REACH, after }) + comparison(data.after, now, after)),
-      hint: 'Your own model · one training step', head: better ? 'One real step downhill.' : 'This step didn’t lower the loss.',
+      hint: 'Adjust · One weight in your model', head: better ? 'One real step downhill.' : 'This step didn’t lower the loss.',
       copy: `<p>The circle marks the start. The diamond shows where the optimiser moved the weight. ${better ? 'That gave “purring” more chance.' : 'The chance of “purring” didn’t improve.'}${after.word === now.word ? ' The first choice stayed the same.' : ''}</p>
         <p>Testing both directions for all <b>${count(x.total)} weights</b> would take <b>${count(2 * x.total)} predictions</b> for one step.</p>`,
       result: `<div class="training-result" data-round="${data.after.round}">${detail(all, after)}</div>` };

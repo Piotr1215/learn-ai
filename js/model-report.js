@@ -219,7 +219,8 @@ export function roundResult(round, { second = false, since } = {}) {
     <p class="kicker">Your own model · test a different embedding</p>${embeddingResult(round)}</div>`;
   const { changed, all } = changedWeights(before,after);
   const lines = recipe.id === 'test' ? examMarks(round) : replyView(round,probe) || resultLine(before,after,probe,recipe) + (second && other ? resultLine(before,after,other,recipe) : '');
-  const what = recipe.only==='neurons' ? `This time only the weights of the ${after.weights.up.length/widthOf(after)} neurons in the new layer changed. Compare their signals with and without “not” below.` :
+  const what = recipe.id==='file' ? `Your browser trained your model on the ${recipe.cards.length===1?'line':num(recipe.cards.length)+' lines'} you kept. Training changed ${num(changed)} of its ${num(all)} weights.` :
+    recipe.only==='neurons' ? `This time only the weights of the ${after.weights.up.length/widthOf(after)} neurons in the new layer changed. Compare their signals with and without “not” below.` :
     recipe.adapter ? 'Only the add-on changed. The original weights are still there.' :
     round.slug === 'model' && recipe.id==='extra' && recipe.cards.length>1
       ? `Your model practised variations with “${e(display(after,probe.target))}”. ${prediction(after,probe)?.word===probe.target ? 'It chose the same drink for this new line.' : 'It made a different guess on this new line.'}` :

@@ -54,7 +54,7 @@ The table describes the lessons, including their pictures, datasets and recordin
 
 | Lesson | The job and how to tell whether it worked |
 | --- | --- |
-| 1 | Start building the language model we will train and use. Collect forum posts, web articles and archived pages. Decide which whole pages to keep. A filter copies those labels and loses the kick-off time under a menu. On the cleanup screen, removing the menu recovers the time and reveals a copy of the archived text. Change the collection date to see whether the result of the match reaches the file. Train the model on the exact text that remains. |
+| 1 | Start building the language model we will train and use. Collect forum posts, web articles and archived pages. Decide which whole pages to keep. A filter copies those labels and loses the kick-off time under a menu. On the cleanup screen, removing the menu recovers the time and reveals a copy of the archived text. Change the collection date to see whether the result of the match reaches the file. Train the model on the exact text that remains. Follow one prediction back to the numbers the model keeps. |
 | 2 | A model reads numbers from a list of words. Add a word that isn’t on the list and see that it has no number. A longer list never ends, and single letters make every text long. Build the new word from pieces that are on the list, and give a name to the tokens and the tokenizer that makes them. |
 | 3 | Each star stands for a word. When two words fit the same sentence, move them closer on the map. Show a second sentence for each pair so the reader can see why a repeated pattern matters. The positions illustrate a pattern. The model learns its own numbers later in the exercise. Ask what a kitten might drink after seeing a sentence about a cat. Compare “hot” and “cold”. The same two words can fit a gap and give opposite instructions. Use “cave” and “ball” to show why the word “bat” needs context. Train on cats and buses, then test on the kitten. On a copy, substitute the bus row for the kitten row and see whether the next word changes. In the model panel, join a cat or kitten to a place and try the sentence. Stars show words the reader picked. Measure an ending before and after training and test it in another place. |
 | 4 | Choose a word and give the model two jobs with it: a sentence and a letter count. The sentence is good and the count is wrong. Compare the letters that the reader sees with the tokens that the model gets. Ask it to think carefully and get the same number. Put dashes between the letters and get the right one, because every letter is now its own token. The three words on offer all work this way. The reading gives the result for all ten recorded words, including the two that stay wrong. Letters are one cause of uneven abilities, and larger models have learned much of the spelling. |
@@ -126,6 +126,16 @@ In “Try your own line”, begin with this lesson’s example. Let the reader s
 
 The header link “Your model” opens the latest version and returns to the exercise. After training, place a “View my model” button immediately below the result. It opens the comparison for that exercise. Keep the next decision in sight when training is only part of a task.
 
+The first file gives the reader a question. How did those lines change my model? Replay one real update from their run. Keep the file, the model and the prediction in the same places throughout. Let the reader open the file, check which lines contributed to this update and follow the word from the file in the list of choices. The word can gain ground while the model still picks something else.
+
+1. Predict. Cover the next word. Follow one word to five of the numbers that represent it. Show the paths from the other words joining it as the model scores the endings. When the file supplies the answer, make clear that many weights work together to connect the words. Keep the same picture legible when paused.
+2. Compare. Uncover the word in the file. The less chance the model gave it, the larger the error.
+3. Trace. Work backwards from the errors in this batch. Show directions on the dials. The needles stay still.
+4. Adjust. The optimiser combines this information with what it remembers from earlier steps. Turn the needles and leave their old positions visible. Each dial shows one weight. Magnify small changes and make the numbers available. Explain where the first settings came from. Show one real change as an addition or subtraction. Keep the simple gradient descent rule alongside an explanation of how Adam differs.
+5. Repeat. Use the same beginning with the updated weights. Check the word and its chance again, even if the top choice stayed the same or the answer got worse. A line outside this batch is a test of what carried over.
+
+Move the playhead continuously. Follow the input to the guess, the error back to the dials and the needles as they turn. Keep a still version of each step. Pause after the update. Play the next one or jump to the last one, with the skipped steps marked. Let a reader go back and forth without training again. Make the next question tangible straight away. What does one of those numbers do? In Signal paths, move just one weight on a copy and watch the competing words. Then ask how a model gets numbers for a word missing from its list. Come back to the same picture in the lessons on model weights, loss, gradient descent and backpropagation.
+
 In Model weights, show what the two clues do on the reader’s own examples. The tiny language model also practises variations of those lines using the chosen drinks. Name the variations before teaching them and show the actual lines in the report. Leave the cold morning test out of the training file. Always show the model’s own prediction, even when it surprises us.
 
 Open `#tlm` from any exercise and return to the same step. Start with the question a reader can answer by looking at one line. What did the model suggest earlier, what does it suggest now and which examples did it practise in between? Let the reader choose two training rounds and an earlier test. Mark words it had yet to learn. Keep examples and model history in this tab and make clearing them deliberate.
@@ -178,6 +188,10 @@ In Help, separate the current goal, the next action and a hint. Use only visible
 ## After the screen closes
 
 Ask someone who uses chat but hasn’t studied language models to try one lesson. Let them decide what to do. When they pause, ask what they expected to happen. Close the page before giving the new example. A sketch is enough.
+
+### [First training run](https://learn-ai.cloudrumble.net/#library-try)
+
+Ask a new reader to prepare a file and follow the first update. Ask where the model got the answer to check against, what moved during Trace and Adjust, and how they could tell whether the change helped. Let them change one weight, then ask what the model will keep when they return. Record the first point where they needed a hint.
 
 ### [Next-word prediction](https://learn-ai.cloudrumble.net/#next-try)
 

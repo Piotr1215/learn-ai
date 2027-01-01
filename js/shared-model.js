@@ -92,6 +92,10 @@ function byHand(m, only) {
     step(cards, rate) { let i = 0; step(m, cards.length, rate, () => { const { words, from } = cards[i]; i += 1; return { words: words.map((id) => m.words[id]), from }; }, only); },
     slopes(cards) { m.slope ??= slopes(m); for (const { words, from } of cards) learn(m, words, from); const g = m.slope.say.slice(); for (const name of tablesOf(m)) m.slope[name].fill(0); return g; },
     say() {},
+    // The same as in the kernel, for the moments that the page plays back.
+    chances: ({ words }) => Array.from(read(m, words.slice(0, -1)).guesses.at(-1)),
+    values: (spots) => spots.map(({ table, index }) => m.weights[table][index]),
+    pull(cards, spots) { m.slope ??= slopes(m); for (const { words, from } of cards) learn(m, words, from); const found = spots.map(({ table, index }) => m.slope[table][index] / cards.length); for (const name of tablesOf(m)) m.slope[name].fill(0); return found; },
     last: (cards) => cards.map(({ words }) => { const row = read(m, words.slice(0, -1)).guesses.at(-1), want = words.at(-1); return row.some((x) => x > row[want]) ? 0 : row[want]; }),
   };
 }
@@ -176,12 +180,16 @@ function ends(card, words) {
   return at.map((i) => { const some = ids.slice(Math.max(0, i + 1 - LONGEST), i + 1); return { words: some, from: some.length - 1 }; });
 }
 
+// The moments of a training that the page can play back. Neighbours that are one step apart show one correction. The others are jumps.
+export const moments = (steps) => [...new Set([1, 2, 3, 49, 50].filter((n) => n < steps).concat(steps - 1, steps))].filter((n) => n > 0).sort((a, b) => a - b);
+
 // Teaching goes on from the weights that are there. `rehearse` is the part of the readings that comes from earlier lessons.
 // `before` is the model just before the first step. It has the new words already, so both sides answer from one word list.
 // `replaces` names earlier lessons that this one makes out of date. `adapter` leaves the base alone and trains a small addition, with as many layers as it says.
 // `method: 'gradient'` makes plain corrections on all the cards at once, without older lines.
 // `until: 'learned'` stops as soon as the new lines are right. `until: 'held'` also waits for the older lines that were right before.
 // `neurons: 64` adds a layer of neurons to a model that has none, and `only: 'neurons'` keeps everything else still.
+// `trace: true` keeps a few moments of the training, seen from the first probe. It changes nothing about the training.
 // `balanced: 8` puts all the new lines and 8 older ones in every step. With `until`, `steps` is the most it may take, `kept` is the number of those older lines and `lost` has the ones that are wrong now.
 export function teachSteps(model, input) {
   const { id, cards, steps, rehearse = 0, rate = RATE, probes = [], words = [], labels = {}, initialWords, replaces = [], adapter = 0, method, onlySay, until, neurons = 0, only, balanced } = input;
@@ -211,6 +219,10 @@ export function teachSteps(model, input) {
     const seen=new Set(learned.slice(0,-1).flatMap(x=>x.cards).map(c=>JSON.stringify(c)));
     plan.scored=older.map(c=>seen.has(JSON.stringify(c)));
   }
+  if (input.trace && !simple && !adapter && !until && probes.length) {
+    const prompt = encode(probes[0].tokens ?? probes[0].text).slice(1 - LONGEST), line = numbers([...prompt, probes[0].target], m.words);
+    plan.watch = { line: { words: line, from: prompt.length }, width: widthOf(m), rows: [...new Set(line.slice(0, -1).reverse())].map((id) => id * widthOf(m)), weights: 5, steps: moments(steps) };
+  }
   const numbersOf = () => ({ S: widthOf(m), V: m.words.length, H: neuronsOf(m), only, weights: m.weights, speed: m.speed, size: m.size, fade: m.fade });
   let net, small, run, plain = 0, synced = 0, elsewhere = null;
   // Nothing is set up before the first step, because the worker does it on its own side.
@@ -229,6 +241,14 @@ export function teachSteps(model, input) {
   const job = {
     get model() { return sync(); }, before, steps, get adapter() { return small ?? null; }, get slope() { return simple?.slope ?? null; }, get at() { return at(); }, get done() { return done(); },
     get kept() { return elsewhere ? elsewhere.kept : run ? run.kept : 0; },
+    // For each moment: the chance of every word, the five weights with the slopes that moved them, and the lines of that one step.
+    get trace() {
+      const seen = elsewhere ? elsewhere.trace : run?.trace;
+      if (!seen || !done()) return null;
+      const from = cards.flatMap((card, line) => cut(card).map((part) => ({ line, ...part })));
+      const side = (x) => (Object.hasOwn(x, 'new') ? { ...from[x.new], older: false } : { line: null, ...again[x.old], older: true });
+      return { version: 1, prompt: encode(probes[0].tokens ?? probes[0].text).slice(1 - LONGEST), target: probes[0].target, weights: seen.weights, frames: seen.frames.map((f) => ({ ...f, batch: f.batch.map(side) })) };
+    },
     get lost() { return (elsewhere ? elsewhere.lost : run ? run.lost() : []).map((i) => older[i]); },
     next(n = 1) {
       if (simple) for (; n > 0 && plain < steps; n--) { simple.step(rate); plain += 1; }
@@ -243,7 +263,7 @@ export function teachSteps(model, input) {
         let found;
         try { found = await away(module, { ...numbersOf(), ...plan, roll: m.roll.at() }, { current, onProgress }); } catch { found = undefined; }
         if (found === null) return false;
-        if (found) { adopt(found, found.at); m.roll = dice(found.roll); elsewhere = { at: found.at, kept: found.kept, lost: found.lost }; finish(); onProgress(found.at, steps); return current(); }
+        if (found) { adopt(found, found.at); m.roll = dice(found.roll); elsewhere = { at: found.at, kept: found.kept, lost: found.lost, trace: found.trace }; finish(); onProgress(found.at, steps); return current(); }
       }
       const pause = () => new Promise((go) => { setTimeout(go, 0); });
       await pause();
@@ -286,7 +306,7 @@ export const recipes = {
       const words = cards[0], end = Math.min(words.length - (words.length > 2 && /^[.!?]$/.test(words.at(-1)) ? 2 : 1), LONGEST - 1);
       probes.push({ text: words.slice(0, end).join(' '), target: words[end] });
     }
-    return { id: 'file', cards, steps: 300, rehearse: 0.25, probes };
+    return { id: 'file', cards, steps: 300, rehearse: 0.25, probes, trace: true };
   },
   // One line that the reader puts right, a sentence or a reply. It has its own place among the lessons, so later ones practise it too.
   // The same question again takes the place of the earlier answer. A reply has to get every word right, a sentence its last one.

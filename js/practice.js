@@ -7,6 +7,7 @@ import { promptText, choices } from './word-picker.js';
 import { asLine, display } from './model-path.js';
 import { compareSignals } from './signals.js';
 import { compareGap, complete, equal } from './personal.js';
+import { prediction } from './model-history.js';
 import { pct, sample, resultLine, replyCards, write, changedWeights } from './model-report.js';
 
 const pretty = n=>n.toLocaleString('en-US');
@@ -182,6 +183,26 @@ function secondLine(rounds,tokens,path) {
     <p class="sub">${finding}</p></div>`;
 }
 
+// One example can cost the model some of an older answer. The check above
+// counts the answers it lost. This finds the one that lost the most ground
+// and still comes first, because a reader would otherwise never see it.
+const weaker=new WeakMap();
+export function weakened(rounds) {
+  const round=rounds.at(-1);
+  if (!round?.recipe.personal) return null;
+  if (weaker.has(round)) return weaker.get(round);
+  const asked=JSON.stringify(round.recipe.probes[0].tokens);
+  let found=null;
+  for (const {recipe} of rounds.slice(0,-1)) for (const probe of recipe.probes) {
+    if (JSON.stringify(probe.tokens ?? encode(probe.text))===asked) continue;
+    const a=prediction(round.before,probe), b=prediction(round.after,probe);
+    if (a?.word!==probe.target || b?.word!==probe.target || pct(a.target)===pct(b.target)) continue;
+    const drop=a.target-b.target;
+    if (drop>0.001 && drop>(found?.drop ?? 0)) found={probe,drop,before:a.target,after:b.target};
+  }
+  weaker.set(round,found);
+  return found;
+}
 const bar=(label,p)=>`<div class="correction-bar"><span>${label}</span>
   <span class="meter" aria-hidden="true"><i style="width:${100*p}%"></i></span><b>${pct(p)}</b></div>`;
 function change(rounds,tokens,expected,elapsed,path) {
@@ -197,11 +218,14 @@ function change(rounds,tokens,expected,elapsed,path) {
     (now>old?'It moved towards your answer. The full answer still differs.':'It still missed your answer. Try another example.');
   const detail=expected.length>1 ? 'Chance of starting with' : 'Chance of';
   const {changed}=changedWeights(before,after);
-  const earlier=round.missed ? ` It missed “${e(promptText(after,round.missed))}”.` : '';
+  const earlier=round.missed ? ` It missed “${e(promptText(after,round.missed).replace(/\.$/,''))}”.` : '';
+  const less=weakened(rounds);
+  const cost=less ? `<p class="sub">It became less sure of an older answer. “${e(less.probe.text)} ${e(display(after,less.probe.target))}” went from ${pct(less.before)} to ${pct(less.after)}.</p>` : '';
   return `<div class="teach-result"><p>${finding}</p>${secondLine(rounds,tokens,path)}<p class="measure-caption">${detail} “${e(display(after,target))}”</p>
     ${bar('Before',old)}${bar('After',now)}
     <p class="sub">${pretty(changed)} of ${pretty(count(after))} weights changed${elapsed!=null?' in '+pretty(elapsed)+' ms':''}.</p>
     ${round.checked>0 ? `<p class="sub">It kept ${round.checked-round.lost} of ${round.checked} earlier answers.${round.lost?earlier+' Undo training to get the previous weights back.':''}</p>`:''}
+    ${cost}
     ${round.recipe.recall?.length?'<p class="sub">To help it remember, it also practised keeping its own answers on other subjects.</p>':''}
     </div>`;
 }

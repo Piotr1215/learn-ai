@@ -46,7 +46,7 @@ export const questions = {
 // The result on this page is the reason for the next experiment. A link
 // alone cannot tell a beginner why a different problem follows this one.
 export const openProblem = {
-  library: 'Your model read the words in your file. A new word can be missing from its word list.',
+  library: 'Your model learned numbers for the words in your file. What if the next message contains a word with no numbers of its own?',
   model: 'In the picture we chose two clues. A real message can have dozens, and we don’t know in advance which ones matter.',
   next: 'Each step gives a choice of possible words. Your chat app has to pick one.',
   pieces: 'Each token has an ID. The numbers tell us which two words are “cat” and “kitten”, but give no hint that they’re related.',

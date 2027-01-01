@@ -10,6 +10,7 @@ import { connectPicker, promptText, wordPicker } from './word-picker.js';
 import { feedbackRecipe } from './personal.js';
 import { pathsFor, wordMaps, practiceKind, targets, practiceView, gapView, sizePicker, reviewExamples, missedExamples } from './practice.js';
 import { allActivities as course } from './course.js';
+import { trainingReplay, mountTraining } from './training-replay.js';
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
   `<option value="${e(value)}"${String(value) === String(selected) ? ' selected' : ''}>${e(name)}</option>`).join('')}</select></label>`;
@@ -175,11 +176,20 @@ export function inspector(book, state, back, defer) {
   const asked=state.text!=null || (!state.draft && (mapped || round.recipe.personal));
   const picker=wordPicker(after,state.draft ?? (problem ? example : tokens),example,replyCards(practiceKind(history,slug)).length>0);
   const mapAvailable=pathsFor(slug,after);
-  const free=`<p class="sub">You can join any of the words it knows. It has seen very few sentences, so a new combination can give an odd answer.</p>${picker}`;
-  const overview = `<section class="investigation"><h2>${start<0 ? `Results from the lesson “${e(lessonName(round))}”` : `Training ${start+1} and training ${index+1}`}</h2>
-    <div class="model-answer" tabindex="-1">${compareView(before,after,shown,round.recipe,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`)}</div>
+  const free=`<p class="sub">You can join any of the words it knows. It has seen very few sentences, so a new combination can give an odd answer. Asking leaves its weights alone. Only training changes them.</p>${picker}`;
+  // The training itself, when this tab recorded it. A comparison that the reader chose below keeps the plain view.
+  const chosen = start>=0 || state.pinned || state.probe>=0 || state.target!=null;
+  const replay = !chosen && round.trace ? trainingReplay(round) : '';
+  const compared = compareView(before,after,shown,round.recipe,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`);
+  // The replay opens the whole file, so the list of practice lines would only repeat it.
+  const overview = replay ? `<section class="investigation"><h2>How did your model learn?</h2>
+    <div class="model-answer" tabindex="-1"><div data-replay="${round.after.round}">${replay}</div></div>
+    ${moreNumbers(`Before and after all ${pretty(round.at??round.recipe.steps)} updates`,compared)}</section>` :
+    `<section class="investigation"><h2>${start<0 ? `Results from the lesson “${e(lessonName(round))}”` : `Training ${start+1} and training ${index+1}`}</h2>
+    <div class="model-answer" tabindex="-1">${compared}</div>
     ${round.recipe.cards.length>8 ? moreNumbers(`The ${round.recipe.cards.length} lines it practised`,lines) : `<h3>${round.recipe.cards.length===1?'The line it practised':'The lines it practised'}</h3>${lines}`}
-    </section>
+    </section>`;
+  const inspected = `${overview}
     ${index===rounds.length-1 ? reviewExamples(history) : ''}
     <section class="investigation try-line"><h2 tabindex="-1">Try your own line</h2>
       <p class="measure-caption">${index===rounds.length-1 ? 'Latest model' : 'Earlier model'} · after ${e(lessonName(round))}</p>
@@ -214,7 +224,7 @@ export function inspector(book, state, back, defer) {
     <p>This is the model you train in the lessons. You don’t need this page to finish a lesson.</p>`;
   const fresh=widthOf(model)===16 ? `<aside class="changed-example">You’re using an earlier, smaller model. <a href="#${back?'tlm':round.slug+'-try'}" target="_blank" rel="noopener">Try the larger model in a new tab</a> and keep this one here.</aside>` : '';
   return `<article class="inside narrow">${home}${title}
-    ${fresh}${overview}
+    ${fresh}${inspected}
     ${deeper}
     <section class="model-storage"><h3>Your saved model</h3><p class="sub">${e(book.note)} To try a different size and keep this model, <a href="#tlm" target="_blank" rel="noopener">open a fresh tab</a>. Looking at an earlier training never replaces your current model. We chose the starting numbers for the lessons.</p>
       <div class="row"><button type="button" class="choice" data-rewind>Undo the last training</button><button type="button" data-erase>Start a new model</button></div>
@@ -222,7 +232,7 @@ export function inspector(book, state, back, defer) {
 }
 
 export function mountInspector(root, book, back, say, reset, initial) {
-  let state = { end: initial }, pendingNumbers;
+  let state = { end: initial }, pendingNumbers, replay;
   const active=()=>book.rounds[state.end ?? book.rounds.length-1];
   const visibleLine=()=>state.tokens ?? state.pinned?.tokens ?? (root.querySelector('[data-ask]')?.dataset.example.split(' ').map(i=>active().after.words[i])??[]);
   function render(selector,position) {
@@ -231,6 +241,13 @@ export function mountInspector(root, book, back, say, reset, initial) {
     pendingNumbers=undefined;
     const expandedMath=!!selector && root.querySelector('.deeper')?.open;
     root.innerHTML = inspector(book,state,back,expandedMath?undefined:build=>{pendingNumbers=build;return '';});
+    // Asking a question redraws everything else. The replay keeps its place.
+    const slot=root.querySelector('[data-replay]'), round=slot && active();
+    if (round && replay?.round===round) slot.replaceWith(replay.node);
+    else {
+      replay?.stop?.();
+      replay=round ? {round,node:slot,stop:mountTraining(slot,round)} : undefined;
+    }
     const form=root.querySelector('[data-ask]');
     if (form) {
       const current=active().after;
@@ -401,5 +418,5 @@ export function mountInspector(root, book, back, say, reset, initial) {
       say(erase?'Cleared model and training examples.':'The last training was undone.');
     }
   },options);
-  return Object.assign(()=>controller.abort(),{ show(end) { state = { end }; render(); } });
+  return Object.assign(()=>{controller.abort();replay?.stop?.();},{ show(end) { state = { end }; render(); } });
 }

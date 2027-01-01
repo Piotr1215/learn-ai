@@ -65,7 +65,7 @@ export const file = {
   title: 'What a model learns',
   question: 'What would your phone suggest on a cold morning?',
   where: ['You usually write “coffee” in the morning and “tea” when it’s cold. Today both clues fit. How could the word suggestions on your phone decide which one to offer you?'],
-  idea: ['Two words point to different drinks. Train on a few examples and watch the bars grow. Which word has more influence on the next guess?'],
+  idea: ['Each dial in the first lesson showed one weight. Here we’ll use just two weights, one for each clue. Train them and see which clue has more influence on the next guess.'],
   picture: [['First clue', '“Morning” suggests *coffee*.'], ['Second clue', '“Cold” suggests *tea*.'], ['Your message', '“On a cold morning I drink …”']],
   task: 'Give a tiny model two examples and teach it what you prefer when both clues fit.',
   done: 'You taught a preference and used the same learned weights to get a different suggestion.',

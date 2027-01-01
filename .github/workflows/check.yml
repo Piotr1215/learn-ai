@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, 'check/**']
   pull_request:
+  # A manual run follows the deployed site and first checks its version.
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -14,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [offline, shared, 1/3, 2/3, 3/3]
+        part: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["keyboard","phone"]' || '["offline","shared","1/3","2/3","3/3","keyboard","phone"]') }}
     name: check ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -33,8 +35,18 @@ jobs:
         run: .githooks/check-tree HEAD HEAD^
       - if: matrix.part != 'offline'
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - if: matrix.part != 'offline'
+      - if: matrix.part != 'offline' && matrix.part != 'keyboard' && matrix.part != 'phone'
         run: make browser LESSON="$PART"
+      - if: matrix.part == 'keyboard' || matrix.part == 'phone'
+        name: Take one model from the first file through the final quiz
+        run: |
+          mode=--keys
+          if [[ "$PART" == phone ]]; then mode=--phone; fi
+          site=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            site=(--live=https://learn-ai.cloudrumble.net)
+          fi
+          node tools/journey.mjs "$mode" "${site[@]}"
   # The one result that the protection of main asks for. Without always(), a failed part would skip this job,
   # and GitHub counts a skipped job as passed.
   all:

@@ -141,8 +141,10 @@ function forExercise(view, session = visit()) {
   return fullRecipe(open.slug,{model:book.model, state, data, pages:view.pages, sheet:book.sheet});
 }
 function pointer(session) {
-  const round = session.rounds.get(session.state);
-  return book.rounds.includes(round) ? round : null;
+  const round = session.rounds.get(session.state), last = book.last();
+  if (book.rounds.includes(round)) return round;
+  // Undo took back a second training on the same file. The first one still belongs to this exercise.
+  return round && last?.slug === round.slug && last.recipe === round.recipe ? last : null;
 }
 // The first round in these exercises supplies the example that the reader tests next.
 const firstPractice = id => id === 'dog' || id === 'animals' || id === 'banks';
@@ -161,7 +163,7 @@ function sessionReport(view, round, recipe) {
     return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
       ${selected===latest && missedExamples(book.rounds).length?'<p>An answer you taught has changed. You can try it again below.</p>':''}
       <button type="button" class="primary view-model" data-go="model" data-inside="${selected.after.round}"${map?' data-show-map':''}>View my model${map?' on the word map':''} <span aria-hidden="true">↓</span></button>
-      ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo this training</button>` :
+      ${round===book.last() ? `${round.recipe.id==='file' ? '<button type="button" class="choice" data-go="retrain">Train again on my file</button>' : ''}<button type="button" class="text-button" data-go="revert">Undo this training</button>` :
         `<p class="sub">This is an earlier result. New training continues from your latest model.</p>`}</section>`;
   }
   if (!recipe) return '';
@@ -173,7 +175,7 @@ function sessionReport(view, round, recipe) {
 }
 // Keep the previous weights and the previous exercise state until training
 // finishes. Changing the page or cancelling cannot commit a partial round.
-async function trainExercise(recipe, commit) {
+async function trainExercise(recipe, commit, again) {
   if (book.busy) return;
   const owner = visit(), box = $('.exercise-progress'), name = open.name, slug = open.slug;
   $('.stage').inert = true;
@@ -181,7 +183,7 @@ async function trainExercise(recipe, commit) {
   box.innerHTML = working('Training your model…');
   $('button',box).focus({preventScroll:true});
   try {
-    const title = recipe.id === 'dog' ? 'The dog is barking' : recipe.id === 'animals' ? 'Cat and dog sentences' : recipe.id === 'extra' ? 'One more example' : name;
+    const title = again ? 'The same file again' : recipe.id === 'dog' ? 'The dog is barking' : recipe.id === 'animals' ? 'Cat and dog sentences' : recipe.id === 'extra' ? 'One more example' : name;
     const round = await book.train(slug,title,recipe,showProgress(box),open.play.bookmark?.(owner.state));
     if (!round || !box.isConnected) return;
     if (commit) commit();
@@ -592,9 +594,9 @@ const panels = { about: ['About the course', about], map: ['Course curriculum', 
 function show(what) {
   const [title, body] = panels[what];
   $('h2', panel).textContent = title;
-  $('.panelBody').innerHTML = body();
+  $('.panelBody', panel).innerHTML = body();
   panel.showModal();
-  $('.panelBody').scrollTop = 0;
+  $('.panelBody', panel).scrollTop = 0;
   if (what === 'map') $('[aria-current]', panel)?.scrollIntoView({ block: 'center' });
 }
 
@@ -637,12 +639,17 @@ document.addEventListener('click', (event) => {
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { const to = $(button.getAttribute('href')); to.focus({ preventScroll: true }); to.scrollIntoView(); } else if (go === 'again') startActivity(open);
   else if(go==='help') {
     $('h2',panel).textContent='Help me understand';
-    $('.panelBody').innerHTML=helpPage(helpContext(main,open),Boolean(document.modelContext?.registerTool));
+    $('.panelBody',panel).innerHTML=helpPage(helpContext(main,open),Boolean(document.modelContext?.registerTool));
     connectHelp(panel);
     panel.showModal();
-    $('.panelBody').scrollTop=0;
+    $('.panelBody',panel).scrollTop=0;
   }
   else if(go==='revert' && open && data) undoTraining(button);
+  else if(go==='retrain' && open && data) {
+    // Practice goes on from the trained weights. Playing back a training never comes through here.
+    const round=pointer(visit());
+    if(round && round===book.last()) trainExercise(round.recipe,undefined,true);
+  }
   else if(go==='teach' && open && data) {
     const recipe=forExercise(open.play.draw(visit().state,data));
     if(recipe) trainExercise(recipe);
