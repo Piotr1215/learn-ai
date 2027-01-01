@@ -55,6 +55,28 @@ nav button{color:var(--fg);min-width:48px}
 @media(max-width:850px){header .place{font-size:0;min-width:0}header nav{gap:4px}}
 @media(max-width:600px){header .place,.model-link span{display:none}header nav.wrap{gap:0;justify-content:space-between}header .brand{font-size:0;gap:0}header .brand img{width:32px}header nav.wrap :is(button,.model-link){font-size:clamp(.875rem,3.8vw,1rem);min-width:0;padding:4px 3px}header nav.wrap .icon{width:32px}header nav.wrap .model-link{line-height:40px}}
 @media(max-width:380px){header nav.wrap{width:calc(100% - 16px)}}
+header nav.wrap .ai-prompt,.panelTitle .ai-prompt:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap;min-height:44px;background:var(--act);color:var(--on);border-radius:10px;padding:.5em .8em;font-weight:900}
+.panelTitle .ai-prompt{margin-left:auto;margin-right:.65em;font-size:var(--sm)}
+header [data-go=about] svg,header [data-go=map] span:last-child,header .ai-prompt span:last-child{display:none}
+@media(max-width:1130px){
+  header nav.wrap{gap:4px}
+  header .ai-prompt span:first-of-type{display:none}
+  header .ai-prompt span:last-child{display:inline}
+}
+@media(max-width:740px){
+  header nav.wrap{gap:0;justify-content:space-between}
+  header [data-go=about] span,header [data-go=map] span:first-child,header .ai-prompt svg{display:none}
+  header [data-go=about] svg,header [data-go=map] span:last-child{display:block}
+  header nav.wrap .ai-prompt{padding:.4em .5em}
+  header nav.wrap [data-go=about]{display:grid;place-items:center;min-width:30px}
+}
+@media(max-width:359px){
+  header nav.wrap :is(button,.model-link){font-size:.8125rem;padding-inline:1px;white-space:nowrap}
+  header nav.wrap .ai-prompt{padding-inline:.35em}
+  header nav.wrap .brand img,header nav.wrap .icon{width:26px}
+  header nav.wrap [data-go=about]{min-width:24px}
+  header nav.wrap{width:calc(100% - 8px)}
+}
 .brand{display:flex;align-items:center;gap:.4em;min-height:48px;font:700 clamp(1.32rem,1.91vw,2rem)/1 var(--serif);letter-spacing:-.03em;color:var(--fg);text-decoration:none;white-space:nowrap}
 .brand img{width:1.45em}
 .place{flex:1;color:var(--muted);font-size:var(--sm);white-space:nowrap}

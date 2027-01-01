@@ -388,8 +388,11 @@ test('a learner can inspect or copy a question without a service, a secret, or a
   assert.ok(text.includes('My goal\nIs it closer?\n\nCurrent step\nTry both.'));
   assert.ok(promptFor({...input,visible:'cat\nkitten'}).includes('“cat\nkitten”'));
   const plain=helpPage(input,false);
-  assert.match(plain,/<dt>Try this[\s\S]+<dt>Hint[\s\S]+<section><h3>Ask your own chat/);
+  assert.match(plain,/Prompt preview[\s\S]+Copy prompt[\s\S]+<dt>Try this[\s\S]+<dt>Hint/);
   assert.match(plain,/paste it into ChatGPT/);
+  assert.match(plain,/internet access/);
+  assert.match(text,/I’m working through Learn AI.*large language models \(LLMs\)/);
+  assert.match(text,/Across 29 lessons.*pretrain.*fine-tune/);
   assert.match(plain,/&#60;milk &#38; tea&#62;/);
   assert.doesNotMatch(plain,/data-browser-help|<script|href=|src=|<form/);
   assert.doesNotMatch(plain.replace(/<textarea[^>]*>[\s\S]*?<\/textarea>/,''),/https?:\/\//);

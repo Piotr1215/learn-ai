@@ -151,7 +151,7 @@ function mapPicker(history, map) {
 export function inspector(book, state, back, defer) {
   const {rounds,model} = book;
   // Without a way back this is the bar in a lesson. The lesson has its own title.
-  const home = !back ? '' : `<div class="model-back"><a href="${e(back.href)}">← ${e(back.label)}</a><button type="button" data-go="help">Help me understand</button></div>`;
+  const home = !back ? '' : `<div class="model-back"><a href="${e(back.href)}">← ${e(back.label)}</a></div>`;
   if (!rounds.length && !back) return '<p>Your model hasn’t practised anything yet. When an exercise ends with lines to practise, train on them. The result appears here.</p>';
   if (!rounds.length) return `<article class="inside narrow">${home}<p class="kicker">Your tiny language model</p><h1 tabindex="-1">No training yet</h1>
     ${waitingForPractice(book)}

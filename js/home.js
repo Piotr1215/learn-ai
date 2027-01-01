@@ -60,7 +60,7 @@ export const about = () => `<div class="info"><section><h3>What you will learn</
     <section><h3>Course structure</h3>
       <p>The course has ${course.length} lessons in ${parts.length} stages. The optional experiments let you go further without adding to your lesson count. If you start in the middle, the glossary explains the words from earlier lessons.</p>
       <p>Training changes your model’s numbers. Testing leaves them alone.</p>
-      <ol class="how"><li><b>Your goal</b> explains which problem you’ll solve.</li><li><b>What to do</b> shows how to try it. If you get stuck, open Help me understand for a hint.</li><li><b>What happened</b> explains the idea behind the exercise. When you train, compare the same line before and after.</li><li><b>In a real model</b> gives facts about large models, with the sources.</li></ol>
+      <ol class="how"><li><b>Your goal</b> explains which problem you’ll solve.</li><li><b>What to do</b> shows how to try it. Use the AI prompt button for a hint or to ask your own chat.</li><li><b>What happened</b> explains the idea behind the exercise. When you train, compare the same line before and after.</li><li><b>In a real model</b> gives facts about large models, with the sources.</li></ol>
       <p>You can look up an idea in <a href="#facts">Facts and sources</a> and try a fresh example in the <a href="#whole-quiz">final quiz</a>.</p></section>
     <section><h3>What we recorded</h3>
       <p>We recorded the answers and numbers from larger models in advance. These include Qwen3 0.6B, its base model, BERT and a language model we trained on shop notes for this course. The customers and their messages are invented.</p></section>

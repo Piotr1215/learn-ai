@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { start, teach, pack, unpack, ask } from '../js/shared-model.js';
+import { pct } from '../js/model-report.js';
 import { exerciseRecipe, openProblem, questions } from '../js/model-path.js';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -244,6 +245,35 @@ async function sampleAt(browser,width) {
     assert.equal(round.recipe.cards.length,5);
     assert.equal(round.trace.frames.at(-1).step,300);
     assert.match(await page.locator('.tl-heading').innerText(),/sample sentences/);
+    const preview=async()=>{
+      await use('header [data-go=help]');
+      const prompt=await page.locator('[data-prompt]').inputValue();
+      await page.keyboard.press('Escape');
+      return prompt;
+    };
+    const covered=await preview();
+    assert.match(covered,/real training run on five sample sentences/);
+    assert.doesNotMatch(covered,/Tested line|noon|After update 300/);
+    await use('[data-tl=update][data-index="1"]');
+    await use('[data-tl=phase][data-index="3"]');
+    const adjust=await preview();
+    assert.match(adjust,/Training engine: WebAssembly/);
+    assert.match(adjust,/Update 2 of 300, Adjust/);
+    assert.match(adjust,/“The train leaves at” → “noon”.*line 1/);
+    assert.match(adjust,/previous guess until Repeat/);
+    assert.ok(adjust.includes(round.trace.source));
+    const model=await readerModel(page);
+    const score=f=>{
+      const chance=f.chances[model.words.indexOf(round.trace.target)];
+      return pct(chance)+' (rank '+(1+f.chances.filter(p=>p>chance).length)+')';
+    };
+    const frames=round.trace.frames;
+    assert.ok(adjust.includes(`before this run: ${score(frames[0])}. After update 300: ${score(frames.at(-1))}`));
+    assert.ok(adjust.includes(`Update 2 alone: ${score(frames[1])} → ${score(frames[2])}`));
+    await use('.tl-tabs [data-tl=signal]');
+    assert.match(await preview(),/In Signal paths I can move one weight/);
+    await use('.tl-tabs [data-tl=loop]');
+    await use('[data-tl=restart]');
     await use('[data-tl=file]');
     assert.match(await page.locator('dialog[open]').innerText(),/Sample training file/);
     assert.doesNotMatch(await page.locator('dialog[open]').innerText(),/you kept/i);
@@ -252,6 +282,16 @@ async function sampleAt(browser,width) {
     await page.reload();
     await page.locator('[data-training-loop]').waitFor();
     assert.deepEqual(await saved(),rounds);
+    // Older runs have real scores but no record of the engine or site version.
+    await page.evaluate(()=>{
+      const key='learn-ai-model-v1', old=JSON.parse(sessionStorage.getItem(key));
+      delete old[0].trace.engine;
+      delete old[0].trace.source;
+      sessionStorage.setItem(key,JSON.stringify(old));
+    });
+    await page.reload();
+    await page.locator('[data-training-loop]').waitFor();
+    assert.match(await preview(),/Training engine: not recorded.*\nThe original training version was not recorded/);
     await page.goto(`${origin}/#library`);
     await page.locator('.stage .task').waitFor();
     assert.equal(await page.locator('.training-result,[data-go=revert]').count(),0);
@@ -280,7 +320,7 @@ async function playAt(browser, width, height, colorScheme) {
           `${slug}-try should put keyboard focus on the concepts heading`);
         assert.equal(await page.locator('.steps summary').innerText(), `Stage ${lesson.part+1} of ${parts.length} · ${parts[lesson.part].title}`);
         assert(await page.locator('header .model-link').isVisible());
-        assert(await page.locator('.tools [data-go=help]').isVisible(), 'Help must be available before the first choice');
+        assert(await page.locator('header [data-go=help]').isVisible(), 'Help must be available before the first choice');
       }
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark');
@@ -610,6 +650,21 @@ async function helpAndUndo(browser) {
         registerTool(tool,{signal}) { window.registered={tool,signal}; }
       }});
     });
+    await page.setViewportSize({width:360,height:740});
+    for (const route of ['home','about','curriculum','glossary','facts','python']) {
+      await page.goto(`${origin}/#${route}`);
+      const panel=['about','curriculum','glossary'].includes(route);
+      if (route==='python') await page.locator('.catalogue').waitFor();
+      const open=page.locator(panel?'[data-go=panel-help]':'header [data-go=help]');
+      await open.click();
+      const preview=await page.locator('[data-prompt]').inputValue();
+      assert.ok(preview.includes(`https://learn-ai.cloudrumble.net/#${route}\n`),route);
+      assert.match(preview,/large language models/);
+      assert.doesNotMatch(preview,/Inside your model/);
+      assert.deepEqual(await page.evaluate(inspect,{exercise:false}),[]);
+      await page.keyboard.press('Escape');
+    }
+    await page.setViewportSize({width:1440,height:900});
     await page.goto(`${origin}/?private=omit#tlm`);
     await page.locator('[data-go=help]').click();
     const prompt=page.locator('[data-prompt]');
@@ -626,7 +681,7 @@ async function helpAndUndo(browser) {
     assert.match(copied,/^How does the browser train this model\?/);
     assert.doesNotMatch(copied,/one hint|Don’t solve|check my understanding/);
     assert(copied.includes('https://learn-ai.cloudrumble.net/#tlm\n'));
-    assert(copied.includes('https://github.com/Piotr1215/learn-ai/blob/main/js/shared-model.js'));
+    assert.match(copied,/https:\/\/github\.com\/Piotr1215\/learn-ai\/blob\/(main|[a-f0-9]{40})\/js\/shared-model\.js/);
     assert.match(copied,/JavaScript.*WebAssembly/);
     await own.fill('');
     assert.equal(await prompt.inputValue(),initial);
@@ -637,6 +692,7 @@ async function helpAndUndo(browser) {
     await page.goto(`${origin}/#backpropagation`);
     await page.locator('[data-go=help]').click();
     assert((await prompt.inputValue()).includes('https://learn-ai.cloudrumble.net/#backpropagation\n'));
+    assert.match(await prompt.inputValue(),/stage 3, “Pretrain it”/);
     await prompt.fill('Only this example is approved.');
     await page.locator('[data-copy-help]').click();
     assert.equal(await page.evaluate(()=>window.copied),await prompt.inputValue());

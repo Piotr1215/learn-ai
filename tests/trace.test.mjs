@@ -28,6 +28,7 @@ test('keeping the moments changes nothing that the model learns', () => {
 
 test('the moments are the ones that the page names, and the first and last are the saved models', () => {
   const { trace, before, model } = first;
+  assert.equal(trace.engine,'WebAssembly');
   assert.deepEqual(trace.frames.map((f) => f.step), [0, 1, 2, 3, 49, 50, 299, 300]);
   assert.deepEqual([trace.prompt, trace.target], [S.encode(recipe.probes[0].text), recipe.probes[0].target]);
   assert.equal(trace.weights.length, 5);
@@ -64,6 +65,7 @@ test('the batch holds the eight lines of that one step, and the first step goes 
 
 test('a browser without the kernel keeps the same kind of moments, and they change nothing either', () => {
   const small = () => S.start(S.START, { width: 16 }), one = run(small(), recipe), two = run(small(), { ...recipe, trace: undefined });
+  assert.equal(one.trace.engine,'JavaScript');
   assert.deepEqual(weights(one.model), weights(two.model));
   assert.deepEqual(one.trace.frames.map((f) => f.step), first.trace.frames.map((f) => f.step));
   for (const [m, frame] of [[one.before, one.trace.frames[0]], [one.model, one.trace.frames.at(-1)]]) {

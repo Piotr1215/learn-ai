@@ -3,6 +3,7 @@
 import { checkpoints, isCheckpointKey } from './checkpoints.js';
 import { start, START, widthOf, sizes, slim, packBytes, unpackBytes, pack, unpack, prepare, remember, teachSteps, ask, unknown, encode, LONGEST } from './shared-model.js';
 import { dice } from './tiny.js';
+import { siteVersion } from './site-version.js';
 
 const KEY = 'learn-ai-model-v1';
 const WIDTH = 'learn-ai-model-width';
@@ -407,7 +408,12 @@ export class ModelHistory {
       const current=()=>this.ticket===ticket;
       if (!await job.run({current,onProgress}) || !current()) return null;
       const round={slug,name,recipe,before:comparison(this.model,job.before),after:job.model,visit,at:job.at};
-      if(job.trace) round.trace=job.trace;
+      const trace=job.trace;
+      if(trace) {
+        const source=siteVersion();
+        if (source) trace.source=source;
+        round.trace=trace;
+      }
       if(recipe.personal) {
         round.checked=job.kept;
         const missed=job.lost;

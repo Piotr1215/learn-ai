@@ -48,6 +48,7 @@ export async function entrance() {
       main.innerHTML='<div class="plain"><h1>The course didn’t load</h1><p>Check your connection and reload this page.</p></div>';
     } finally { main.removeAttribute('aria-busy'); }
   }
+  document.querySelector('[data-go=help]').disabled=false;
   document.querySelector('header').addEventListener('click',event=>{
     const action=event.target.closest('button')?.dataset.go;
     if (action==='theme') toggleTheme();

@@ -247,7 +247,7 @@ export function teachSteps(model, input) {
       if (!seen || !done()) return null;
       const from = cards.flatMap((card, line) => cut(card).map((part) => ({ line, ...part })));
       const side = (x) => (Object.hasOwn(x, 'new') ? { ...from[x.new], older: false } : { line: null, ...again[x.old], older: true });
-      return { version: 1, prompt: encode(probes[0].tokens ?? probes[0].text).slice(1 - LONGEST), target: probes[0].target, weights: seen.weights, frames: seen.frames.map((f) => ({ ...f, batch: f.batch.map(side) })) };
+      return { version: 1, engine:module?'WebAssembly':'JavaScript', prompt: encode(probes[0].tokens ?? probes[0].text).slice(1 - LONGEST), target: probes[0].target, weights: seen.weights, frames: seen.frames.map((f) => ({ ...f, batch: f.batch.map(side) })) };
     },
     get lost() { return (elsewhere ? elsewhere.lost : run ? run.lost() : []).map((i) => older[i]); },
     next(n = 1) {

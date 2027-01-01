@@ -10,6 +10,9 @@ const file = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 test('the browser policy trusts only the stamped import map as inline code',()=>{
   const page=file('index.html');
   assert.equal(stamped(page),page);
+  const build=page.match(/<meta name="learn-ai-build" content="([a-f0-9]{12})"/)[1];
+  const stale=page.replace(/<meta name="learn-ai-build" [^>]+>/,`<meta name="learn-ai-build" content="000000000000" data-source="${'a'.repeat(40)}">`);
+  assert.ok(stamped(stale).includes(`<meta name="learn-ai-build" content="${build}">`),'A changed build drops a stale source link');
   const map=page.match(/<script type="importmap">(.*?)<\/script>/s)[1];
   const hash=createHash('sha256').update(map).digest('base64');
   const policy=page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/)[1];

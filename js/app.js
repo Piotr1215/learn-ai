@@ -553,7 +553,7 @@ function lessonPage(lesson, code) {
       ${stage ? '' : paragraphs(lesson.where) + `<div class="parallel">${paragraphs(lesson.idea)}</div>`}</div>
       ${stage || !lesson.picture ? '' : sketch(lesson.picture)}</div>${stage?'':replayLink(lesson)}</section>
     ${stage ? '' : vocabulary(lesson)}
-    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools">${stage ? '' : '<button type="button" data-go="help">Help me understand</button>'}<button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b class="task-label">What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p>${stage ? '' : `<p class="${background[lesson.slug] ? 'is-background' : ''}"><b>Your model</b> <span class="model-now">${escape(modelNow(lesson.slug))}</span></p>`}</div>${stage ? '' : '<div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
+    <section class="paper" aria-labelledby="try"><div class="top"><h2 id="try" tabindex="-1">${tryHeading(lesson)}</h2><div class="tools"><button type="button" data-go="undo" disabled>Undo</button><button type="button" data-go="redo" hidden>Redo</button><button type="button" data-go="restart" disabled>Restart</button></div></div><div class="goal" tabindex="-1"><p><b>Your goal</b> <span class="goal-purpose">${escape(purpose(lesson.slug))}</span></p><p><b class="task-label">What to do</b> <span class="instructions-now">${escape(lesson.task)}</span></p>${stage ? '' : `<p class="${background[lesson.slug] ? 'is-background' : ''}"><b>Your model</b> <span class="model-now">${escape(modelNow(lesson.slug))}</span></p>`}</div>${stage ? '' : '<div class="exercise-progress"></div>'}<div class="work-path" hidden></div><div class="stage"><p class="sub">Getting the recording…</p></div></section>
     ${stage ? '' : notebookBar(code) + (background[lesson.slug] ? '' : modelSection())}
     <div class="read"><section><h2 id="read" tabindex="-1">What happened</h2><div class="short"><b>In short</b><p>${lesson.short}</p></div>${reading(lesson.happened, link, lesson.figures)}${further(lesson)}
       ${lesson.readingWords ? more('More terms from the reading', definitions(lesson.readingWords)) : ''}</section>
@@ -567,8 +567,8 @@ const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">T
 async function startActivity(lesson) {
   data = null;
   const article = $('.lesson',main);
-  const help = $('.tools [data-go=help]',article);
-  if (help) help.disabled=true;
+  const help = $('header [data-go=help]');
+  help.disabled=true;
   try {
     await activate(lesson);
     if (!article.isConnected) return;
@@ -585,16 +585,18 @@ async function startActivity(lesson) {
     data = files;
     drawActivity();
     drawAnswer();
-    if (help) help.disabled=false;
   } catch (error) {
     if (!article.isConnected) return;
     console.error(error);
     $('.stage').innerHTML = '<div class="task"><h3>The recording for this task didn’t arrive.</h3><p>Check your connection and try again. You can read the explanation below without it.</p><div class="row"><button type="button" class="primary" data-go="again">Try again</button></div></div>';
+  } finally {
+    if (article.isConnected) help.disabled=false;
   }
 }
 
 function route() {
   if (location.hash==='#content' && $('h1',main)) return;
+  $('header [data-go=help]').disabled=false;
   say('');
   const interrupted=Boolean(book.ticket);
   clearTimeout(frame);
@@ -732,10 +734,15 @@ const wordPanel = () => `<label class="sr" for="find">Find a word</label><input 
 const addresses = { about: 'about', curriculum: 'map', glossary: 'words' }; // #about opens the start page with this panel
 const panels = { about: ['About the course', about], map: ['Course curriculum', mapPanel], words: ['Glossary', wordPanel] };
 export function show(what) {
-  const [title, body] = panels[what];
+  const prompt = what==='help';
+  const [title, body] = prompt ? ['Copy a prompt for your AI',()=>helpPage(helpContext(main,open,panel.open ? panel.dataset.page : null,book),Boolean(document.modelContext?.registerTool))] : panels[what];
   $('h2', panel).textContent = title;
   $('.panelBody', panel).innerHTML = body();
-  panel.showModal();
+  $('[data-go=panel-help]',panel).hidden=prompt;
+  panel.dataset.page=what;
+  if (prompt) connectHelp(panel);
+  if (!panel.open) panel.showModal();
+  else $('[data-go=close]',panel).focus();
   $('.panelBody', panel).scrollTop = 0;
   if (what === 'map') $('[aria-current]', panel)?.scrollIntoView({ block: 'center' });
 }
@@ -768,7 +775,7 @@ document.addEventListener('click', (event) => {
   // Enter in a draft field activates its form's submit button. Keep the action in this lesson.
   if (button.type === 'submit' && !button.closest('[data-ask]')) event.preventDefault();
   const { act: name, value, name: which, check: picked, go } = button.dataset;
-  if (open && !data && (picked !== undefined || ['undo','redo','help','restart','model'].includes(go))) return;
+  if (open && !data && (picked !== undefined || ['undo','redo','restart','model'].includes(go))) return;
   if (name && open && data && !book.busy) {
     const before = { at: visibleStep, words: button.textContent, head: $('.stage .task-head').textContent, top: button.getBoundingClientRect().top };
     act(name, value, which);
@@ -779,13 +786,7 @@ document.addEventListener('click', (event) => {
       if ($('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
     } else settle(button, before);
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { const to = $(button.getAttribute('href')); to.focus({ preventScroll: true }); to.scrollIntoView(); } else if (go === 'again') startActivity(open);
-  else if(go==='help') {
-    $('h2',panel).textContent='Help me understand';
-    $('.panelBody',panel).innerHTML=helpPage(helpContext(main,open),Boolean(document.modelContext?.registerTool));
-    connectHelp(panel);
-    panel.showModal();
-    $('.panelBody',panel).scrollTop=0;
-  }
+  else if(go==='help' || go==='panel-help') show('help');
   else if(go==='revert' && open && data) undoTraining(button);
   else if(go==='retrain' && open && data) {
     // Practice goes on from the trained weights. Playing back a training never comes through here.
