@@ -64,7 +64,18 @@ try {
     await visitor.addInitScript(()=>document.addEventListener('securitypolicyviolation',event=>{
       window.policyProblem(`${event.effectiveDirective} blocked ${event.blockedURI}`);
     }));
-    await open(visitor,'#home');
+    let release;
+    const waiting=new Promise(resolve=>{release=resolve;});
+    await visitor.route('**/entrance.js*', async route=>{
+      await waiting;
+      await route.fallback();
+    });
+    const opening=open(visitor,'#home');
+    try {
+      await visitor.locator('.course-loading').getByText('Opening Learn AI…').waitFor();
+      assert(!await visitor.locator('.course-loading p+p').isVisible(), 'A normal visit should not suggest a reload');
+    } finally { release(); }
+    await opening;
     const initialJS=[...requests].filter(p=>p.endsWith('.js'));
     assert(initialJS.length<=20 && !initialJS.some(p=>/\/(play|lessons)\/|notebook|examples\.js/.test(p)),initialJS.join(', '));
     await click(visitor,'[data-go=theme]');
@@ -174,6 +185,19 @@ try {
   });
 
   await run('layout', async () => {
+    const phone=await context.newPage();
+    await phone.setViewportSize({width:360,height:740});
+    await open(phone,'#library-try');
+    await finishLesson(phone,'library');
+    const heading=phone.locator('.artboard > .hint + .task-head');
+    await heading.waitFor();
+    assert.match(await heading.innerText(),/file stops before the result/);
+    const bounds=await heading.boundingBox();
+    assert(bounds.y>=0 && bounds.y+bounds.height<=740,'The cutoff result should fit on screen after the last step');
+    await phone.setViewportSize({width:1440,height:900});
+    await phone.locator('.task > .hint + .task-head').waitFor();
+    assert.equal(await phone.locator('.stage .task-head').count(),1);
+    await phone.close();
     await page.setViewportSize({ width: 320, height: 740 });
     for (const slug of ['history', 'practice']) {
       await open(page, `#${slug}`);

@@ -155,8 +155,8 @@ try {
         here = `${slug}, screen ${n + 1} of ${path.length}${move ? `, before ${move.join(' ')}` : ''}`;
         if (move) { await choose(move); continue; }
         const head = play.usesModel ? play.draw(path[n].state, { ...data, model: await readerModel() }).head : view.head;
-        await page.waitForFunction(() => document.querySelector('.task h3'));
-        assert.equal(text(await page.locator('.task h3').innerText()), text(head));
+        await page.waitForFunction(() => document.querySelector('.stage .task-head'));
+        assert.equal(text(await page.locator('.stage .task-head').innerText()), text(head));
       }
       if (await page.locator('[data-go=teach]').count()) {
         here = `${slug}, training`;
@@ -200,7 +200,7 @@ try {
       await page.locator('.hint').filter({ hasText: `Question ${i + 1} of ${questions.length + 1}` }).waitFor();
       // Miss the first one, so that the score and the second round have something to show.
       await choose(['answer', String(i ? q.right : (q.right + 1) % 3)]);
-      assert.match(await page.locator('.task h3').innerText(), i ? /That’s right/ : /Not quite/);
+      assert.match(await page.locator('.stage .task-head').innerText(), i ? /That’s right/ : /Not quite/);
       await choose(['next']);
     }
     here = 'quiz sale email';
@@ -209,9 +209,9 @@ try {
     await choose(['submit']);
     here = 'quiz score';
     const score = new RegExp(`${questions.length} of ${questions.length + 1}`);
-    await page.locator('.task h3').filter({ hasText: score }).waitFor();
+    await page.locator('.stage .task-head').filter({ hasText: score }).waitFor();
     await page.reload();
-    await page.locator('.task h3').filter({ hasText: score }).waitFor();
+    await page.locator('.stage .task-head').filter({ hasText: score }).waitFor();
     assert.deepEqual(await rounds(), trained, 'The quiz changes no weight');
     assert.deepEqual(errors, []);
     console.log('ok quiz, score and reload');

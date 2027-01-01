@@ -272,7 +272,7 @@ async function playAt(browser, width, height, colorScheme) {
               assert.equal(last.recipe.id,'banks');
             }
             assert(!await page.locator('.model-section').evaluate(el=>el.open),'An intermediate training stays at the next decision');
-            assert(await page.evaluate(()=>document.activeElement.matches('.goal, .task h3') && document.activeElement.getBoundingClientRect().top < innerHeight),'The next step stays in view');
+            assert(await page.evaluate(()=>document.activeElement.matches('.goal, .stage .task-head') && document.activeElement.getBoundingClientRect().top < innerHeight),'The next step stays in view');
           }
         }
         else {
@@ -281,7 +281,7 @@ async function playAt(browser, width, height, colorScheme) {
           if (play.usesModel && !stage) {
             expected = play.draw(state, { ...data, model:await readerModel(page) }).head;
           }
-          assert.equal(text(await page.locator('.task h3').innerText()), text(expected));
+          assert.equal(text(await page.locator('.stage .task-head').innerText()), text(expected));
           if (!stage) {
             const train = page.locator('[data-go=teach]');
             if (await train.count()) {
@@ -507,7 +507,7 @@ async function modelAt(browser, width, height, colorScheme) {
     assert.equal(await page.locator('[data-act=quiz][data-value=open],[data-go=read]').count(),0);
     assert.equal(await page.locator('[data-act=quiz][data-value=close]').count(),1);
     await tap('[data-act=answer][data-value="0"]');
-    assert.match(await page.locator('.task h3').innerText(),/Not quite/);
+    assert.match(await page.locator('.stage .task-head').innerText(),/Not quite/);
     const reason=await page.locator('.task .copy p').nth(1).boundingBox();
     const onward=await page.locator('[data-act=next]').boundingBox();
     assert(reason.y+reason.height<=onward.y+1,'Show the reason before the next question');

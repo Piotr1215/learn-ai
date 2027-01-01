@@ -51,7 +51,7 @@ export function helpContext(main, lesson) {
     'Compare the same line before and after training.' : 'Compare your result with the training example.');
   const alternatives = [...main.querySelectorAll('.nightsky button.wordstar')].map(clean).filter(Boolean);
   const example = inside ? read('.asked .model-line') || read('.model-answer') :
-    read('.exercise-model .training-result') || read('.stage .task h3');
+    read('.exercise-model .training-result') || read('.stage .task-head');
   const visible = [example,alternatives.length && `Words on the map\n${alternatives.join(', ')}`].filter(Boolean).join('\n');
   const simple = inside ? 'Check whether the chance of a word moved, even if it stayed in first place.' :
     read('.stage .task .copy p') || instructions;

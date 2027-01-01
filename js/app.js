@@ -162,6 +162,9 @@ function showFinalQuiz(wantQuiz) {
 // cancel the pending frame. A whole run is one action in the undo history.
 let frame, visibleStep;
 const stacked = matchMedia('(max-width:980px)');
+// In the first lesson, the result of a filter or a changed cutoff can be a
+// screen below the page stack. Keep it with the evidence on a narrow screen.
+const leadWithResult = () => stacked.matches && open?.slug === 'library' && !stage;
 // Keep the next decision below the explanation in reading order on phones.
 // The action belongs to the stage in both layouts, so keyboard controls still work.
 function placeContinuation() {
@@ -175,6 +178,12 @@ function placeContinuation() {
 stacked.addEventListener('change', () => {
   const hint = $('.stage .hint');
   if (hint) $(stacked.matches ? '.artboard' : '.task').prepend(hint);
+  const heading = $('.stage .task-head');
+  if (hint && heading && open?.slug === 'library' && !stage) {
+    const focused = heading === document.activeElement;
+    hint.after(heading);
+    if (focused) heading.focus({preventScroll:true});
+  }
   placeContinuation();
 });
 function forExercise(view, session = visit()) {
@@ -247,7 +256,7 @@ async function trainExercise(recipe, commit, again) {
     // A training inside a step sets up the next choice. Keep the exercise
     // in view, even when the learner has already opened the report below.
     if (commit) {
-      const next = stacked.matches ? $('.goal') : $('.task h3');
+      const next = stacked.matches ? $('.goal') : $('.stage .task-head');
       next.focus({preventScroll:true});
       const top = underBar()+10;
       const start = next.getBoundingClientRect().top;
@@ -295,7 +304,7 @@ async function undoTraining(button) {
   if (!await book.undo() || !button.isConnected) return;
   forget(false);
   drawActivity();
-  const focus=$('.exercise-model') ?? $('.task h3');
+  const focus=$('.exercise-model') ?? $('.stage .task-head');
   focus.tabIndex=-1;
   focus.focus();
   say(book.model.round ? 'The last training is undone. You can try another choice.' : 'Your model is untrained again.');
@@ -429,7 +438,9 @@ function drawActivity() {
     ${recipe ? '' : `<a class="choice" data-go="read" href="#read">Read what happened ↓</a>`}`;
   // On a phone the source of the example would otherwise come after the first decision.
   const hint = `<p class="hint" tabindex="-1">${view.hint}</p>`;
-  morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}<h3 tabindex="-1">${view.head}</h3><div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>${view.below ? `<div class="below">${view.below}</div>` : ''}`);
+  const headingText = `<h3 class="task-head" tabindex="-1">${view.head}</h3>`;
+  const lead = leadWithResult();
+  morph($('.stage'), `<div class="artboard">${stacked.matches ? hint : ''}${lead ? headingText : ''}${view.board}</div><div class="task">${stacked.matches ? '' : hint}${lead ? '' : headingText}<div class="copy">${view.copy.startsWith('<') ? view.copy : `<p>${view.copy}</p>`}</div><div class="after-work">${after}</div></div>${view.below ? `<div class="below">${view.below}</div>` : ''}`);
   placeContinuation();
   $('[data-go=undo]').textContent = stage || state.quiz ? 'Undo' : 'Undo step';
   $('[data-go=undo]').disabled = !past.length;
@@ -470,14 +481,20 @@ function settle(pressed, before) {
   if (pressed.isConnected && pressed.matches('.mail-row, [data-stay]')) return;
   const same = pressed.isConnected && pressed.textContent === before.words;
   const stepChanged = before.at !== visibleStep;
-  const goal = $('.goal');
-  if (stacked.matches && stepChanged && goal.offsetHeight) goal.focus({ preventScroll: true });
-  else if (!pressed.isConnected || (!same && $('h3', task).textContent !== before.head)) (pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed ? pressed : $('h3', task)).focus({ preventScroll: true });
+  const heading = $('.stage .task-head');
+  const goal = leadWithResult() && stepChanged ? $('.task-label').parentElement : $('.goal');
+  if (stacked.matches && stepChanged && goal.offsetHeight) {
+    goal.tabIndex=-1;
+    goal.focus({ preventScroll: true });
+  } else if (!pressed.isConnected || (!same && heading.textContent !== before.head)) {
+    const focused = pressed.isConnected && pressed.matches('.primary') && document.activeElement === pressed;
+    (focused ? pressed : heading).focus({ preventScroll: true });
+  }
   const top = underBar() + 10;
   const room = innerHeight - 10 - top;
   const box = readingArea({ stepChanged, stacked: stacked.matches, room,
     board: $('.stage').getBoundingClientRect(), goal: goal.getBoundingClientRect(),
-    result: $('.artboard [data-look]')?.getBoundingClientRect(), task: task.getBoundingClientRect() });
+    result: $(leadWithResult() ? '.artboard > .hint' : '.artboard [data-look]')?.getBoundingClientRect(), task: task.getBoundingClientRect() });
   if (box.top < top || box.height > room) scrollBy(0, box.top - top); else if (box.bottom > top + room) scrollBy(0, box.bottom - top - room);
 }
 
@@ -629,7 +646,7 @@ function route() {
           return;
         }
         scrollTo(0,resume.y);
-        const visible=[...article.querySelectorAll('h1,h2,.goal,.task h3,summary,.stage button')].find(el=>{
+        const visible=[...article.querySelectorAll('h1,h2,.goal,.stage .task-head,summary,.stage button')].find(el=>{
           const box=el.getBoundingClientRect();
           return box.height && box.top>=underBar() && box.bottom<=innerHeight;
         }) ?? $('#try');
@@ -748,12 +765,12 @@ document.addEventListener('click', (event) => {
   const { act: name, value, name: which, check: picked, go } = button.dataset;
   if (open && !data && (picked !== undefined || ['undo','redo','help','restart','model'].includes(go))) return;
   if (name && open && data && !book.busy) {
-    const before = { at: visibleStep, words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
+    const before = { at: visibleStep, words: button.textContent, head: $('.stage .task-head').textContent, top: button.getBoundingClientRect().top };
     act(name, value, which);
     if(book.busy) return;
     if (name === 'stage') {
       const current = $('.work-path [aria-current="step"]');
-      if (!button.isConnected) (current?.matches('button') ? current : $('.task h3')).focus({ preventScroll: true });
+      if (!button.isConnected) (current?.matches('button') ? current : $('.stage .task-head')).focus({ preventScroll: true });
       if ($('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
     } else settle(button, before);
   } else if (picked !== undefined) { visit().answer = Number(picked); drawAnswer(); } else if (go === 'read') { const to = $(button.getAttribute('href')); to.focus({ preventScroll: true }); to.scrollIntoView(); } else if (go === 'again') startActivity(open);
@@ -804,7 +821,7 @@ document.addEventListener('click', (event) => {
     if (!stage && open.slug==='library') file.save(pointer(now)?null:now.state);
     drawActivity();
     say(go === 'restart' ? 'Started again. Undo brings your work back.' : open.play.tell(now.state, data));
-    if (button.disabled || button.hidden || !button.isConnected) $('.task h3').focus({ preventScroll: true });
+    if (button.disabled || button.hidden || !button.isConnected) $('.stage .task-head').focus({ preventScroll: true });
     if (['previous','forward','visit'].includes(go) && $('.work-path').getBoundingClientRect().top < underBar()) $('.work-path').scrollIntoView();
   } else if (panels[go]) show(go);
   else if (go === 'step') step(button, underBar());
