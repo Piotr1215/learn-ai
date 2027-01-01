@@ -63,6 +63,8 @@ test('the recording and companion jobs use the same locked CPU wheels', () => {
     assert.doesNotMatch(workflow,/--extra-index-url/);
   }
   const script=file('tools/prepare-python.sh');
+  assert.match(script,/bin\/pip" install .*--require-hashes -r \.github\/uv-bootstrap\.txt/);
+  assert.match(file('.github/uv-bootstrap.txt').trim(),/^uv==\d+\.\d+\.\d+ --hash=sha256:[a-f0-9]{64}$/);
   assert.match(script,/--no-index .*--require-hashes -r \.github\/pylock.record.toml/);
   const lock=file('.github/pylock.record.toml').split('[[packages]]').slice(1);
   assert(lock.length>0);
