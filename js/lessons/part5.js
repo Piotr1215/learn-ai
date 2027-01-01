@@ -68,7 +68,7 @@ export const scale = {
     cards(['A normal processor', 'A few very fast workers.'], ['A graphics card', 'Thousands of slower ones, and they all multiply at the same moment.', 'blue']),
     'Graphics cards are good at this, because most of these multiplications don’t have to wait for each other.',
     '## Our own small runs',
-    'Only the pool of training notes grew. The model’s 3.5 million weights, its token list, the number of training steps and the test notes stayed the same. We trained it from scratch three times for each size, checked the loss every 20 steps and averaged each run’s best result. The same held-back notes helped us choose the best step and measure it, so the estimate can be optimistic.',
+    'Only the pool of training notes grew. Every model had 3.5 million weights. The token list, number of training steps and test notes stayed the same. We trained a model from scratch three times for each pool size, checked the loss every 20 steps and averaged each run’s best result. The same held-back notes helped us choose the best step and measure it, so the estimate can be optimistic.',
     table(['Notes to learn from', 'Loss on new notes'], ['551', '3.37'], ['1,103', '3.11'], ['2,206', '2.78'], ['4,413', '2.49'], ['8,826', '2.25']),
     '==Each time the library doubled, the loss fell by 0.23 to 0.33.== Continuing to practise on the largest library until step 800 brought the loss back up to 2.90. On another kind of text, the plan of this course, more notes helped less: the loss went from 6.52 to 5.93.',
     '## Scaling laws',

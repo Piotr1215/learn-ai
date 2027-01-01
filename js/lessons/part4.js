@@ -123,7 +123,7 @@ export const heads = {
     'The partner could answer once the badge carried the previous name. ==One head can leave a clue that a later head can use.== In the model, a card is the row of numbers for a piece, and heads in later layers read what earlier layers have added to it.',
     'On your page, head 7 in layer 3 takes 70.5% from “blicket” when it looks back from the start of “wug”. Head 15 in layer 17 takes 97.9% from “wug” when it looks back from the last “blicket”. That fits the two steps. ==We haven’t shown that these two work as a pair.==',
     '## Many looks at once',
-    'Each of these looks is called a head. Every head has its own table for the query, and so ==it learns its own question==. At the end of a layer, the results of all its heads are put together.',
+    'Each of these looks is called a head. Every head has its own table for the query, and so ==it learns its own question==. The layer combines their results.',
     facts(['16', 'heads in each layer of Qwen3 0.6B'], ['28', 'layers'], ['448', 'different looks at the same text']),
     '## Looks you can understand',
     'With some heads you can see what they do.',
