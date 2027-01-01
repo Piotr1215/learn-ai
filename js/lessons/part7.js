@@ -23,7 +23,7 @@ export const memory = {
     '## How much work can the model reuse?',
     `Take the question about the teapot from lesson ${numberOf('next')}. It has 9 words. Imagine starting from scratch for every word of the reply. The first time the model reads the question. The second time it also reads the word it just wrote.`,
     table(['Word to write', 'Words to read this time', 'Total so far'], ['First', '9 in the question', '9'], ['Second', '9 + 1 in the reply', '19'], ['Third', '9 + 2 in the reply', '30']),
-    'That’s 30 words read for just three words of reply. Keep going for 200 words and the count reaches 21,700. This counts repeated reading in our example. It doesn’t tell us how many seconds an answer takes.',
+    'That’s 30 words read for just three words of reply. A 10-word reply would take 135. Double the reply to 20 words and the total more than doubles to 370. Keep going for 200 words and the count reaches 21,700. These are words read. How long that takes depends on the computer.',
     '## Why the first word can take longer',
     'The model reads the whole context before writing. It can save two lists of numbers for each token, called keys and values. With this [KV cache](kvcache), it works out those lists only for the new token and looks back at the ones it saved. A service can even [reuse the work on an identical beginning](promptcache) in a later question. ==That saves time. The tokens still take up room.==',
     '## A winter from nowhere',
