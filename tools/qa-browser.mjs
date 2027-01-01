@@ -167,8 +167,11 @@ try {
     assert(found, 'Tab should reach the direct -try link');
     await page.keyboard.press('Enter');
     await page.waitForURL('**/#counting-try');
-    assert(await page.evaluate(() => document.activeElement?.matches('.new-words h2, #try')),
-      'direct -try navigation should focus the exercise heading');
+    // The URL changes before the hashchange handler replaces the old lesson.
+    await page.locator('#try .concept').filter({hasText:'Counting'}).waitFor();
+    await page.locator('.artboard').waitFor();
+    assert(await page.evaluate(() => document.activeElement === document.querySelector('.new-words h2')),
+      'direct -try navigation should focus the new lesson’s concepts heading');
   });
 
   await run('glossary', async () => {

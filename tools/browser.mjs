@@ -220,6 +220,8 @@ async function playAt(browser, width, height, colorScheme) {
       const lesson = allActivities.find(x=>x.slug===slug);
       await page.waitForFunction(name => document.querySelector('.lesson .kicker')?.innerText===name && document.querySelector('.artboard'), `${lessonLabel(lesson)} · ${lesson.name}`);
       if (!stage) {
+        assert(await page.evaluate(()=>document.activeElement===document.querySelector('.new-words h2')),
+          `${slug}-try should put keyboard focus on the concepts heading`);
         assert.equal(await page.locator('.steps summary').innerText(), `Stage ${lesson.part+1} of ${parts.length} · ${parts[lesson.part].title}`);
         assert(await page.locator('header .model-link').isVisible());
         assert(await page.locator('.tools [data-go=help]').isVisible(), 'Help must be available before the first choice');
