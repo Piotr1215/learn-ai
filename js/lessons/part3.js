@@ -264,7 +264,7 @@ export const blame = {
     'Training software can record how the model made its prediction and automatically work out the way back. This saves repeating the entire prediction for every weight. Keeping those intermediate values takes memory.',
   ],
   sources: ['backprop', 'films'],
-  watch: ['micrograd', 1853, 'the same walk back, by hand'],
+  watch: ['micrograd', 1930, 'the same walk back, by hand'],
   check: {
     ask: 'A new model has twice as many weights. How can we find the slopes for one mistake?',
     options: [

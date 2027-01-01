@@ -30,7 +30,7 @@ export const history = {
     {
       year: '1958', name: 'The perceptron', who: '[Frank Rosenblatt](perceptron)',
       gain: 'It changes itself after a mistake.',
-      what: 'A machine that isn’t given rules. It gets examples and answers, and it changes its own numbers after every mistake. It is called an artificial neuron, and it is the first one that learns. In 1969 [Marvin Minsky and Seymour Papert](perceptrons) showed what a single row of them can’t do, and for a while many people lost interest.',
+      what: 'The perceptron is an artificial neuron. You give it examples with the right answers. When it makes a mistake, it changes the weights it gives to the clues. In 1969 [Marvin Minsky and Seymour Papert](perceptrons) showed the limits of a single layer of these neurons.',
       job: ['mug 1', '+', 'teapot 1', '→', '?'], result: ['*mug 1', '+', '*teapot 1', '→', '*gift'],
       ask: 'You give a gift to everybody who buys a mug or a teapot, but not to people who buy both. The machine adds a point for each, and gives the gift from one point on. What does somebody get who buys both?',
       options: [
