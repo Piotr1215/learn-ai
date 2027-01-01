@@ -79,7 +79,7 @@ async function replay() {
       return { header:document.querySelector('header').getBoundingClientRect().bottom,
         paper:box('.tl-paper').top, dials:box('.tl-faces').bottom, play:box('[data-tl=play]').bottom, bottom:innerHeight };
     });
-    assert(boxes.paper>=boxes.header && boxes.dials<=boxes.bottom && boxes.play<=boxes.bottom,
+    assert(boxes.paper>=Math.max(0,boxes.header) && boxes.dials<=boxes.bottom && boxes.play<=boxes.bottom,
       `Keep the file, the dials and Pause visible together: ${JSON.stringify(boxes)}`);
   };
   if(phone) await page.locator(`${loop} [data-tl=play]`).evaluate(el=>el.scrollIntoView({block:'center'}));
@@ -94,6 +94,15 @@ async function replay() {
     await page.setViewportSize(viewport);
   }
   await press(`${loop} [data-tl=play]`);
+  if (phone) {
+    // The header can scroll out of sight when the phone is held sideways.
+    await page.setViewportSize({ width: viewport.height, height: viewport.width });
+    await page.locator(`${loop} [data-tl=play]`).evaluate(el=>el.scrollIntoView({block:'center'}));
+    await press(`${loop} [data-tl=play]`);
+    await picture();
+    await press(`${loop} [data-tl=play]`);
+    await page.setViewportSize(viewport);
+  }
   for (const update of await page.locator(`${loop} [data-tl=update]`).evaluateAll(all => all.map(b => b.dataset.index))) {
     await press(`${loop} [data-tl=update][data-index="${update}"]`);
     await press(`${loop} [data-tl=phase][data-index="4"]`);

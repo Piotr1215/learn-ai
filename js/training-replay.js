@@ -241,7 +241,8 @@ export function mountTraining(container,round) {
     // A phone can be scrolled all the way down to Play. Bring the covered
     // word into view once, before the clock starts. Never chase scrolling.
     const paper=part('.tl-paper').getBoundingClientRect();
-    const top=(document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)+8;
+    // On a short screen the header scrolls out of view with the page.
+    const top=Math.max(0,document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)+8;
     if (paper.top<top || part('.tl-faces').getBoundingClientRect().bottom>innerHeight) {
       window.scrollBy({top:paper.top-top,behavior:'instant'});
     }

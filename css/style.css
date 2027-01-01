@@ -2501,3 +2501,25 @@ main>[role=status]{animation:show-late .01s 2s both}
     .tl-note{order:2;padding-block:.5em .9em;border-top:1px solid var(--tl-line)}
   }
 }
+/* A phone held sideways has room beside the model for the explanation and Pause. */
+@media(max-height:500px){
+  @container lesson-loop (min-width:510px) and (max-width:970px){
+    .tl-player:not([hidden]){display:grid;grid-template-columns:minmax(9.4em,30%) minmax(0,1fr);padding-inline:.6em calc(3cqi + .58em);column-gap:.7em}
+    .tl-stage,.tl-drawing,.tl-lesson{display:contents}
+    .tl-tools,.tl-track,.tl-ranks,.tl-note{grid-column:1/-1}
+    .tl-tools{grid-row:1;margin-bottom:.6em}
+    .tl-paper{grid-column:2;grid-row:2}
+    .tl-source{grid-column:1;grid-row:2;flex-direction:column;justify-content:center;align-items:stretch;gap:0;padding:0}
+    .tl-source small{display:block;margin:0}
+    .tl-line{align-self:end}
+    .tl-line i{width:2.5em;margin:0;transform:none}
+    .tl-work{grid-column:2;grid-row:3/5;--flow:3.85em}
+    .tl-grade>span{width:calc(30cqi - 2em)}
+    .tl-tip{grid-column:1;grid-row:3;padding:0;margin:0;min-height:0;text-align:left;align-self:center}
+    .tl-controls{grid-column:1;grid-row:4;align-self:start;display:grid;justify-content:stretch;gap:0;padding:0;background:none}
+    .tl-controls .primary{grid-row:1;min-width:0;padding-inline:.35em}
+    .tl-track{grid-row:5}
+    .tl-ranks,.tl-note{width:auto;margin:0;padding-block:.5em}
+    .tl-note{order:2}
+  }
+}
