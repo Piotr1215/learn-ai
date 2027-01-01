@@ -112,6 +112,27 @@ for(const mode of ['fresh','trained']) test(`${mode} exercise measures, traces a
   }
 });
 
+test('predict both directions before tracing and see the evidence without training',()=>{
+  const model=trainPath(),data={model},saved=snapshot(model),{links}=inspectStep(model);
+  assert.equal(Math.sign(links.purring.slope),-Math.sign(links.barking.slope));
+  for (const word of ['barking','purring']) {
+    const tested=act(blame.start(),'test',word,data);
+    const choice=viewOf(tested,data);
+    assert.match(choice.board,/data-act="trace" data-value="same"/);
+    assert.match(choice.board,/data-act="trace" data-value="opposite"/);
+    assert.doesNotMatch(visible(choice),/arrows point opposite ways/);
+    for (const guess of ['same','opposite']) {
+      const traced=act(tested,'trace',guess,data),reply=visible(viewOf(traced,data));
+      assert.match(reply,guess==='same'?/You chose the same direction/:/You chose opposite directions/);
+      assert.match(reply,/arrows point opposite ways/);
+      assert.match(reply,/needles haven’t moved/);
+      const end=act(traced,'decide','slopes',data);
+      assert.deepEqual(blame.resumeRound('backpropagation',blame.bookmark(end)),end);
+    }
+    assert.deepEqual(snapshot(model),saved);
+  }
+});
+
 test('saved result compares the real before and after without a second update',()=>{
   const model=trainPath(), before=snapshot(model);
   const recipe=fullRecipe('backpropagation',{model,state:{}}), round=teach(model,recipe);

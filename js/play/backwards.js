@@ -164,8 +164,14 @@ export const blame = withDog({
   act(s,action,value) {
     if(action==='test' && s.at<2 && endings.includes(value) && !checked(s,value))
       return {...s,first:s.first||value,both:Boolean(s.first),at:1};
-    if(action==='trace' && value==='back' && s.at===1) return {...s,at:2};
-    if(action==='decide' && decisions.includes(value) && s.at===2 && !s.decision) return {...s,decision:value};
+    if(action==='trace' && s.at===1) {
+      if(value==='back') return {...s,at:2};
+      if(!s.both && ['same','opposite'].includes(value)) return {...s,at:2,prediction:value};
+    }
+    if(action==='decide' && decisions.includes(value) && s.at===2 && !s.decision) {
+      const {prediction,...step}=s;
+      return {...step,decision:value};
+    }
     return s;
   },
   draw(s,data={}) {
@@ -182,15 +188,23 @@ export const blame = withDog({
       head:`Would you make ${count(2*work.total)} more guesses?`,
       goal:'Pick an ending. We’ll test its weight with a small increase and a small decrease.',
       copy:'<p>The model made one prediction and measured its loss. That’s the <b>forward pass</b>. Last time you tried a weight both ways. What would it cost to do that for every weight?</p>'};
+    const other=endings.find(k=>k!==s.first);
     if(s.at===1) return {...base,
-      board:picture+`<div class="row">${go('trace','back','Work back from this prediction')}${s.both?'':offer(endings.find(k=>k!==s.first))}</div>`,
+      board:picture+`<div class="row">${s.both ? go('trace','back','Work back from this prediction') :
+        choice('trace','same','Same direction')+choice('trace','opposite','Opposite directions')+offer(other)}</div>`,
       head:s.both?'Four guesses to check two weights.':'Two more guesses for one weight.',
-      goal:s.both?'Start at the loss and trace it back to the earlier weights.':'Trace the mistake back through the model, or test the other weight.',
-      copy:`<p>${s.both?'That still leaves the earlier weight for “cat”.':`You found a direction for “${s.first}”.`} The model saved the numbers it used to make the first prediction. Can we reuse them to find the same direction?</p>`};
+      goal:s.both?'Start at the loss and trace it back to the earlier weights.':`Predict how the two weights should move, or test “${other}” first.`,
+      copy:s.both?'<p>That still leaves the earlier weight for “cat”. Can we find the directions again using just the numbers from the first prediction?</p>':
+        `<p>Your test for “${s.first}” suggests “${suggestion(tests[s.first])}”. Both endings receive the same signal, but the file says “purring”. Should the two weights move the same way?</p><p>Choose to see what the model works out from the first prediction.</p>`};
+    const [purr,bark]=endings.map(k=>Math.sign(work.links[k].slope));
+    const result=!purr || !bark ? 'At least one slope is zero. That weight has no direction to follow here.' :
+      purr!==bark ? 'The arrows point opposite ways. Raising the score for “purring” helps. Raising the score for “barking” makes it harder for “purring” to win.' :
+      'Here the two arrows point the same way.';
+    const feedback=s.prediction ? `You chose ${s.prediction==='same'?'the same direction':'opposite directions'}. ${result}` : result;
     if(!done) return {...base,board:picture+go('decide','slopes','Include all the endings'),
       goal:'Follow the highlighted path back to “cat”. Then include the other endings.',
-      head:direction(tests[s.first])===direction(work.links[s.first].slope)?'The same direction without another guess.':'The two tests gave a different direction.',
-      copy:`<p>On the <b>backward pass</b>, the model uses the saved numbers to work out how each weight affected the loss. That is <b>backpropagation</b>.</p><p>We’ve traced one path back to “cat” through “${s.first}”. What about all the other endings that use “cat” too?</p>`};
+      head:direction(tests[s.first])===direction(work.links[s.first].slope)?`The slope for “${s.first}” matches your test.`:`The slope for “${s.first}” differs from your test.`,
+      copy:`<p>${feedback}</p><p>On the <b>backward pass</b>, the model reuses the saved numbers to find the slopes. That is <b>backpropagation</b>. The arrows show directions. The needles haven’t moved.</p>`};
     if(!after) return {...base,board:picture+details(net,work,null,tests),
       head:'Trace the effect through every ending.',
       goal:!data.demo?'Select “Train my model” to apply the changes.':'Compare the directions for the two endings.',

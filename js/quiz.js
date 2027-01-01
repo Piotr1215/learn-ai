@@ -128,6 +128,14 @@ export const previousQuestions = earlierQuestions.map(q=>({...q,...revised[q.slu
 
 // Retain the answer slots and length for earlier attempts, including the final editing task.
 export const questions = previousQuestions.map((q,i) => {
+  if (q.slug==='next') return { ...q,
+    ask: 'Halfway through the layers, “Yes” leads. At the last layer, “No” leads. This chat always takes the top word. What happens next?',
+    choices: ['It adds “Yes” and ignores the remaining layers.', 'It adds “No” and uses it to predict the next word.', 'It adds both words in the order they took the lead.'],
+    why: 'Each layer builds on the previous one. The early guess is a preview. The final choice becomes part of the text the model reads for its next prediction.' };
+  if (q.slug==='model') return { ...q,
+    ask: 'An early chatbot has a written rule for “parcel”. A language model also responds to “package” without a separate rule. How can it do that?',
+    choices: ['Training shaped its weights through similar examples.', 'Its file lists a written rule for every possible phrase.', 'It adds a new rule to its program whenever we ask.'],
+    why: 'A rule can match an exact word. By adjusting many weights during training, a model can learn patterns that apply to other words too.' };
   if (i===2) return { lesson: numberOf('loss'), slug:'loss',
     ask: 'Two models both put the wrong word first. One gave the word in the file a 30% chance, the other gave it 3%. Which had the lower loss?',
     choices: ['The model that gave it 3%.', 'Both had the same loss.', 'The model that gave it 30%.'],
@@ -136,6 +144,14 @@ export const questions = previousQuestions.map((q,i) => {
     ask: 'Making a weight a little larger makes the loss rise. Which small change would gradient descent try?',
     choices: ['Make the weight a little larger.', 'Increase every weight by the same amount.', 'Make this weight a little smaller.'],
     right:2, why: 'The slope tells us the loss goes up as this weight grows. Gradient descent takes a small step the other way.' };
+  if (q.slug==='neuron') return { ...q,
+    ask: '“Not broken” means keep the mug. “Not whole” means replace it. How can a layer of neurons handle both?',
+    choices: ['Different neurons can respond to different word pairs.', 'Every neuron can give “not” the same vote for a refund.', 'One neuron can count how many words the message has.'],
+    why: 'One fixed vote for “not” cannot work both ways. A neuron can combine clues, and the next layer can use the patterns several neurons found.' };
+  if (q.slug==='attention') return { ...q,
+    ask: '“The boats reached the bank at noon.” As a transformer reads left to right, which clue can attention bring to “bank”?',
+    choices: ['“Boats” can guide it towards a river bank.', '“Noon” can tell it when the bank opens.', 'It can look up “bank” only in isolation.'],
+    why: 'At “bank”, attention can bring in the earlier word “boats”. The word “noon” comes later and is still hidden at that position.' };
   if (q.slug==='rows') return { ...q,
     ask: '“Hot” and “cold” mean opposite things. Why might their dots be close together on a word map?',
     choices: ['They mean the same thing in a recipe.', 'They share some letters.', 'Both fit in sentences like “Serve the soup …”.'],

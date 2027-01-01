@@ -81,6 +81,11 @@ test('the first two quiz editions retain their wording, scores and retry topics'
   assert.equal(questions.length,24);
   assert(questions.some(q=>q.slug==='loss') && questions.some(q=>q.slug==='descent'));
   assert.match(questions.find(q=>q.slug==='rows').why,/opposite/);
+  const prompt = slug => questions.find(q=>q.slug===slug).ask;
+  assert.match(prompt('next'),/layers.*last layer.*top word/);
+  assert.match(prompt('model'),/written rule/);
+  assert.match(prompt('neuron'),/layer of neurons/);
+  assert.match(prompt('attention'),/transformer.*left to right/);
   const store=browser(), game=quizProgress(()=>store);
   for (const [edition,bank] of [[true,earlierQuestions],['previous',previousQuestions],[false,questions]]) {
     assert.deepEqual(questions.map(q=>q.right),bank.map(q=>q.right));

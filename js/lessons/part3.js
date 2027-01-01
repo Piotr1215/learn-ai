@@ -237,7 +237,7 @@ export const blame = {
   question: 'Can one prediction tell us how to change every weight?',
   where: ['You tried a smaller and a larger value for one weight. Even the smallest model you can train here has about 100,000 weights. Trying both directions for every weight would take about 200,000 predictions for just one word.'],
   idea: ['One guess already used all the layers of the model. What can we reuse from that calculation?'],
-  task: 'Test one weight by hand. Then follow the loss back through the model to find the same direction for the other weights.',
+  task: 'Test one weight. Predict which way the other should move, then follow the loss back through the model to check.',
   done: 'You found a direction for every weight in one backward pass and used the slopes to make a training step.',
   short: 'Backpropagation uses a prediction and its loss to find a slope for every weight. The optimiser then uses those slopes to update the weights.',
   happened: [
