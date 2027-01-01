@@ -239,14 +239,20 @@ try {
     await slider.waitFor();
     const accessibleName = await slider.getAttribute('aria-label');
     assert(accessibleName?.trim(), 'replay slider needs an accessible name');
-    await slider.evaluate(el => { el.value = '37'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-    await page.waitForFunction(() => {
-      const input = document.querySelector('[data-ts-range]');
-      return input?.value === '37' && Boolean(input.getAttribute('aria-valuetext'));
+    const change=await slider.evaluate(el => {
+      const before=el.getAttribute('aria-valuetext');
+      el.value='37';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return {before,after:el.getAttribute('aria-valuetext'),shown:document.querySelector('[data-ts-number]').textContent};
     });
+    assert(change.after && change.before!==change.after,'The new weight must be announced on input');
+    assert.equal(change.shown,change.after);
+    await page.locator('.ts-feedback').filter({hasText:'The model now puts'}).waitFor();
     const output = await page.locator('[data-ts-number]').innerText();
     assert.equal(await slider.getAttribute('aria-valuetext'), output,
       'replay slider value text should expose the weight shown beside it');
+    await click(page,'[data-ts-reset]');
+    assert.equal(await slider.getAttribute('aria-valuetext'),change.before);
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('learn-ai-model-v1')),saved);
   });
 

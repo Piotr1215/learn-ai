@@ -42,12 +42,18 @@ export function mountSignal(root, round, scene, slot) {
   const span=Math.max(2,Math.abs(lab.first)*3);
   // Keep the scale fixed unless an intermediate value would clip the bar.
   let scale=Math.min(1,1.15*Math.max(.01,...lab.initial,...lab.evaluate(lab.first+span).shares,...lab.evaluate(lab.first-span).shares));
-  const update=()=>{
+  // A screen reader can ask for the new value inside the input event.
+  // Only the more expensive prediction needs to wait for the next frame.
+  let weight;
+  const setWeight=()=>{
     dial.style.setProperty('--now',(startAngle+Number(control.value)*.95)+'deg');
-    const result=lab.evaluate(lab.first+Number(control.value)*span/100);
-    const value=decimal(result.value);
+    weight=lab.first+Number(control.value)*span/100;
+    const value=decimal(weight);
     part('[data-ts-number]').textContent=value;
     control.setAttribute('aria-valuetext',value);
+  };
+  const update=()=>{
+    const result=lab.evaluate(weight);
     part('[data-ts-winner]').textContent=name(result.word);
     let largest=0;
     if (result.shares.some(p=>p>scale)) scale=Math.min(1,1.15*Math.max(...result.shares));
@@ -72,13 +78,18 @@ export function mountSignal(root, round, scene, slot) {
       feedback.textContent=`${message} The model now puts “${name(result.word)}” first (${pct(result.share)}).${lab.words.includes(result.word)?'':' A third word leads.'}`;
     }
   };
-  control.value='0';
-  cancelAnimationFrame(control._nextPaint);
-  control._nextPaint=0;
+  const restore=()=>{
+    cancelAnimationFrame(control._nextPaint);
+    control._nextPaint=0;
+    control.value='0';
+    setWeight();
+    update();
+    control.focus({preventScroll:true});
+  };
   control.oninput=()=>{
+    setWeight();
     if (!control._nextPaint) control._nextPaint=requestAnimationFrame(()=>{ control._nextPaint=0; if (root.isConnected && !root.hidden) update(); });
   };
-  reset.onclick=()=>{ control.value='0'; update(); control.focus({preventScroll:true}); };
-  update();
-  control.focus({preventScroll:true});
+  reset.onclick=restore;
+  restore();
 }

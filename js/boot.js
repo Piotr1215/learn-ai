@@ -1,5 +1,7 @@
 // Runs before anything is painted: the theme first, then the course. If a file is missing, say so and offer a way on.
 (() => {
+  // If this file fails to load at all, the HTML already offers recovery.
+  document.documentElement.classList.add('booted');
   let dark = matchMedia('(prefers-color-scheme: dark)').matches;
   try { dark = JSON.parse(localStorage.getItem('learn-ai'))?.dark ?? dark; } catch { /* private window */ }
   document.documentElement.classList.toggle('dark', dark);

@@ -1911,8 +1911,10 @@ button.clean-rule:hover{border-color:var(--act);background:var(--wash);text-deco
   .goal p+p{margin-top:.65em}
   .goal{margin-bottom:.75em}
 }
-/* Give slower connections a status before suggesting a reload. */
-.course-loading>p+p{animation:show-late .01s 15s both}
+/* A missing boot script needs immediate recovery. Only delay the advice
+   while a working script waits for the course. */
+html:not(.booted) .course-loading>p:first-child{display:none}
+.booted .course-loading>p+p{animation:show-late .01s 15s both}
 @keyframes show-late{from{visibility:hidden}}
 @media(scripting:none){.course-loading{display:none}}
 .deeper>summary{font:700 1.05em/1.4 Lato,Arial,sans-serif;color:var(--act);cursor:pointer}
