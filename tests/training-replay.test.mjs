@@ -54,6 +54,11 @@ test('one row belongs to the highlighted word, the whole beginning contributes t
   assert.match(story(scene,first,0).body,/“at”.*“The final starts”/);
   assert.doesNotMatch(story(scene,first,0).body,/noon/);
   assert.match(story(scene,first,4).hint,/Many.*“at” to “noon”/);
+  assert.match(story(scene,first,4).hint,/saved model unchanged/);
+  assert.equal(story(scene,first,4).label,'Used in update 2');
+  assert.equal(story(scene,scene.updates[2],4).label,'Used in update 4');
+  assert.equal(story(scene,scene.updates.at(-1),4).label,'End of this run');
+  assert.match(html,/copy from the start.*saved model stays the same/);
   const short=replayOf(train(['Hello world']));
   assert.doesNotMatch(story(short,short.updates[0],0).body,/other words|noon/);
 });
@@ -85,6 +90,7 @@ test('small changes remain distinct and readable without scientific notation',()
 test('the first dial exposes its actual change and distinguishes Adam from the basic rule',()=>{
   const html=text('weights');
   assert.match(html,/random numbers/);
+  assert.match(html,/Before the first update.*five numbers.*error on this line/);
   assert.match(html,/seed<\/strong> \(222\)/);
   assert.match(html,/New weight = old weight − learning rate × slope/);
   assert.match(html,/Adam/);

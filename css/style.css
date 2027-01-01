@@ -2394,7 +2394,7 @@ html:not(.booted) .course-loading>p:first-child{display:none}
 .ts-dial svg{width:100%;display:block}
 .ts-dial .tl-turn{display:none}
 .ts-input label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.2em .5em;color:var(--tl-blue);font-weight:700}
-.ts-input output{color:var(--tl-paper);font-variant-numeric:tabular-nums}
+.ts-input [data-ts-number]{color:var(--tl-paper);font-variant-numeric:tabular-nums}
 .ts-input input{width:100%;accent-color:var(--tl-blue);cursor:grab;height:40px;margin:0}
 .ts-ends{clear:both;font-size:.93em;color:var(--tl-dim)}
 .ts-paths,.ts-words{width:min(36em,100%)}

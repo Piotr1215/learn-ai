@@ -50,7 +50,8 @@ export function story(scene, update, phase) {
           `The optimiser uses the directions it found${before.step || scene.model.round>1?' and what it remembers from previous steps':''} to make one update. ${changed?'We magnify the movement so you can see it.':'Watch the next guess.'}`
       };
     default:
-      return { label:'What stays?', hint:`The model keeps the new weights. Many of them work together to link “${token}” to “${answer}” here.`,
+      return { label:after.step<scene.steps ? `Used in update ${after.step+1}` : 'End of this run',
+        hint:`Many weights link “${token}” to “${answer}”. Replaying leaves your saved model unchanged.`,
         ...outcome(scene,update) };
   }
 }
@@ -102,6 +103,7 @@ export function readout(kind,scene,update,phase) {
     <p>We tried several starting points and chose one that shows the lessons clearly. A number called a <strong>seed</strong> (${START}) lets the program generate that same sequence again. Further training keeps the weights you’ve learned. New words get new rows.</p>
     <h4>What do these five numbers do?</h4>
     <p>“${term}” has ${width} numbers in its row. These dials show five. The model combines this row with the rest of the line to score possible endings. The link to “${e(answer)}” depends on many weights working together.</p>
+    <p>Before the first update, the program picked the five numbers in this row where a tiny change would affect the error on this line most. Other numbers can matter more on another line.</p>
     <h4>Dial ${slot+1} · Update ${after.step}</h4>
     <p>Old weight ${b<a?'minus':'plus'} the change gives the new weight. These are your model’s numbers, rounded.</p>
     <p class="tl-sum">${formula}</p>

@@ -242,6 +242,8 @@ try {
     await slider.waitFor();
     const accessibleName = await slider.getAttribute('aria-label');
     assert(accessibleName?.trim(), 'replay slider needs an accessible name');
+    assert(await slider.evaluate(input=>input.labels.length===1 && input.labels[0].control===input),
+      'The visible label belongs to the slider');
     const change=await slider.evaluate(el => {
       const before=el.getAttribute('aria-valuetext');
       el.value='37';

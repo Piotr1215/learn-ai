@@ -6,11 +6,11 @@ import { oneWeight, wordName } from './training-steps.js';
 export function signalBoard() {
   return `<section class="ts-board" hidden>
     <div class="ts-heading"><h3>What does one weight do?</h3>
-      <p>A weight is a number that affects how strongly a signal counts. Move just one on a copy from the start of your run.</p></div>
+      <p>Move one weight on a copy from the start of your run. See which words gain or lose ground. Your saved model stays the same.</p></div>
     <div class="ts-example" aria-live="off"><span data-ts-prompt></span> <mark data-ts-winner></mark></div>
     <div class="ts-fork" aria-hidden="true"></div>
     <div class="ts-input">
-      <div class="ts-dial" aria-hidden="true">${needle}</div><label><span data-ts-label></span> <output data-ts-number></output>
+      <div class="ts-dial" aria-hidden="true">${needle}</div><label><span data-ts-label></span> <span data-ts-number aria-hidden="true"></span>
         <input type="range" min="-100" max="100" step="1" value="0" data-ts-range>
       </label>
       <div class="ts-ends"><span>Smaller</span><button type="button" data-ts-reset>Reset weight</button><span>Larger</span></div>
@@ -34,7 +34,7 @@ export function mountSignal(root, round, scene, slot) {
   const name=w=>wordName(scene.model,w);
   const title=`Weight ${slot+1} of the five · “${name(lab.input)}”`;
   part('[data-ts-label]').textContent=title;
-  // The label also holds the changing number, and a browser may take only that for the name.
+  // Keep the label stable. The changing number is the slider's value.
   control.setAttribute('aria-label',title);
   part('[data-ts-prompt]').textContent=scene.prefix;
   const rows=[...root.querySelectorAll('.ts-words>div')], paths=root.querySelectorAll('.ts-paths path');
