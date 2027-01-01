@@ -73,7 +73,7 @@ const jobs = {
 const notTrained = 'This lesson doesn’t train your model.';
 const recorded = 'Inference keeps your weights fixed. The replies are recorded from a larger model.';
 export const background = {
-  next: 'Inference keeps your weights fixed. The suggestions are recorded from a larger model.',
+  next: 'Inference keeps your weights fixed.',
   pieces: notTrained,
   transformer: `${notTrained} You compare two separate small transformers.`,
   history: notTrained,

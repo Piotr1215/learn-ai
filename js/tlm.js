@@ -220,8 +220,7 @@ export function inspector(book, state, back, defer) {
       ${select('start','Compare with',[[-1,`Before training ${index+1}`], ...choices.slice(0,index)],start)}</div>
     <div data-numbers>${defer ? defer(numbers) : numbers()}</div></details>`;
   const title = !back ? '' : `<p class="kicker">Trained ${model.round===1?'once':`${model.round} times`} · ${model.words.length} words · ${pretty(count(model))} weights</p>
-    <h1 tabindex="-1">Inside your model</h1>
-    <p>This is the model you train in the lessons. You don’t need this page to finish a lesson.</p>`;
+    <h1 tabindex="-1">Inside your model</h1>`;
   const fresh=widthOf(model)===16 ? `<aside class="changed-example">You’re using an earlier, smaller model. <a href="#${back?'tlm':round.slug+'-try'}" target="_blank" rel="noopener">Try the larger model in a new tab</a> and keep this one here.</aside>` : '';
   return `<article class="inside narrow">${home}${title}
     ${fresh}${inspected}

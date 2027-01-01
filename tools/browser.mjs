@@ -513,9 +513,11 @@ async function modelAt(browser, width, height, colorScheme) {
     // The quiz trains nothing and has one instruction. Leaving it brings the rows of lesson 29 back.
     const rows = () => page.locator('.goal b').filter({visible:true}).allInnerTexts();
     assert.deepEqual(await rows(),['What to do']);
+    assert.equal(await page.locator('.place').textContent(),'','The quiz isn’t lesson 29');
     await tap('[data-act=quiz][data-value=close]');
     await page.locator('[data-act=ask]').first().waitFor();
     assert.deepEqual(await rows(),['Your goal','What to do','Your model']);
+    assert.match(await page.locator('.place').textContent(),/^Lesson 29 of 29$/);
     await page.goto(`${origin}/#whole-quiz`);
     await page.locator('#try').filter({hasText:'Final quiz'}).waitFor();
     await page.locator('[data-act=answer]').first().waitFor();

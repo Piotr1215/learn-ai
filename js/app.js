@@ -361,6 +361,8 @@ function snapshot(model) {
   if (!views.has(model)) views.set(model, Object.freeze({ ...unpackBytes(packBytes(model,{learning:false})), frozen:true }));
   return views.get(model);
 }
+// The quiz opens from the last lesson but is not part of it.
+const placeName = () => open?.optional ? 'Optional experiment' : open ? `Lesson ${open.number} of ${course.length}` : '';
 function drawActivity() {
   clearTimeout(frame);
   const { state, past } = visit();
@@ -388,6 +390,7 @@ function drawActivity() {
   if (open.slug === 'whole') {
     if (!stage) morph($('.exercise-progress'),quizNotice(visit()));
     $('.lesson').classList.toggle('taking-quiz',Boolean(state.quiz));
+    $('.place').textContent = state.quiz ? '' : placeName();
     morph($('#try'), state.quiz ? 'Final quiz' : tryHeading(open));
     if (state.quiz) $('#try').setAttribute('aria-level','1');
     else $('#try').removeAttribute('aria-level');
@@ -618,7 +621,7 @@ function route() {
   visits.delete('stage');
   sliding = null;
   document.documentElement.classList.toggle('onstage', stage);
-  $('.place').textContent = open?.optional ? 'Optional experiment' : open ? `Lesson ${open.number} of ${course.length}` : '';
+  $('.place').textContent = placeName();
   document.title = open ? `${open.title} | Learn AI` : 'Learn AI';
   if (open) {
     if (!stage) keep({ last: open.parent ?? open.slug });

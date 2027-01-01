@@ -64,7 +64,7 @@ test('a returning learner without a file or model can start at lesson one from a
 
 test('the quiz and About still lead to the right explanation after lessons move', () => {
   const links = [...about().matchAll(/href="#([a-z]+)(?:-try)?">lesson (\d+)<\/a>/gi)];
-  assert.ok(links.length >= 9);
+  assert.equal(links.length, 7, 'six questions and the first lesson');
   for (const [, slug, lesson] of links) assert.equal(course[lesson - 1].slug, slug);
   for (const q of questions) assert.equal(course[q.lesson - 1].slug, q.slug);
 });

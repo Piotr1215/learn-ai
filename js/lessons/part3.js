@@ -55,7 +55,7 @@ export const loss = {
   name: 'Loss',
   title: 'How to measure a mistake',
   question: 'Can the model be getting better while its answer stays wrong?',
-  where: ['Teach the model “The dog is barking”, and it may end “The cat is” with “barking” too. You correct it, and it still says “barking”. How can you tell whether the correction helped?'],
+  where: ['Teach the model “The dog is barking”, and it may end “The cat is” with “barking” too. You correct it. If it still says “barking”, how can you tell whether the correction helped?'],
   idea: ['Try two ways to judge the same guesses, then check a real update.'],
   task: 'Train the model on the dog example. Compare how two copies of your model finish the cat sentence.',
   done: 'You found a way to measure a change that a right or wrong mark can miss.',
@@ -63,7 +63,7 @@ export const loss = {
   happened: [
     '## A change that a tick or a cross can miss',
     'The training line ends in “purring”. The model might still put “barking” first even as it gives “purring” more chance. A right or wrong check would say nothing changed. ==Loss can tell us that a change helped before the model gets the word right.==',
-    'In your first training replay, Compare uncovered the expected word and its chance. You can revisit that replay below.',
+    'In your first training replay, Compare uncovered the expected word and its chance.',
     '## How the score works',
     'The rule for working out the penalty is the loss function. Here are four possible predictions for the word in a training line.',
     bars([{ name: '100% chance', share: 0, words: 'loss 0' }, { name: '50% chance', share: 0.69, words: '0.69' }, { name: '10% chance', share: 2.3, words: '2.30' }, { name: '1% chance', share: 4.61, words: '4.61' }], { max: 4.61 }),
@@ -107,7 +107,7 @@ export const descent = {
   happened: [
     '## How to read the curve',
     'The dot starts at the model’s current weight. Move left to make the weight smaller or right to make it larger. ==A lower point means the model gave “purring” more chance.== The curve records how the loss responds. The short straight line shows which way is downhill at the starting point.',
-    'In your first replay, Trace found the directions and Adjust changed the weights. You can revisit that replay below.',
+    'In your first replay, Trace found the directions and Adjust changed the weights.',
     '## Why the direction can change',
     'A weight multiplies a signal. If the signal is positive, a larger weight can push “purring” up. If the signal is negative, the same change pushes it down. ==We need to know the effect of this weight on this prediction.==',
     '## From a slope to a change',
@@ -243,7 +243,7 @@ export const blame = {
   happened: [
     '## Trace and Adjust',
     'In the training loop, the arrows above the dials show which way each weight could move to reduce the loss. ==During Trace, the needles stay still.== In Adjust, the optimiser uses the slopes to change the weights.',
-    'You can see both steps in your first training replay below: Trace and Adjust.',
+    'Your first training replay shows both steps as Trace and Adjust.',
     '## Opposite changes for the same mistake',
     'The training line ends in “purring”. More chance for “purring” means less loss. A higher score for “barking” makes it harder for “purring” to win. ==The same mistake can call for opposite changes.==',
     'The drawing picks out two weights that receive the same signal. Each weight multiplies that signal to help set a score. A positive signal means increasing a weight raises that score. With a negative signal the directions reverse. The exercise works this out from your model.',
