@@ -651,10 +651,17 @@ async function helpAndUndo(browser) {
       }});
     });
     await page.setViewportSize({width:360,height:740});
+    // Keep the catalogue in its loading state until the reader opens the prompt.
+    let release;
+    const loading=new Promise(resolve=>{ release=resolve; });
+    await page.route('**/js/notebook.js*',async route=>{
+      await loading;
+      await route.fallback();
+    },{times:1});
     for (const route of ['home','about','curriculum','glossary','facts','python']) {
       await page.goto(`${origin}/#${route}`);
       const panel=['about','curriculum','glossary'].includes(route);
-      if (route==='python') await page.locator('.catalogue').waitFor();
+      if (route==='python') await page.locator('.catalogue [role=status]').waitFor();
       const open=page.locator(panel?'[data-go=panel-help]':'header [data-go=help]');
       await open.click();
       const preview=await page.locator('[data-prompt]').inputValue();
@@ -663,6 +670,13 @@ async function helpAndUndo(browser) {
       assert.doesNotMatch(preview,/Inside your model/);
       assert.deepEqual(await page.evaluate(inspect,{exercise:false}),[]);
       await page.keyboard.press('Escape');
+      if (route==='python') {
+        release();
+        await page.locator('.catalogue a').first().waitFor();
+        await open.click();
+        assert((await page.locator('[data-prompt]').inputValue()).includes('https://learn-ai.cloudrumble.net/#python\n'));
+        await page.keyboard.press('Escape');
+      }
     }
     await page.setViewportSize({width:1440,height:900});
     await page.goto(`${origin}/?private=omit#tlm`);

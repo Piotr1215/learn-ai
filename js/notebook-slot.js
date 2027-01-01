@@ -30,7 +30,7 @@ export function watchNotebook(root, lesson, pages, step) {
 }
 
 export async function pythonCatalogue(root, lessons, parts, pages) {
-  root.innerHTML='<article class="plain"><h1 tabindex="-1">Python experiments</h1><p role="status">Opening the examples…</p></article>';
+  root.innerHTML='<article class="plain catalogue"><h1 tabindex="-1">Python experiments</h1><p role="status">Opening the examples…</p></article>';
   const slot=root.firstElementChild;
   try {
     notebook=await import('./notebook.js');
