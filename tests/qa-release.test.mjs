@@ -2,8 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { stamped } from '../tools/stamp.mjs';
 
 const file = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('the browser policy trusts only the stamped import map as inline code',()=>{
+  const page=file('index.html');
+  assert.equal(stamped(page),page);
+  const map=page.match(/<script type="importmap">(.*?)<\/script>/s)[1];
+  const hash=createHash('sha256').update(map).digest('base64');
+  const policy=page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/)[1];
+  assert(page.indexOf(policy)<page.indexOf('<script'));
+  const rules=policy.split('; ');
+  assert(rules.includes(`script-src 'self' 'wasm-unsafe-eval' 'sha256-${hash}'`));
+  for(const rule of ["default-src 'self'", "worker-src 'self' blob:", "base-uri 'none'", "object-src 'none'", "connect-src 'self'"]) {
+    assert(rules.includes(rule),rule);
+  }
+});
 
 test('the full course is checked independently of deployment and manual live walks',()=>{
   const candidate=file('.github/workflows/check.yml'), live=file('.github/workflows/live.yml');

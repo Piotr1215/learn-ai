@@ -60,6 +60,10 @@ try {
     const visitor=await context.newPage(), requests=new Set(), errors=[];
     visitor.on('request',req=>requests.add(new URL(req.url()).pathname));
     visitor.on('pageerror',err=>errors.push(err.message));
+    await visitor.exposeFunction('policyProblem',message=>errors.push(message));
+    await visitor.addInitScript(()=>document.addEventListener('securitypolicyviolation',event=>{
+      window.policyProblem(`${event.effectiveDirective} blocked ${event.blockedURI}`);
+    }));
     await open(visitor,'#home');
     const initialJS=[...requests].filter(p=>p.endsWith('.js'));
     assert(initialJS.length<=20 && !initialJS.some(p=>/\/(play|lessons)\/|notebook|examples\.js/.test(p)),initialJS.join(', '));
@@ -73,6 +77,8 @@ try {
     await click(visitor,'details.notebook:not(.model-section) > summary');
     await visitor.locator('.notebook textarea').waitFor();
     assert(requests.has('/js/examples.js'));
+    await click(visitor,'.notebook [data-cell=run]');
+    await visitor.locator('.notebook .out-now pre').filter({hasText:'Pages kept: 1 of 2'}).waitFor();
     await click(visitor,'.foot a.primary[href="#pieces"]');
     await visitor.locator('.artboard').waitFor();
     await visitor.goBack();
