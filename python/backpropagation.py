@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0", "numpy"]
+# requires-python = ">=3.11"
+# dependencies = ["torch==2.16.0", "numpy==2.4.6"]
 # ///
 """Work back from “purring” to three weights.
 Try changing the target from 1 to 0. Follow the three slopes before the optimiser takes a step.

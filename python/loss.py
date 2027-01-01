@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0", "numpy"]
+# requires-python = ">=3.11"
+# dependencies = ["torch==2.16.0", "numpy==2.4.6"]
 # ///
 """Compare two predictions for the missing word in “The cat is purring”.
 Change 0.01 to 0.45. Which copy gets the smaller loss? Does either get the word right?

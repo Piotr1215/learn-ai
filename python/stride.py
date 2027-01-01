@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0", "numpy"]
+# requires-python = ">=3.11"
+# dependencies = ["torch==2.16.0", "numpy==2.4.6"]
 # ///
 """Compare rates on the cat and dog lines.
 Try changing the number of steps from 2 to 20. Does the same rate still win?

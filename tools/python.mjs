@@ -28,7 +28,11 @@ export const options = (slug) => examples[slug].full.try.match(/^Try (--.+?) to 
 const patched = 'import os, sys\np, a, b = sys.argv[1:4]\nsys.path.insert(0, os.path.dirname(p))\nsys.argv = [p]\ns = open(p, encoding="utf-8").read()\nassert s.count(a) == 1, "The suggested change no longer fits"\nexec(compile(s.replace(a, b), p, "exec"), {"__name__": "__main__", "__file__": p})';
 
 const call = (command, args) => new Promise((done) => execFile(command, args, { timeout: 170000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }, (error, out, err) => done({ ok: !error, out, err: err.trim() || error?.message || '' })));
-const python = (needs, args) => needs === null ? call('python3', args) : call('uv', ['run', '-q', '--no-project', ...needs.flatMap((x) => ['--with', x]), 'python', ...args]);
+const python = (needs, args) => {
+  if (needs===null) return call('python3',args);
+  if (process.env.LEARN_AI_PYTHON) return call(process.env.LEARN_AI_PYTHON,args);
+  return call('uv', ['run', '-q', '--no-project', ...needs.flatMap((x) => ['--with', x]), 'python', ...args]);
+};
 
 export async function tryOut(slug, plain) {
   const needs = plain ? null : examples[slug].full.dependencies, flags = options(slug);

@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0", "numpy"]
+# requires-python = ">=3.11"
+# dependencies = ["torch==2.16.0", "numpy==2.4.6"]
 # ///
 """Choose which way to move one weight for “purring”.
 Try changing the signal from 1.0 to -1.0. Which direction helps now?

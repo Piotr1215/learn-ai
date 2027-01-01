@@ -3,7 +3,7 @@ Change THRESHOLDS to (0.15, 0.25) and see what else a search for a mug shows.
 """
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy"]
+# dependencies = ["numpy==2.2.6; python_version < '3.11'", "numpy==2.4.6; python_version >= '3.11'"]
 # ///
 import json
 import os

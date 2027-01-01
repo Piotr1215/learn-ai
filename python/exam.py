@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.10"
-# dependencies = ["torch==2.16.0", "numpy"]
+# requires-python = ">=3.11"
+# dependencies = ["torch==2.16.0", "numpy==2.4.6"]
 # ///
 """Train a small classifier and test it on the two questions.
 Change add_questions to True. What can the model now do with the questions it never practised?

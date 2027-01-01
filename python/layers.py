@@ -3,7 +3,7 @@ Change EXIT from 26 to 20 and count how many guesses still change.
 """
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy"]
+# dependencies = ["numpy==2.2.6; python_version < '3.11'", "numpy==2.4.6; python_version >= '3.11'"]
 # ///
 import json
 import os

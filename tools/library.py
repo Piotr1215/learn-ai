@@ -14,6 +14,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 # This model choice governs future generated notes only. The checked-in library is a separate recording.
 MODEL = 'Qwen/Qwen3-0.6B'
+REVISION = 'c1899de289a04d12100db370d81485cdf75e47ca'
 BATCH, ROUNDS, LENGTH = 128, 26, 200
 THINGS = 'mug, teapot, lamp, scarf, candle, notebook, backpack, umbrella, blanket, clock, vase, chair, poster, basket, pair of gloves, set of plates, plant pot, puzzle, cushion, water bottle'.split(', ')
 TOPICS = ['the order is ready to be picked up', 'the parcel is late', 'the thing arrived broken', 'the customer wants to return it', 'the shop is closed for a holiday', 'the shop opens later than usual', 'the discount code does not work',
@@ -24,8 +25,8 @@ NAMES = 'Maya, Leo, Anna, Omar, Nina, Paul, Sofia, Jonas, Emma, Tom, Lina, Marco
 transformers.logging.set_verbosity_error()
 random.seed(7)
 torch.manual_seed(7)
-tok = AutoTokenizer.from_pretrained(MODEL, padding_side='left')
-model = AutoModelForCausalLM.from_pretrained(MODEL, dtype=torch.bfloat16).cuda().eval()
+tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side='left')
+model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.bfloat16).cuda().eval()
 seen = set()
 for n in range(ROUNDS):
     asks = [f'Write {random.choice(FORMS)}. It is about a {random.choice(THINGS)}, and {random.choice(TOPICS)}. Use simple everyday English and the names {" and ".join(random.sample(NAMES, 2))}. '

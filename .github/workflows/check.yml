@@ -47,16 +47,12 @@ jobs:
       - if: matrix.part == 'python'
         name: Run the Python programs with external packages and their suggested edits
         env:
-          UV_PYTHON: '3.12'
           OMP_NUM_THREADS: 1
           MKL_NUM_THREADS: 1
           OPENBLAS_NUM_THREADS: 1
         run: |
-          python3 -m venv "$RUNNER_TEMP/uv-env"
-          "$RUNNER_TEMP/uv-env/bin/pip" install --quiet uv==0.14.0
-          export PATH="$RUNNER_TEMP/uv-env/bin:$PATH"
-          export UV_INDEX=https://download.pytorch.org/whl/cpu
-          node tools/python.mjs --external
+          bash tools/prepare-python.sh
+          LEARN_AI_PYTHON="$RUNNER_TEMP/learn-ai-python/bin/python" node tools/python.mjs --external
       - if: matrix.part == 'keyboard' || matrix.part == 'phone'
         name: Take one model from the first file through the final quiz
         run: |

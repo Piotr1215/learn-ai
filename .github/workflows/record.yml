@@ -16,10 +16,9 @@ jobs:
           persist-credentials: false
       - run: |
           name="${GITHUB_REF_NAME#record/}"
-          python3 -m venv /tmp/env
-          /tmp/env/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch==2.16.0 transformers==5.27.1
+          bash tools/prepare-python.sh
           mkdir out
-          /tmp/env/bin/python "tools/$name.py" > "out/$name.json"
+          "$RUNNER_TEMP/learn-ai-python/bin/python" "tools/$name.py" > "out/$name.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: recording

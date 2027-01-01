@@ -34,7 +34,12 @@ export function shown([was, now]) {
   while (a.at(-1) === b.at(-1) && /[\])}]/.test(a.at(-1)) && spare(a) && spare(b)) { a = a.slice(0, -1).trimEnd(); b = b.slice(0, -1).trimEnd(); }
   return [chip(a), chip(b)];
 }
-const packages = ({ dependencies: list }) => `Requires Python 3.10+${list.length ? `, uv, and ${list.join(' and ')}` : ' and uv'}.`;
+function packages({dependencies}) {
+  const torch=dependencies.some(item=>item.startsWith('torch=='));
+  const needs=torch ? 'Python 3.11+ and uv. uv installs PyTorch and NumPy' :
+    dependencies.length ? 'Python 3.10+ and uv. uv installs NumPy' : 'Python 3.10+ and uv';
+  return `Requires ${needs}.`;
+}
 const prose = (text) => escape(text).replace(/`([^`]+)`/g, '<code>$1</code>');
 const source = (lesson) => drafts.get(draftKey(lesson)) ?? original(lesson);
 
