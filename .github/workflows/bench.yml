@@ -1,42 +1,20 @@
 name: bench
-# Measures the plain steps of the wide model. Only on bench/ branches.
+# Checks the Python of the cells and the recorded moments of a training. Only on bench/ branches.
 on:
   push:
     branches: ['bench/*']
 permissions:
   contents: read
 jobs:
-  offline:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: npm test
-        env:
-          TEST_JOBS: 4
-  lessons:
-    strategy:
-      fail-fast: false
-      matrix:
-        lesson: [loss, descent, backpropagation, stride, exam, counting]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      LESSON_OF: ${{ matrix.lesson }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-      - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: make browser LESSON="$LESSON_OF"
+      - run: JOBS=4 tools/python-runtime.sh "$RUNNER_TEMP/python-runtime"
+      - run: cmp "$RUNNER_TEMP/python-runtime/python.wasm" runtime/python-*.wasm
   browser:
     strategy:
       fail-fast: false
@@ -57,4 +35,4 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - if: matrix.browser != 'chrome'
         run: npx playwright-core install --with-deps "$BROWSER"
-      - run: node bench/plain.mjs "$BROWSER"
+      - run: node bench/python.mjs "$BROWSER"

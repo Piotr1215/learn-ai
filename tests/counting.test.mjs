@@ -86,8 +86,8 @@ test('completed examples train the same five lines on fresh, stride and exam mod
     const recipe=fullRecipe('counting',{model,state});
     assert.equal(recipe.id,'counting');
     assert.equal(recipe.method,'gradient');
-    assert.equal(recipe.steps,20);
-    assert.equal(recipe.rate,0.2);
+    assert.equal(recipe.steps,40);
+    assert.equal(recipe.rate,0.03);
     assert.equal(recipe.cards.length,5);
     assert.ok(recipe.cards.every(card=>card.from===3 && !card.words.includes('kitten')));
     const lines=recipe.cards.map(card=>card.words.join(' '));

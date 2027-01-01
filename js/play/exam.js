@@ -29,7 +29,7 @@ const practice=(model,lines)=>`<div class="exam-file">${lines.map(p=>`<p>${p.tex
 export const exam={
   usesModel:true,
   puzzle:[
-    {commit:['test'],reveals:[{text:'The questions caught a mistake',invented:true}]},
+    {commit:['test'],reveals:[{text:'Both questions passed.',invented:true}]},
     {commit:['add'],reveals:[{text:'That would give away the test.',invented:true},{text:'A practice score alone couldn’t tell us that.',invented:true}]},
   ],
   start:init,

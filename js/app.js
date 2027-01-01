@@ -12,8 +12,8 @@ import { morph } from './morph.js';
 import { ModelHistory } from './model-history.js';
 import { questions, openProblem, fullRecipe, exerciseRecipe } from './model-path.js';
 import { roundResult, rowResult, practiceLines } from './model-report.js';
-import { sizePicker } from './practice.js';
-import { prepare, packBytes, unpackBytes } from './shared-model.js';
+import { sizePicker, missedExamples, pathsFor } from './practice.js';
+import { prepare, packBytes, unpackBytes, encode } from './shared-model.js';
 import { mountInspector, modelSection, working, showProgress } from './tlm.js';
 import { purpose, instruction, background, modelNow } from './instructions.js';
 import { factsPage, findFacts, helpContext, helpPage, connectHelp } from './learning-help.js';
@@ -40,9 +40,25 @@ keep({});
 // One entry for each lesson opened in this visit: where the activity stands, and every step before that.
 const visits = new Map();
 const book = new ModelHistory();
-if (book.ready) {
-  main.innerHTML='<p class="plain" role="status">Opening your saved model…</p>';
-  await book.ready;
+// The article, sources, quiz and background activities stay available even
+// when a browser has to reconstruct a large model from saved examples.
+function openingModel(container) {
+  container.innerHTML=`<div class="learning-progress" data-recovery>
+    <label><span data-recovery-label>Opening your saved model…</span><progress max="100"></progress></label>
+    <button type="button" data-recovery-pause hidden>Pause</button>
+    <p class="sub">You can keep reading while your model opens.</p></div>`;
+  const panel=$('[data-recovery]',container);
+  const pause=$('[data-recovery-pause]',panel);
+  pause.onclick=()=>book.pauseRestore();
+  book.onRestore=info=>{
+    if(!panel.isConnected) return;
+    const label=info.paused?'Paused':info.replay?'Replaying':'Opening';
+    $('[data-recovery-label]',panel).textContent=`${label} ${info.done+1} of ${info.total} · ${info.name}`;
+    $('progress',panel).value=100*(info.done+info.fraction)/info.total;
+    pause.hidden=!info.replay;
+    pause.textContent=info.paused?'Resume training':'Pause';
+  };
+  book.onRestore(book.restoring);
 }
 const courseHome = { href:'#home', label:'Back to the course' };
 let leaveInspector, shownRound;
@@ -137,11 +153,14 @@ function sessionReport(view, round, recipe) {
     if (!view.done) return firstPractice(round.recipe.id) && round === book.last()
       ? `<section class="exercise-model"><button type="button" class="text-button" data-go="revert">Undo this training</button></section>` : '';
     // Model weights trains twice. Compare with the model from before both rounds.
-    const earlier = round.recipe.id === 'extra' && book.rounds[book.rounds.indexOf(round)-1];
+    const earlier = round.recipe.id === 'extra' && book.rounds.slice(0,book.rounds.indexOf(round)).findLast(r=>!r.recipe.personal);
     const since = earlier && earlier.slug === slug ? earlier.before : undefined;
     const latest=book.last(), selected=latest.slug===slug && latest.recipe.personal ? latest : round;
+    const map=selected===latest && !missedExamples(book.rounds).length && pathsFor(slug,selected.after,
+      selected.recipe.probes[0].tokens ?? encode(selected.recipe.probes[0].text));
     return `<section class="exercise-model">${view.result || roundResult(round,{second:['exam','scale','lora'].includes(slug), since})}
-      <button type="button" class="primary view-model" data-go="model" data-inside="${selected.after.round}">View my model <span aria-hidden="true">↓</span></button>
+      ${selected===latest && missedExamples(book.rounds).length?'<p>An answer you taught has changed. You can try it again below.</p>':''}
+      <button type="button" class="primary view-model" data-go="model" data-inside="${selected.after.round}"${map?' data-show-map':''}>View my model${map?' on the word map':''} <span aria-hidden="true">↓</span></button>
       ${round===book.last() ? `<button type="button" class="text-button" data-go="revert">Undo this training</button>` :
         `<p class="sub">This is an earlier result. New training continues from your latest model.</p>`}</section>`;
   }
@@ -243,6 +262,10 @@ function forget(erase) {
 function showModel(end) {
   const bar = $('.model-section');
   if (!bar) return;
+  if (book.restoring) {
+    $('[data-model-round]',bar).textContent='Opening your saved model…';
+    return;
+  }
   const mine = book.rounds.findLastIndex(r => r.slug === open.slug), target = end ?? mine;
   stepNote(main,open,book.rounds.findLast(r=>r.slug===open.slug && !r.recipe.personal));
   $('[data-model-round]',bar).textContent = mine < 0 ? 'No training in this lesson yet' : 'Trained in this lesson';
@@ -254,10 +277,9 @@ function showModel(end) {
     body.textContent = 'You haven’t trained your model in this lesson yet. Finish the exercise, then train on its examples.';
     return;
   }
-  if (!body.childElementCount) leaveInspector = mountInspector(body,book,null,say,erase=>{ forget(erase); drawActivity(); });
-  else if (end === undefined && shownRound === book.rounds[target]) return;
+  if (!body.childElementCount) leaveInspector = mountInspector(body,book,null,say,erase=>{ forget(erase); drawActivity(); },target);
+  else if (end !== undefined || shownRound !== book.rounds[target]) leaveInspector.show(target);
   shownRound = book.rounds[target];
-  leaveInspector.show(target);
 }
 
 // A play file can inspect a detached copy. Give it the same starting
@@ -447,6 +469,12 @@ const stageLinks = ({ number, slug }) => `<div class="turn"><a href="#${slug}">T
 async function startActivity(lesson) {
   data = null;
   try {
+    if (book.restoring && !stage && (!background[lesson.slug] || lesson.play.usesModel) && !location.hash.endsWith('-quiz')) {
+      const room=$('.stage');
+      openingModel(room);
+      await book.ready;
+      if (open!==lesson || !room.isConnected) return;
+    }
     const needs = lesson.play.needs ?? [];
     const files = Object.fromEntries(await Promise.all(needs.map(async (name) => [name, await recording(name)])));
     if (open !== lesson) return;
@@ -508,12 +536,21 @@ function route() {
   } else if (slug === 'tlm') {
     document.title = 'Your tiny language model | Learn AI';
     data = null;
-    main.innerHTML = '';
-    leaveInspector = mountInspector(main,book,from,say,forget);
+    if (book.restoring) {
+      main.innerHTML='<article class="inside narrow"><h1 tabindex="-1">Your model</h1><div data-loading></div></article>';
+      const room=$('[data-loading]',main);
+      openingModel(room);
+      book.ready.then(()=>{
+        if (room.isConnected) leaveInspector=mountInspector(main,book,from,say,forget);
+      });
+    } else {
+      main.innerHTML = '';
+      leaveInspector = mountInspector(main,book,from,say,forget);
+    }
   } else if (slug === 'facts' || slug.startsWith('facts-')) {
     document.title = 'Facts and sources | Learn AI';
     main.innerHTML = factsPage(slug.slice(6),sourceList);
-  } else main.innerHTML = home({ ...kept, lost, rounds:book.rounds.length, hasFile:Boolean(book.sheet) });
+  } else main.innerHTML = home({ ...kept, lost, rounds:book.restoring?.total ?? book.rounds.length, hasFile:Boolean(book.sheet) });
   scrollTo(0, 0);
   if (addresses[slug]) { show(addresses[slug]); return; }
   const target = slug.startsWith('facts-') && allActivities.find(x=>x.slug===slug.slice(6));
@@ -567,7 +604,16 @@ const dark = (on) => {
 };
 
 document.addEventListener('change',({target})=>{
-  if (target.matches('.exercise-model [data-model-width]') && book.chooseWidth(Number(target.value))) drawActivity();
+  if (target.matches('.exercise-model [data-model-width]') && book.chooseWidth(Number(target.value))) {
+    // Redrawing prepares the exercise for the new size. Keep the selector
+    // open so a keyboard user can still move through the options.
+    drawActivity();
+    const picker=$('.exercise-model .train-size');
+    if (picker) {
+      picker.open=true;
+      $('select',picker).focus({preventScroll:true});
+    }
+  }
 });
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button, a[data-go="read"]');
@@ -578,6 +624,7 @@ document.addEventListener('click', (event) => {
   // Enter in a draft field activates its form's submit button. Keep the action in this lesson.
   if (button.type === 'submit' && !button.closest('[data-ask]')) event.preventDefault();
   const { act: name, value, name: which, check: picked, go } = button.dataset;
+  if (book.restoring && open && !data && !stage && ['undo','redo','help','restart','model'].includes(go)) return;
   if (name && open && data && !book.busy) {
     const before = { at: visibleStep, words: button.textContent, head: $('.task h3').textContent, top: button.getBoundingClientRect().top };
     act(name, value, which);
@@ -608,8 +655,9 @@ document.addEventListener('click', (event) => {
   } else if (go === 'model') {
     showModel(Number(button.dataset.inside)-1);
     const bar = $('.model-section');
-    $('summary',bar).focus({preventScroll:true});
-    bar.scrollIntoView();
+    const map=button.hasAttribute('data-show-map') && $('.star-network',bar) && $('.try-line h2',bar);
+    (map || $('summary',bar)).focus({preventScroll:true});
+    (map || bar).scrollIntoView({block:'start'});
   } else if ('cancelTraining' in button.dataset) book.cancel();
   else if (['undo', 'redo', 'previous', 'forward', 'visit', 'restart'].includes(go)) {
     if (book.busy) return;

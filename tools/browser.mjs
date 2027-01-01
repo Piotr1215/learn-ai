@@ -150,6 +150,7 @@ async function playAt(browser, width, height, colorScheme) {
       if (!stage) {
         assert.equal(await page.locator('.steps summary').innerText(), `Stage ${lesson.part+1} of ${parts.length} · ${parts[lesson.part].title}`);
         assert(await page.locator('header .model-link').isVisible());
+        assert(await page.locator('.tools [data-go=help]').isVisible(), 'Help must be available before the first choice');
       }
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('html').evaluate(el => el.classList.contains('dark')), colorScheme === 'dark');
@@ -352,7 +353,20 @@ async function modelAt(browser, width, height, colorScheme) {
     await clean();
     assert.equal(await page.locator('[data-view=end]').inputValue(),String(rounds-1));
     assert(!await page.locator('[data-view=end]').isVisible(),'The page opens on the result, with the menus closed');
+    assert.equal(await page.locator('[data-largest]').count(),0,'The folded comparison does no weight-table work');
+    here='try words in the middle';
+    await tap('.gap-trial > summary');
+    await page.locator('[data-gap-ending]').selectOption({label:names[0]});
+    const filled=await page.locator('.gap-line').allTextContents();
+    assert.equal(filled.length,2);
+    assert(filled.some(s=>s.includes('On a cold morning I drink iced coffee.')));
+    assert(filled.some(s=>s.includes('On a cold evening I drink iced coffee.')));
+    assert.deepEqual(await snapshots(),learned);
+    await clean();
+    await tap('.gap-trial > summary');
+    here='model history';
     await tap('.deeper > summary');
+    await page.locator('[data-largest]').waitFor();
     await clean();
     await tap('[data-cut="2"]');
     assert.equal(await page.locator('[data-cut="2"]').getAttribute('aria-pressed'),'true');
@@ -505,17 +519,56 @@ async function helpAndUndo(browser) {
 
 // A star builds a new question, a teach button alone changes the model.
 // A refresh and Undo must recover the whole previous prediction.
+// A connector behind another option reads as a different sentence.
+function pathClear() {
+  const box=document.querySelector('.star-network');
+  const path=Array.from(box.querySelectorAll('path')).find(p=>getComputedStyle(p).display!=='none');
+  const avoid=[...box.querySelectorAll('[aria-pressed=false]')].map(node=>node.getBoundingClientRect());
+  const transform=path.getScreenCTM(),length=path.getTotalLength();
+  for(let i=0;i<length;i+=.25) {
+    const {x,y}=path.getPointAtLength(i).matrixTransform(transform);
+    if(avoid.some(r=>x>r.left && x<r.right && y>r.top && y<r.bottom)) return false;
+  }
+  return true;
+}
+
 async function correctAt(browser,width) {
-  const {page,errors,touch}=await surface(browser,width,850,width===360?'light':'dark');
+  const height=width===360?740:850;
+  const {page,errors,touch}=await surface(browser,width,height,width===360?'light':'dark');
   const pressButton=selector=>touch?page.locator(selector).tap():page.locator(selector).press('Enter');
   const saved=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('learn-ai-model-v1')||'[]'));
   try {
+    await page.goto(`${origin}/#tlm`);
+    await pressButton('.train-size > summary');
+    const firstSize=page.locator('[data-model-width]');
+    const standard=await firstSize.inputValue();
+    await firstSize.selectOption({index:1});
+    assert(await firstSize.evaluate(el=>el.closest('details').open && el===document.activeElement));
+    await firstSize.selectOption(standard);
     await page.goto(`${origin}/#rows-try`);
     const {play}=course.find(l=>l.slug==='rows'), data=recordings(play.needs??[]);
     const screens=ways.rows?along(play,data,ways.rows):walk(play,data);
     for(const {press:move} of screens) if(move) await press(page,move,touch);
+    const sizing=page.locator('.exercise-model .train-size');
+    await pressButton('.exercise-model .train-size > summary');
+    const choose=sizing.locator('select');
+    const initial=await choose.inputValue();
+    await choose.selectOption({index:1});
+    assert(await sizing.evaluate(el=>el.open && el.querySelector('select')===document.activeElement));
+    assert.match(await sizing.locator('summary').innerText(),/300,000 weights/);
+    await choose.selectOption(initial);
+    await pressButton('.exercise-model .train-size > summary');
+    assert.match(await sizing.locator('summary').innerText(),/100,000 weights/);
+    assert.deepEqual(await saved(),[]);
     await pressButton('[data-go=teach]');
     await page.locator('.star-network').waitFor();
+    await pressButton('[data-show-map]');
+    assert(await page.locator('.try-line h2').evaluate(el=>el===document.activeElement));
+    const map=await page.locator('.star-network').boundingBox();
+    const trainButton=await page.locator('[data-train-again]').boundingBox();
+    assert(map.y>=0 && map.y+map.height<=height,'Open the word map in view');
+    assert(trainButton.y+trainButton.height<=height,`Training button ends at ${trainButton.y+trainButton.height} px on a ${height} px screen`);
+    assert(await page.evaluate(pathClear),'The gold line touches only the selected stars');
     const earlier=await saved(), first=await readerModel(page);
     assert.equal(earlier.length,1);
     assert(earlier[0].chunk,'The browser kept the large weight arrays outside sessionStorage');
@@ -532,6 +585,7 @@ async function correctAt(browser,width) {
     assert.equal(newer.length,2);
     assert.equal(ask(updated,sentence).word,'water');
     assert.match(await page.locator('.teach-result').innerText(),/from “milk” to “water”/);
+    assert.equal(await page.locator('.star-network strong small').innerText(),'Was milk');
     const column = first.words.indexOf('water');
     const actual = await page.locator('.correction-bar i').evaluateAll(nodes=>nodes.map(el=>parseFloat(el.style.width)));
     const expected = [before,ask(updated,sentence)].map(a=>100*a.shares[column]);
@@ -539,6 +593,16 @@ async function correctAt(browser,width) {
     assert.ok(actual.every((x,i)=>Math.abs(x-expected[i])<0.001));
     assert.equal(await page.locator('.transfer-test mark').innerText(),ask(updated,'The kitten drinks').word);
     assert.deepEqual(await page.evaluate(inspect,{exercise:false}),[]);
+    // Change our mind in the same place. Undo just the second example.
+    await page.locator('[data-ending]').selectOption({label:'milk'});
+    await pressButton('[data-train-again]');
+    await page.locator('.star-network strong small').filter({hasText:'Was water'}).waitFor();
+    assert.equal(await page.locator('.practice-guess mark').innerText(),'milk');
+    assert.equal((await saved()).length,3);
+    await pressButton('[data-undo-example]');
+    await page.locator('.star-network strong small').filter({hasText:'Was milk'}).waitFor();
+    assert.deepEqual(await saved(),newer);
+    assert.equal(await page.locator('.practice-guess mark').innerText(),'water');
     await pressButton('[data-twinkle="0-0"]');
     assert.equal(await page.locator('.practice-guess mark').innerText(),ask(updated,'The cat in the car drinks').word);
     assert.deepEqual(await saved(),newer);
@@ -552,8 +616,42 @@ async function correctAt(browser,width) {
     assert.deepEqual(await saved(),earlier);
     assert.deepEqual(pack(await readerModel(page)),pack(first));
     assert.match(await page.locator('.practice-guess').innerText(),/kitten in the car drinks milk/);
+    await page.goto(`${origin}/#neuron-try`);
+    const mail=course.find(l=>l.slug==='neuron').play;
+    const files=recordings(mail.needs??[]);
+    const actions=ways.neuron?along(mail,files,ways.neuron):walk(mail,files);
+    for(const {press:move} of actions) if(move) await press(page,move,touch);
+    await pressButton('[data-go=teach]');
+    await page.locator('.star-network').waitFor();
+    await pressButton('header a[href="#tlm"]');
+    const maps=page.locator('[data-word-map]');
+    const afterMail=await saved();
+    assert.equal(await maps.inputValue(),'neuron');
+    await maps.selectOption('rows');
+    await pressButton('[data-twinkle="1-1"]');
+    assert.match(await page.locator('.practice-guess').innerText(),/The kitten in the car drinks/);
+    assert.equal(await page.locator('.practice-guess mark').innerText(),ask(await readerModel(page),sentence).word);
+    assert.deepEqual(await saved(),afterMail);
+    await page.locator('[data-ending]').selectOption({label:'water'});
+    await pressButton('[data-train-again]');
+    await page.locator('.teach-result').waitFor();
+    assert.equal((await saved()).at(-1).slug,'rows');
+    assert.equal(await maps.inputValue(),'rows');
+    await pressButton('[data-undo-example]');
+    await page.locator('[data-undo-example]').waitFor({state:'detached'});
+    assert.deepEqual(await saved(),afterMail);
+    assert.equal(await maps.inputValue(),'rows');
+    await maps.selectOption('neuron');
+    await pressButton('[data-twinkle="0-1"]');
+    await pressButton('[data-twinkle="1-2"]');
+    assert(await page.evaluate(pathClear),'The path for a broken mug stays clear of the other words');
+    const test=await page.locator('.practice-guess').innerText();
+    assert.match(test,/My mug is snapped and broken[.]/);
+    assert.deepEqual(await page.locator('[data-ending] option').allTextContents(),['send a mug','no mug']);
+    assert.deepEqual(await saved(),afterMail);
+    assert.deepEqual(await page.evaluate(inspect,{exercise:false}),[]);
     assert.deepEqual(errors,[]);
-    console.log(`${width} px: new line, correction, transfer, reload and undo`);
+    console.log(`${width} px: new line, correction, transfer, reload, another lesson and both maps`);
   } finally {await page.context().close();}
 }
 

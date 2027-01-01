@@ -129,14 +129,15 @@ export const neuron = {
 };
 neuron.tell = tell(neuron);
 
-// Which neurons light up for a message. A line is as thick as the push of that word.
+// Each bar shows the strength and direction of one input.
 // Keep the two views of a word in the same row. Its contribution is the
 // weight itself because the input is 1 when that word occurs in the message.
 function wiring(text) {
   const net=network(), seen=words(text), signals=net.signals(text);
   const most=Math.max(...[...net.layer.flat(),...net.lean].map(Math.abs));
+  const effect=w=>w===0?'No effect':(w>0?'Pushes up':'Holds back')+(Math.abs(w)>most/2?' strongly':' slightly');
   const strength=w=>`<td><span class="wire-scale ${w>0?'plus':'minus'}" aria-hidden="true"><i style="width:${(50*Math.abs(w)/most).toFixed(2)}%"></i></span>
-    <span class="sr">${w>0?'positive':'negative'} ${Math.abs(w).toFixed(2)}</span></td>`;
+    <span class="sr">${effect(w)}</span></td>`;
   const row=(name,values)=>`<tr><th scope="row">${escape(name)}</th>${values.map(strength).join('')}</tr>`;
   const lit=signals.map(v=>v>0.5);
   return `<div class="wiring">

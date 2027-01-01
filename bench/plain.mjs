@@ -1,7 +1,0 @@
-import * as browsers from 'playwright-core'; import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { run } from './plain.js';
-const type = { js: 'text/javascript', html: 'text/html', json: 'application/json' }, root = new URL('../', import.meta.url), server = createServer(async (q, r) => { try { const path = q.url.split('?')[0]; if (path.includes('..')) throw 0; r.setHeader('content-type', type[path.split('.').at(-1)] ?? 'text/plain'); r.end(await readFile(new URL('.' + path, root))); } catch { r.statusCode = 404; r.end(); } }).listen(0, '127.0.0.1'); await new Promise((y) => server.once('listening', y));
-const name = process.argv[2], browser = await browsers[name === 'chrome' ? 'chromium' : name].launch(name === 'chrome' ? { channel: 'chrome' } : {}), page = await browser.newPage(); let bad = 0;
-page.on('pageerror', (e) => { console.log('page error', e.message); bad += 1; });
-await page.goto(`http://127.0.0.1:${server.address().port}/bench/plain.html`); await page.waitForFunction(() => window.ready);
-for (const width of [176, 568, 1152]) { const node = await run(width), there = await page.evaluate((w) => window.run(w), width), ok = node.same === there.same; if (!ok) bad += 1; console.log(`PLAIN | ${name} ${process.platform} ${process.arch} | ${width} | ${ok ? 'as in Node' : 'DIFFERENT'} | ${there.same} | ${JSON.stringify(there.time)}`); if (!ok) console.log('node', node.same); }
-await browser.close(); server.close(); process.exit(bad ? 1 : 0);

@@ -14,11 +14,17 @@ const alternatives=['tiny','large','middle'];
 const fmt=x=>Number.isFinite(x)?x.toPrecision(5):'too large to display';
 const outcome=([a,b])=>({cat:a.word,dog:b.word,loss:(wrongness(a.target)+wrongness(b.target))/2});
 const measure=(m,recipe)=>outcome(recipe.probes.map(p=>prediction(m,p)));
+// Each question, redraw and Undo uses the same read-only snapshot until
+// the reader trains again. Compare these three copies once per snapshot.
+const fresh=start(), comparisons=new WeakMap();
 export function compareRates(model) {
+  if(comparisons.has(model)) return comparisons.get(model);
   const net=animalStart(model), recipe=animalRecipe('stride',net);
   const rates=ratesFor(net);
   const choice=id=>({rate:rates[id],...outcome(previewRate(net,{...recipe,rate:rates[id],steps:2}))});
-  return {before:measure(net,recipe),tiny:choice('tiny'),large:choice('large'),middle:choice('middle')};
+  const compared={before:measure(net,recipe),tiny:choice('tiny'),large:choice('large'),middle:choice('middle')};
+  comparisons.set(model,compared);
+  return compared;
 }
 
 const winner=x=>x.tiny.loss<x.middle.loss?'tiny':'middle';
@@ -76,13 +82,13 @@ export const stride={
     if(action==='bet' && s.at===0 && ['tiny','large','unsure'].includes(value)) return {...s,at:1,bet:value};
     if(action==='compare' && s.at===1 && value==='middle') return {...s,at:2};
     if(action==='keep' && s.at===2 && alternatives.includes(value) && s.kept!==value){
-      if(s.kept && s.kept===winner(compareRates(data.model??start()))) return s;
+      if(s.kept && s.kept===winner(compareRates(data.model??fresh))) return s;
       return {...s,kept:value};
     }
     return s;
   },
   draw(s,data={}) {
-    const model=data.model??start(),net=animalStart(model);
+    const model=data.model??fresh,net=animalStart(model);
     const base={path,at:s.at,actions:'',done:false,hint:model.round?'Copies of your model':'Copies of a fresh model'};
     if(!s.bet) {
       const current=measure(net,animalRecipe('stride',net));
@@ -91,7 +97,7 @@ export const stride={
         goal:'Predict which size will lower the loss more in two steps.',head:question,
         copy:'<p>Both lines use the same weights. Practise them together so we can see whether a change that helps the cat also helps the dog.</p>'};
     }
-    const x=compareRates(net);
+    const x=compareRates(model);
     if(s.at===1) return {...base,...comparison(x,s.bet),hint:'Two steps from the same start',
       board:look(chart(x,['tiny','large']))+go('compare','middle','Try a rate in between'),
       goal:'Compare the bars. Try the same two steps with a rate in between.'};

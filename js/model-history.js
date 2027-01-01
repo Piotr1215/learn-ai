@@ -31,6 +31,10 @@ function valid(recipe) {
     (recipe.balanced==null || recipe.balanced===8) &&
     (recipe.neurons==null || recipe.neurons===64) &&
     (recipe.only==null || recipe.only==='neurons') &&
+    (recipe.personal==null || typeof recipe.personal==='boolean') &&
+    (recipe.recall==null || (recipe.personal && Array.isArray(recipe.recall) &&
+      recipe.recall.every(c=>safeWords(c) && c.length>=2 && c.length<=LONGEST))) &&
+    (recipe.trace==null || typeof recipe.trace==='boolean') &&
     (recipe.reviewLater==null || typeof recipe.reviewLater==='boolean') &&
     (!Object.hasOwn(recipe, 'onlySay') || recipe.method==='gradient' && Number.isSafeInteger(recipe.onlySay) && recipe.onlySay>=0) &&
     (recipe.adapter==null || Number.isSafeInteger(recipe.adapter) && recipe.adapter>0) &&
@@ -41,10 +45,24 @@ function valid(recipe) {
     recipe.probes.every(p => typeof p.text === 'string' && p.text && typeof p.target === 'string' && (p.tokens==null || safeWords(p.tokens)));
 }
 
+// Moments of a training, kept so the page can play them back. A damaged
+// record only costs the replay. The model and its results stay.
+const realNumbers = (list,n) => Array.isArray(list) && list.length===n && list.every(Number.isFinite);
+export function validTrace(trace,model) {
+  const {prompt,target,weights,frames}=trace ?? {};
+  return trace?.version===1 && safeWords(prompt) && model.words.includes(target) && prompt.every(w=>model.words.includes(w)) &&
+    Array.isArray(weights) && weights.length>0 && weights.every(({table,index}={})=>Number.isSafeInteger(index) && index>=0 && index<(model.weights[table]?.length ?? 0)) &&
+    Array.isArray(frames) && frames.length>1 && frames.every((f,i)=>Number.isSafeInteger(f?.step) && (i ? f.step>frames[i-1].step : f.step===0) &&
+      realNumbers(f.chances,model.words.length) && realNumbers(f.values,weights.length) && (i ? realNumbers(f.slopes,weights.length) : true) &&
+      Array.isArray(f.batch) && f.batch.every(b=>safeWords(b?.words) && Number.isSafeInteger(b.from) && b.from>0 && b.from<b.words.length && typeof b.older==='boolean'));
+}
+function soundTrace(trace,model) {
+  try { return trace && validTrace(trace,model)?trace:undefined; } catch { return undefined; }
+}
 const trainedWidth = saved=>saved[0]?.state?.version===1 ? 16 : saved[0]?.width;
 const first = width=>start(START, {width});
-const row = ({slug,name,recipe,after,visit,at,checked,lost,missed},state)=>({
-  slug, name, recipe, visit, at, checked, lost, missed, width:widthOf(after), roll: after.roll.at(), state
+const row = ({slug,name,recipe,after,visit,at,checked,lost,missed,trace},state)=>({
+  slug, name, recipe, visit, at, checked, lost, missed, trace, width:widthOf(after), roll: after.roll.at(), state
 });
 
 // Restore the same word list and untrained rows on both sides of a comparison.
@@ -65,7 +83,8 @@ function restore(item, index, previous, after, last) {
   if (after.words.length!==before.words.length || after.words.some((w,i)=>w!==before.words[i])) throw Error('Bad words');
   after.roll=dice(roll);
   after.learned=remember(previous.learned,recipe);
-  return {slug,name,recipe,before:comparison(previous,before),after:last?after:slim(after),visit:bookmark(visit,slug),at:at??recipe.steps,checked:item.checked,lost:item.lost,missed:safeWords(item.missed)?item.missed:undefined};
+  return {slug,name,recipe,before:comparison(previous,before),after:last?after:slim(after),visit:bookmark(visit,slug),at:at??recipe.steps,checked:item.checked,lost:item.lost,missed:safeWords(item.missed)?item.missed:undefined,
+    trace:soundTrace(item.trace,after)};
 }
 
 export class ModelHistory {
@@ -100,7 +119,9 @@ export class ModelHistory {
             this.initial=first(w);
           }
           if (saved.some(item=>item.chunk)) {
-            this.ready=this.load(saved).catch(()=>{this.invalid=true;});
+            this.restoring={total:saved.length,done:0,paused:false,replay:false};
+            this.ready=this.load(saved).catch(()=>{this.invalid=true;})
+              .finally(()=>{this.restoring=null;});
           } else {
             let previous=this.initial;
             this.rounds=saved.map((r,i)=>{
@@ -120,22 +141,51 @@ export class ModelHistory {
       if (validFile(file)) this.sheet=file;
     } catch { /* a bad draft cannot hide the training history */ }
   }
+  // The reader can keep reading or pause an expensive recovery. If a
+  // worker is interrupted, only the unfinished lesson has to start over.
+  pauseRestore() {
+    const info=this.restoring;
+    if (!info?.replay) return;
+    info.paused=!info.paused;
+    if (info.paused) info.wait=new Promise(resolve=>{info.resume=resolve;});
+    else info.resume();
+    this.onRestore?.(info);
+  }
+  async recover(previous,item,rounds) {
+    const info=this.restoring;
+    info.replay=true;
+    const current=()=>!info.paused;
+    const onProgress=(done,total)=>{
+      info.fraction=done/total;
+      this.onRestore?.(info);
+    };
+    for (;;) {
+      if (info.paused) await info.wait;
+      if (previous.frozen) {
+        const ready=await this.resume(rounds,current,onProgress);
+        if (!ready) continue;
+        previous=ready;
+      }
+      const job=teachSteps(previous,item.recipe);
+      if (!await job.run({current,onProgress})) continue;
+      const after=job.model;
+      if(after.roll.at()!==item.roll) throw Error('Cannot recover this training');
+      info.replay=false;
+      return after;
+    }
+  }
   async load(saved) {
     const rounds=[];
     let previous=this.initial;
     for (const [i,item] of saved.entries()) {
       if (!item.chunk || !valid(item.recipe) || item.recipe.steps>2000) throw Error('Missing checkpoint');
       const last=i===saved.length-1;
+      Object.assign(this.restoring,{done:i,fraction:0,name:item.name});
+      this.onRestore?.(this.restoring);
       const bytes=item.chunk==='replay'?null:await this.cache?.get(item.chunk).catch(()=>null);
       let after;
       if (bytes) after=unpackBytes({meta:item.state,bytes});
-      if (!after) {
-        // The browser may evict a cache. Replay the recorded decisions only.
-        const job=teachSteps(previous,item.recipe);
-        await job.run({current:()=>true,onProgress:()=>{}});
-        after=job.model;
-        if(after.roll.at()!==item.roll) throw Error('Cannot recover this training');
-      }
+      if (!after || (last && after.frozen)) after=await this.recover(previous,item,rounds);
       const round=restore(item,i,previous,after,last);
       this.handles.set(round,item);
       rounds.push(round);
@@ -147,7 +197,7 @@ export class ModelHistory {
     this.cache?.tidy(new Set(saved.map(item=>item.chunk))).catch(()=>{});
   }
   chooseWidth(width) {
-    if (this.busy || this.rounds.length || !sizes.some(s=>s.width===width)) return false;
+    if (this.restoring || this.busy || this.rounds.length || !sizes.some(s=>s.width===width)) return false;
     this.initial=first(width);
     try { this.storage.setItem(WIDTH,String(width)); }
     catch { this.failed.model=true; }
@@ -170,7 +220,24 @@ export class ModelHistory {
       else this.cache.tidy(new Set(),[chunk]).catch(()=>{});
     } catch { /* Keep just the instructions to replay the training. */ }
   }
-  save(removed=[]) {
+  // At a million weights the two optimiser tables occupy more space
+  // than the weights themselves. Keep them for the last three versions.
+  // Older comparisons still open from the weights alone. Undo further
+  // back can rebuild the optimiser from the examples.
+  async compact(ticket) {
+    const round=this.rounds.at(-3), item=this.handles.get(round);
+    if(!this.cache || !item?.state?.learning || item.width<568) return;
+    try {
+      const {meta,bytes}=packBytes({...round.after,learned:[]},{learning:false});
+      const chunk=await this.cache.put(bytes);
+      if(this.ticket===ticket) {
+        this.handles.set(round,{...item,state:meta,chunk});
+        return item.chunk;
+      }
+      this.cache.tidy(new Set(),[chunk]).catch(()=>{});
+    } catch { /* The full checkpoint is still there. */ }
+  }
+  save(removed=[],replaced) {
     try {
       this.storage ??= sessionStorage;
       const refs=this.rounds.map(r=>this.handles.get(r));
@@ -181,6 +248,7 @@ export class ModelHistory {
         this.storage.setItem(KEY,JSON.stringify(saved));
       }
       const unused=removed.map(r=>this.handles.get(r)?.chunk).filter(Boolean);
+      if(replaced) unused.push(replaced);
       this.cache?.tidy(new Set(refs.map(r=>r?.chunk)),unused).catch(()=>{});
       this.failed.model=false;
       this.invalid=false;
@@ -204,6 +272,7 @@ export class ModelHistory {
   }
   clear() {
     this.cancel();
+    if(this.restoring) return;
     const removed=this.rounds;
     this.rounds = [];
     this.initial = start();
@@ -217,7 +286,7 @@ export class ModelHistory {
     } catch { this.failed.file = true; }
   }
   async train(slug, name, recipe, onProgress = () => {}, visit) {
-    if (this.busy) return null;
+    if (this.restoring || this.busy) return null;
     if (!valid(recipe)) throw Error('Check the training examples.');
     const job = teachSteps(this.model, recipe);
     const ticket = this.ticket = {};
@@ -225,6 +294,7 @@ export class ModelHistory {
       const current=()=>this.ticket===ticket;
       if (!await job.run({current,onProgress}) || !current()) return null;
       const round={slug,name,recipe,before:comparison(this.model,job.before),after:job.model,visit,at:job.at};
+      if(job.trace) round.trace=job.trace;
       if(recipe.personal) {
         round.checked=job.kept;
         const missed=job.lost;
@@ -233,10 +303,12 @@ export class ModelHistory {
       }
       await this.archive(round,ticket);
       if (!current()) return null;
+      const replaced=await this.compact(ticket);
+      if (!current()) return null;
       const previous=this.last();
       if (previous && this.handles.has(previous)) previous.after=slim(previous.after);
       this.rounds.push(round);
-      this.save();
+      this.save([],replaced);
       return round;
     } finally { if (this.ticket === ticket) this.ticket = null; }
   }
@@ -244,7 +316,7 @@ export class ModelHistory {
   // checkpoint has the optimiser too, so one Undo needs just one read.
   async resume(rounds,current=()=>true,onProgress=()=>{}) {
     const prior=rounds.at(-1), item=this.handles.get(prior);
-    if(item && item.chunk!=='replay' && this.cache) {
+    if(item?.state?.learning && item.chunk!=='replay' && this.cache) {
       const bytes=await this.cache.get(item.chunk).catch(()=>null);
       const restored=bytes && unpackBytes({meta:item.state,bytes});
       if(restored && !restored.frozen) return {...restored,learned:prior.after.learned,roll:dice(item.roll)};
@@ -264,13 +336,20 @@ export class ModelHistory {
     const ticket=this.ticket={}, current=()=>this.ticket===ticket;
     try {
       const removed=this.last(), prior=this.rounds.at(-2);
+      let replaced;
       if (prior?.after.frozen) {
         const restored=await this.resume(this.rounds.slice(0,-1),current,onProgress);
         if (!current() || !restored) return false;
         prior.after=restored;
+        const item=this.handles.get(prior);
+        if(item && !item.state?.learning && this.cache) {
+          replaced=item.chunk;
+          await this.archive(prior,ticket);
+          if(!current()) return false;
+        }
       }
       this.rounds.pop();
-      this.save([removed]);
+      this.save([removed],replaced);
       return true;
     } finally { if(current()) this.ticket=null; }
   }

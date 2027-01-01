@@ -47,7 +47,7 @@ def row(encoded):
 def stored(x):
     return struct.unpack("f", struct.pack("f", x))[0]
 
-` : ''}${digits === undefined ? '' : 'import gc\n\ngc.disable()  # the Python on the page has room for one run without clearing up\n'}
+` : ''}
 RATE = ${rate}  # how far one step goes
 
 # The word list. The model knows a word only by its number: the first word is 0.
@@ -195,7 +195,7 @@ print("After: chance {:.2f}%, loss {:.4f}".format(100 * chance, loss))
 }
 
 // The same program for the cell on the page, with as many digits as fit in there. It is null when the word list is too long, or the line:
-// that Python has 1 MB, and its clearing up can throw away numbers that are still in use. Seven words always fit without it.
+// that Python has 1 MB. Seven words always fit.
 export function pythonCell(model, probe, rate) {
   if (widthOf(model)>16 || encode(probe.text).length > 7) return null;
   for (const digits of [4, 3, 2]) {

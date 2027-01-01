@@ -1,6 +1,6 @@
 // Each Python cell gets a fresh WASI command in its own worker. The only
 // writable destination is a bounded buffer rendered as text by the page.
-export const runtime = '../runtime/python-1c054a4d.wasm';
+export const runtime = '../runtime/python-5758dd27.wasm';
 export const inputLimit = 16384;
 const outputLimit = 16384;
 const encoder = new TextEncoder();
@@ -83,7 +83,6 @@ export function execute(module, source, plan = null) {
   };
   vm = new WebAssembly.Instance(module, {
     wasi_snapshot_preview1: wasi,
-    micropython_wasm: { host_result_cap: () => 0, host_call: () => -1 },
   });
   let message = '';
   try { vm.exports._start(); } catch (e) {

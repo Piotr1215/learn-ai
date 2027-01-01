@@ -8,7 +8,7 @@ import { changedWeights, compareView, decimal, meter, moreNumbers, pair, pairs, 
 import { prediction } from './model-history.js';
 import { connectPicker, promptText, wordPicker } from './word-picker.js';
 import { feedbackRecipe } from './personal.js';
-import { pathsFor, practiceKind, targets, practiceView, gapView, sizePicker } from './practice.js';
+import { pathsFor, wordMaps, practiceKind, targets, practiceView, gapView, sizePicker, reviewExamples, missedExamples } from './practice.js';
 import { allActivities as course } from './course.js';
 
 const select = (name, title, labels, selected) => `<label>${e(title)}<select data-view="${name}">${labels.map(([value, name]) =>
@@ -129,7 +129,17 @@ function allProbes(rounds) {
   }
   return probes;
 }
-export function inspector(book, state, back) {
+// Only the stand-alone TLM page can bring back another lesson’s examples.
+// Selecting a map uses the latest weights, never the older checkpoint.
+function mapPicker(history, map) {
+  const available=wordMaps(history);
+  const current=history.at(-1).slug;
+  if (!available.size || (available.size===1 && available.has(current))) return '';
+  const fallback=available.has(current) ? '' : '<option value="">This lesson’s example</option>';
+  return `<label class="word-maps">Test your latest model with<select data-word-map>${fallback}${[...available].map(([slug,{name}])=>
+    `<option value="${slug}"${(map ?? current)===slug?' selected':''}>${name}</option>`).join('')}</select></label>`;
+}
+export function inspector(book, state, back, defer) {
   const {rounds,model} = book;
   // Without a way back this is the bar in a lesson. The lesson has its own title.
   const home = !back ? '' : `<div class="model-back"><a href="${e(back.href)}">← ${e(back.label)}</a><button type="button" data-go="help">Help me understand</button></div>`;
@@ -146,7 +156,8 @@ export function inspector(book, state, back) {
   const focus = state.probe >= 0 && state.probe < probes.length ? state.probe : probes.indexOf(round.recipe.probes[0]);
   const original = state.pinned ?? probes[focus] ?? round.recipe.probes[0];
   const text = state.text?.trim() ?? original.text;
-  const example = original.tokens ?? encode(original.text);
+  const slug=state.map ?? round.slug;
+  const example = (state.map && wordMaps(rounds.slice(0,index+1)).get(slug)?.map.tokens) ?? original.tokens ?? encode(original.text);
   const tokens = state.tokens ?? (state.text!=null ? typedLine(book.model,text) : example);
   const missing = tokens.slice(1-LONGEST).filter(w => !after.words.includes(w));
   const problem = !tokens.length ? 'Choose at least one word.' : missing.length ? `This model has no entry for “${missing.map(w=>display(model,w)).join('”, “')}”. Choose another word.` : '';
@@ -160,29 +171,29 @@ export function inspector(book, state, back) {
   // section, because a page full of menus says nothing about what happened.
   const lines = `${practiceLines(round.recipe,after)}`;
   const history=rounds.slice(0,index+1);
-  const mapped=!state.free && !problem && pathsFor(round.slug,after,tokens);
+  const mapped=!state.free && !problem && pathsFor(slug,after,tokens);
   const asked=state.text!=null || (!state.draft && (mapped || round.recipe.personal));
-  const picker=wordPicker(after,state.draft ?? (problem ? example : tokens),example,replyCards(practiceKind(history)).length>0);
-  const mapAvailable=pathsFor(round.slug,after);
+  const picker=wordPicker(after,state.draft ?? (problem ? example : tokens),example,replyCards(practiceKind(history,slug)).length>0);
+  const mapAvailable=pathsFor(slug,after);
   const free=`<p class="sub">You can join any of the words it knows. It has seen very few sentences, so a new combination can give an odd answer.</p>${picker}`;
   const overview = `<section class="investigation"><h2>${start<0 ? `Results from the lesson “${e(lessonName(round))}”` : `Training ${start+1} and training ${index+1}`}</h2>
     <div class="model-answer" tabindex="-1">${compareView(before,after,shown,round.recipe,start<0?'Before training':`After training ${start+1}`,start<0?'After training':`After training ${index+1}`)}</div>
     ${round.recipe.cards.length>8 ? moreNumbers(`The ${round.recipe.cards.length} lines it practised`,lines) : `<h3>${round.recipe.cards.length===1?'The line it practised':'The lines it practised'}</h3>${lines}`}
     </section>
-    <section class="investigation try-line"><h2>Try your own line</h2>
+    ${index===rounds.length-1 ? reviewExamples(history) : ''}
+    <section class="investigation try-line"><h2 tabindex="-1">Try your own line</h2>
       <p class="measure-caption">${index===rounds.length-1 ? 'Latest model' : 'Earlier model'} · after ${e(lessonName(round))}</p>
+      ${back && index===rounds.length-1 ? mapPicker(history,state.map) : ''}
       ${mapped ? `<details class="other-words"><summary>Try other words</summary>${free}</details>` :
         `${mapAvailable?'<button type="button" class="choice" data-map>Try a sentence on the map</button>':''}${free}`}
       <div class="asked" tabindex="-1">${!asked ? '' : problem ? `<p class="no">${e(problem)}</p>` :
-        `${practiceView(history,probe,state,index===rounds.length-1)}${b.skipped ? `<p class="sub">It could read only the last ${LONGEST-1} pieces of your line.</p>` : ''}`}</div>
-      ${round.slug==='model'?gapView(after,state.gap):''}
+        `${practiceView(history,probe,state,index===rounds.length-1,!!back)}${b.skipped ? `<p class="sub">It could read only the last ${LONGEST-1} pieces of your line.</p>` : ''}`}</div>
+      ${slug==='model'?gapView(after,state.gap):''}
     </section>`;
-  const deeper = `<details class="investigation deeper"><summary>Compare lessons and look at the numbers</summary>
-    ${howMany(before,after)}
+  // Comparing every saved set of weights can cost many forward passes.
+  // Leave them alone while the reader is trying sentences on the map.
+  const numbers = () => `${howMany(before,after)}
     ${!problem && rounds.length>1 ? trajectory(rounds,probe,index) : ''}
-    <div class="model-selects">
-      ${select('end','After training',choices,index)}
-      ${select('start','Compare with',[[-1,`Before training ${index+1}`], ...choices.slice(0,index)],start)}</div>
     <div class="model-selects">
       ${select('probe','Test the same line',probes.map((p,i)=>[i,`${p.text} → ${display(after,p.target)}`]),probes.findIndex(p=>p.text===original.text&&p.target===original.target))}
       ${select('target','Watch this ending',after.words.map((w,i)=>[i,display(after,w)]),after.words.indexOf(probe.target))}</div>
@@ -192,31 +203,40 @@ export function inspector(book, state, back) {
       <p>Highlighted words were targets. Each drink name is one entry, even with spaces. A name and an ordinary word can share a spelling.</p>`)}
     ${b ? moreNumbers('Can it answer without the training file?',withoutFile(after,probe)) : ''}
     ${b ? `<section class="deeper-part">${connections(after,b,probe,state.pos)}</section>
-      <section class="deeper-part">${numbersView(before,after,probe,a,b,state)}</section>` : ''}</details>`;
+      <section class="deeper-part">${numbersView(before,after,probe,a,b,state)}</section>` : ''}`;
+  const deeper = `<details class="investigation deeper"><summary>Compare lessons and look at the numbers</summary>
+    <div class="model-selects">
+      ${select('end','After training',choices,index)}
+      ${select('start','Compare with',[[-1,`Before training ${index+1}`], ...choices.slice(0,index)],start)}</div>
+    <div data-numbers>${defer ? defer(numbers) : numbers()}</div></details>`;
   const title = !back ? '' : `<p class="kicker">Trained ${model.round===1?'once':`${model.round} times`} · ${model.words.length} words · ${pretty(count(model))} weights</p>
     <h1 tabindex="-1">Inside your model</h1>
     <p>This is the model you train in the lessons. You don’t need this page to finish a lesson.</p>`;
+  const fresh=widthOf(model)===16 ? `<aside class="changed-example">You’re using an earlier, smaller model. <a href="#${back?'tlm':round.slug+'-try'}" target="_blank" rel="noopener">Try the larger model in a new tab</a> and keep this one here.</aside>` : '';
   return `<article class="inside narrow">${home}${title}
-    ${overview}
+    ${fresh}${overview}
     ${deeper}
-    <section class="model-storage"><h3>Your saved model</h3><p class="sub">${e(book.note)} Looking at an earlier training never replaces your current model. We chose the starting numbers for the lessons.</p>
+    <section class="model-storage"><h3>Your saved model</h3><p class="sub">${e(book.note)} To try a different size and keep this model, <a href="#tlm" target="_blank" rel="noopener">open a fresh tab</a>. Looking at an earlier training never replaces your current model. We chose the starting numbers for the lessons.</p>
       <div class="row"><button type="button" class="choice" data-rewind>Undo the last training</button><button type="button" data-erase>Start a new model</button></div>
       <p data-history-status role="status"></p></section></article>`;
 }
 
 export function mountInspector(root, book, back, say, reset, initial) {
-  let state = { end: initial };
+  let state = { end: initial }, pendingNumbers;
   const active=()=>book.rounds[state.end ?? book.rounds.length-1];
   const visibleLine=()=>state.tokens ?? state.pinned?.tokens ?? (root.querySelector('[data-ask]')?.dataset.example.split(' ').map(i=>active().after.words[i])??[]);
   function render(selector,position) {
-    const title = d => d.querySelector('summary').textContent;
+    const title = d => d.classList.contains('train-size') ? 'train-size' : d.querySelector('summary').textContent;
     const expanded = new Set([...root.querySelectorAll('details[open]')].map(title));
-    root.innerHTML = inspector(book,state,back);
+    pendingNumbers=undefined;
+    const expandedMath=!!selector && root.querySelector('.deeper')?.open;
+    root.innerHTML = inspector(book,state,back,expandedMath?undefined:build=>{pendingNumbers=build;return '';});
     const form=root.querySelector('[data-ask]');
     if (form) {
       const current=active().after;
       connectPicker(form,current,state.draft ?? state.tokens,(words,asked)=>{
         state.free=true;
+        state.earlier=undefined;
         state.ending=undefined;
         state.draft=words;
         state.tokens=asked ? words : undefined;
@@ -238,10 +258,28 @@ export function mountInspector(root, book, back, say, reset, initial) {
   }
   render();
   const controller = new AbortController(), options = {signal:controller.signal};
+  root.addEventListener('toggle',({target})=>{
+    if(!pendingNumbers || !target.matches('.deeper') || !target.open) return;
+    const build=pendingNumbers;
+    pendingNumbers=undefined;
+    target.querySelector('[data-numbers]').innerHTML=build();
+  },{...options,capture:true});
   root.addEventListener('change',({target})=>{
     if(book.busy) return;
     if(target.matches('[data-model-width]')) {
       if(book.chooseWidth(Number(target.value))) render('[data-model-width]');
+      return;
+    }
+    if(target.matches('[data-word-map]')) {
+      const slug=target.value;
+      const map=wordMaps(book.rounds).get(slug)?.map;
+      if (!back || active()!==book.last() || (slug && !map)) return;
+      const anchor=target.getBoundingClientRect().top;
+      state=map?{map:slug,tokens:map.tokens,text:promptText(active().after,map.tokens)}:{};
+      const extra=root.querySelector('.other-words');
+      if(extra) extra.open=false;
+      render('[data-word-map]',anchor);
+      say(root.querySelector('.practice-guess')?.innerText ?? 'Choose words and ask your model.');
       return;
     }
     if(target.matches('[data-ending]')) {state.ending=Number(target.value);return;}
@@ -265,12 +303,12 @@ export function mountInspector(root, book, back, say, reset, initial) {
     if (current!==book.last() || (undo && !current.recipe.personal)) return;
     const tokens=visibleLine(), mapped=!!root.querySelector('.star-network');
     const chosen=Number(root.querySelector('[data-ending]').value);
-    const answer=targets(book.rounds,mapped)[chosen];
+    const answer=targets(book.rounds,mapped,state.earlier,state.map)[chosen];
     const anchor=root.querySelector('[data-train-again]').getBoundingClientRect().top;
     const started=performance.now();
     const status=root.querySelector('[data-training-status]');
     const question=root.querySelector('.try-line');
-    const locked=question.querySelectorAll('form,.teach-choices,.sentence-sky,.gap-trial,[data-map]');
+    const locked=question.querySelectorAll('form,.teach-choices,.sentence-sky,.gap-trial,[data-map],[data-word-map]');
     for (const el of locked) el.inert=true;
     status.innerHTML=working(undo?'Restoring your model…':'Learning from your example…');
     status.querySelector('button').focus({preventScroll:true});
@@ -278,7 +316,7 @@ export function mountInspector(root, book, back, say, reset, initial) {
       const prior=state;
       const progress=showProgress(status);
       const changed=undo ? await book.undo(progress) :
-        await book.train(current.slug,'Your example',feedbackRecipe(current.after,tokens,answer),progress);
+        await book.train(prior.map ?? current.slug,'Your example',feedbackRecipe(current.after,tokens,answer),progress);
       if(controller.signal.aborted || !status.isConnected) return;
       if (!changed) {
         status.textContent='Cancelled. Your weights are unchanged.';
@@ -287,6 +325,7 @@ export function mountInspector(root, book, back, say, reset, initial) {
       const elapsed=Math.round(performance.now()-started);
       reset(false);
       state={end:book.rounds.length-1,draft:tokens,tokens,text:promptText(book.model,tokens),free:prior.free,
+        map:prior.map ?? (back && undo && pathsFor(current.slug,book.model,tokens) ? current.slug : undefined),
         gap:prior.gap,elapsed:undo?undefined:elapsed,ending:undo?undefined:0};
       render('[data-train-again]',anchor);
       const result=root.querySelector('.teach-result') ?? root.querySelector('.practice-guess');
@@ -305,14 +344,30 @@ export function mountInspector(root, book, back, say, reset, initial) {
     if (!button || book.busy) return;
     if (button.matches('[data-train-again],[data-undo-example]')) {
       await correct(button,button.hasAttribute('data-undo-example'));
+    } else if (button.matches('[data-latest]') && back) {
+      const tokens=visibleLine(), slug=active().slug;
+      const map=wordMaps(book.rounds).has(slug)?slug:undefined;
+      state={tokens,draft:tokens,text:promptText(book.model,tokens),map,free:state.free};
+      render('.practice-guess');
+      say(root.querySelector('.practice-guess').innerText);
+    } else if (button.matches('[data-review-line]')) {
+      const row=missedExamples(book.rounds).find(x=>x.i===Number(button.dataset.reviewLine));
+      if(!row || active()!==book.last()) return;
+      const {tokens,expected}=row;
+      const slug=book.rounds[row.i].slug;
+      const map=back && pathsFor(slug,book.model,tokens) ? slug : undefined;
+      state={end:book.rounds.length-1,draft:tokens,tokens,text:promptText(book.model,tokens),earlier:expected,ending:0,map};
+      render('[data-ending]');
+      root.querySelector('.practice-guess')?.scrollIntoView({block:'center'});
+      say('Check the ending, then train again if you want to teach it this line.');
     } else if (button.matches('[data-map],[data-twinkle]')) {
-      const {after,slug}=active();
+      const {after}=active(), slug=state.map ?? active().slug;
       const which=button.dataset.twinkle;
-      const map=pathsFor(slug,after,which ? visibleLine() : undefined);
+      const map=which ? pathsFor(slug,after,visibleLine()) : wordMaps(book.rounds).get(slug)?.map ?? pathsFor(slug,after);
       if(!map) return;
       const [group,i]=which?.split('-') ?? [];
       const tokens=which ? map.controls[group][i].tokens : map.tokens;
-      Object.assign(state,{draft:tokens,tokens,text:promptText(after,tokens),free:false,pos:null,ending:undefined});
+      Object.assign(state,{draft:tokens,tokens,text:promptText(after,tokens),free:false,pos:null,ending:undefined,earlier:undefined});
       render(which ? `[data-twinkle="${which}"]` : '.practice-guess',which ? button.getBoundingClientRect().top : undefined);
       say(root.querySelector('.practice-guess').innerText);
     } else if (button.hasAttribute('data-cut')) {
