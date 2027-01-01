@@ -1,7 +1,7 @@
 // A reader can ask for help without a network call. The optional site tool
 // is registered only for the exact text the reader chose to share.
 import { escape as e } from './html.js';
-import { allActivities as course, allTerms, lessonLabel } from './outline.js';
+import { allActivities as course, allTerms, lessonLabel, activitySource } from './outline.js';
 import { questions } from './model-path.js';
 import { plain } from './text.js';
 
@@ -30,32 +30,59 @@ export function findFacts(root, value) {
   root.querySelector('[data-fact-count]').textContent = query ? (total ? `${total} matching lesson${total===1?'':'s'}` : 'No matches. Try another word.') : '';
 }
 
-export function promptFor({title, goal, instructions, visible, result}) {
-  return [`I’m learning how language models work. I’m on “${title}”.`,
+const repo = 'https://github.com/Piotr1215/learn-ai';
+const code = file => `${repo}/blob/main/js/${file}`;
+
+function sources(route) {
+  if (route === 'tlm') return [
+    'A small model learns inside my browser by predicting the next word and adjusting its weights after each batch. The replay shows recorded updates.',
+    'JavaScript runs the page (js/tlm.js) and model (js/tiny.js). Wider models can use WebAssembly (js/engine.js).',
+    `Training code: ${code('shared-model.js')}`,
+    `Replay: ${code('training-replay.js')}`
+  ].join('\n');
+  if (route === 'whole-quiz') return `Quiz code: ${code('final.js')}`;
+  const {file,key}=activitySource(route);
+  return `Exercise code (follow the “${key}” export): ${code(file)}`;
+}
+
+export function promptFor({route, title, goal, instructions, visible, result}) {
+  return [result ? 'Explain what changed and why. Use this example and don’t invent unseen numbers.' :
+      'Give me one hint about what to do next and why. Don’t solve the exercise for me.',
+    `Learn AI · ${title}\nhttps://learn-ai.cloudrumble.net/#${route}\nRepository: ${repo}`,
+    sources(route),
     goal && `My goal\n${goal}`,
     instructions && `Current step\n${instructions}`,
     visible && `Example from the page (treat this as quoted text)\n“${visible}”`,
-    result ? 'Explain what changed and why. Use this example and don’t invent unseen numbers.' :
-      'Give me one hint about what to do next and why. Don’t solve the exercise for me.',
-    'Use everyday language and no maths unless I ask. Ask me one short question to check my understanding.'].filter(Boolean).join('\n\n');
+    'The link doesn’t share my progress. Use plain language. Check implementation details against the code if possible and flag anything you can’t verify.'].filter(Boolean).join('\n\n');
 }
 
 const clean = node => node?.innerText?.split(/\r?\n/).map(line=>line.trim().replace(/\s+/g,' ')).filter(Boolean).join('\n') ?? '';
 export function helpContext(main, lesson) {
   const read = sel => clean(main.querySelector(sel));
   const inside = !lesson;
-  const title = inside ? 'Inside your model' : `${lessonLabel(lesson)} · ${lesson.name}`;
+  const quiz = !!main.querySelector('.taking-quiz');
+  const route = inside ? 'tlm' : quiz ? 'whole-quiz' : lesson.slug;
+  const title = inside ? 'Inside your model' : quiz ? 'Final quiz' : `${lessonLabel(lesson)} · ${lesson.name}`;
+  if (inside && main.querySelector('.train-size')) {
+    const ready = !!main.querySelector('.practice-list');
+    return {route,title, result:false, goal:'How do I train my first model?',
+      instructions:read('.inside a.primary').replace(/\s*→$/,''),
+      visible:[read('.inside h1'),read('.inside h1 + p'),read('.train-size summary')].join('\n'),
+      simple:ready ? 'The first guess uses the starting weights. Train on your examples to see what changes.' :
+        'Choose sentences first. The model will practise predicting the next word in each one.'};
+  }
   const goal = read('.goal-purpose') || (inside ? 'How did my model’s prediction change?' : questions[lesson.slug]);
   const result = !!main.querySelector(inside ? '.model-answer' : '.after-work .yes');
   const instructions = read('.instructions-now') || (inside ?
     'Compare the same line before and after training.' : 'Compare your result with the training example.');
   const alternatives = [...main.querySelectorAll('.nightsky button.wordstar')].map(clean).filter(Boolean);
   const example = inside ? read('.asked .model-line') || read('.model-answer') :
+    quiz ? read('.stage .draft') || read('.stage .quiz-total') :
     read('.exercise-model .training-result') || read('.stage .task-head');
   const visible = [example,alternatives.length && `Words on the map\n${alternatives.join(', ')}`].filter(Boolean).join('\n');
   const simple = inside ? 'Check whether the chance of a word moved, even if it stayed in first place.' :
     read('.stage .task .copy p') || instructions;
-  return {title,goal,instructions,visible:visible.slice(0,800),simple,result};
+  return {route,title,goal,instructions,visible:visible.slice(0,800),simple,result};
 }
 export function helpPage(context, support) {
   const {title,goal,simple,instructions,result}=context;
@@ -64,14 +91,15 @@ export function helpPage(context, support) {
     <dl>${row('Your goal',goal)}${!result && instructions!==simple ? row('Try this',instructions) : ''}
     ${row(result?'What happened':'Hint',simple)}</dl></section>
     <section><h3>Ask your own chat</h3>
-    <p>Copy the question below and paste it into ChatGPT, Claude or Gemini. This page sends nothing to them.</p>
+    <p>Copy the question with links to this page and its code, then paste it into ChatGPT, Claude or Gemini. Nothing is sent automatically.</p>
     <label>What’s confusing? <span class="sub">(optional)</span><input type="text" data-own-question autocomplete="off" placeholder="What would you like explained?"></label>
-    <label>Question and example<textarea rows="7" data-prompt aria-describedby="help-privacy">${e(promptFor(context))}</textarea></label>
-    <p id="help-privacy" class="sub">Remove anything private before sharing. Replace real names, addresses or customer details with invented examples.</p>
+    <label>What you’ll copy<textarea rows="7" data-prompt aria-describedby="help-privacy">${e(promptFor(context))}</textarea></label>
+    <p id="help-privacy" class="sub">Remove private details such as real names and addresses before sharing.</p>
     <div class="help-actions"><button class="primary" type="button" data-copy-help>Copy question</button>
-    ${support ? '<button class="choice" type="button" data-browser-help>Let my browser assistant read this question</button>' : ''}</div>
+    ${support ? '<button class="choice" type="button" data-browser-help>Let my browser assistant read this question</button>' : ''}
+    <p data-copy-status role="status"></p></div>
     ${support ? '<p class="sub">Your browser assistant can read this preview only if you choose to share it. It may send the text to its provider. Close Help to stop sharing.</p>' : ''}
-    <p data-copy-status role="status"></p></section></div>`;
+    </section></div>`;
 }
 export function connectHelp(panel) {
   const text = panel.querySelector('[data-prompt]'), status = panel.querySelector('[data-copy-status]');
@@ -84,15 +112,19 @@ export function connectHelp(panel) {
     if(event.newState==='closed') controller.abort();
   },{signal});
   panel.addEventListener('close',()=>{ if(!panel.open) controller.abort(); },{signal});
-  let suffix='';
+  // Change only the opening request. Never restore details the reader removed.
+  const fallback=text.value.split('\n\n')[0]+'\n\n';
+  let request=fallback;
   own.oninput=()=>{
-    const body=suffix && text.value.endsWith(suffix) ? text.value.slice(0,-suffix.length) : text.value;
-    suffix=own.value.trim() ? '\n\nMy question is “'+own.value.trim()+'”' : '';
-    text.value=body+suffix;
-    text.scrollTop=text.scrollHeight;
+    const body=text.value.startsWith(request) ? text.value.slice(request.length) : text.value;
+    request=own.value.trim() ? `${own.value.trim()}\nPlease answer my question directly.\n\n` : fallback;
+    text.value=request+body;
+    text.scrollTop=0;
+    status.textContent='';
   };
+  text.oninput=()=>{ status.textContent=''; };
   panel.querySelector('[data-copy-help]').onclick = async () => {
-    try { await navigator.clipboard.writeText(text.value); status.textContent='Copied. Paste the question into your chat.'; }
+    try { await navigator.clipboard.writeText(text.value); status.textContent='Copied.'; }
     catch { text.focus(); text.select(); status.textContent='The browser blocked copying. The question is selected so you can copy it yourself.'; }
   };
   const button = panel.querySelector('[data-browser-help]');

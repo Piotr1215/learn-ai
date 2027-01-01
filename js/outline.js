@@ -48,12 +48,18 @@ const activities = new Map([
   [t7.whole, 7, 'whole'],
 ].map(([text, part, key]) => [text.slug, { text, part, key }]));
 
+// Help points to the same module the browser loads, even if a lesson moves.
+export function activitySource(slug) {
+  const {part,key}=activities.get(slug);
+  return {file:`play/part${part}.js`,key};
+}
+
 // Fetch the activities for one group only when a reader opens one of its exercises.
 // The optional experiments share the same groups and permanent lesson links.
 export async function activate(lesson) {
   if (lesson.play) return;
-  const { part, key } = activities.get(lesson.slug);
-  const group = await import(`./play/part${part}.js`);
+  const { file, key } = activitySource(lesson.slug);
+  const group = await import(`./${file}`);
   if (!group[key]) throw Error('Missing activity for ' + lesson.slug);
   lesson.play = group[key];
   if (!lesson.optional) parts[lesson.part].lessons.find(x => x.text.slug === lesson.slug).play = group[key];

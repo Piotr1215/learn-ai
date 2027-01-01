@@ -380,7 +380,7 @@ test('training continues on the same weights, and the exercise says what changed
 });
 
 test('a learner can inspect or copy a question without a service, a secret, or a revealed answer',()=>{
-  const input={title:'Loss',goal:'Is it closer?',instructions:'Try both.',simple:'Compare the scores.',visible:'<milk & tea>'};
+  const input={route:'loss',title:'Loss',goal:'Is it closer?',instructions:'Try both.',simple:'Compare the scores.',visible:'<milk & tea>'};
   const text=promptFor(input);
   assert(text.includes('\n“<milk & tea>”'));
   assert.doesNotMatch(text,/\\n/);
@@ -391,10 +391,23 @@ test('a learner can inspect or copy a question without a service, a secret, or a
   assert.match(plain,/<dt>Try this[\s\S]+<dt>Hint[\s\S]+<section><h3>Ask your own chat/);
   assert.match(plain,/paste it into ChatGPT/);
   assert.match(plain,/&#60;milk &#38; tea&#62;/);
-  assert.doesNotMatch(plain,/data-browser-help|<script|https?:\/\//);
+  assert.doesNotMatch(plain,/data-browser-help|<script|href=|src=|<form/);
+  assert.doesNotMatch(plain.replace(/<textarea[^>]*>[\s\S]*?<\/textarea>/,''),/https?:\/\//);
   assert.match(helpPage(input,true),/data-browser-help/);
   assert.match(promptFor({...input,result:true}),/Explain what changed/);
   assert.equal(factsPage('',()=>'<a>Evidence</a>').match(/data-fact="/g).length,allActivities.length);
+});
+
+test('each copied exercise points to its public page and the module that exports the activity',async()=>{
+  const repo='https://github.com/Piotr1215/learn-ai';
+  for (const lesson of allActivities) {
+    const text=promptFor({title:lesson.name,route:lesson.slug});
+    assert.ok(text.includes(`https://learn-ai.cloudrumble.net/#${lesson.slug}\nRepository: ${repo}\n`));
+    const [,key,file]=text.match(/follow the “(\w+)” export\): (\S+)/);
+    assert.ok(file.startsWith(repo+'/blob/main/js/play/'));
+    const group=await import('../js/'+file.split('/main/js/')[1]);
+    assert.equal(group[key],lesson.play,lesson.slug);
+  }
 });
 
 test('the first guess is inspectable with the exact selected entries before any training',()=>{
