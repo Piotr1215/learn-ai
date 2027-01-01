@@ -26,7 +26,7 @@ export const library = {
     'The language rule has a cost too. Remove everything except English and you lose the French notice about the stadium gates. A translation on the screen helps you read it. The training file keeps the original French if you include it.',
     '## What goes into training',
     'The texts you kept form a ==corpus==. The optional [JSON Lines](jsonlines) view shows one record per page. Only the text inside each record goes to the model. The program [turns it into numbers](traininputs) first.',
-    '## How one line becomes many predictions',
+    '## How a line becomes a series of predictions',
     'Your browser already has your text in memory. In “The final starts at noon”, the first question is what comes after “The”. The next is what comes after “The final”. The program keeps taking one more word from the file. Even a full stop gives the model something to predict.',
     'The program gathers predictions from a group of examples called a ==batch==. It checks how much chance the model gave the words in the file. Then it adjusts many numbers called weights together. ==One training run makes many of these updates.==',
     `In View my model, select a dial to try changing one weight. In lesson ${numberOf('pieces')} you’ll see how the program finds the right numbers for a piece of text.`,

@@ -240,7 +240,7 @@ export const blame = {
   short: 'Backpropagation uses a prediction and its loss to find a slope for every weight. The optimiser then uses those slopes to update the weights.',
   happened: [
     '## Trace and Adjust',
-    'Remember the arrows over the dials? Trace works out the effect of each weight on the loss. While the arrows appear, the needles stay still. The needles move at Adjust, when the optimiser uses that information.',
+    'In the training loop, the arrows above the dials show which way each weight could move to reduce the loss. ==During Trace, the needles stay still.== In Adjust, the optimiser uses the slopes to change the weights.',
     '## Opposite changes for the same mistake',
     'The training line ends in “purring”. More chance for “purring” means less loss. A higher score for “barking” makes it harder for “purring” to win. ==The same mistake can call for opposite changes.==',
     'The drawing picks out two weights that receive the same signal. Each weight multiplies that signal to help set a score. A positive signal means increasing a weight raises that score. With a negative signal the directions reverse. The exercise works this out from your model.',
