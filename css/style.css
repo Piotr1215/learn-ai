@@ -51,7 +51,7 @@ nav{display:flex;align-items:center;gap:clamp(4px,1.6vw,28px);min-height:var(--b
 nav button{color:var(--fg);min-width:48px}
 .model-link{display:block;white-space:nowrap;line-height:48px;font-size:var(--sm);font-weight:700;text-decoration:none;padding-inline:6px;color:var(--act)}
 .model-link:hover,.model-link[aria-current]{text-decoration:underline}
-.model-link::first-letter{text-transform:uppercase}
+@media(max-width:600px){.model-link{text-transform:capitalize}}
 @media(max-width:850px){header .place{font-size:0;min-width:0}header nav{gap:4px}}
 @media(max-width:600px){header .place,.model-link span{display:none}header nav.wrap{gap:0;justify-content:space-between}header .brand{font-size:0;gap:0}header .brand img{width:32px}header nav.wrap :is(button,.model-link){font-size:clamp(.875rem,3.8vw,1rem);min-width:0;padding:4px 3px}header nav.wrap .icon{width:32px}header nav.wrap .model-link{line-height:40px}}
 @media(max-width:380px){header nav.wrap{width:calc(100% - 16px)}}

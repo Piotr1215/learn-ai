@@ -3,10 +3,11 @@
 // node tools/journey.mjs --live=https://learn-ai.cloudrumble.net   the published page, when the checkout is the published commit
 // --first=3 stops after three lessons, which is light enough for a laptop. CI walks the rest.
 // --phone uses a small touch screen, --keys presses Enter instead of clicking. Movement stays on, unlike in tools/browser.mjs.
+// --browser=webkit or --browser=firefox uses that Playwright browser when installed. The default is Chrome.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 import { course, lessonLabel } from '../js/course.js';
 import { questions } from '../js/quiz.js';
 import { unpack } from '../js/shared-model.js';
@@ -27,7 +28,9 @@ if (live) {
   const published = await (await fetch(`${live}/`)).text();
   assert.equal(published, readFileSync(new URL('index.html', root), 'utf8'), 'The published page is not this checkout');
 }
-const browser = await chromium.launch({ channel: 'chrome' });
+const engine = args.find(a => a.startsWith('--browser='))?.slice(10) ?? 'chrome';
+assert(['chrome', 'firefox', 'webkit'].includes(engine), 'Use chrome, firefox or webkit');
+const browser = engine === 'chrome' ? await chromium.launch({ channel: 'chrome' }) : await ({ firefox, webkit })[engine].launch();
 const page = await browser.newPage({ viewport, hasTouch: phone, reducedMotion: 'no-preference' });
 page.setDefaultTimeout(10000);
 const errors = [];
@@ -36,6 +39,8 @@ page.on('console', m => { if (m.type() === 'error') errors.push(`console: ${m.te
 page.on('request', r => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin) errors.push(`other host: ${r.url()}`); });
 page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()}: ${r.url()}`); });
 if (!live) await page.route('**/*', async route => {
+  // WebKit also intercepts the in-memory URL used by the training worker.
+  if (route.request().url().startsWith('blob:')) return route.continue();
   const { pathname } = new URL(route.request().url());
   await route.fulfill({ path: fileURLToPath(new URL('.' + (pathname === '/' ? '/index.html' : pathname), root)) });
 });
@@ -96,12 +101,16 @@ async function replay() {
   await press(`${loop} [data-tl=play]`);
   if (phone) {
     // The header can scroll out of sight when the phone is held sideways.
+    const link = page.locator('header .model-link');
+    assert.equal(await link.innerText(), 'Model');
     await page.setViewportSize({ width: viewport.height, height: viewport.width });
+    assert.equal(await link.innerText(), 'Your model');
     await page.locator(`${loop} [data-tl=play]`).evaluate(el=>el.scrollIntoView({block:'center'}));
     await press(`${loop} [data-tl=play]`);
     await picture();
     await press(`${loop} [data-tl=play]`);
     await page.setViewportSize(viewport);
+    assert.equal(await link.innerText(), 'Model');
   }
   for (const update of await page.locator(`${loop} [data-tl=update]`).evaluateAll(all => all.map(b => b.dataset.index))) {
     await press(`${loop} [data-tl=update][data-index="${update}"]`);
